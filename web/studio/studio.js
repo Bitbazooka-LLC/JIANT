@@ -764,6 +764,8 @@ function showFrames() {
   if (state.view === "screen" && state.target === "emu") loadFrame("emu");
 }
 const BETA_PATH = { fm: "preview/emu/", byte: "emu/beta/", ear: "emu/beta/" };   // each firmware's beta emulator, beside its public one
+// (Juan: "Subi la nueva ui al studio") FM's emulator opens on its beta (preview/emu/, the new UI) until another is picked
+const emuV = () => state.emuVer ?? (state.fw === "fm" ? "beta" : "");
 function loadFrame(k) {
   const f = frames[k];
   if (f.fw === state.fw && f.el.src) return;
@@ -779,7 +781,8 @@ function loadFrame(k) {
     });
     return;
   }
-  f.el.src = k === "emu" && state.emuVer ? (state.emuVer === "beta" ? `${TOOLS[state.fw].base}${BETA_PATH[state.fw]}` : `${TOOLS[state.fw].base}emu-v/${state.emuVer}/`) : toolUrl(state.fw, f.tool, q);   // another version: its own page (emu-v)
+  const ev = emuV();
+  f.el.src = k === "emu" && ev ? (ev === "beta" ? `${TOOLS[state.fw].base}${BETA_PATH[state.fw]}` : `${TOOLS[state.fw].base}emu-v/${ev}/`) : toolUrl(state.fw, f.tool, q);   // another version: its own page (emu-v)
 }
 for (const [k, f] of Object.entries(frames)) f.el.addEventListener("load", () => { dress(f.el); if (k === "editor") editorLoaded(); });
 /* the firmware's look inside a tool's frame (same origin only): its colour tokens and type, over the page's own */
@@ -3418,12 +3421,12 @@ async function emuVersions() {
   emuVerShow();
 }
 function emuVerShow() {
-  const v = state.emuVer || "", other = v && v !== "beta";
+  const v = emuV(), other = v && v !== "beta";
   document.querySelectorAll("#emuverbox [data-ver]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.ver === v)));
   $("emuver").value = other ? v : ""; $("emuver").classList.toggle("on", other);
 }
 function emuVerPick(v) {
-  if (v === (state.emuVer || "")) return;
+  if (v === emuV()) return;
   if (!confirm(t("emuVerConfirm"))) { emuVerShow(); return; }
   state.emuVer = v; frames.emu.el.removeAttribute("src"); frames.emu.fw = null; loadFrame("emu"); emuVerShow();
 }
