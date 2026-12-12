@@ -1,10 +1,11 @@
 # JIANT BYTE — Manual de usuario
 
-**JIANT BYTE v1.4.6 beta (2026-12-07)** · firmware bytebeat y floatbeat para el M-VAVE FM-1
+**JIANT BYTE v1.9.1 (2026-12-12)** · firmware bytebeat y floatbeat para el M-VAVE FM-1
 
-> *English version: [MANUAL-BYTE.md](MANUAL-BYTE.md).* Este manual sigue a la v1.4.6 beta, la del
-> [emulador beta](https://juanjiant-bit.github.io/JIANT-BYTE/emu/beta-hive/); lo marcado **(beta)** todavía no está
-> en el instalador público. La primera versión publicada fue la v1.0 (2026-11-27).
+> *English version: [MANUAL-BYTE.md](MANUAL-BYTE.md).* Este manual sigue a la v1.9.1, la que ofrecen el
+> [instalador](https://juanjiant-bit.github.io/JIANT-BYTE/webapp/installer/) público y el
+> [emulador](https://juanjiant-bit.github.io/JIANT-BYTE/emu/): todo lo que cuenta está publicado (nada está marcado
+> **(beta)**). La primera versión publicada fue la v1.0 (2026-11-27).
 
 Este manual es para quien acaba de instalar JIANT BYTE (o lo abrió en el emulador) y quiere saber cómo tocarlo, cómo
 armar temas y cómo guardar su trabajo sin perder nada. Los controles aparecen nombrados como los muestra el equipo, en
@@ -30,12 +31,12 @@ Si vas a leer un solo capítulo, leé [Guardar y cargar](#14-guardar-y-cargar). 
 
 ## Contenido
 
-- [Qué hay de nuevo en la v1.4.6 (beta)](#qué-hay-de-nuevo-en-la-v146-beta), en la [v1.4](#qué-hay-de-nuevo-en-la-v14) y en la [v1.0](#qué-hay-de-nuevo-en-la-v10)
+- [Lo nuevo desde la v1.4.6](#lo-nuevo-desde-la-v146) (v1.4.7 a v1.9.1), y lo que trajeron la [v1.4.6](#qué-hay-de-nuevo-en-la-v146), la [v1.4](#qué-hay-de-nuevo-en-la-v14) y la [v1.0](#qué-hay-de-nuevo-en-la-v10)
 0. [Inicio rápido](#0-inicio-rápido)
 1. [El panel](#1-el-panel)
 2. [La pantalla](#2-la-pantalla)
 3. [Páginas y capas](#3-páginas-y-capas)
-4. [Motores](#4-motores): [MATH](#41-math), [ALIEN](#42-alien-la-radio-generativa), [WAVE](#43-wave), [DRUM-W](#44-drum-w), [las páginas comunes](#45-las-páginas-comunes), [HIVE](#46-hive), [EXT: AUDIO IN y SWARM](#47-ext-audio-in-y-swarm)
+4. [Motores](#4-motores): [MATH](#41-math), [RADIO](#42-radio-la-radio-de-fórmulas), [WAVE](#43-wave), [DRUM-W](#44-drum-w), [las páginas comunes](#45-las-páginas-comunes), [HIVE](#46-hive), [EXT: AUDIO IN y SWARM](#47-ext-audio-in-y-swarm)
 5. [LIFE](#5-life)
 6. [El generador](#6-el-generador)
 7. [El secuenciador](#7-el-secuenciador) (con [DRONE CLAY](#drone-clay-el-sonido-que-se-modela))
@@ -53,9 +54,55 @@ Si vas a leer un solo capítulo, leé [Guardar y cargar](#14-guardar-y-cargar). 
 
 ---
 
-## Qué hay de nuevo en la v1.4.6 (beta)
+## Lo nuevo desde la v1.4.6
 
-Las betas v1.4.3 a v1.4.6 (2026-12-07), en el [emulador beta](https://juanjiant-bit.github.io/JIANT-BYTE/emu/beta-hive/).
+Las versiones v1.4.7 a v1.9.1 (2026-12-07 a 2026-12-12). Todo está en el instalador público y en el emulador.
+
+- **RADIO, la radio de fórmulas** (v1.7.0, entonces llamada ALIEN; RADIO desde la v1.8.0): una radio sintética hecha de
+  fórmulas que **tocás como un sampler**. El **DIAL** (87.5 a 113.0) y la **BAND** eligen una estación; toca canciones
+  portadas de las fórmulas de referencia (18: REF06, REF01, REF02, BOOMBP, LOFI, TRAP, DNB, JUNGLE, DUBSTP, UKG, HOUSE,
+  TECHNO, ELECTR, SYNTHW, CITYPP, IDM, BRKCOR, AMBDUB), cada pasada con su forma, y una tanda nueva cada vez que prendés
+  la radio. **OCT+ mantenido + una blanca** captura lo que suena; la blanca lo toca como una voz de la parte, sin tocar el
+  transporte, la canción ni las otras pistas; **CHOP** lo corta en rebanadas; REC graba las blancas como notas. Ver
+  [RADIO](#42-radio-la-radio-de-fórmulas).
+- **Las páginas CAPTURE y HARM de RADIO** (v1.9.1): **CAPTURE** elige a mano un loop de la canción de la estación
+  (**START**, **STEP**, **LENGTH** de 1/16 a 8 BAR, **SLOT**): una tecla blanca lo guarda en SLOT y lo toca, una negra
+  solo lo toca. **HARM**: **FOLLOW** (la radio en la ROOT y la SCALE del proyecto, de fábrica) o **FREE** (cada canción
+  en su tonalidad). Las canciones están afinadas (A 440).
+- **Se fueron ALIEN, ALIEN WRITE y la radio que componía** (v1.6.0 a v1.8.0). La radio generativa de la v1.4 (CLIMA,
+  RAREZA, VOCES, la cantante, ALIEN WRITE) la reemplazó en la v1.6.0 una radio que escribía la estación en las pistas
+  (KEEP, RADIO OFF), y esa se quitó en la v1.8.0, cuando la radio de fórmulas tomó el nombre RADIO. Un proyecto con una
+  parte ALIEN, RADIO, FUNC o DRUM-F la carga como RADIO: las capturas de la v1.7.0 suenan igual, las más viejas quedan
+  vacías.
+- **IDEAS en HOME** (v1.4.8): **OCT+ mantenido** medio segundo tira una idea en todas las pistas (patrones de EUCLID,
+  sonidos al azar); **OCT− mantenido** vuelve a la anterior. Ver [IDEAS](#ideas-el-generador-mínimo-de-home).
+- **El ARP nuevo** (v1.5.0): armónico y euclidiano, con un arpegiador de timbre (**MOD**), en dos páginas, **ARP** (MODE,
+  HITS, STEPS, OCT) y **MOD** (RATE, GATE, DEST, AMT); **dos toques** del botón ARP prenden o apagan HOLD; modos nuevos
+  HARM, INV y STACK y los ocho de JIANT FM (SPIRAL … SHUFFL). Con HITS 0 y AMT 0 es el ARP de siempre. Ver
+  [El ARP](#el-arp-armónico-euclidiano-y-su-mod).
+- **EUCLID modifica tu secuencia** (v1.9.0, de JIANT FM V10.9.08): en una pista con una secuencia tuya, STEPS, ROTATE y
+  HITS trabajan sobre una copia, y cada valor que volvés a poner da la secuencia como era. Ver
+  [EUCLID y MODES](#euclid-y-modes).
+- **La pantalla** (v1.7.0 a v1.9.0): las páginas de valores tienen dos aspectos, **VISUAL FIRST** en reposo y el **SWISS
+  POSTER** durante 3 s después de girar una perilla (en las páginas de sonido de WAVE, MATH, RADIO, HIVE y DRUM-W un
+  **póster en vivo** deja el dibujo entero); las palabras de arriba tan grandes como entran; siete dibujos (COLLIDER,
+  ORBIT, TERRAIN, PHOSPHOR, GLITCH, VOXEL, TUNNEL); una paleta clara, **WHITE**; las páginas de DRUM-W en violeta. Ver
+  [El aspecto](#el-aspecto).
+- **El REF KIT de DRUM-W** (v1.8.1): un kit 13 cuyos pads son las voces de batería de RADIO (los bombos, cajas y hats
+  de REF06, REF01 y REF02); en cualquier kit, **TABLE A** más allá de las tablas elige una de esas diez voces. Ver
+  [DRUM-W](#44-drum-w).
+- **SWARM: MODE >T1 .. >T6** (v1.5.1, como en JIANT FM): las notas del enjambre tocan el motor de otra pista. Ver
+  [EXT](#47-ext-audio-in-y-swarm).
+- **SCL › SCENE se quitó** (v1.5.0): un proyecto guardado con SCENE abre con las pistas tal como estaban. Las
+  **escenas** de las filas del SONG siguen igual.
+- **Arreglos**: al dejar una parte de radio (otro motor, otro sonido, otro proyecto) ya no queda una nota sonando en el
+  sonido nuevo (v1.5.1, v1.8.0); se arregló un crash en las voces de RADIO (v1.8.2, en la v1.9.1); el instalador
+  encuentra un FM-1 con el V15 oficial como lo hace el de JIANT FM (v1.5.1).
+
+## Qué hay de nuevo en la v1.4.6
+
+Las betas v1.4.3 a v1.4.6 (2026-12-07), publicadas con la v1.5.0. ALIEN, ALIEN WRITE y RADIO ON / OFF, más abajo, se
+reemplazaron después: ver [Lo nuevo desde la v1.4.6](#lo-nuevo-desde-la-v146).
 
 - **HIVE nuevo** (v1.4.6; en sus notas, "v1.4.4 HIVE"): un cuerpo de doce modos (BAR, BELL, SKIN, PLATE, GLASS, WOOD,
   BYTES) o las cuerdas de antes (STRNG), golpeado o soplado por una fórmula de MATH, por **el sonido de las otras
@@ -63,8 +110,8 @@ Las betas v1.4.3 a v1.4.6 (2026-12-07), en el [emulador beta](https://juanjiant-
   proyectos y sonidos con el HIVE de antes abren como STRNG, con el sonido más cercano. Ver [HIVE](#46-hive).
 - **ALIEN es el único generador de temas** (v1.4.2 / v1.4.3): la pantalla GEN y sus piezas salieron; **ALIEN WRITE**
   (SHIFT + KEEP en una parte ALIEN, o HOME + SELECT) escribe en las pistas lo que toca la radio. **RADIO ON / OFF**
-  (CAPTURA KNOB 2, o SHIFT + NEXT SONG): con OFF la parte es un sampler de sus capturas. Ver
-  [ALIEN](#42-alien-la-radio-generativa) y [El generador](#6-el-generador).
+  (CAPTURA KNOB 2, o SHIFT + NEXT SONG): con OFF la parte es un sampler de sus capturas. (Los tres los
+  reemplazaron [RADIO](#42-radio-la-radio-de-fórmulas) y las [IDEAS](#ideas-el-generador-mínimo-de-home).)
 - **ALIEN WRITE** (v1.4.3 / v1.4.5): **KNOB 4 SOUND** (ALIEN: los sonidos propios de cada estilo; GEN: los de GEN), la
   tarjeta dice por qué falta un rol (**NO LEAD/ARP ON THIS STATION**, **NO TRACK FOR LEAD/ARP (TRACKS 6)**), y las
   estaciones **versión 5**: subida de tono en el último estribillo, pregunta y respuesta, CUT antes del drop, la vuelta
@@ -84,8 +131,9 @@ La v1.4 junta todo lo que vino después de la v1.2.1 (las betas v1.3 y v1.4) en 
 
 - **ALIEN**, la radio generativa, un motor nuevo (en el lugar de FUNC): un dial donde cada posición es una estación que
   toca canciones generadas, cantadas o habladas en idiomas terrestres o inventados. Las **capturas** guardan un momento
-  de una estación en una tecla blanca y lo tocan como un sample. Ver [ALIEN](#42-alien-la-radio-generativa).
-- **FUNC y DRUM-F se retiraron.** Un proyecto con una parte FUNC o DRUM-F la carga como ALIEN (el resto del proyecto
+  de una estación en una tecla blanca y lo tocan como un sample. (La reemplazó [RADIO](#42-radio-la-radio-de-fórmulas)
+  entre la v1.6.0 y la v1.8.0.)
+- **FUNC y DRUM-F se retiraron.** Un proyecto con una parte FUNC o DRUM-F la carga como ALIEN (desde la v1.8.0, como RADIO; el resto del proyecto
   queda igual). La v1.3 es la última versión con FUNC y DRUM-F: el instalador la sigue ofreciendo.
 - **DRUM-W**: las páginas **SNARE** (BODY, TUNE, WIRES, LENGTH: el cuerpo y la bordona de la caja), **KICK** (CLICK,
   DRIVE y el DUCK de cada parte) y **CURVE** (SWEEP, SNAP, METAL, CUBE: las leyes de las referencias, ver
@@ -216,11 +264,12 @@ Si tu FM-1 tiene otro firmware custom (Felucca, Skiff, baudgirl…), volvé prim
 
 ### Tu primer tema (5 minutos)
 
-1. Poné una pista en **ALIEN** (EDIT + PRESETS) y buscá una estación con el **DIAL**. Cuando te guste lo que suena,
-   mantené **SHIFT** (la última negra) y apretá **KEEP**: se abre **ALIEN WRITE**. Apretá **OCT+**: lo que toca la radio
-   queda escrito en las otras pistas (batería, bajo, acordes, melodía), con sus secciones, filas, tempo y sonidos.
-   Apretá **PLAY**.
-2. ¿No te convence? Mové el dial y escribí otra. Si querés volver a lo de antes: mantené **GLO** y apretá **G4** (UNDO).
+1. En **HOME**, mantené **OCT+** medio segundo: las **IDEAS** tiran un loop en todas las pistas (bajo, batería,
+   acordes, melodía), con sus sonidos y su tempo, y la tarjeta lo nombra (**IDEA 03**, **124 BPM  D DORIAN**). Apretá
+   **PLAY**.
+2. ¿No te convence? Mantené **OCT+** otra vez para otra idea; **OCT−** mantenido vuelve a la anterior. Muteá (GLO + una
+   negra) las pistas que te gustan y volvé a tirar: las muteadas quedan. Para volver a lo que tenías antes de la primera
+   idea: mantené **GLO** y apretá **G4** (UNDO).
 3. ¿Te gusta? **Pará** (PLAY), apretá **SAVE** y girá **SELECT** hasta **PART SLOTS**. Girá **KNOB 4** a la derecha
    hasta que su tarjeta diga **OCT+**, apretá **OCT+**, escribí un nombre (o dejá el que te ofrece) y apretá **OCT+**
    otra vez. La pantalla dice **SAVED**.
@@ -239,7 +288,7 @@ Ese es todo el ciclo: **hacer música → guardarla en una parte → encadenar p
 
 | Control | Qué hace |
 | --- | --- |
-| **SELECT** | Recorre las páginas de la sección, una por paso, en una sola cadena; frena en la primera y en la última. En el MENU recorre sus filas. Con un botón mantenido: **HOME** abre ALIEN WRITE, **EDIT / SEQ / LFO / FX** tiran los dados de esa parte, **GLO** cambia el tempo, **ENV / SCL / ARP / SAVE** recorren la cadena de esa sección. |
+| **SELECT** | Recorre las páginas de la sección, una por paso, en una sola cadena; frena en la primera y en la última. En el MENU recorre sus filas. Con un botón mantenido: **HOME** (en HOME › MACROS) tira los dados de las macros, **EDIT / SEQ / LFO / FX** tiran los dados de esa parte, **GLO** cambia el tempo, **ENV / SCL / ARP / SAVE** recorren la cadena de esa sección. |
 | **ALGORITHM** | Elige la pista desde cualquier página: T1–T6 (T1–T4 con TRACKS 4). En el MENU, la pestaña siguiente. Con una capa mantenida, su vista: MAP, KNOBS, STATE. |
 | **PRESETS** | Siempre sonidos, con una lista: el primer giro la abre sobre cualquier página (no carga nada), PRESETS la recorre, **OCT+** carga, **OCT−** o unos segundos sin tocar la cierran. Con un botón mantenido: **EDIT** salta al primer sonido del motor siguiente o anterior, **SEQ** mueve el paso, **HOME** el tempo. Nunca cambia de página ni de pista. |
 | **KNOB 1–4** | Las cuatro tarjetas de la pantalla. Si una página elige algo (un paso, un slot, un sonido del kit, una fila), lo elige **KNOB 1**. Rápido recorre todo el rango, despacio ajusta fino (MENU › CONTROL › KNOB ACCEL lo apaga). |
@@ -249,14 +298,14 @@ Ese es todo el ciclo: **hacer música → guardarla en una parte → encadenar p
 
 | Botón | Toque | Mantener |
 | --- | --- | --- |
-| **HOME** | La sección HOME. Adentro, el grupo siguiente, en ronda: **LIFE → MACROS → LIVE MIX → TRACKS → TIMELINE → ARRANGE → PARTS**. Al encender abre en MACROS. | Unos 0,7 s: el **MENU**. Mantenido + SELECT: **ALIEN WRITE**. |
+| **HOME** | La sección HOME. Adentro, el grupo siguiente, en ronda: **LIFE → MACROS → LIVE MIX → TRACKS → TIMELINE → ARRANGE → PARTS**. Al encender abre en MACROS. | Unos 0,7 s: el **MENU**. Mantenido + SELECT en MACROS: los dados de las macros. En HOME, **OCT+ / OCT−** mantenido: **IDEAS**. |
 | **EDIT** | La sección EDIT (el sonido de la pista). Adentro, el grupo siguiente. | Capa **EDIT**: INIT, RECALL, mutes de los sonidos del kit. Mantenido + SELECT: los **dados de sonido**. Mantenido + KNOB 1–4: un cambio momentáneo que vuelve al soltar. |
 | **SEQ** | La sección SEQ. Adentro, el grupo siguiente. | Capa **SEQ EDIT**: la selección y una acción sobre ella; **G5** CLR STEP. Mantenido + SELECT: los **dados de secuencia**. |
 | **FX** | La sección FX. Adentro, el módulo siguiente. | Capa de **FX punch-in** (ver [Tocar en vivo](#12-tocar-en-vivo)). Mantenido + SELECT: los dados de efectos. |
 | **LFO** | La sección LFO: LFO → STEP MOD → MATRIX. | Capa **MACRO**: KNOB 1–4 son M1–M4. Mantenido + SELECT: los dados del LFO. |
 | **ENV** | La sección ENV (ENV · ENV DEST · ENV 2). | — |
-| **SCL** | La sección SCL: SCALE → CHORD → SCENE. | Capa **SCL**: las teclas fijan la tónica. |
-| **ARP** | La sección ARP (ARP · ARP 2). | — |
+| **SCL** | La sección SCL: SCALE → CHORD → HARMONY. | Capa **SCL**: las teclas fijan la tónica. |
+| **ARP** | La sección ARP: de otra sección, su página; adentro, de ARP a MOD y vuelta. **Dos toques**: HOLD sí / no (el LED fijo mientras está). | — |
 | **GLO** | La sección GLO: MIXER → PUNCH SEQ → SETUP → ENVELOPE. | Capa **GLO**: mutes, solos, tap tempo, **UNDO** (G4). Mantenido + SELECT: el tempo. |
 | **SAVE** | La sección SAVE: TOOLS → PROJECTS → PART SLOTS → USER → PRESETS. | Capa **SAVE**: tocar y guardar partes en vivo; **C5** NAME. |
 | **PLAY** | Arranca y para. | ~0,7 s: **PANIC**, corta todo el sonido. |
@@ -283,7 +332,8 @@ recientes. La curva se elige en MENU › CONTROL › VELOCITY; cada tecla aprend
 | **SEQ** + **REC** | **CLEAR ALL SEQUENCES?**: los pasos y la automatización de todas las pistas. |
 | **REC** + **FX / EDIT / ENV / LFO / SCL / ARP / GLO** | Borra la automatización de esa parte en la pista elegida. |
 | **SAVE** + **OCT+** / **OCT−** | Guarda la música en la parte que está sonando / la recupera como quedó guardada. |
-| **HOME** + **SELECT** | **ALIEN WRITE**: lo que toca ALIEN, escrito en las pistas. |
+| **HOME** + **SELECT** | En HOME › MACROS: los dados de las macros (rutas nuevas). |
+| En HOME, **OCT+** / **OCT−** mantenido | **IDEAS**: una idea nueva en todas las pistas / la idea anterior (tocados: la octava). |
 | **EDIT / SEQ / LFO / FX** + **SELECT** | Los dados: sonido, secuencia, LFO, efectos. |
 | **EDIT** + **PRESETS** | El primer sonido del motor siguiente o anterior. |
 | **SEQ** + **G5** | **CLR STEP**: borra el paso del cursor y sus locks. |
@@ -306,14 +356,38 @@ naranja, amarillo, blanco) es mucho. Lo que está sonando o lo que acabás de to
 **Cada pista tiene su color**: 1 amarillo, 2 naranja, 3 rojo, 4 magenta, 5 violeta, 6 azul. En las páginas de una
 pista, arriba aparece una barra de su color con **TRACK N / MOTOR**.
 
-**MENU › DISPLAY › COLOR** cambia la paleta, entre once: **JIANT**, C64, CONTRAST, AMIGA, CGA, GAMEBOY, ATARI, BYTE,
-**BLUE** (la de fábrica desde la v1.4.3), **GREEN** y **NAVY** (BLUE sobre un azul marino profundo).
+**MENU › DISPLAY › COLOR** cambia la paleta, entre doce: **JIANT**, C64, CONTRAST, AMIGA, CGA, GAMEBOY, ATARI, BYTE,
+**BLUE** (la de fábrica desde la v1.4.3), **GREEN**, **NAVY** (BLUE sobre un azul marino profundo) y (v1.7.0) **WHITE**,
+la clara: letras negras sobre blanco.
 
-**El aspecto de la v1.4.3 y la v1.4.4 (beta).** La pantalla se volvió más mínima: fondo negro, el color de la paleta y
-un solo color de acento. Las bolitas de las tarjetas dicen el valor (sin línea debajo); una perilla que no hace nada
-en esa página no dibuja nada; sin reglas con marcas ni corchetes en las esquinas: la perilla que estás girando toma el
-color de acento. Los valores y los números grandes usan la tipografía redonda de JIANT EAR. El pie muestra solo el
-nombre de la página y su lugar ("2/8"). Los dibujos de este manual son de antes de ese cambio: la idea es la misma.
+**El aspecto mínimo (v1.4.3, v1.4.4).** Fondo negro, el color de la paleta y un solo color de acento. Las bolitas de las
+tarjetas dicen el valor (sin línea debajo); una perilla que no hace nada en esa página no dibuja nada; sin reglas con
+marcas ni corchetes en las esquinas: la perilla que estás girando toma el color de acento. Los valores y los números
+grandes usan la tipografía redonda de JIANT EAR. (v1.8.1) Las palabras de la cabecera son tan grandes como entran, y un
+nombre que la cabecera tiene que cortar se dice entero en el pie.
+
+**Los dos aspectos de una página de valores (v1.9.0).** Las páginas con perillas tienen dos diseños:
+
+- **En reposo, VISUAL FIRST**: la línea de cabecera (la pista, PLAY / STOP, el BPM, REC, OCT, la carga, la batería), el
+  nombre del motor y el del sonido en grande, el dibujo de la página, y debajo un valor en grande con su etiqueta, que
+  recorre las perillas de la página de a una por segundo (empezando por la última que giraste), con el nombre de la
+  página y su lugar ("SOUND 1/7").
+- **Al girar una perilla, el SWISS POSTER**, durante 3 segundos: una columna del color de la paleta con el número de la
+  pista gigante, el nombre del motor y el del sonido, el dibujo a la mitad, y las cuatro perillas como filas, el valor
+  grande a la derecha. En las **páginas de sonido de WAVE, MATH, RADIO, HIVE y DRUM-W** es en cambio un **póster en
+  vivo**: el dibujo queda entero arriba (ves cómo se deforma la wavetable mientras girás), una barra con el número de la
+  pista en su pestaña, y debajo la perilla que giraste, en grande, y los valores de las otras tres en una fila.
+
+Las listas y grillas (el roll y la grilla de SEQ, el mixer, SAVE, el menú, las capas, los diálogos, NAME) conservan su
+diseño, y también todas las páginas con **MENU › DISPLAY › LARGE** en ON. Los dibujos de este manual son de antes de
+estos cambios: la idea es la misma.
+
+**Los dibujos (v1.7.0).** Siete dibujos hechos con lo que la pantalla ya lee: **COLLIDER** (el osciloscopio de HOME ›
+LIVE MIX con una parte de batería: cada golpe un evento en un detector de partículas), **ORBIT** (las notas del ARP como
+planetas alrededor de la tónica, el satélite del LFO), **TERRAIN** (MATH, RADIO y HOME › EYES: las bandas del sonido
+como un paisaje de alambre), **PHOSPHOR** (los osciloscopios y las páginas sin dibujo), **GLITCH** (el dial de RADIO
+girando), **VOXEL** (el CHOP de RADIO) y **TUNNEL** (detrás del roll de SEQ). Con ANIM OFF quedan quietos. (v1.8.1) Las
+páginas de DRUM-W se dibujan en violeta, sea cual sea la pista y la paleta.
 
 ![El arranque ORBIT](byte-boot.png)
 
@@ -339,7 +413,8 @@ arranca sin click: la salida queda apagada hasta que el audio ya corre y despué
 | Página | Qué se ve |
 | --- | --- |
 | **HOME** | La **órbita**: una esfera de alambre que gira y cada pista un satélite en su órbita, tan grande como suena, con una estela de su color; su etiqueta (número y motor) en una columna. LIFE dibuja las conexiones entre ellas |
-| **MATH** | El **censo** de la fórmula: sus bytes a lo largo de una curva de Hilbert, cada uno con su calor, y un osciloscopio al lado |
+| **MATH** | **TERRAIN** (v1.7.0; antes el censo de la fórmula): las bandas del sonido como un paisaje de alambre |
+| **RADIO** | La estación y la sección, el TERRAIN de la radio y las 16 capturas como pads (ver [RADIO](#42-radio-la-radio-de-fórmulas)) |
 | **WAVE** | La **órbita de fase**: el ciclo de la fórmula en POS dibujado contra sí mismo, y la mezcla de A y B |
 | **DRUM-W** | Un **radar**: cada pad un sector con su tabla dibujada en redondo; un golpe enciende su sector |
 | **DRONE CLAY** | **Telemetría**: OUT (el drone) y los cuatro moduladores como trazos de lo que suman ahora, con su SHAPE y su DEST |
@@ -353,7 +428,7 @@ arranca sin click: la salida queda apagada hasta que el audio ya corre y despué
 | **MIXER, SENDS** | Columnas de celdas térmicas por pista |
 | **PUNCH SEQ** | Las cuatro filas con sus pasos, el cabezal y **NOW:** con lo que está sonando |
 
-![CHORD, SCALE, ENV y PUNCH SEQ](byte-graphs.png)
+![CHORD en reposo, SCALE como el póster que trae un giro de perilla, ENV y PUNCH SEQ (v1.9.1)](byte-graphs.png)
 
 ### Diálogos y mensajes
 
@@ -390,18 +465,19 @@ pista de batería, SLICER y CHORUS no con LOAD ECO); la cadena las saltea.
 | --- | --- |
 | **HOME** | **LIFE**: LIFE — **MACROS**: MACROS — **LIVE MIX**: LIVE MIX — **TRACKS**: TRACKS — **TIMELINE**: TIMELINE — **ARRANGE**: ARRANGE — **PARTS**: PARTS |
 | **EDIT** (MATH, WAVE) | **SOUND**: FORMULA · MOTION · TIME (MATH) o WAVE · OSC B (WAVE) — **TONE**: FILTER · TONE — **FOCUS**: FOCUS — **PLAY**: PLAY · MORE |
-| **EDIT** (DRUM-W) | **PLAY**: PLAY — **PAD**: WAVE · SHAPE · MOVE · BODY · NOISE — **KIT**: COLOR · MIX |
+| **EDIT** (RADIO) | **SOUND**: RADIO · CHOP · CAPTURE · HARM — **TONE**: FILTER · TONE — **FOCUS**: FOCUS — **PLAY**: PLAY · MORE |
+| **EDIT** (DRUM-W) | **PLAY**: PLAY — **PAD**: WAVE · SHAPE · MOVE · BODY · NOISE — **KIT**: COLOR · MIX · SEND · SNARE · KICK · CURVE |
 | **SEQ** | **STEP**: STEP — **PATTERN**: LENGTH · RHYTHM · TRACK — **EUCLID**: EUCLID · MODES — **PLAYHEADS**: PLAYHEADS — **STRETCH**: STRETCH — **STEP COND**: STEP COND · COND 2 — **LOCKS**: LOCKS — **TRACK GEN**: TRACK GEN — **CLAY**: DRONE CLAY · CLAY MOD 1–4 · CLAY DECAY · CLAY TIME |
 | **FX** | **TRACK**: SENDS · DIST · AUTO PAN — **BUSES**: BUSES — **DELAY**: DELAY · DELAY 2 · DELAY 3 — **REVERB**: REVERB · REVERB 2 · GATE — **CHORUS**: CHORUS — **SLICER**: SLICER · SLICER IN · SLICER IN2 · SL PITCH — **MASTER**: MASTER · TAPE · EQ |
 | **GLO** | **MIXER**: MIXER · BUS SENDS — **PUNCH SEQ**: PUNCH SEQ — **SETUP**: GLOBAL · SYSTEM · PORTS — **ENVELOPE**: GLOBAL ENVELOPE |
 | **ENV** | **ENV**: ENV · ENV DEST · ENV 2 |
 | **LFO** | **LFO**: LFO · LFO 2 · LFO DEST — **STEP MOD**: STEP MOD · STEP MOD 2 — **MATRIX**: MATRIX |
-| **SCL** | **SCALE**: SCL — **CHORD**: CHORD — **SCENE**: SCENE |
-| **ARP** | **ARP**: ARP · ARP 2 |
+| **SCL** | **SCALE**: SCL — **CHORD**: CHORD — **PROG**: HARMONY |
+| **ARP** | **ARP**: ARP — **MOD**: MOD |
 | **SAVE** | **TOOLS**: TOOLS — **PROJECTS**: PROJECTS — **PART SLOTS**: PART SLOTS — **USER**: USER — **PRESETS**: PRESETS |
 
-Las dos primeras páginas de EDIT llevan el nombre que les da el motor: **FORMULA / MOTION** en MATH y **WAVE / OSC B** en
-WAVE.
+Las dos primeras páginas de EDIT llevan el nombre que les da el motor: **FORMULA / MOTION** en MATH, **WAVE / OSC B** en
+WAVE y **RADIO / CHOP** en RADIO.
 
 ### Las páginas de HOME
 
@@ -419,7 +495,8 @@ WAVE.
   nivel de las pistas. Con la canción sonando cambia cada dos compases, justo en el primer paso; parado, cada unos
   ocho segundos. Las perillas son las de LIVE MIX.
 - **TIMELINE, ARRANGE, PARTS**: las páginas del tema. Ver [ARRANGE](#8-arrange-temas-partes-y-escenas).
-- **HOME + SELECT**: **ALIEN WRITE**, la radio a las pistas. Ver [El generador](#6-el-generador).
+- **OCT+ mantenido** (medio segundo): una idea nueva en todas las pistas; **OCT− mantenido**, la anterior. Ver
+  [IDEAS](#ideas-el-generador-mínimo-de-home).
 
 ### Cada página y sus cuatro perillas
 
@@ -475,7 +552,7 @@ WAVE.
 | --- | --- | --- | --- | --- |
 | SCL | ROOT | SCALE | KEY SNAP | TRANSP |
 | CHORD | CHORD | VOICING | STRUM | — |
-| SCENE | SCENE (OFF / ON) | TRACK | ROLE | CHORD |
+| HARMONY | PROG | LENGTH | EXTENS | SKIP |
 
 **GLO**
 
@@ -492,12 +569,11 @@ WAVE.
 
 | Página | KNOB 1 | KNOB 2 | KNOB 3 | KNOB 4 |
 | --- | --- | --- | --- | --- |
-| ARP | MODE | RATE | OCT | GATE |
-| ARP 2 | ARP SWG | PROB | HOLD | ORDER |
+| ARP | MODE | HITS | STEPS | OCT |
+| MOD | RATE | GATE | DEST | AMT |
+| *OCT+ mantenido* | ROT | SRC | E2 | SWG |
 
-Además de los modos de siempre (UP, DN, UPDN, RND, ORD, REPEAT…), **MODE** tiene ocho modos de fórmula, **E:3X, E:XOR,
-E:SQR, E:GRAY, E:TAB, E:GROW, E:JUMP, E:HASH**: la nota siguiente sale de una ecuación del paso (un bytebeat de los
-pasos), así el arpegio dibuja un patrón que casi nunca se repite igual.
+Ver [El ARP](#el-arp-armónico-euclidiano-y-su-mod) en el capítulo del secuenciador.
 
 **SAVE** y **HOME › TIMELINE / ARRANGE / PARTS**: ver [Guardar y cargar](#14-guardar-y-cargar) y
 [ARRANGE](#8-arrange-temas-partes-y-escenas).
@@ -538,14 +614,14 @@ Mientras mantenés un botón, las teclas y las perillas cambian de función y un
 ## 4. Motores
 
 JIANT BYTE tiene seis motores. En la lista de PRESETS van en este orden, en una lista continua: **DRUM-W → WAVE →
-MATH → ALIEN → HIVE → EXT**, y de vuelta a DRUM-W. **EDIT mantenido + PRESETS** salta al primer sonido del motor siguiente o anterior.
+MATH → RADIO → HIVE → EXT**, y de vuelta a DRUM-W. **EDIT mantenido + PRESETS** salta al primer sonido del motor siguiente o anterior.
 
 | Motor | Qué es |
 | --- | --- |
 | **DRUM-W** | La batería: ocho pads, cada uno dos wavetables A y B unidas por una estructura, con su envolvente, su LFO, su cuerpo y su ruido. |
 | **WAVE** | Un wavetable donde cada tabla es una fórmula: dos osciladores A y B, POS los recorre, WARP dobla la fase, tres voces desafinadas y un sub. |
 | **MATH** | Fórmulas como voces: BYTE (48 bytebeats), FLOAT (48 floatbeats) y USER (una fórmula propia o inventada por el generador). |
-| **ALIEN** | Una radio de canciones generadas: un dial, cada posición una estación; las teclas blancas sus capturas, tocadas como samples. |
+| **RADIO** | (v1.7.0; RADIO desde la v1.8.0) Una radio sintética hecha de fórmulas, tocada como un sampler: capturás lo que suena en una blanca y lo tocás, lo cortás en rebanadas y lo secuenciás. |
 | **HIVE** | Un cuerpo que golpea o sopla una fórmula, el resto del tema o un pad: barras, campanas, pieles, vidrio, madera, bytes o las cuerdas de antes. |
 | **EXT** | (v1.3b7, de vuelta) Una señal de afuera como pista: la entrada de audio USB (AUDIO IN) o los dispositivos Bluetooth de alrededor (SWARM). Va último en la lista. |
 
@@ -561,7 +637,7 @@ fórmulas que se compila en el instrumento y trabaja en punto fijo, en los dos n
 (ver [DRONE CLAY](#drone-clay-el-sonido-que-se-modela)). Un proyecto o un preset de usuario viejo con una pista FORM la
 carga como WAVE, con sus moduladores en DRONE CLAY.
 
-Las páginas que comparten MATH y WAVE (FILTER, TONE, FOCUS, PLAY, MORE) se explican al final del capítulo, en
+Las páginas que comparten MATH, WAVE, RADIO y HIVE (FILTER, TONE, FOCUS, PLAY, MORE) se explican al final del capítulo, en
 [Las páginas comunes](#45-las-páginas-comunes).
 
 ### 4.1 MATH
@@ -637,8 +713,9 @@ cual, sin que las perillas la muevan. Otro OCT+ la **LIBERA**: vuelve la fórmul
 Un proyecto anterior carga sin problemas, pero sus partes USER suenan con el generador nuevo a partir de la misma SEED:
 no es la fórmula de antes.
 
-Todavía no están en el instrumento (no hay lugar en la flash): FLOAT USER, SEED C y D, el dueño de cada rol y RAREZA.
-Están hechos y probados fuera del instrumento.
+Todavía no están en el instrumento (no hay lugar en la flash): SEED C y D y el dueño de cada rol. Están hechos y
+probados fuera del instrumento. FLOAT USER y las formas raras de RAREZA usaban la librería de FUNC y se retiraron con
+ella (v1.4.8).
 
 **TIME, RTRG y CAOS** (la página **TIME**, después de MOTION; v1.1b11)
 
@@ -661,51 +738,74 @@ Los presets de fábrica y los sonidos nuevos cargan LOCK. Los proyectos y sonido
 estaban (KEY, SYNC o FIJO) y suenan igual. Un LOCK guardado y abierto en un firmware anterior se lee como KEY: igual en
 C4. El generador pone SYNC en sus partes de MATH. CAOS sigue en las partes de WAVE (página FRAMES).
 
-### 4.2 ALIEN: la radio generativa
+### 4.2 RADIO: la radio de fórmulas
 
-ALIEN es una radio que se sintoniza. El dial va de **87.5 a 113.0** y cada posición es una **estación**. Una estación toca
-**canciones** generadas, y cuando termina una toca la siguiente:
+(v1.7.0, entonces llamada ALIEN; RADIO desde la v1.8.0.) RADIO es una **radio sintética**: no escribe en otras pistas,
+**suena dentro de su propia parte**, hecha de fórmulas de la máquina de MATH (las fórmulas de referencia portadas
+elemento por elemento: un bombo de seno barrido, una caja de ruido y tono, hats de cuadradas y ruido, bajos, leads,
+pads, el sidechain cúbico). Y la tocás **como un sampler**.
 
-- un **estilo** de un anillo de 28 (ambient, drone, dream pop, house, techno, gabber, breakcore, IDM, chip, hip hop,
-  lo-fi, jazz…; los vecinos se parecen, los lejanos no), un tempo, una tonalidad y un modo;
-- una **forma** (intro, estrofas, estribillos, puentes, breaks, builds, drops, solos, final), progresiones de acordes,
-  un groove del género, un bajo y una melodía de motivos;
-- **voces**: una cantante de formantes canta la melodía en un idioma parecido a uno de la Tierra (castellano, japonés,
-  eslavo, árabe, hindi, mandarín, suajili, finés) o en uno inventado; en las estaciones **TALK** habla un locutor;
-- **STATIC**: de vez en cuando la señal se va, se hunde o se mete la estación vecina, como en una radio de verdad.
+**La radio** (página **RADIO**: **DIAL**, **BAND**, **LEN**, **MODE**):
 
-**Las perillas** (dos páginas, cada valor una palabra):
+- **DIAL** sintoniza la estación (87.5 a 113.0). Cada estación es una canción y una semilla: su carácter se mantiene (su
+  canción, su timbre), pero lo que pasa es siempre nuevo: cada vez que prendés la radio empieza otra tanda, que no se
+  repite. Al girar el dial entra la estática y la estación aparece en el medio de una canción, como en una radio de
+  verdad.
+- **BAND**: **OFF** (la radio callada; las capturas siguen sonando), **ALL** (todas las canciones alrededor del dial) o
+  una banda: **CHILL**, **DUSTY**, **BREAKS**, **CLUB**, **RETRO**, **GLITCH** (unas pocas canciones cada una).
+- **Las canciones** (18, con el nombre que muestra la pantalla): **REF06**, **REF01** y **REF02** (las tres referencias
+  portadas enteras), **BOOMBP**, **LOFI**, **TRAP**, **DNB**, **JUNGLE**, **DUBSTP**, **UKG**, **HOUSE**, **TECHNO**,
+  **ELECTR**, **SYNTHW**, **CITYPP**, **IDM**, **BRKCOR** y **AMBDUB**. Cada estación le da a su canción un timbre propio
+  (los ajustes de la caja y los hats; el bajo, el lead y el pad sobre una onda de banda limitada), y cada pasada varía
+  solo en lo que es seguro: la tonalidad unos semitonos, el tempo unos BPM, un patrón de la familia de la canción, los
+  fills, qué roles suenan en cada sección.
+- **Cada pasada tiene su forma**: de 3 a 8 secciones (INTRO, VERSE, HOOK, BREAK, BUILD, DROP, BRIDGE, OUTRO) de 8 o 16
+  compases (un break o un build, 4 u 8), con roles que entran y salen. Entre pasadas: un corte, un fundido, estática o
+  un interludio.
+- **El tempo es el del proyecto** (a x1/2, x1 o x2, el más cercano al de la canción), así lo que capturás entra en tu
+  secuencia. **La tonalidad** también es la del proyecto, con HARM en FOLLOW (más abajo).
+- **LEN**: el largo de una captura (**BEAT**, **1 BAR**, **2 BAR**, **4 BAR**). **MODE**: **GATE** (la captura se corta
+  al soltar) o **1SHOT** (suena hasta su final).
 
-| Página | KNOB 1 | KNOB 2 | KNOB 3 | KNOB 4 |
-| --- | --- | --- | --- | --- |
-| RADIO | DIAL (la estación) | CLIMA (CALMO … BRUTAL) | RAREZA (NORMAL … ALIEN) | VOCES (NUNCA … COROS) |
-| SENAL | MUNDO (TIERRA … ALIEN: los idiomas) | DERIVA (FIJA … SALTA: la radio cambia sola) | DENSIDAD (ESCASA … DENSA) | ESPACIO (SECO … ENORME) |
+**Capturar y tocar** (las teclas de la parte RADIO elegida):
 
-Con una escala (SCL) las canciones la siguen; con CHR cada canción tiene su tonalidad.
+- **OCT+ mantenido + una blanca**: captura en esa blanca (16 lugares) lo que está sonando, desde el principio de su
+  tiempo o de su compás. No guarda audio: guarda dónde estaba la radio (12 bytes: la estación, la canción, el compás, el
+  paso, el largo), y como las fórmulas son deterministas la captura suena **igual, bit a bit, cada vez**. **OCT−
+  mantenido + una blanca** la borra.
+- **Una blanca** toca su captura como una **voz** de la parte, desde su principio: **no reinicia la canción, ni la
+  radio, ni el transporte, ni toca las otras pistas**. Suena una captura a la vez: una nueva corta a la anterior con un
+  fundido de un milisegundo más o menos.
+- **Página CHOP** (**SLOT**, **SLICES**, **PITCH**, **LEVEL**): SLOT elige la captura que editás; **SLICES 4 / 8** corta
+  las capturas en rebanadas en blancas consecutivas (primero las de SLOT), como un sampler de breaks; **SLICES PITCH**
+  toca la captura de SLOT en todas las teclas, transpuesta desde C3 (más aguda, más rápida, como una cinta); **PITCH** la
+  transpone ±24 semitonos; **LEVEL** su volumen.
+- **Secuenciar**: con **REC** (en vivo o paso a paso) las blancas se graban como notas: qué captura o rebanada, en qué
+  paso, con su largo y su velocidad. **Nunca un TIE.** Después se editan, mueven, ratchetean, con probabilidad y micro
+  timing como cualquier nota.
 
-**Las capturas.** Las 16 teclas blancas son **capturas**: una captura es la canción y su lugar (sección y compás), 128
-bytes, guardada con el proyecto. Apretala y suena desde ahí, siempre igual; soltala y se **corta** en 3 ms (sus envíos y
-las colas de los efectos con ella), como un sample.
+**CAPTURE** (v1.9.1; **START**, **STEP**, **LENGTH**, **SLOT**): un loop de la canción de la estación elegido a mano. Al
+abrir la página, START queda en el compás que está tocando la radio y STEP en 1; **START** es el compás de la canción,
+**STEP** la semicorchea (1–16), **LENGTH** de **1/16** a **8 BAR** (1/16, 1/8, 1/4, 1/2, 1 BAR, 2 BAR, 4 BAR, 8 BAR). El
+panel muestra la estación y dónde va (**LIVE 5.1**), la canción como una tira con sus secciones, el loop encendido y el
+cabezal, los límites del loop en grande, y qué hace una tecla: **WHITE: STORE IN 3** (una blanca guarda el loop en SLOT
+y lo toca) y **BLACK: LISTEN** (una negra lo toca sin guardarlo). Mientras suena una captura en esta página la radio se
+apaga de a poco, así la escuchás sola. Con BAND en OFF dice **BAND ON TO CAPTURE**. OCT+ mantenido + una blanca sigue
+capturando como siempre.
 
-- **OCT+ mantenido + una blanca**: graba en ella lo que suena ahora. **OCT− mantenido + una blanca**: la borra.
-- **CAPTURA / CAP EDIT** (las páginas de la captura): **SPEED** (x1/2 a x2), **BEND**, **TRANSP** (±24 semitonos),
-  **SEND**, **START** (desde qué paso) y **KEYS**: **SLICE** (cada blanca su captura) o **CHROM** (todas las teclas tocan
-  la captura elegida, cromática; C4 es la original). Las dos son monofónicas: suena la última tecla.
-- En el secuenciador una blanca grabada es un paso (como los pads de una batería) y la captura suena en ese paso.
-- Las **negras**: SEEK < y SEEK >, BLEED, CORRUPT, FREEZE, NEXT SONG, KEEP (la estación pasa a la parte), UNDO, CALMAR,
-  AGITAR y SHIFT.
-- **RADIO** (CAPTURA, KNOB 2; o **SHIFT + NEXT SONG**): **ON** la radio suena como siempre; **OFF** la radio calla y la
-  parte es un sampler: solo suenan las capturas (teclas o pasos), igual que con la radio encendida. Con la radio OFF,
-  mantener una blanca vacía deja oír la estación del dial desde su comienzo, y al soltarla queda capturada. El panel
-  muestra **RADIO OFF** y la aguja gris. Un proyecto anterior carga con la radio ON.
+**HARM** (v1.9.1): **FOLLOW** (de fábrica) toca la estación en la tonalidad del proyecto (la ROOT y la SCALE de SCL);
+**FREE** deja que cada canción tenga la suya. El panel dice FOLLOW o FREE en grande, la tonalidad que sigue (**PROJECT D
+MIN**) o **EACH SONG ITS OWN KEY**, y la tonalidad en que toca ahora la estación (**TECHNO IN A**). Se guarda con el
+proyecto. Con SLICES PITCH y FOLLOW, la captura tal como era queda en la tónica del proyecto más cercana a C3.
 
-**El panel**: un dial de sigilos, uno por estilo, en un anillo que el ritmo y STATIC deforman, con el sintonizado bajo
-la aguja. Adentro se escribe la sílaba que se canta en la escritura propia de la estación (un alfabeto inventado a partir
-de su idioma) con sus letras debajo; sin voz, el sigilo del acorde late con el bombo. Las partes giran como lunas y las
-capturas aparecen como los sigilos de sus estaciones. Arriba: **RADIO ALIEN 104.7** (con la captura que suena y su
-transposición), el estilo y el tipo, la sección, el compás, la tonalidad y el acorde.
+**El panel**: la estación (su canción y su número en el dial, **TECHNO 12**, o **RADIO OFF**), la sección y el compás
+que suenan (**TUNING** mientras sintoniza), el **TERRAIN** de la radio y las 16 capturas como pads (llenos si tienen
+algo, encendidos mientras suenan, el SLOT enmarcado). Al girar el dial: **GLITCH**; en CHOP, la captura como una nube de
+puntos (**VOXEL**).
 
-ALIEN pasa por el envolvente de la pista como los demás motores: GLOBAL ENVELOPE también lo mueve.
+Conviene saber: suena una sola parte RADIO a la vez (la primera); una pista RADIO no tiene ARP (el botón dice **RADIO:
+NO ARP**); MUTE calla la radio y sus capturas; las capturas se guardan con el proyecto (un firmware anterior las ignora).
+Al dejar la parte (otro motor, un sonido, un proyecto) se sueltan todas las notas.
 
 ### 4.3 WAVE
 
@@ -771,7 +871,7 @@ tom, rim, cencerro). Cada pad son dos **wavetables** (las mismas dieciséis fór
 estructura, con una envolvente y un LFO que mueven la posición, un cuerpo (afinación y barrido) y un ruido filtrado.
 
 **Los kits**: DRUM-W (el de fábrica), 909 CLUB, 808 BOOM, LOFI DUST, INDUSTRIAL, ACOUSTIC, DUB ROOTS, TECHNO RAW,
-BREAKS, HIP HOP, LATIN PERC y FLOAT KIT. Cargar uno carga el kit completo en la parte. Hay **un kit por parte**,
+BREAKS, HIP HOP, LATIN PERC, FLOAT KIT y (v1.8.1) **REF KIT** (más abajo). Cargar uno carga el kit completo en la parte. Hay **un kit por parte**,
 compartido por todas las pistas DRUM-W: si otra pista toca DRUM-W, recorrer kits en una pista distinta lo deja como está
 ("KIT OF T4 KEPT").
 
@@ -813,7 +913,17 @@ Las páginas van en tres grupos: **PLAY** (todo el kit), **PAD** (un pad: KNOB 1
   hiperbólico; en el bombo, PMOD es la velocidad del barrido), **SNAP** la caja, **METAL** los hats (seis cuadradas),
   **CUBE** el ducking del master. En 0 (OFF) el kit suena como antes.
 
-La página PLAY dibuja el kit como un radar: cada pad un sector con su tabla, y el que suena se enciende.
+**REF KIT y las voces de RADIO** (v1.8.1). En **WAVE**, **TABLE A** sigue después de las tablas (las dieciséis fórmulas
+de WAVE y las tablas del usuario) con diez más: las voces de batería de RADIO, **KICK06**, **SNR06**, **HATC06**,
+**HATO06** (las de REF06), **KICK01**, **SNR01**, **HAT01** (las de REF01), **KICK02**, **SNR02**, **HAT02** (las de
+REF02). Un pad en una de ellas toca esa voz como la toca la radio, bit a bit con TUNE, DECAY y COLOR en 0; sus perillas
+pasan a ser **VOICE**, **TUNE** y **COLOR** en WAVE, **TUNE** y **DECAY** en BODY, **COLOR** en NOISE (SHAPE y MOVE no
+tienen). Nivel, velocidad, envíos, choke y rolls andan como en cualquier pad. El preset **REF KIT** pone estas voces en
+los ocho pads; no está entre los kits que eligen PROGRAM CHANGE y los generadores. Los proyectos viejos suenan como
+sonaban.
+
+La página PLAY dibuja el kit como un radar: cada pad un sector con su tabla, y el que suena se enciende. (v1.8.1) Las
+páginas de DRUM-W se dibujan en violeta; en reposo cada pieza del kit en su color de la rampa de calor.
 
 **Mutes**: GLO mantenido + teclas negras 7–10 mutean los grupos KICK, SNARE, HAT, PERC; EDIT mantenido + teclas negras
 1–8 mutean cada pad. **EDIT + SELECT** tira los dados del kit. **EDIT + F3** (INIT) trae de vuelta el kit de fábrica.
@@ -835,7 +945,7 @@ FEEDBK de un proyecto se lee como WT POS. La página **SEND** volvió: el envío
 
 ### 4.5 Las páginas comunes
 
-Valen para MATH, WAVE y HIVE. Los grupos de EDIT son **SOUND** (las páginas del motor), **TONE** (FILTER, TONE), **FOCUS** y
+Valen para MATH, WAVE, RADIO y HIVE. Los grupos de EDIT son **SOUND** (las páginas del motor), **TONE** (FILTER, TONE), **FOCUS** y
 **PLAY** (PLAY, MORE).
 
 | Página | KNOB 1 | KNOB 2 | KNOB 3 | KNOB 4 |
@@ -869,7 +979,7 @@ rodilla suave; no distorsiona.
 
 ### 4.6 HIVE
 
-HIVE es **un cuerpo que algo de BYTE golpea o sopla** (v1.4.6 beta: el motor nuevo, el CUERPO de la investigación; las
+HIVE es **un cuerpo que algo de BYTE golpea o sopla** (v1.4.6: el motor nuevo, el CUERPO de la investigación; las
 cuerdas de antes son uno de sus materiales). La **fuente** es una fórmula de MATH (B01..B48), **el sonido de las otras
 pistas** (el tema la toca) o un **pad del kit de DRUM-W**; el **cuerpo** son doce modos resonantes (el cuerpo de la caja
 de DRUM-W, de dos modos, llevado a doce), cada uno a su razón de la nota, o **las cuerdas** de HIVE. Cada voz tiene su
@@ -981,10 +1091,16 @@ suenan los relojes del propio FM-1: SWARM nunca queda mudo.
 
 | Página | KNOB 1 | KNOB 2 | KNOB 3 | KNOB 4 |
 | --- | --- | --- | --- | --- |
-| EDIT 1 | SOURCE | PLUCK (0 drone .. golpe en cada anuncio) | FM (los bytes del dispositivo como modulador) | MODE: THRU / KEYS (las teclas lo transportan y lo abren) |
+| EDIT 1 | SOURCE | PLUCK (0 drone .. golpe en cada anuncio) | FM (los bytes del dispositivo como modulador) | MODE: THRU / KEYS (las teclas lo transportan y lo abren) / >T1 .. >T6 |
 | EDIT 2 | IMAGE (cada golpe en el panorama) | DRIFT (cada golpe dobla la altura) | OCTAVE (octavas; pasada la mitad, grados de la escala) | CHAOS (el techo de la modulación cruzada, el fold y el ring) |
 | SWARM | SIDE: FAR / NEAR | RATE (1/1 .. 1/32) | MOVE (pedal, vecinas, arpegio, saltos) | TONE |
 | SWARM 2 | SIDE | NOISE | MOD | NOW (dónde está la mezcla FAR .. NEAR, y quién la da: PROX, AIR o SELF) |
+
+(v1.5.1, como en JIANT FM) **MODE >T1 .. >T6**: el enjambre toca el motor de esa pista (por ejemplo una pista MATH) y sus
+propias voces callan. Cada golpe de un dispositivo en la grilla es una nota en esa pista (la de su dirección, con el paseo
+de OCTAVE; en una pista DRUM, un pad), con su nivel como velocidad y el largo de PLUCK (2,5 pasos .. medio paso); la voz
+principal también. Una nota por voz (nueve como mucho, menos si la pista tiene menos voces). Elegir la propia pista de
+SWARM es como THRU. Al volver a THRU / KEYS, o si la pista deja SWARM, las notas se sueltan.
 
 FAR y NEAR son dos estados, como las A / B de un sonido: la cercanía los mezcla. Cuantos más dispositivos, más profunda la
 modulación (CHAOS es el techo). Presets: SWARM, SWARM PLUCK, SWARM CHOIR. SWARM y una entrada USB pueden sonar a la vez en
@@ -1067,60 +1183,35 @@ sumado); DRONE CLAY también lo tiene como destino.
 
 ## 6. El generador
 
-Hay dos generadores: **ALIEN WRITE**, que escribe en las pistas el tema que toca una parte **ALIEN**, y **TRACK GEN**,
-que escribe solo la pista elegida. (v1.4.2: la pantalla GEN, sus piezas, FORM, MY LOOP y RESOUND salieron: ALIEN es el
-único generador de temas. Las partes de GEN siguen en SEQ + SELECT, TRACK GEN y las escenas.)
+Hay dos generadores: las **IDEAS** de HOME (v1.4.8), un loop al azar en todas las pistas, y **TRACK GEN**, que escribe
+solo la pista elegida. (v1.4.2: la pantalla GEN, sus piezas, FORM, MY LOOP y RESOUND salieron; v1.6.0: también ALIEN
+WRITE. Las partes de GEN siguen en SEQ + SELECT y TRACK GEN.) Para temas que suenan solos, poné una pista en
+[RADIO](#42-radio-la-radio-de-fórmulas) y capturá lo que te guste.
 
-### ALIEN WRITE: la radio a las pistas (SHIFT + KEEP)
+### IDEAS: el generador mínimo de HOME
 
-En una parte ALIEN, mantené **SHIFT** y apretá **KEEP** (o **HOME + SELECT** con la parte ALIEN elegida; sin ninguna,
-la tarjeta ofrece **ADD ALIEN RADIO ON T<k>?**: OCT+ la crea en la pista elegida). La tarjeta:
+(v1.4.8) En HOME, **mantené OCT+** medio segundo: BYTE tira una idea en todas las pistas que no estén muteadas. Una
+tarjeta la nombra, por ejemplo **IDEA 03** y debajo **124 BPM  D DORIAN**. Otra vez OCT+ mantenido: otra idea. **OCT−
+mantenido** vuelve a la anterior tal cual era (las últimas ocho); antes de la primera, a la música que tenías antes de
+empezar (es el punto de **UNDO**: GLO + G4 también la trae). OCT+ y OCT− **tocados** siguen moviendo la octava (al
+soltarlos).
 
-- Línea 1: **WRITE <ESTILO> TO TRACKS?** (RADIO ON: la estación que suena) o **WRITE CAPTURE W<n>?** (RADIO OFF: la
-  última captura que sonó; sin ninguna, **NO CAPTURE TO WRITE**).
-- Línea 2: qué rol va a qué pista, por ejemplo **T2 DRM T3 BAS T4 CHO T5 LEAD**.
-- (v1.4.3) Línea 3: por qué un rol pedido no se escribe: **NO LEAD/ARP ON THIS STATION** (la estación no lo toca: su
-  pista queda para el rol siguiente) o **NO TRACK FOR LEAD/ARP (TRACKS 6)** (con MENU › TRACKS 4, el de fábrica, hay tres
-  pistas libres al lado de la parte ALIEN; TRACKS 6 da lugar a la melodía y al arpegio).
-- **KNOB 1 SCOPE**: **SONG** (las secciones A–D y una fila por sección, como borrador: el proyecto guardado no se toca
-  hasta que guardes) o **LOOP** (solo la sección que suena, en las pistas; sin filas).
-- **KNOB 2 ROLES**: 3 (batería, bajo, acordes), 4 (+ la melodía y lo cantado), 5 (+ el arpegio).
-- **KNOB 3 INTO**: **FREE** (solo pistas vacías) o **ALL**. La batería va a una pista DRUM-W si hay.
-- **KNOB 4 SOUND** (v1.4.3): **ALIEN** (el de fábrica) le da a cada rol el sonido propio del estilo, los que tocan sus
-  referencias (DRUM-W BREAKS o 909 CLUB; WAVE SUB BASS, 808 BOOM, REESE, ACID BASS, los WARP XOR3 y OCT3, MORPH, GLASS y
-  SWEEP PAD, FORMANT; HIVE CHELO, TANPURA, ABISMO); un rol sin sonido propio toca **WAVE con el timbre de la estación**
-  (A y B la fórmula de la estación para ese rol, POS su lugar, sin SUB): lo que sonaba en la radio sigue en las pistas.
-  **GEN**: los sonidos de GEN para el género más cercano (como escribía v1.4.2).
-- **OCT+** escribe, **OCT−** cancela. **UNDO** (GLO + G4) devuelve todo.
-
-**Transcribe, no vuelve a componer.** Las notas de la radio salen paso a paso del registro de 128 bytes de la estación y
-del lugar en el tema, sin azar: ALIEN WRITE recorre el tema entero con un receptor aparte y escribe lo que la radio
-tocaría, tal cual (la batería por carril, el bajo con sus ligados y slides, los acordes como suenan, la melodía y las
-sílabas cantadas como notas, el arpegio). Cada sección guarda los primeros cuatro compases de su primera aparición: A
-el primer tipo de sección (el verso), B el siguiente; la intro y el outro toman el del primero. Cada fila mutea las
-pistas cuyo rol la radio tenía afuera en esa sección (la intro y el outro en dos filas). Una sección que vuelve trae
-las variaciones VAR 1 / 2 en la batería y la melodía.
-
-Los sonidos son los de SOUND (arriba); la mezcla y el OTT, los de GEN para el género más cercano al estilo; el tempo, el swing y la tonalidad
-los de la estación (con SCALE en la parte, los de la parte). Después la parte ALIEN queda en **RADIO OFF**: es el sampler
-del tema. Con RADIO ON vuelve a sonar por encima.
-
-(v1.4.3) Las estaciones son **versión 5**: sus temas hacen más, la radio lo toca y ALIEN WRITE lo escribe. Una captura
-de antes (versión 4 o anterior) suena exactamente como sonaba.
-
-- **Subida de tono**: en pop, synth pop, disco, chip y folk (la mitad de los temas) el último estribillo sube un tono, y
-  el outro queda arriba. Escrito: ese estribillo es una sección propia (notas y raíz de SCALE dos semitonos arriba), en
-  la fila del último estribillo (si el tema tiene tres tipos de sección o menos). Con SCALE en la parte, no.
-- **Pregunta y respuesta**: en la mitad de las estaciones con melodía, las respuestas (cada segunda frase) de versos,
-  puentes y solos las toca la voz del arpegio. Escrito en la pista del arpegio (o la de la melodía si no hay).
-- **CUT**: dos de cada tres estaciones con batería cortan la mezcla entera los últimos 2 o 3 pasos de un build (o un
-  pre-estribillo), antes del drop. Escrito como pasos vacíos en todas las pistas.
-- **Vuelta**: un estribillo (o un drop) que vuelve trae el arpegio, la melodía una octava arriba y un ghost más.
-  Escrito: la sección sale de su segunda vez; la fila del primero toca la melodía una octava abajo (OCT- de ARRANGE).
-- **Pads largos**: en las secciones ambient y de coro de una estación de acordes sostenidos (no stabs ni skank), los
-  acordes son un pad: raíz, quinta y novena, cada dos compases.
-- **Filtro del build**: ALIEN WRITE abre el filtro de acordes, melodía y arpegio a lo largo de un build (automatización
-  de CUT), junto al riser del DJ FILTER de la batería.
+- **T1** el bajo, **T2** la batería, **T3–T5** los acordes, la melodía y el arpegio (en un orden que cambia con cada
+  idea), **T6** la percusión (con MENU › TRACKS 6).
+- **La batería**: un kit de fábrica de **DRUM-W**; cada carril es un ritmo de **SEQ › EUCLID** (HITS, STEPS y ROTATE
+  propios: el bombo, el backbeat, los hats, y a veces clap, tom, rim y campana sobre 6, 8, 12 o 16 pasos), con ACCENT,
+  GHOST, RATCHET y VARY al azar.
+- **Las pistas melódicas**: el **ROLE** de EUCLID (BASS, CHORDS, MELODY, ARP) en una tonalidad y una armonía
+  compartidas: la progresión de **SCL › HARMONY** (la del género, si el modo la acepta) mueve a todas juntas.
+- **Los sonidos**: para cada rol, un motor y un preset que le quedan (**WAVE**, **MATH** o **HIVE**; nunca EXT ni RADIO),
+  con la mezcla y el OTT de GEN para que no sature. El tempo, dentro del rango del género (con MENU › CONTROL › BPM
+  LOCK prendido, conserva el tuyo).
+- **Las pistas muteadas no se tocan**: su parte, su sonido, su OTT y, si es una batería, el kit. Si una pista melódica
+  muteada tiene escala (SCL), la idea nueva va en su tonalidad: muteá lo que te gusta y volvé a tirar el resto.
+- Todo sale de una semilla: la misma idea, con las mismas pistas muteadas, sale igual byte por byte. Los ajustes quedan
+  en **SEQ › EUCLID** de cada pista, para seguir girando desde ahí.
+- Si está sonando, el transporte para, se escribe la idea y vuelve a sonar desde el principio. Con una canción en
+  marcha (filas de SONG) no tira: pará primero.
 
 ### TRACK GEN: una sola pista (SEQ › TRACK GEN)
 
@@ -1149,6 +1240,54 @@ siguiente.
 
 **El ARP en la grilla.** Tocando (o en la cuenta), el primer paso de un arpegio espera la grilla de su RATE, y una nota
 de arpegio grabada cae en su paso.
+
+### El ARP: armónico, euclidiano y su MOD
+
+(v1.5.0) Cada pista tiene un arpegiador que toca las notas que mantenés (y, con SCL › HARMONY encendido, la 7ª y la 9ª
+del acorde del compás) en un **patrón euclidiano**, y que puede mover el **timbre** del sonido golpe a golpe. El botón
+**ARP** abre su página **ARP**; otro toque, **MOD**; **dos toques rápidos** prenden o apagan **HOLD** (las notas quedan
+sonando al soltar las teclas; el LED del botón queda fijo). En una pista RADIO el botón dice **RADIO: NO ARP**.
+
+| Página | KNOB 1 | KNOB 2 | KNOB 3 | KNOB 4 |
+| --- | --- | --- | --- | --- |
+| **ARP**, qué y cuándo | **MODE** | **HITS** (0 = todos los pasos) | **STEPS** 1–32 | **OCT** 1–4 × UP / DN / CTR |
+| **MOD**, cómo suena | **RATE** | **GATE** | **DEST** | **AMT** −100…100 % |
+| *OCT+ mantenido* (en cualquiera) | **ROT** | **SRC** | **E2** | **SWG** |
+
+- **El ritmo, E(HITS, STEPS)**: HITS golpes repartidos lo más parejo posible en STEPS pasos de RATE (E(5,8): X.X.XX.X);
+  **ROT** gira el patrón. **HITS 0** (o igual a STEPS) es cada paso: el ARP de siempre. **Los silencios no gastan notas**:
+  cada golpe toca la siguiente del orden, así un E(5,8) sobre un Cm7 en dos octavas recorre las ocho notas en ocho
+  golpes (polirritmo 5 contra 8). La mitad de los golpes, repartidos también en euclides, son **acentos** (+16 de
+  velocidad).
+- **MODE** (el orden): UP, DN, UPDN, RND, **ORD** (como las tocaste: ocupa el lugar del viejo ORDER), REPEAT, DNUP, UP+8,
+  CONV, DIVG, PINKY, THUMB, WALK, CHORD y los nuevos **HARM** (recorre los tonos del acorde; cada pasada empieza un tono
+  más arriba: las inversiones suben por OCT), **INV** (las inversiones suben y vuelven) y **STACK** (dos notas por golpe,
+  una tercera de por medio); después los ocho de JIANT FM (el mismo núcleo en los dos firmwares): **SPIRAL** (desde la
+  nota del medio hacia afuera, arriba y abajo por turno: C Eb G Bb da Eb G C Bb), **SKIP** (salta por la lista con un
+  paso primo con su largo: cada nota una vez por ciclo), **MIRROR** (sube hasta la primera nota una octava sobre la de
+  arriba y baja, sin repetir los extremos), **BOUNCE** (sube y baja, girando en los extremos y en cada acento; con HITS 0
+  es UPDN), **STAIR** (UP, cada ciclo empieza una nota más tarde), **CHAOS** (un mapa logístico sobre la lista: sin
+  bucles cortos, el mismo para la misma semilla), **TRIAD** (la tríada quebrada de cada nota en la lista: C G C', Eb Bb
+  Eb', …) y **SHUFFL** (cada nota una vez por ciclo, en otro orden cada ciclo); después TRNS y las fórmulas E:3X … E:HASH (la nota de una ecuación del paso). RND y WALK
+  tienen su propio azar repetible: **OCT−** en ARP o MOD (con RND, WALK o SRC RND) da otra semilla.
+- **OCT**: 1 a 4 octavas, **UP** (de abajo hacia arriba, como siempre), **DN** (de arriba hacia abajo) o **CTR** (0, +1,
+  −1, +2).
+- **MOD, el arpegiador de timbre**: cada golpe calcula un valor de **SRC** por **AMT** y lo sostiene hasta el golpe
+  siguiente. **SRC**: **STEP** (una rampa sobre el patrón, la de fábrica), NOTE (qué tono del acorde), OCT (qué octava),
+  ACC (el acento), **E2** (un segundo euclides de E2 golpes sobre 2 × STEPS) y RND. **DEST**: **TIMB** (WAVE: POS; MATH:
+  VAR; HIVE: su forma; DRUM-W: WT POS), **DEC** (el DECAY del ENV; HIVE y DRUM-W el suyo), **PAN**, **CUT** (el corte del
+  filtro), sus mezclas **T+D, T+P, D+P, T+D+P**, y en la nota misma **VEL**, **GATE**, **RATCH** (golpes x2 / x3 en el
+  paso) y **OCT** (una octava arriba o abajo). **AMT 0** apaga el MOD: el sonido bit a bit como antes. Con **REC** armado
+  el ARP graba sus notas (un ratchet con el RATCH del paso) y, si la pista **ya tiene un lock** en ese destino, graba
+  también los locks del MOD; si no, no crea locks nuevos. El MOD no manda MIDI CC (las notas sí salen por MIDI OUT).
+- **PROB** y **ORDER** siguen guardados y activos (salieron del panel: el raleo se hace con HITS, o con SRC RND en
+  VEL / GATE). Las páginas muestran el anillo del euclides (los acentos más grandes, el paso que suena en amarillo,
+  E(h,n) y ROT al medio; v1.7.0: sus notas como planetas alrededor de la raíz, **ORBIT**), las notas de dos ciclos sobre lo que mantenés (sin teclas, un Cm7) y, en MOD, el valor de
+  cada golpe en TIMBRE, DECAY y PAN (o el destino elegido).
+- **Compatibilidad**: los modos 1–14 son los de siempre, con HITS 0 y AMT 0 tocan las mismas notas y el render es el
+  mismo bit a bit. Lo único distinto: **ORD** toca siempre en el orden tocado (antes, con ORDER NOTE, tocaba como UP), y
+  RND / WALK usan su propio azar. Los ajustes nuevos se guardan con el proyecto (un firmware anterior carga el proyecto y
+  los ignora); un proyecto anterior carga con los valores de fábrica.
 
 ### La cadena de SEQ
 
@@ -1231,6 +1370,14 @@ turno). **MODES** en melódica: **CONTOUR** (WALK, UP, DOWN, ARCH, WAVE, LEAP, R
 En EUCLID, **OCT+** muta el patrón desde su ancla (tanto como VARY) y **OCT−** vuelve al ancla; **OCT+ mantenido +
 KNOB 4** es **EVERY** (OFF, 1, 2, 4, 8 compases): muta solo, en el compás, mientras suena.
 
+**EUCLID modifica tu secuencia** (v1.9.0, como JIANT FM V10.9.08). En una pista que ya tiene una secuencia tuya
+(grabada, escrita, de una canción), EUCLID toma una copia entera (las notas de cada paso, acordes, velocidades,
+componentes y micro timing) y trabaja cada vez sobre esa copia: **STEPS** es su largo (más corto la corta, más largo la
+repite), **ROTATE** corre sus pasos más tarde y **HITS** saca golpes de manera pareja (el primero queda) o agrega uno en
+el medio del hueco más ancho, una copia del golpe que lo abre (en un kit, el HITS de ALL es una proporción del de cada
+carril, 100 % el propio). **Cada valor que volvés a su lugar devuelve la secuencia como era.** MODES, VARY y ROLE
+trabajan después sobre lo que eso hizo. Una pista a la vez guarda su copia; en una pista vacía EUCLID genera como antes.
+
 ### STRETCH
 
 **STRETCH** estira el patrón, **REPEAT** lo repite, **NUDGE** lo empuja y **ROTATE** lo rota. En una pista melódica el
@@ -1312,7 +1459,7 @@ línea **en lugar de su EUCLID**; girar su **EUCLID** borra la línea y vuelve e
 y CLEAR borran todo DRONE CLAY (ajustes y líneas); se guarda con el proyecto (un proyecto viejo carga su loop grabado
 como golpes en las líneas).
 
-**En ALIEN** las teclas son siempre de ALIEN (sus capturas y sus acciones): DRONE CLAY no golpea con ellas, aunque
+**En RADIO** las teclas son siempre de RADIO (sus capturas): DRONE CLAY no golpea con ellas, aunque
 sus EUCLID y sus líneas siguen sonando. En una pista de batería las teclas son sus pads.
 
 Cada tecla muestra una **tarjeta** por un momento: en las páginas de CLAY el panel muestra la forma grande, su
@@ -1341,8 +1488,6 @@ Muteada o parada (en RUN SONG), la pista deja de sonar. DRONE CLAY se guarda con
 - **CHORD**: una tecla toca un acorde (**CHORD**, **VOICING**, **STRUM**). La página lo nombra entero (D MAJ ADD9, C
   MIN7…), muestra sus notas en las teclas con sus intervalos y los acordes de los siete grados, y te dice por qué no suena
   si no puede (una pista DRUM, o una voz que no es POLY).
-- **SCENE**: con **SCENE ON** cada tecla llega a todas las pistas con rol (CHORD, ARP, BASS, LEAD, DRUM), cada una a su
-  manera, desde esa nota y la tonalidad.
 - **HARMONY** (después de CHORD): una **progresión** que siguen, mientras suena, todas las fuentes melódicas: las notas
   del secuenciador (y su ARP), PLAYHEADS, el ARP en vivo, EUCLID melódico y el drone de DRONE CLAY. La batería
   nunca. **KNOB 1 PROG** (OFF o una de 46, las de GEN incluidas, con progresiones de jazz de raíces cromáticas),
@@ -1490,7 +1635,7 @@ otra vez tira de nuevo, **OCT+ OK** la deja, **OCT− CANCEL** devuelve lo que h
 
 | Gesto | Qué tira |
 | --- | --- |
-| **HOME + SELECT** | **ALIEN WRITE**, el tema entero desde la radio (ver [El generador](#6-el-generador)). En HOME › MACROS, las rutas de las macros. |
+| **HOME + SELECT** | En HOME › MACROS, las rutas de las macros. (Para un loop nuevo en todas las pistas: **OCT+ mantenido** en HOME, las [IDEAS](#ideas-el-generador-mínimo-de-home).) |
 | **EDIT + SELECT** | **El sonido.** MATH y WAVE: un preset de fábrica del motor y después cada parámetro movido hasta un cuarto de su rango. DRUM-W: el kit alrededor del de fábrica (**KIT DICED**). |
 | **SEQ + SELECT** | **La secuencia**: la parte que escribiría el generador para esa pista (batería, bajo, pad, lead o arpegio, según lo que suena), sobre la armonía del tema si la hizo GEN. Nunca la misma dos veces seguidas. |
 | **LFO + SELECT** | El LFO de la pista, apuntado sobre todo al filtro. |
@@ -1503,7 +1648,7 @@ Si el kit de la parte lo toca otra pista, los dados de sonido en una pista DRUM-
 Un paso atrás sobre el **último cambio grande**; otra vez, rehacer. El transporte sigue. También: **REC mantenido solo**
 más que HOLD y soltado sin tocar nada más.
 
-**UNDO cubre**: ALIEN WRITE, un sonido tirado a los dados, una pista borrada, CLEAR ALL SEQUENCES, CLEAR PROJECT, INIT y RECALL,
+**UNDO cubre**: las IDEAS (de vuelta a la música de antes de la primera), un gesto de EUCLID, un sonido tirado a los dados, una pista borrada, CLEAR ALL SEQUENCES, CLEAR PROJECT, INIT y RECALL,
 borrar la automatización y una parte cargada con SAVE › PART SLOTS › LOAD.
 
 **UNDO no cubre**: saltos de parte y cadenas rápidas, cambiar de proyecto con la capa SAVE, CLEAR SONG, borrar una fila,
@@ -1745,7 +1890,7 @@ pistas** a la vez, en proporción: cada pista conserva su forma, todas cambian p
 
 - En el medio, **OFF**: cada pista suena exactamente como está. Hacia la derecha estira hasta **X3.97**, hacia la
   izquierda acorta hasta **X0.25**; cada paso es un paso de la perilla ENV de la pista, así el factor es el mismo en todas.
-- Actúa sobre la página **ENV** de cada pista (WAVE, MATH, ALIEN, HIVE, EXT; ENV DEST la sigue; el ENV de un kit) y
+- Actúa sobre la página **ENV** de cada pista (WAVE, MATH, HIVE, EXT; ENV DEST la sigue; el ENV de un kit) y
   sobre el **DECAY** de los golpes de DRUM-W. No toca **ENV 2** ni los envolventes propios de los pads de
   DRUM-W (MOD ENV).
 - No mueve ninguna perilla: se aplica bloque a bloque, como la matriz de modulación.
@@ -1803,9 +1948,9 @@ proyecto. **CPU** (KNOB 4 de SYSTEM) muestra la carga de audio.
 
 | Pestaña | Fila | Valores |
 | --- | --- | --- |
-| DISPLAY | COLOR | **BLUE** (la de fábrica desde la v1.4.3), JIANT, las paletas retro, GREEN y NAVY |
+| DISPLAY | COLOR | **BLUE** (la de fábrica desde la v1.4.3), JIANT, las paletas retro, GREEN, NAVY y WHITE (clara) |
 | DISPLAY | SCOPE | OFF, ON: las páginas EDIT con la carta del osciloscopio |
-| DISPLAY | LARGE | OFF, ON: tarjetas grandes |
+| DISPLAY | LARGE | OFF, ON: tarjetas grandes (las páginas mantienen su propio diseño, sin los pósters de la v1.9.0) |
 | DISPLAY | ANIM | ON, OFF |
 | DISPLAY | LEDS | OFF, DIM LO, **DIM HI**, INV |
 | DISPLAY | SCREEN OFF | **NEVER**, 5, 15, 30, 60 MIN |
@@ -1815,7 +1960,7 @@ proyecto. **CPU** (KNOB 4 de SYSTEM) muestra la carga de audio.
 | CONTROL | HOLD | 0.3 s, **0.4 s**, 0.5 s, 0.6 s: cuánto tarda en abrir una capa |
 | CONTROL | KNOB ACCEL | **ON**, OFF |
 | CONTROL | FX LATCH | **OFF**, ON |
-| CONTROL | BPM LOCK | OFF, ON: ALIEN WRITE conserva el tempo |
+| CONTROL | BPM LOCK | OFF, ON: las IDEAS conservan el tempo |
 | CONTROL | SCALE LEDS | OFF, ON: las teclas de la escala encendidas |
 | CONTROL | MIDI OUT | **KEYS**, CLOCK, ALL, OFF |
 | CONTROL | MIDI MAP | FACTORY, CUSTOM ADD, CUSTOM |
@@ -1853,7 +1998,7 @@ Este es el capítulo para leer con atención. JIANT BYTE guarda cosas distintas 
 
 ### El panorama
 
-- **La música** es lo que suena ahora, en RAM: sonidos, pasos, automatización, efectos, tempo, LIFE, las capturas de ALIEN y
+- **La música** es lo que suena ahora, en RAM: sonidos, pasos, automatización, efectos, tempo, LIFE, las capturas de RADIO y
   el kit, DRONE CLAY y PUNCH SEQ.
 - Las **partes** (A–D de cada uno de los 6 proyectos) son donde **guardás** la música, en la flash.
 - El **arreglo** es del proyecto y se guarda solo.
@@ -1944,7 +2089,7 @@ Se abre al guardar, y con **SAVE + C5** en USER, PART SLOTS o PROJECTS. Hasta 12
 ### Presets de usuario (SAVE › USER)
 
 32 lugares para sonidos sueltos: el motor, sus parámetros y un patrón de 16 pasos.
-**No** guarda el kit DRUM-W (te avisa) ni las capturas de ALIEN: eso vive en las partes del proyecto. Tus presets aparecen al
+**No** guarda el kit DRUM-W (te avisa) ni las capturas de RADIO: eso vive en las partes del proyecto. Tus presets aparecen al
 recorrer PRESETS, después de los de fábrica (o con SOURCE USER).
 
 ### Preguntas sobre guardar
@@ -1972,7 +2117,8 @@ recorrer PRESETS, después de los de fábrica (o con SOURCE USER).
   - **ALL**: además todo lo que toca el FM-1 (secuenciador, arpegiador, punch-in) y los movimientos de perilla como NRPN.
   - **OFF**: nada.
 - **PROGRAM CHANGE**: el programa *n* carga en esa pista el sonido *n* + 1 de la lista, con los motores en este orden:
-  **MATH, DRUM-W, WAVE** (no el orden de la pantalla). Llega a los primeros 128 sonidos.
+  **MATH, DRUM-W, WAVE, HIVE, RADIO, EXT** (no el orden de la pantalla; el REF KIT de DRUM-W queda afuera, así los
+  números no cambian). Llega a los primeros 128 sonidos.
 - **Canal 16, el de la canción**: los programas **0–3** saltan a la parte **A–D** (sonando: en el compás siguiente); **16–21**
   cargan el proyecto **1–6** (parado).
 - **Clock**: GLO › GLOBAL › CLOCK en USB+BT o TRS sigue el clock de esa entrada.

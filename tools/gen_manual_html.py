@@ -112,7 +112,7 @@ UI = {
            "new": ("Lo nuevo en V10.8.21", "whats-new-v10.8.21.es.html"), "self": "manual.es.html"},
 }
 
-# JIANT BYTE's essential commands, from docs/MANUAL-BYTE.md (v1.4.6 beta: the panel's tables and combinations)
+# JIANT BYTE's essential commands, from docs/MANUAL-BYTE.md (v1.9.1: the panel's tables and combinations)
 ESSENTIAL_BYTE = {
     "en": ("Essential commands", [
         ("Navigate", [
@@ -130,7 +130,7 @@ ESSENTIAL_BYTE = {
             ("<kbd>GLO</kbd> + <kbd>G4</kbd>", "UNDO the last big change (again: redo)."),
         ]),
         ("Make music", [
-            ("<kbd>SHIFT</kbd> + <kbd>KEEP</kbd> (ALIEN)", "ALIEN WRITE: what the radio plays, written into the tracks (also <kbd>HOME</kbd> + <kbd>SELECT</kbd>)."),
+            ("<kbd>OCT+</kbd> held (HOME)", "IDEAS: a loop at random on every unmuted track; <kbd>OCT−</kbd> held goes back to the one before."),
             ("<kbd>EDIT</kbd> <kbd>SEQ</kbd> <kbd>LFO</kbd> <kbd>FX</kbd> + <kbd>SELECT</kbd>", "The dice: sound, sequence, LFO, effects (OCT+ keeps, OCT− cancels)."),
             ("<kbd>SEQ</kbd> held", "SEQ EDIT: the selection and an action on it."),
             ("<kbd>FX</kbd> held", "Punch-in effects on the keys."),
@@ -162,7 +162,7 @@ ESSENTIAL_BYTE = {
             ("<kbd>GLO</kbd> + <kbd>G4</kbd>", "UNDO del último cambio grande (otra vez: rehace)."),
         ]),
         ("Hacer música", [
-            ("<kbd>SHIFT</kbd> + <kbd>KEEP</kbd> (ALIEN)", "ALIEN WRITE: lo que toca la radio, escrito en las pistas (también <kbd>HOME</kbd> + <kbd>SELECT</kbd>)."),
+            ("<kbd>OCT+</kbd> mantenido (HOME)", "IDEAS: un loop al azar en cada pista sin mutear; <kbd>OCT−</kbd> mantenido vuelve a la anterior."),
             ("<kbd>EDIT</kbd> <kbd>SEQ</kbd> <kbd>LFO</kbd> <kbd>FX</kbd> + <kbd>SELECT</kbd>", "Los dados: sonido, secuencia, LFO, efectos (OCT+ lo deja, OCT− lo cancela)."),
             ("<kbd>SEQ</kbd> mantenido", "SEQ EDIT: la selección y una acción sobre ella."),
             ("<kbd>FX</kbd> mantenido", "Efectos punch-in en las teclas."),
@@ -190,12 +190,12 @@ FW = {
                      "es": "Todo JIANT FM en una página: cada botón, perilla y mensaje con el nombre que muestra el aparato. Si leés un solo capítulo, que sea <a href=\"#12-guardar-y-cargar\">Guardar y cargar</a>."}),
     "byte": dict(brand="BYTE", ess=ESSENTIAL_BYTE, title='JIANT <span class="fm">BYTE</span>', inter=None,
                  ui={"en": {"title": "JIANT BYTE — User Manual", "toc": "Contents", "dl": "Download", "other": ("Español", "manual-byte.es.html"),
-                            "new": ("Try it in the browser", BYTE_SITE + "emu/beta-hive/"), "self": "manual-byte.html"},
+                            "new": ("Try it in the browser", BYTE_SITE + "emu/"), "self": "manual-byte.html"},
                      "es": {"title": "JIANT BYTE — Manual de uso", "toc": "Índice", "dl": "Descargar", "other": ("English", "manual-byte.html"),
-                            "new": ("Probalo en el navegador", BYTE_SITE + "emu/beta-hive/"), "self": "manual-byte.es.html"}},
-                 eyebrow={"en": "User manual · v1.4.6 beta · M-VAVE FM-1", "es": "Manual de uso · v1.4.6 beta · M-VAVE FM-1"},
-                 lead={"en": "All of JIANT BYTE on one page: formulas as voices, ALIEN's radio, DRONE CLAY, every button, knob and message named as the device shows it. If you read one chapter, read <a href=\"#14-saving-and-loading\">Saving and loading</a>.",
-                       "es": "Todo JIANT BYTE en una página: fórmulas como voces, la radio ALIEN, DRONE CLAY, cada botón, perilla y mensaje con el nombre que muestra el aparato. Si leés un solo capítulo, que sea <a href=\"#14-guardar-y-cargar\">Guardar y cargar</a>."}),
+                            "new": ("Probalo en el navegador", BYTE_SITE + "emu/"), "self": "manual-byte.es.html"}},
+                 eyebrow={"en": "User manual · v1.9.1 · M-VAVE FM-1", "es": "Manual de uso · v1.9.1 · M-VAVE FM-1"},
+                 lead={"en": "All of JIANT BYTE on one page: formulas as voices, RADIO (the radio of formulas), DRONE CLAY, every button, knob and message named as the device shows it. If you read one chapter, read <a href=\"#14-saving-and-loading\">Saving and loading</a>.",
+                       "es": "Todo JIANT BYTE en una página: fórmulas como voces, RADIO (la radio de fórmulas), DRONE CLAY, cada botón, perilla y mensaje con el nombre que muestra el aparato. Si leés un solo capítulo, que sea <a href=\"#14-guardar-y-cargar\">Guardar y cargar</a>."}),
     # JIANT EAR (the sample firmware, a beta): its own manual, in the same look
     "ear": dict(brand="EAR", ess=None, title='JIANT <span class="fm">EAR</span>', inter=None,
                 ui={"en": {"title": "JIANT EAR — User Manual", "toc": "Contents", "dl": "Download", "other": ("Español", "manual-ear.es.html"),
