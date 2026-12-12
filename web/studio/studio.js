@@ -807,7 +807,7 @@ const EMU_EMBED = `:root{color-scheme:dark!important} #jv-bar,#jv-note,#edition-
    EAR's own page is already noir */
 const EMU_SKIN = {
   fm: `:root{--body:#15111d;--tray:#0c0a12;--part:#251f31;--edge:#3b3350;--label:#efe6c8;--lit:#ffc66b;--green:#7be0a8}
-    .face.btn{rx:22px} .face.key{fill:#0c0a12;stroke:#3b3350} .lit .slit{fill:#c9a2ff;filter:none} .dim .slit{fill:#5a4f73}
+    .start button,#go{background:#ffc66b!important;color:#15111d!important} .face.btn{rx:22px} .face.key{fill:#0c0a12;stroke:#3b3350} .lit .slit{fill:#c9a2ff;filter:none} .dim .slit{fill:#5a4f73}
     .device svg text{font-family:"Instrument Sans",system-ui,sans-serif;font-weight:700} .device svg>rect:first-child{stroke:#3b3350;stroke-width:2}
     .device svg>g:nth-of-type(5)>circle:nth-of-type(2){fill:#ffc66b;stroke:none}
     .device svg>g:nth-of-type(6)>circle:nth-of-type(2){fill:#3a2bd0;stroke:none}
@@ -816,8 +816,9 @@ const EMU_SKIN = {
   byte: `:root{--body:#050307;--tray:#0d0915;--part:#120d1c;--edge:#a77bff;--label:#f2f0f7;--lit:#ffb21a;--green:#6bff9e}
     .face.btn{rx:4px;stroke-width:1px} .face.key{fill:#07050b;stroke:#4a3670} .lit .slit{fill:#ff7a1a;filter:none} .dim .slit{fill:#4a3670}
     .device svg text{font-family:"Silkscreen",monospace;font-weight:400} .device svg>rect:first-child{stroke:#a77bff;stroke-opacity:.45;stroke-width:2}
-    .device svg>g:nth-of-type(n+5):nth-of-type(-n+8)>circle:nth-of-type(2){stroke:#ff7a1a;stroke-width:3}`,
-  ear: "",
+    .device svg>g:nth-of-type(n+5):nth-of-type(-n+8)>circle:nth-of-type(2){stroke:#ff7a1a;stroke-width:3}
+    .start button,#go{border-radius:2px!important;background:#a77bff!important;color:#000!important;font:14px/1 "Silkscreen",monospace!important}`,
+  ear: `.start button,#go{border-radius:0!important;background:#fff!important;color:#000!important;font:800 15px/1 "EAR Mono",ui-monospace,monospace!important;letter-spacing:.12em}`,
 };
 function dress(iframe) {
   try {

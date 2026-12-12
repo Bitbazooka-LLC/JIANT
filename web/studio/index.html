@@ -1011,6 +1011,107 @@
   .smpopts select { margin-left: 6px; }
   /* flat: no veil over the world (the owner: everything flat, no shadows) */
   .heroveil, :root[data-skin="ear"] .heroveil { display: none; }
+
+  /* ==== the firmwares' new looks (FM V10.8.96 BIO, BYTE v1.9, EAR noir): Studio's controls dressed like each panel and
+     screen; flat, no gradients on controls. Last in the sheet, html:root to win over every older skin layer ==== */
+  /* JIANT FM: the plum panel, cream labels, the four knob caps (amber, indigo, violet, red) and the green of its LEDs */
+  html:root[data-skin="fm"] { --bg: #0c0a12; --panel: #15111d; --field: #0f0c16; --fg: #efe6c8; --dim: #a39bb6; --line: rgba(239,230,200,.16);
+    --accent: #ffc66b; --on-accent: #15111d; --hud: #ffc66b; --frame: #b57cff; --e-yel: #ffc66b; --e-red: #ff4a3a; --e-sky: #8f82ff; --e-lilac: #b57cff; --e-green: #7be0a8; }
+  html:root[data-skin="fm"] header.top { background: color-mix(in srgb, #0c0a12 90%, transparent); }
+  html:root[data-skin="fm"] .card, html:root[data-skin="fm"] .pathcard, html:root[data-skin="fm"] .tool, html:root[data-skin="fm"] .fwcard { background: #15111d; border-color: rgba(239,230,200,.12); }
+  html:root[data-skin="fm"] .btn:not(.ghost) { background: #ffc66b; border-color: #ffc66b; color: #15111d; }
+  html:root[data-skin="fm"] .btn.ghost { border: 2px solid rgba(239,230,200,.4); color: #efe6c8; }
+  html:root[data-skin="fm"] .btn:not(:disabled):hover { box-shadow: none; background: #efe6c8; border-color: #efe6c8; color: #15111d; }
+  html:root[data-skin="fm"] .hb { background: #15111d; border: 2px solid #3b3350; color: #efe6c8; }
+  html:root[data-skin="fm"] .hb:hover, html:root[data-skin="fm"] .hb:focus-visible { background: #251f31; border-color: #ffc66b; }
+  html:root[data-skin="fm"] .hb:nth-child(4n+1) { --hc: #ffc66b; } html:root[data-skin="fm"] .hb:nth-child(4n+2) { --hc: #8f82ff; }
+  html:root[data-skin="fm"] .hb:nth-child(4n+3) { --hc: #b57cff; } html:root[data-skin="fm"] .hb:nth-child(4n) { --hc: #7be0a8; }
+  html:root[data-skin="fm"] .hb.rec i { background: #ff4a3a; } html:root[data-skin="fm"] .hb.rec.on { background: #ff4a3a; border-color: #ff4a3a; color: #15111d; }
+  html:root[data-skin="fm"] .vpills button, html:root[data-skin="fm"] .vpills .vmore select { border: 2px solid #3b3350; background: #15111d; color: #efe6c8; }
+  html:root[data-skin="fm"] .vpills button[aria-pressed="true"], html:root[data-skin="fm"] .vpills .vmore select.on { background: #ffc66b; border-color: #ffc66b; color: #15111d; }
+  html:root[data-skin="fm"] #emubox .emufs { background: #15111d; border: 2px solid #3b3350; color: #efe6c8; }
+  html:root[data-skin="fm"] #emubox .emufs:hover { background: #ffc66b; border-color: #ffc66b; color: #15111d; }
+  html:root[data-skin="fm"] .seg { border-color: #3b3350; } html:root[data-skin="fm"] .seg button[aria-pressed="true"] { background: #efe6c8; color: #15111d; }
+  html:root[data-skin="fm"] .connacts button, html:root[data-skin="fm"] .aedbtn { border-color: #3b3350; }
+  html:root[data-skin="fm"] .connacts button:hover, html:root[data-skin="fm"] .aedbtn:hover { border-color: #ffc66b; color: #ffc66b; }
+  html:root[data-skin="fm"] select, html:root[data-skin="fm"] input[type=text], html:root[data-skin="fm"] input[type=number] { background: #0f0c16; border-color: #3b3350; border-radius: 12px; }
+  /* JIANT BYTE: black, violet outlines, pixel type, orange heat as one flat colour; square, no gradient frames */
+  html:root[data-skin="byte"] .hb { background: #0b0912; border: 2px solid #a77bff; border-radius: 2px; color: #f2f0f7; }
+  html:root[data-skin="byte"] .hb i { background: none; color: #ff7a1a; -webkit-text-fill-color: currentColor; }
+  html:root[data-skin="byte"] .hb b { font: 11px/1.2 var(--display); letter-spacing: .04em; }
+  html:root[data-skin="byte"] .hb:hover, html:root[data-skin="byte"] .hb:focus-visible { background: #a77bff; color: #000; }
+  html:root[data-skin="byte"] .hb:hover i, html:root[data-skin="byte"] .hb:hover small, html:root[data-skin="byte"] .hb:focus-visible i { color: #000; }
+  html:root[data-skin="byte"] .hb.rec i { color: #ff3b3b; } html:root[data-skin="byte"] .hb.rec.on { background: #ff3b3b; border-color: #ff3b3b; color: #000; }
+  html:root[data-skin="byte"] .hb.sel:hover { background: #0b0912; color: #f2f0f7; } html:root[data-skin="byte"] .hb.sel select { border-radius: 0; border-color: #a77bff; }
+  html:root[data-skin="byte"] .vpills button, html:root[data-skin="byte"] .vpills .vmore select { border-radius: 2px; border: 2px solid #a77bff; background: #0b0912; color: #f2f0f7; font: 11px/1 var(--display); }
+  html:root[data-skin="byte"] .vpills button[aria-pressed="true"], html:root[data-skin="byte"] .vpills .vmore select.on { background: #a77bff; color: #000; }
+  html:root[data-skin="byte"] #emubox .emufs { border-radius: 2px; border: 2px solid #a77bff; background: #0b0912; color: #f2f0f7; }
+  html:root[data-skin="byte"] #emubox .emufs:hover { background: #a77bff; color: #000; }
+  html:root[data-skin="byte"] .btn:not(:disabled):hover { box-shadow: none; background: #ff7a1a; border-color: #ff7a1a; color: #000; }
+  html:root[data-skin="byte"] .btn.ghost { border: 2px solid #a77bff; }
+  html:root[data-skin="byte"] .connacts button, html:root[data-skin="byte"] .aedbtn, html:root[data-skin="byte"] .libtabs button { border-radius: 2px; border: 2px solid #a77bff; font-family: var(--display); }
+  html:root[data-skin="byte"] .connacts button:hover, html:root[data-skin="byte"] .aedbtn:hover { background: #a77bff; color: #000; }
+  /* JIANT EAR, a receiver: strict noir, its mono, grey fields that light up, no outlines, square; no colour */
+  @font-face { font-family: "EAR Mono"; font-weight: 400; src: url(fonts/EarMono-400.woff) format("woff"); font-display: swap; }
+  @font-face { font-family: "EAR Mono"; font-weight: 800; src: url(fonts/EarMono-800.woff) format("woff"); font-display: swap; }
+  html:root[data-skin="ear"] { color-scheme: dark; --bg: #000; --panel: #0b0b0b; --field: #151515; --fg: #fff; --dim: #8c8c8c; --line: rgba(255,255,255,.16);
+    --accent: #fff; --accent-2: #8c8c8c; --on-accent: #000; --frame: #fff; --hud: #fff; --ok: #fff; --warn: #d0d0d0; --bad: #fff;
+    --e-yel: #fff; --e-red: #fff; --e-sky: #d0d0d0; --e-lilac: #8c8c8c; --e-green: #fff; --e-cream: #fff;
+    --display: "EAR Mono", ui-monospace, Menlo, monospace; --body: "EAR Mono", ui-monospace, Menlo, monospace; --mono: "EAR Mono", ui-monospace, Menlo, monospace;
+    --radius: 0px; --radius-s: 0px; --heat: linear-gradient(90deg, #fff, #fff); }
+  html:root[data-skin="ear"] body { font-weight: 400; background: #000; color: #fff; }
+  html:root[data-skin="ear"] body::after { mix-blend-mode: screen; opacity: .05; }
+  html:root[data-skin="ear"] .backdrop { background: none; } html:root[data-skin="ear"] .backdrop::before { content: none; }
+  html:root[data-skin="ear"] .ovp { display: none; }
+  html:root[data-skin="ear"] header.top { background: rgba(0,0,0,.92); border-bottom: 1px solid #151515; }
+  html:root[data-skin="ear"] .brand .fw { color: #fff; }
+  html:root[data-skin="ear"] nav.views button { color: #8c8c8c; border-radius: 0; font: 800 12px/1 var(--display); letter-spacing: .12em; }
+  html:root[data-skin="ear"] nav.views button:hover { color: #fff; }
+  html:root[data-skin="ear"] nav.views button[aria-current="page"], html:root[data-skin="ear"] nav.views .navradio[aria-current="page"] { background: #fff; color: #000; }
+  html:root[data-skin="ear"] nav.views .navradio, html:root[data-skin="ear"] nav.views .navgrp { color: #fff; }
+  html:root[data-skin="ear"] .navarrow.l { background: linear-gradient(90deg, #000 55%, transparent); } html:root[data-skin="ear"] .navarrow.r { background: linear-gradient(270deg, #000 55%, transparent); }
+  html:root[data-skin="ear"] .seg { border: 0; border-radius: 0; background: #151515; } html:root[data-skin="ear"] .seg button { color: #8c8c8c; border-radius: 0; }
+  html:root[data-skin="ear"] .seg button[aria-pressed="true"] { background: #fff; color: #000; }
+  html:root[data-skin="ear"] .chip { border-radius: 0; border-color: #4a4a4a; color: #8c8c8c; }
+  html:root[data-skin="ear"] h1, html:root[data-skin="ear"] .idea h3, html:root[data-skin="ear"] .hero h1 .fw, html:root[data-skin="ear"] .hero[data-ground] h1 { color: #fff; text-shadow: none; letter-spacing: .02em; }
+  html:root[data-skin="ear"] h2, html:root[data-skin="ear"] h3 { font-weight: 800; letter-spacing: .04em; }
+  html:root[data-skin="ear"] .eyebrow, html:root[data-skin="ear"] .idea .eyebrow, html:root[data-skin="ear"] .hero[data-ground] .eyebrow { color: #8c8c8c; letter-spacing: .16em; }
+  html:root[data-skin="ear"] .eyebrow::before { background: #fff; border-radius: 0; }
+  html:root[data-skin="ear"] .rule { background: #fff; height: 4px; max-width: 64px; }
+  html:root[data-skin="ear"] .btn, html:root[data-skin="ear"] .hb, html:root[data-skin="ear"] .connacts button, html:root[data-skin="ear"] .aedbtn,
+  html:root[data-skin="ear"] .libtabs button, html:root[data-skin="ear"] .vpills button, html:root[data-skin="ear"] .vpills .vmore select, html:root[data-skin="ear"] #emubox .emufs,
+  html:root[data-skin="ear"] .smpslot .acts button, html:root[data-skin="ear"] .librow .lg, html:root[data-skin="ear"] .librow .ls, html:root[data-skin="ear"] .librow .lp {
+    border-radius: 0; border: 0; background: #151515; color: #fff; box-shadow: none; font-family: var(--display); font-weight: 800; letter-spacing: .08em; }
+  html:root[data-skin="ear"] .btn:not(.ghost), html:root[data-skin="ear"] .hero[data-ground] .herocta .btn:not(.ghost), html:root[data-skin="ear"] .idea .btn:not(.ghost) { background: #fff; color: #000; border: 0; }
+  html:root[data-skin="ear"] .btn.ghost, html:root[data-skin="ear"] .hero[data-ground] .herocta .btn.ghost, html:root[data-skin="ear"] .idea .btn.ghost { background: #151515; color: #fff; border: 0; }
+  html:root[data-skin="ear"] .btn:not(:disabled):hover, html:root[data-skin="ear"] .hb:hover, html:root[data-skin="ear"] .hb:focus-visible, html:root[data-skin="ear"] .connacts button:hover,
+  html:root[data-skin="ear"] .aedbtn:hover, html:root[data-skin="ear"] .vpills button:hover, html:root[data-skin="ear"] #emubox .emufs:hover, html:root[data-skin="ear"] .hero[data-ground] .herocta .btn:hover { background: #4a4a4a; color: #fff; box-shadow: none; }
+  html:root[data-skin="ear"] .vpills button[aria-pressed="true"], html:root[data-skin="ear"] .vpills .vmore select.on, html:root[data-skin="ear"] .libtabs button[aria-pressed="true"],
+  html:root[data-skin="ear"] .smpslot .acts button.hot, html:root[data-skin="ear"] .librow .lp.hot { background: #fff; color: #000; }
+  html:root[data-skin="ear"] .hb i { width: auto; height: auto; background: none; color: #fff; -webkit-text-fill-color: currentColor; }
+  html:root[data-skin="ear"] .hb.rec.on { background: #fff; color: #000; } html:root[data-skin="ear"] .hb.rec.on i, html:root[data-skin="ear"] .hb.rec.on small { background: none; color: #000; }
+  html:root[data-skin="ear"] .card, html:root[data-skin="ear"] .card.idea, html:root[data-skin="ear"] .pathcard, html:root[data-skin="ear"] .tool, html:root[data-skin="ear"] .fwcard,
+  html:root[data-skin="ear"] .verb, html:root[data-skin="ear"] .idea .verb, html:root[data-skin="ear"] .smpslot, html:root[data-skin="ear"] .librow, html:root[data-skin="ear"] .feat { background: #0b0b0b; color: #fff; border-radius: 0; border-color: #151515; }
+  html:root[data-skin="ear"] .pathcard:hover, html:root[data-skin="ear"] .fwcard:hover, html:root[data-skin="ear"] .tool:hover { box-shadow: none; background: #151515; }
+  html:root[data-skin="ear"] .idea::before, html:root[data-skin="ear"] .idea::after, html:root[data-skin="ear"] .verb::before, html:root[data-skin="ear"] .verb::after, html:root[data-skin="ear"] .fwcard.ear::after { content: none; }
+  html:root[data-skin="ear"] .verb { padding-left: 16px; } html:root[data-skin="ear"] .idea p, html:root[data-skin="ear"] .idea .verb span { color: #8c8c8c; }
+  html:root[data-skin="ear"] .news { background: #fff; color: #000; } html:root[data-skin="ear"] .news p { color: #4a4a4a; }
+  html:root[data-skin="ear"] .num, html:root[data-skin="ear"] .step.now .num { background: #fff; color: #000; border-radius: 0; }
+  html:root[data-skin="ear"] select, html:root[data-skin="ear"] input[type=text], html:root[data-skin="ear"] input[type=number] { background: #151515; color: #fff; border: 0; border-radius: 0; }
+  html:root[data-skin="ear"] .hb.sel select { background: #000; }
+  html:root[data-skin="ear"] .smpslot .sn i { background: #fff; color: #000; border-radius: 0; } html:root[data-skin="ear"] .smpslot .st { border-radius: 0; }
+  html:root[data-skin="ear"] .smpslot .st.ram { background: #fff; color: #000; } html:root[data-skin="ear"] .smpslot .st.saved { background: #4a4a4a; color: #fff; }
+  html:root[data-skin="ear"] .smpslot canvas, html:root[data-skin="ear"] .smpmeter .bar, html:root[data-skin="ear"] .smpmeter .bar i { border-radius: 0; }
+  html:root[data-skin="ear"] .smpslot .prog, html:root[data-skin="ear"] .smpmeter .bar i { background: #fff; }
+  html:root[data-skin="ear"] .wavelines path { stroke: #fff; }
+  html:root[data-skin="ear"] .fwcard.ear h3 { color: #fff; }
+  /* the hero: the grains printed in black and white, the type in white on black */
+  html:root[data-skin="ear"] .hero, html:root[data-skin="ear"] .hero[data-ground] { background: #000; }
+  html:root[data-skin="ear"] #herocv { filter: grayscale(1) contrast(1.5); }
+  html:root[data-skin="ear"] .hero .lead, html:root[data-skin="ear"] .hero[data-ground] .lead, html:root[data-skin="ear"] .hero .whisper, html:root[data-skin="ear"] .hero[data-ground] .whisper { color: #fff; font-weight: 400; }
+  html:root[data-skin="ear"] .balls i { border-radius: 0; background: #fff !important; } html:root[data-skin="ear"] .balls i:nth-child(even) { background: #4a4a4a !important; }
+  html:root[data-skin="ear"] .hb.sel { border-radius: 0; } html:root[data-skin="ear"] .hb.rec i { color: #fff; background: none; }
+  html:root[data-skin="byte"] .hb.sel { border-radius: 2px; }
 </style>
 </head>
 <body>
