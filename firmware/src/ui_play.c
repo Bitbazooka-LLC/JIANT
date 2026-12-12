@@ -364,6 +364,9 @@ static void pl_big(int32_t xc, int32_t cy, const char *t, uint16_t ik, uint16_t 
 static uint8_t led_big;
 static char led_hm[24];
 #endif
+#ifdef EAR_LED
+static const char LED_AB[] = "CHANCE\0PROB\0CONTOUR\0CONT\0DETUNE\0DTUN\0HIGH OCT\0OCT+\0LOW OCT\0OCT-\0HIGH TRK\0TRK+\0LOW TRK\0TRK-\0KEY CUT\0KCUT\0LEADER\0LEAD\0MIDI CH\0CH\0MIDI CUT\0MCUT\0REC GRID\0GRID\0ROTATE\0ROT\0STRETCH\0STRE\0VOICES\0VOIC\0TRACKS\0TRKS\0TRACK\0TRK\0CLEAR\0CLR\0ALL TRK\0ALL\0FEEDBK\0FEED\0INTUNE\0TUNE\0RECURR\0EVRY\0";
+#endif
 static void play_bot(void)
 {
     static uint32_t drawn;
@@ -400,11 +403,13 @@ static void play_bot(void)
                                                          * the value, a bar of where it stands; the one turning white */
         const char *l = pl_card[c].l, *v = pl_card[c].v;
         char b[16];
-        uint16_t k = pl_card[c].hot ? LED_W : 0x8410u, kn = pl_card[c].hot ? LED_W : 0x2104u;   /* (the panel's levels: white,
-                                                         * #c8c8c8, #909090; the one turning all white) */
+        uint16_t k = LED_W, kn = pl_card[c].hot ? LED_W : 0x8410u;   /* (UI-clear: values white, names #c8,
+                                                         * were #90; the one turning: its name white, its bar thick) */
         int32_t x0 = 60 * (int32_t)c, w, i, n, yo = bars ? 6 : 15;   /* (beta105: centred in the band) */
         if (!l[0] && !v[0]) continue;
         str_cpy(b, l, sizeof b);                         /* (the name: spaces, then vowels from the end, out till 4 fit) */
+        for (w = 0; w < 22; w++)                            /* (UI-clear: the names the dropped vowels made cryptic, picked) */
+            if (str_eq(l, str_nth(LED_AB, (uint32_t)w * 2u))) { str_cpy(b, str_nth(LED_AB, (uint32_t)w * 2u + 1u), sizeof b); break; }
         for (n = (int32_t)str_len(b), i = n - 1; n > 4 && i > 0; i--)
             if (b[i] == ' ' || b[i] == '.') { str_cpy(b + i, b + i + 1, 16u); n--; }
         for (i = n - 1; n > 4 && i > 0; i--)
@@ -422,7 +427,8 @@ static void play_bot(void)
         }
         if (pl_card[c].r >= 0) {                         /* (the bar: 18 dots, lit to the value, the rest dim) */
             int32_t r = pl_card[c].r > 1000 ? 1000 : pl_card[c].r, m = (r * 18 + 500) / 1000;
-            for (i = 0; i < 18; i++) pl_sq(x0 + 3 + i * 3, yo + 57, 3, 3, i < m ? k : 0x2104u);   /* (the track #909090) */
+            for (i = 0; i < 18; i++) if (i < m || !(i & 1) || i == 17) pl_sq(x0 + 3 + i * 3, yo + 57 - (i < m && pl_card[c].hot) * 3, 3, 3 + (i < m && pl_card[c].hot) * 3, i < m ? k : 0x2104u);   /* (UI-clear:
+                                                         * lit solid white, the rest a dotted track) */
         }
     }
     cv_blit(0, PL_BOT_Y);
@@ -568,6 +574,7 @@ static void play_top_(void)
             sig += (uint32_t)off * 2654435761u;
         }
         if (tab_at) sig += 0x9E3779B9u;
+        sig += at * 2246822519u;
         if (!ui.force && sig == drawn) return;
         drawn = sig;
         cv_begin(240, PL_TOP_H, RM_BLACK);
@@ -595,7 +602,11 @@ static void play_top_(void)
                 led_text(240 - led_w(r, 1), 0, r, LED_M, LED_0, 1);
             }
         }
-        (void)first; (void)k;
+        for (k = 0, off = 0; k < n; k++, off += 6)        /* (UI-clear: where am I: under the words a dot a page, a group
+                                                         * a tab, the page open white, its tab's grey, the rest dim) */
+            for (ml = 0; ml < (cnt[k] ? cnt[k] : 1u); ml++, off += 6)
+                pl_sq(off, 24, 3, 3, k == lv ? ml == at ? LED_W : 0x8410u : 0x2104u);
+        (void)first;
         cv_blit(0, 0);
         return;
     }
@@ -3030,7 +3041,9 @@ static void ik_say(const char *a, const char *b)       /* (the owner: "tapa toda
 #ifdef EAR_LED                                          /* (LED: the value twice as big, bottom right of the picture, over it) */
     {
         const char *v = b[0] ? b : a;
-        int32_t sc = led_w(v, 2) <= 240 ? 2 : 1;
+        int32_t sc = led_w(v, 2) <= 240 ? 2 : 1, w = led_w(v, sc) + 9;
+        pl_sq(240 - w, (int32_t)cv_h - 7 * 3 * sc - 12, w, 7 * 3 * sc + 12, LED_0);   /* (UI-clear: on a dark block, the
+                                                         * picture under it no longer tangling with the number) */
         led_text(240 - led_w(v, sc), (int32_t)cv_h - 7 * 3 * sc - 6, v, LED_W, LED_0, sc);
         return;
     }
@@ -3802,7 +3815,7 @@ static int ikf_gen(int32_t r, int32_t c)
     if ((uint32_t)r >= trk_live || s->time != ST_NOTE || !(s->n || s->hit)) return 0;
     return (uint32_t)r == song.sel % NTRK ? 3 : 5;
 }
-static void pm_gen(void)
+C2_FN static void pm_gen(void)
 {
     const track_t *t = TSEL;
     uint32_t k;
@@ -3906,7 +3919,7 @@ static void gm_box(int32_t x, int32_t y, int32_t r, int fill)
     int32_t i, j;
     for (j = -r; j <= r; j++) for (i = -r; i <= r; i++) if (fill || i == -r || i == r || j == -r || j == r) gm_set(x + i, y + j);
 }
-static void pm_ring(void)
+C2_FN static void pm_ring(void)
 {
     const track_t *t = TSEL;
     uint32_t i, k, h = 0, len = (uint32_t)clamp(t->p[P_SLEN], 1, 32), pl = song.playing ? seq_src(t, t->seq_idx) % len : 99u, ti = song.sel % NTRK;
@@ -3936,6 +3949,13 @@ static void pm_ring(void)
         int32_t w = text_w(&AF_L, b), my = ik_y0 + cy * gm_p + 2;
         pl_sq(120 - w / 2 - 6, my - 16, w + 12, 32, IK_K);
         cv_text_on(120 - w / 2, PL_CAPY(L, my), &AF_L, b, IK_W, IK_K);
+#ifdef EAR_LED
+        if (!h && str_eq(cur_page()->title, "EUCLID")) {   /* (UI-clear: empty, what to do: turn the first knob) */
+            char g[20] = "GIRA ";
+            str_cat(g, pl_card[0].l, sizeof g);
+            led_stext(120 - ((int32_t)str_len(g) * 4 - 1) * 3 / 2, my + 21, g, 0x8410u);
+        }
+#endif
     }
 }
 /* SCL KEY: the twelve notes, the scale's a block (ROOT touching), the rest a dot, the last played marked; the key named */
@@ -3945,7 +3965,7 @@ static int ikf_key(int32_t r, int32_t c)
     (void)r;
     return (ikm_n >> (((uint32_t)c + 12u - rt) % 12u)) & 1u ? (uint32_t)c == rt ? 3 : 1 : 0;
 }
-static void pm_scale(void)
+C2_FN static void pm_scale(void)
 {
     const track_t *t = TSEL;
     uint32_t i;
@@ -3977,7 +3997,7 @@ static int ikf_mix(int32_t r, int32_t c)
     if (trk[c].p[P_MUTE]) return r == 9 ? 0 : -1;
     return 9 - r < (int32_t)trk_level((uint32_t)c) * 10 / 128 + 1 ? (uint32_t)c == song.sel % NTRK ? 3 : 1 : -1;
 }
-static void pm_mix(void)   /* (beta103, the owner: "las barras de mixer deberian ser mas finas") a track a thin fader: its
+C2_FN static void pm_mix(void)   /* (beta103, the owner: "las barras de mixer deberian ser mas finas") a track a thin fader: its
                             * rail a dim line, the level three dots wide on it, the one picked white, the others grey;
                             * muted: the rail alone, a dot at its foot */
 {
@@ -4003,7 +4023,7 @@ static int ikf_user(int32_t r, int32_t c)
     uint32_t k = (uint32_t)(r * 8 + c);
     return (up_used(k) ? 1 : 0) | (k == ui.uslot ? 8 : 0);
 }
-static void pm_user(void)
+C2_FN static void pm_user(void)
 {
     char b[16], nm[13];
     ik_g0();
@@ -4019,7 +4039,7 @@ static int ikf_lib(int32_t r, int32_t c)
     uint32_t i = (uint32_t)(r * 4 + c), cur = i == song_cur && !song_draft;
     return (cur ? 3 : lib.mask[i] & 15u ? 1 : 0) | (i == song_save_target % NSONG ? 8 : 0);
 }
-static void pm_lib(void)
+C2_FN static void pm_lib(void)
 {
     uint32_t pk = song_save_target % NSONG;
     char nm[16];
@@ -4042,7 +4062,7 @@ static int ikf_arr(int32_t r, int32_t c)
     if ((uint32_t)c >= chain_config.count) return -1;
     return chain.running && chain.row == (uint32_t)c ? 3 : 5;
 }
-static void pm_parts(void)
+C2_FN static void pm_parts(void)
 {
     ik_g0();
     ik_mat(0, gm_n / 2, 1, 4, 0, 15, ikf_part, -1, -1);
@@ -4236,28 +4256,40 @@ C2_FN static void pm_arp(void)
     ik_label(str_nth((const char *)N_AMODE, (uint32_t)t->p[P_AMODE]), 0);
 }
 /* the plain pages (TOOLS, ..): the four values, each its name and value over a bar of cells as far as it is set */
-static int ikf_rows(int32_t r, int32_t c)
+static __attribute__((unused)) int ikf_rows(int32_t r, int32_t c)
 {
     int32_t v = pl_card[r / 2].r;
     if (!(r & 1) || v < 0 || !pl_card[r / 2].l[0]) return -1;
     return c * 1000 / 30 < v ? 3 : 0;
 }
-static void pm_rows(void)
+C2_FN static void pm_rows(void)
 {
     uint32_t c;
+#ifdef EAR_LED                                          /* (UI-clear: a line a knob: its whole name, a bar of where it
+                                                         * stands, its value; the one turning white) */
+    ik_g0();
+    for (c = 0; c < 4u; c++)
+        if (pl_card[c].l[0]) {
+            int32_t y = ik_y0 + 12 + (int32_t)c * 27, i, r = pl_card[c].r, m = r > 1000 ? 22 : r * 22 / 1000;
+            uint16_t k = pl_card[c].hot ? LED_W : 0x8410u;
+            char nm[8];
+            str_cpy(nm, pl_card[c].l, sizeof nm);       /* (seven letters, clear of the bar) */
+            led_stext(3, y, nm, k);
+            led_stext(237 - ((int32_t)str_len(pl_card[c].v) * 4 - 1) * 3, y, pl_card[c].v, k);
+            for (i = 0; r >= 0 && i < 22; i++)
+                if (i < m || !(i & 1)) pl_sq(87 + i * 3, y + 3, 3, i < m ? 9 : 3, i < m ? k : 0x2104u);
+        }
+#else
     ik_g0();
     ik_mat(0, gm_n, 8, 30, 0, 2, ikf_rows, -1, -1);
     gm_draw(ik_y0);
-#ifndef EAR_LED                                         /* (LED: the rows below say it; the matrix alone) */
     for (c = 0; c < 4u; c++)
         if (pl_card[c].l[0]) { ik_tag(4, ikm_y((int32_t)c * 2), pl_card[c].l, pl_card[c].hot ? 1 : -1); ik_tag(-236, ikm_y((int32_t)c * 2), pl_card[c].v, 0); }
-#else
-    (void)c;
 #endif
 }
 /* SCL PROG: the progression's chords as blocks (the one playing touching), each its name and degree under it */
 static int ikf_harm(int32_t r, int32_t c) { (void)r; return !song.g[G_HPROG] || !hm_n ? 0 : (uint32_t)c == ikm_n ? 3 : 5; }
-static void pm_harm(void)
+C2_FN static void pm_harm(void)
 {
     const track_t *t = trk;
     uint32_t i, m, np = 0, off = !song.g[G_HPROG] || !hm_n, n = off ? 4u : hm_n > 4u ? 4u : hm_n;
@@ -4282,7 +4314,7 @@ static void pm_harm(void)
     if (off) ik_tag(-236, ik_y1 - 10, "PROG OFF", -1);
 }
 /* SCL SCENE: a row a track, its number and its role (KEEP faint), the track picked on white */
-static void pm_scene(void)
+C2_FN static void pm_scene(void)
 {
     uint32_t i;
     char d[2] = {0, 0};
