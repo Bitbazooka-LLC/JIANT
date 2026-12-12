@@ -9,7 +9,7 @@ la V10.8.78 suma TIME y MORPH en MATH BYTE y el RAMP como fuente de MOD, la V10.
 V10.8.81 el REVERB ROOM nuevo y las barras del EQ, la V10.8.82 una segunda parte de código en la flash)
 
 > **La V10.9.07 pública** trae todo lo de las betas V10.9.00 a V10.9.07 (y antes, V10.8.83 a V10.8.99); lo que suma
-> cada una está marcado **(V10.8.xx)** donde aparece. **Hacé un respaldo de tus proyectos antes de actualizar.** La
+> cada una está marcado **(V10.8.xx)** o **(V10.9.xx)** donde aparece. **Hacé un respaldo de tus proyectos antes de actualizar.** La
 > V10.9.03 sigue en el instalador (clásicas), igual que la V10.9.02, la V10.8.99, la V10.8.96 y la V10.8.82.
 
 > *English version: [MANUAL.md](MANUAL.md).*
@@ -648,6 +648,18 @@ de Charles Vestal, *Velo*, github.com/charlesvestal/fm1-velocity, GPL-3.0). JIAN
 
 ## 2. La pantalla
 
+### Las tarjetas y el nombre del acorde (V10.9.07)
+
+- **Vuelven las tarjetas** (como en la V10.7.23), en lugar de las bolas de perilla de la V10.8.93: cuatro tarjetas
+  arriba, debajo de las pestañas, cada una con el borde del color de su valor, el nombre de la perilla arriba a la
+  izquierda y el valor con su unidad y su medidor debajo. El panel (el gráfico de la página) y el pie vuelven a su lugar.
+- **Números y nombres más grandes**: el valor en una letra negrita más grande, el nombre más grande donde entra; una
+  unidad que no tiene lugar al lado de su número pasa al nombre (**RATE·HZ**).
+- **El nombre del acorde en el encabezado**: tocá 3 o más notas en una pista melódica y el encabezado muestra la
+  fundamental y el acorde con sus extensiones (44 formas: tríadas, sus, sextas, séptimas, 9, 11, 13 y alteradas; el
+  bajo después de una barra si no es la fundamental, por ejemplo **C/E**). Las fuentes no tienen minúsculas: **MIN**
+  menor, **MAJ** séptima mayor, **-** bemol, **+** sostenido.
+
 ### El aspecto: COLORS (0.8.9; la única piel desde la V10.7.23)
 
 De la 0.8.9 a la V10.7.22, **MENU › DISPLAY › SKIN** elegía AIR, COLORS, BOTTOM o HUD. Desde la V10.7.23 no hay fila
@@ -679,6 +691,7 @@ Desde la 0.8.5 todas las páginas llevan la piel del diseño que aprobó el due�
   parte del tiempo de audio que ocupa el sonido; se mueve cuando la carga cambia 3 o más; antes cinco barritas) y la
   batería (violeta cuando la alimenta el USB). Los mensajes aparecen
   al medio ("SAVED", "T1 CLEARED"...), a veces con una segunda línea.
+  (V10.9.07) Con 3 o más notas mantenidas en una pista melódica, al medio aparece el nombre del acorde.
 - **Tarjetas**: las cuatro cajas debajo del encabezado son KNOB 1–4: el nombre chico y gris arriba, el valor debajo en
   blanco y una barra violeta fina debajo del valor. La que estás girando se enciende en naranja, así es el único color
   en las tarjetas. Un valor automatizado o con lock tiene el nombre en violeta; una tarjeta apagada significa "acá
@@ -799,7 +812,7 @@ MENU abierto. Si SCREEN OFF llega después, la pantalla igual se apaga a su hora
   Bluetooth vuelve a ser **JIANT FM-1** (volvé a emparejarlo si lo habías emparejado como JIANT BIO). El nombre USB no
   cambió.
 - **Arranque** (V10.8.92): **Mitosis**, una célula se divide y escribe el nombre (en mayúsculas desde la V10.8.95).
-- **El aspecto** (V10.8.93–V10.8.95): las perillas son **pelotas** que cambian de color con el valor, los faders
+- **El aspecto** (V10.8.93–V10.8.95; la V10.9.07 trae de vuelta las tarjetas en lugar de las pelotas): las perillas son **pelotas** que cambian de color con el valor, los faders
   **tubos**, las barras **píldoras**; las pestañas son píldoras y las tarjetas, las de GENE, la grilla de SONG y los menús
   son redondeados; la cabecera ya no tiene la barra amarilla de la pista; BEING ya no tiene diales en las esquinas (sus
   perillas están abajo). PLAY, GENE, STEP, el piano roll, LFO, TONE y más páginas se dibujan así.

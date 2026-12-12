@@ -11,8 +11,8 @@ FX › GATE page and V10.8.75 [MATH › ALGO USER](#math--algo-user-a-formula-of
 V10.8.78 adds MATH's TIME and BYTE MORPH and RAMP as a MOD source, V10.8.79 DRONE CLAY's new keys, V10.8.81 the new
 REVERB ROOM and EQ's bars, V10.8.82 a second code part in flash)
 
-> **Public V10.9.07** brings everything from the betas V10.9.00 to V10.9.07 (and V10.8.97 to V10.8.99 (and V10.8.83 to V10.8.96 before them);
-> what each adds is marked **(V10.8.xx)** where it appears. **Back up your projects before updating.** V10.9.03 stays
+> **Public V10.9.07** brings everything from the betas V10.9.00 to V10.9.07 (and before them V10.8.83 to V10.8.99);
+> what each adds is marked **(V10.8.xx)** or **(V10.9.xx)** where it appears. **Back up your projects before updating.** V10.9.03 stays
 > in the installer (classic), as do V10.9.02, V10.8.99, V10.8.96 and V10.8.82.
 
 > *Versión en español: [MANUAL.es.md](MANUAL.es.md).*
@@ -625,6 +625,18 @@ Vestal's, *Velo*, github.com/charlesvestal/fm1-velocity, GPL-3.0). JIANT reads i
 
 ## 2. The screen
 
+### The cards and the chord name (V10.9.07)
+
+- **The cards are back** (as in V10.7.23), in place of V10.8.93's knob balls: four cards at the top, under the tabs,
+  each outlined in its value's colour, the knob's name top left and the value with its unit and its gauge under it. The
+  panel (the page's graph) and the footer are back in their places.
+- **Larger numbers and names**: the value in a larger bold face, the name larger where it fits; a unit with no room
+  beside its number goes into the name (**RATE·HZ**).
+- **The chord's name in the header**: play 3 or more notes on a melodic track and the header shows the root and the
+  chord with its extensions (44 shapes: triads, sus, sixths, sevenths, 9, 11, 13 and altered; the bass after a slash
+  when it is not the root, e.g. **C/E**). The fonts have no lower case: **MIN** minor, **MAJ** major seventh, **-**
+  flat, **+** sharp.
+
 ### The look: COLORS (0.8.9; the only skin since V10.7.23)
 
 From 0.8.9 to V10.7.22 **MENU › DISPLAY › SKIN** picked AIR, COLORS, BOTTOM or HUD. Since V10.7.23 there is no SKIN row
@@ -654,6 +666,7 @@ Since 0.8.5 every page wears the skin of the design the owner approved (the HTML
   plays), the **load** (V10.8.45: a violet number, 0–99, the share of the audio time the sound takes; it moves once the load
   is 3 away; five small bars before) and the battery
   (violet when USB powers it). Messages appear in the middle ("SAVED", "T1 CLEARED"...), sometimes with a second line.
+  (V10.9.07) With 3 or more notes held on a melodic track the middle shows the chord's name instead.
 - **Cards**: the four boxes under the header are KNOB 1–4: the name small and grey on top, the value under it in white,
   and a thin violet bar under the value. The one you are turning lights orange, so it is the only colour on the cards.
   A value that is automated or locked has its name in violet; a dim card means "nothing here now". An action armed
@@ -766,7 +779,7 @@ SCREEN OFF comes later, the screen still goes dark at its time.
   JIANT BIO); from V10.8.95 it is **JIANT FM** again, with the tagline **BIO Synthetic System**, and Bluetooth is
   **JIANT FM-1** again (pair it again if you paired it as JIANT BIO). The USB name did not change.
 - **Boot** (V10.8.92): **Mitosis**, a cell divides and writes the name (in capitals from V10.8.95).
-- **The look** (V10.8.93–V10.8.95): knobs are **balls** that change colour with the value, faders **tubes**, bars
+- **The look** (V10.8.93–V10.8.95; V10.9.07 brings the cards back in place of the balls): knobs are **balls** that change colour with the value, faders **tubes**, bars
   **pills**; tabs are pills, cards, GENE's cards, the SONG grid and the menus rounded; the header has no yellow track
   bar; BEING has no corner dials (its knobs are at the bottom). PLAY, GENE, STEP, the piano roll, LFO, TONE and more
   pages are drawn in this style.
