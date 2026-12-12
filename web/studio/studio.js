@@ -8,7 +8,7 @@
 // Install safety: the BroadcastChannel "jiant-midi" (as every MIDI page of both sites): while an installer writes, this
 // page lets the FM-1 go (link closed, screen off) and says "released"; the editor and the emulator in the frames do the
 // same on their own.
-import { scrDecode, scrEncode, wavFile, zipStored, midiFile, SCR } from "./studio-lib.js";
+import { scrDecode, scrEncode, wavFile, zipStored, midiFile, midiParse, midiSteps, SCR } from "./studio-lib.js";
 import { Daw } from "./daw.js";
 import { Player, anim } from "./learn.js";
 import { Ecosystem, Levels } from "./radio-vis.js";
@@ -134,6 +134,7 @@ const TEXT = {
     wtBusy: "El equipo está guardando: probá de nuevo en un momento.", wtSlotBad: "Esa ranura no existe en el equipo.",
     tourV_wtT: "Wavetables", tourV_wt: "Convertí cualquier sonido en una wavetable para WAVE de JIANT BYTE y mandala al equipo.", tourV_wtH: "Funciona mejor con sonidos sostenidos: una voz, una cuerda, un drone.",
     vProj: "Proyectos", projTitle: "Proyectos y backups",
+    mdTitle: "MIDI AL APARATO", mdHelp: "Arrastrá un archivo MIDI (.mid) y elegí a qué pista va cada parte: las notas quedan como pasos del secuenciador (hasta 64, hasta 4 notas por paso, las largas con TIE). En una pista DRUM las notas General MIDI tocan sus carriles. No graba la flash: guardá con SAVE en el aparato si te gusta.", mdDrop: "Soltá acá un archivo MIDI o tocá para elegirlo", mdGrid: "Cuantizar a", mdBar: "Desde el compás", mdGo: "Enviar", mdNone: "— no enviar", mdTrack: "Pista %n", mdDrum: "batería", mdNotes: "%n notas", mdInfo: "%p partes · ♩ = %b · %m", mdBad: "No se pudo leer ese archivo: %s", mdNoDev: "Conectá el FM-1 por USB (o prendé el emulador) para enviar.", mdPick: "Elegí al menos una pista de destino.", mdConfirm: "Se reemplazan los pasos de: %s. ¿Seguir?", mdSending: "Enviando la pista %n…", mdDone: "Listo: %s. Dale PLAY; si te gusta, guardalo con SAVE.", mdFail: "Se cortó el envío: %s", mdSteps: "pista %t: %l pasos", mdDropped: " (%d notas quedaron afuera: pasan los 64 pasos o 4 por paso)",
     cpuTitle: "CPU TEST", cpuHelp: "El tema más pesado que la FM-1 tiene que tocar limpio (4 pistas, 160 BPM, todos los efectos). Studio guarda tu música, manda el tema, vos apretás PLAY y mide 30 segundos; después vuelve tu música. No escribe nada en la memoria.",
     cpuGo: "Empezar CPU TEST", cpuStop: "Cortar", cpuRescue: "Devolver mi música", cpuNoDev: "Conectá la FM-1 por USB (el emulador no sirve para medir).", cpuOld: "Hace falta el firmware V10.9.14 o más nuevo.",
     cpuConfirm: "Se reemplaza la música actual por el tema del test mientras dura (tu música vuelve al terminar). ¿Seguimos?", cpuSaving: "Guardando tu música…", cpuSending: "Mandando el tema del test…",
@@ -372,6 +373,7 @@ const TEXT = {
     wtBusy: "The device is saving: try again in a moment.", wtSlotBad: "That slot does not exist on the device.",
     tourV_wtT: "Wavetables", tourV_wt: "Turn any sound into a wavetable for JIANT BYTE's WAVE and send it to the device.", tourV_wtH: "Works best with held sounds: a voice, a string, a drone.",
     vProj: "Projects", projTitle: "Projects and backups",
+    mdTitle: "MIDI TO THE DEVICE", mdHelp: "Drop a MIDI file (.mid) and pick the track each part goes to: its notes become sequencer steps (up to 64, up to 4 notes a step, long ones TIEd). On a DRUM track the General MIDI notes strike their lanes. Nothing is written to flash: SAVE on the device if you like it.", mdDrop: "Drop a MIDI file here or tap to pick one", mdGrid: "Quantize to", mdBar: "From bar", mdGo: "Send", mdNone: "— don't send", mdTrack: "Track %n", mdDrum: "drums", mdNotes: "%n notes", mdInfo: "%p parts · ♩ = %b · %m", mdBad: "Could not read that file: %s", mdNoDev: "Connect the FM-1 over USB (or switch the emulator on) to send.", mdPick: "Pick at least one destination track.", mdConfirm: "The steps of %s will be replaced. Go on?", mdSending: "Sending track %n…", mdDone: "Done: %s. Press PLAY; if you like it, keep it with SAVE.", mdFail: "The transfer stopped: %s", mdSteps: "track %t: %l steps", mdDropped: " (%d notes left out: past 64 steps or over 4 a step)",
     cpuTitle: "CPU TEST", cpuHelp: "The heaviest song the FM-1 must play cleanly (4 tracks, 160 BPM, every effect). Studio keeps your music, sends the song, you press PLAY and it measures 30 seconds; then your music comes back. Nothing is written to flash.",
     cpuGo: "Start CPU TEST", cpuStop: "Stop", cpuRescue: "Bring my music back", cpuNoDev: "Connect the FM-1 over USB (the emulator cannot measure).", cpuOld: "Needs firmware V10.9.14 or newer.",
     cpuConfirm: "The current music is replaced by the test song while it runs (yours comes back at the end). Go on?", cpuSaving: "Keeping your music…", cpuSending: "Sending the test song…",
@@ -1867,6 +1869,86 @@ function renderCpu() {
   $("cpurescue").hidden = !k || cpu.on;
 }
 $("cpugo").addEventListener("click", cpuRun);
+/* (Juan: "un sector donde se puedan cargar archivos midi directo al fm1, elegir a que track va, y con drag and drop")
+   the file read here (studio-lib.js midiParse), each part's notes as steps (midiSteps) written with TRACK_STEP (30), the
+   track's LEN and DIV with TRACK_PARAM (31; P_SLEN 29, P_SDIV 30): the same on the three firmwares, no flash written */
+const md = { m: null, name: "", ntrk: 6 };
+const mdSay = (s) => { $("mdstat").textContent = s; };
+const mdV14 = (v) => [(v + 8192) & 127, ((v + 8192) >> 7) & 127];
+function mdDraw(cv, part) {
+  const g = cv.getContext("2d"), w = cv.width = 320, h = cv.height = 56, ns = part.notes;
+  if (!ns.length) return;
+  const t1 = Math.max(...ns.map((e) => e.t + e.d)), lo = Math.min(...ns.map((e) => e.n)), hi = Math.max(...ns.map((e) => e.n));
+  g.fillStyle = getComputedStyle(cv).color || "#888";
+  for (const e of ns) g.fillRect(e.t / t1 * w, h - 4 - (e.n - lo) / Math.max(1, hi - lo) * (h - 8), Math.max(2, e.d / t1 * w), 3);
+}
+function mdRender() {
+  const m = md.m;
+  $("mdbody").hidden = !m; $("mdname").textContent = md.name;
+  if (!m) return;
+  $("mdinfo").textContent = t("mdInfo").replace("%p", m.parts.length).replace("%b", Math.round(60000000 / m.tempo)).replace("%m", `${m.num}/${m.den}`);
+  const box = $("mdparts"); box.replaceChildren();
+  m.parts.forEach((p, i) => {
+    const row = document.createElement("div"), lab = document.createElement("span"), cv = document.createElement("canvas"), sel = document.createElement("select");
+    row.className = "mdrow";
+    lab.textContent = `${p.name || "T" + (p.track + 1)} · ch ${p.ch + 1}${p.ch === 9 ? " (" + t("mdDrum") + ")" : ""} · ${t("mdNotes").replace("%n", p.notes.length)}`;
+    sel.add(new Option(t("mdNone"), ""));
+    for (let k = 0; k < md.ntrk; k++) sel.add(new Option(t("mdTrack").replace("%n", k + 1), String(k)));
+    sel.value = p.dest ?? (i < md.ntrk ? String(i) : "");
+    sel.onchange = () => { p.dest = sel.value; };
+    p.dest = sel.value;
+    row.append(lab, cv, sel); box.append(row); mdDraw(cv, p);
+  });
+  renderMd();
+}
+function renderMd() { if ($("mdgo")) $("mdgo").disabled = !md.m || proj.working || state.busy; }
+async function mdLoad(file) {
+  if (!file) return;
+  try { md.m = midiParse(new Uint8Array(await file.arrayBuffer())); md.name = file.name; mdSay(md.m.parts.length ? "" : t("mdBad").replace("%s", "no notes")); }
+  catch (e) { md.m = null; md.name = file.name; mdSay(t("mdBad").replace("%s", e.message)); }
+  mdRender();
+}
+async function mdSend() {
+  const m = md.m; if (!m) return;
+  const L = projLink(); if (!L) { mdSay(t("mdNoDev")); return; }
+  const go = m.parts.filter((p) => p.dest !== "" && p.dest != null);
+  if (!go.length) { mdSay(t("mdPick")); return; }
+  const dests = [...new Set(go.map((p) => +p.dest))];
+  if (!confirm(t("mdConfirm").replace("%s", dests.map((k) => t("mdTrack").replace("%n", k + 1)).join(", ")))) return;
+  const req = bkRequest(L.link), grid = +$("mdgrid").value, bar = Math.max(0, (+$("mdbar").value || 1) - 1), div = { 2: 1, 4: 2, 8: 3 }[grid];
+  await exclusive(async () => {
+    const said = [];
+    try {
+      try { const a = await req([27, []], { timeout: 1500, retries: 1 }); if (a[1] > 0) md.ntrk = a[1]; } catch (_) {}
+      let done = 0;
+      for (const tr of dests) {
+        if (tr >= md.ntrk) continue;
+        mdSay(t("mdSending").replace("%n", tr + 1));
+        const parts = go.filter((p) => +p.dest === tr), rs = parts.map((p) => midiSteps(m, p, grid, bar, 64));
+        const len = Math.max(...rs.map((r) => r.len)), dropped = rs.reduce((s, r) => s + r.dropped, 0);
+        for (let i = 0; i < 64; i++) {                     // (two parts on one track: their notes together, at most 4)
+          const ns = [...new Set(rs.flatMap((r) => r.steps[i].n))].slice(0, 4).sort((a, c) => a - c);
+          const vel = Math.max(0, ...rs.map((r) => r.steps[i].vel)), tie = !ns.length && rs.some((r) => r.steps[i].time === 1);
+          const args = [tr, i, ns.length, ...[...ns, 0, 0, 0, 0].slice(0, 4), tie ? 1 : 0, 0, ns.length ? vel : 0, 0, 0, 0, 100, 1];
+          await req([30, args], { timeout: 1500, retries: 2, match: (r) => r[0] === tr && r[1] === i });
+          progress(++done, dests.length * 64);
+        }
+        await req([31, [tr, 29, ...mdV14(len)]], { timeout: 1500, retries: 1 });
+        await req([31, [tr, 30, ...mdV14(div)]], { timeout: 1500, retries: 1 });
+        said.push(t("mdSteps").replace("%t", tr + 1).replace("%l", len) + (dropped ? t("mdDropped").replace("%d", dropped) : ""));
+      }
+      mdSay(t("mdDone").replace("%s", said.join("; ")));
+    } catch (e) { mdSay(t("mdFail").replace("%s", e.message)); }
+  });
+  renderMd();
+}
+$("mdfile").addEventListener("change", () => { const f = $("mdfile").files[0]; $("mdfile").value = ""; mdLoad(f); });
+$("mddrop").addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); $("mdfile").click(); } });
+$("mddrop").addEventListener("dragover", (e) => { e.preventDefault(); $("mddrop").classList.add("drop"); });
+$("mddrop").addEventListener("dragleave", () => $("mddrop").classList.remove("drop"));
+$("mddrop").addEventListener("drop", (e) => { e.preventDefault(); $("mddrop").classList.remove("drop"); mdLoad(e.dataTransfer.files[0]); });
+$("mdgo").addEventListener("click", mdSend);
+
 $("cpurescue").addEventListener("click", cpuRescue);
 
 $("bkimport").addEventListener("click", () => $("bkfile").click());
@@ -1909,7 +1991,7 @@ function renderProj() {
   if (!$("v-proj")) return;
   const can = !!projLink() && !state.busy && !proj.working;
   $("bkgo").disabled = !can; $("slotsread").disabled = !can; $("bkimport").disabled = proj.working;
-  renderCpu();
+  renderCpu(); renderMd();
   $("slotshelp").textContent = t("slotsHelp");
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
   const btn = (k, cls, f, dis) => { const b = el("button", "btn" + (cls ? " " + cls : ""), t(k)); b.type = "button"; b.disabled = !!dis; b.addEventListener("click", f); return b; };
@@ -3664,7 +3746,8 @@ function mockAccess() {
     const e14 = (v) => [(v + 8192) & 127, (v + 8192) >> 7];
     if (f.cmd === 4) { deliver(frame(4, [0, 0, ...Array.from({ length: 140 }, (_, i) => e14(i % 7 ? 64 : 0)).flat()])); return; }   // DUMP: the engine, the preset, 100 + 40 values
     if (f.cmd === 29) { deliver(frame(29, [f.a[0], 0, f.a[0], ...Array.from({ length: 100 }, (_, i) => e14(i === 3 ? 90 : 64)).flat()])); return; }   // TRACK_DUMP
-    if (f.cmd === 31) { deliver(frame(31, f.a.slice(0, 4))); return; }   // TRACK_PARAM: set, echoed
+    if (f.cmd === 31) { (window.__mdParams = window.__mdParams || []).push(f.a.slice()); deliver(frame(31, f.a.slice(0, 4))); return; }   // TRACK_PARAM: set, echoed
+    if (f.cmd === 30 && f.a.length > 2) { const W = window.__mdSteps = window.__mdSteps || {}; (W[f.a[0]] = W[f.a[0]] || [])[f.a[1]] = f.a.slice(); deliver(frame(30, f.a.slice(0, 10))); return; }   // TRACK_STEP set (MIDI TO THE DEVICE): kept, echoed
     if (f.cmd === 30) { const [t, i] = f.a, on = i % 4 === 0; deliver(frame(30, [t, i, on ? 1 : 0, on ? 36 + t : 0, 0, 0, 0, 2, 0, 100])); return; }   // TRACK_STEP
     if (f.cmd === 95) { const P = window.__pj = window.__pj || [["NIGHT", 15, 1], ["", 3, 0], ["", 0, 0], ["DUB", 1, 2], ["", 0, 0], ["", 0, 0]];
       deliver(frame(95, [0, 6, ...P.flatMap(([nm, parts, fl], n) => [n, parts, fl, ...Array.from({ length: 12 }, (_, i) => nm.charCodeAt(i) || 0)])])); return; }

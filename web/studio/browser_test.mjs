@@ -127,6 +127,28 @@ try {
     const res = await q.textContent("#cpures"), stat = await q.textContent("#cpustat");
     ok(/PLAY/.test(asked) && /^(PASA|PASS)/.test(res) && /6[0-9] %/.test(res) && /(volvió|back)/.test(stat), `CPU TEST: "${asked}" -> "${res}", "${stat}"`);
   }
+  /* MIDI TO THE DEVICE: a file dropped in (a chord held a beat, a note, a kick on channel 10), each part to its track, the
+     steps written with TRACK_STEP, LEN and DIV with TRACK_PARAM */
+  {
+    const { midiFile } = await import("./studio-lib.js");
+    const ev = [], nt = (ms, len, n, v, ch = 0) => ev.push({ t: ms, data: [0x90 | ch, n, v] }, { t: ms + len, data: [0x80 | ch, n, 0] });
+    nt(0, 500, 60, 100); nt(0, 500, 64, 90); nt(0, 500, 67, 80); nt(500, 125, 62, 110); nt(0, 60, 36, 120, 9); nt(1000, 60, 36, 100, 9);
+    for (const fw of ["fm", "byte", "ear"]) {
+    const q = await page(`?mock=1${fw === "fm" ? "" : "&fw=" + fw}#proj`, { width: 1280, height: 900 });
+    q.on("dialog", (d) => d.accept());
+    await q.evaluate((v) => window.studioGo(v), "proj"); await q.waitForTimeout(600);
+    await q.setInputFiles("#mdfile", { name: "test.mid", mimeType: "audio/midi", buffer: Buffer.from(midiFile(ev)) });
+    await q.waitForTimeout(300);
+    const rows = await q.$$eval("#mdparts .mdrow", (x) => x.length);
+    await q.selectOption("#mdparts .mdrow:nth-child(2) select", "3");
+    await q.click("#mdgo"); await q.waitForTimeout(6000);
+    const w = await q.evaluate(() => ({ s: window.__mdSteps || {}, p: window.__mdParams || [] })), stat = await q.textContent("#mdstat");
+    const s0 = (w.s[0] || [])[0] || [], s1 = (w.s[0] || [])[1] || [], s4 = (w.s[0] || [])[4] || [], k8 = (w.s[3] || [])[8] || [];
+    ok(rows === 2 && s0.slice(2, 6).join() === "3,60,64,67" && s1[7] === 1 && s4.slice(2, 4).join() === "1,62" && k8.slice(2, 4).join() === "1,36" &&
+      (w.s[0] || []).length === 64 && w.p.some((a) => a[0] === 0 && a[1] === 29 && a[2] === 16 && a[3] === 64) && w.p.some((a) => a[0] === 0 && a[1] === 30 && a[2] === 2) && /(Listo|Done)/.test(stat),
+      `MIDI to the device (${fw}): ${rows} parts; T1 step 0 ${s0.slice(2, 10)}, step 1 ${s1.slice(2, 10)}, step 4 ${s4.slice(2, 6)}; T4 step 8 ${k8.slice(2, 4)}; "${stat}"`);
+    }
+  }
   /* wavetables (BYTE): a WAV of a gliding saw into 8 frames, sent to USER 3 of the simulated device, read back */
   {
     const q = await page("?mock=1&fw=byte#wt", { width: 1280, height: 900 });

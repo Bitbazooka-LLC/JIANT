@@ -994,6 +994,11 @@
   .librow .ld { color: var(--dim); font-size: 12px; flex: none; }
   .librow .lg, .librow .ls { font-size: 12px; border-radius: 999px; border: 1.5px solid var(--line); background: transparent; color: inherit; padding: 4px 8px; flex: none; }
   .smpslot { position: relative; background: var(--panel); border-radius: 18px; padding: 12px 12px 10px; border: 2px solid transparent; isolation: isolate; overflow: hidden; }
+  .mddrop { display: grid; place-items: center; gap: 4px; min-height: 96px; padding: 14px; border: 2px dashed var(--line, currentColor); border-radius: 14px; cursor: pointer; text-align: center; }
+  .mddrop.drop, .mddrop:focus-visible { border-style: solid; border-color: var(--fg); }
+  .mdparts { display: grid; gap: 6px; margin-top: 8px; }
+  .mdrow { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; justify-content: space-between; }
+  .mdrow canvas { width: 160px; height: 28px; border-radius: 6px; background: rgba(127,127,127,.12); }
   .smpslot.drop { border-color: var(--fg); box-shadow: -4px 3px 0 0 var(--c), 4px -3px 0 0 var(--fg); }
   .smpslot .sn { display: flex; align-items: center; gap: 8px; font: 900 15px/1 var(--display); text-transform: uppercase; }
   .smpslot .sn i { width: 26px; height: 26px; border-radius: 50%; background: var(--c); display: grid; place-items: center; font: 800 11px/1 var(--mono); font-style: normal; color: #141210; flex: none; }
@@ -1333,6 +1338,20 @@
         <div class="emuctl"><button class="btn" id="cpugo" type="button" data-t="cpuGo"></button><button class="btn ghost" id="cpurescue" type="button" data-t="cpuRescue" hidden></button></div></div>
       <p class="projstat" id="cpustat" role="status"></p>
       <p class="projstat" id="cpures" role="status" hidden></p>
+    </div>
+    <div class="card" id="mdcard">
+      <div class="viewhead" style="margin-bottom:6px"><div><h2 data-t="mdTitle"></h2><p class="dim" data-t="mdHelp"></p></div></div>
+      <label class="mddrop" id="mddrop" tabindex="0"><input type="file" id="mdfile" accept=".mid,.midi,.rmi,audio/midi" hidden><b data-t="mdDrop"></b><small id="mdname"></small></label>
+      <div id="mdbody" hidden>
+        <p class="dim" id="mdinfo"></p>
+        <div class="mdparts" id="mdparts"></div>
+        <div class="emuctl" style="margin-top:10px;flex-wrap:wrap;gap:10px">
+          <label class="field"><span data-t="mdGrid"></span><select id="mdgrid"><option value="2">1/8</option><option value="4" selected>1/16</option><option value="8">1/32</option></select></label>
+          <label class="field"><span data-t="mdBar"></span><input id="mdbar" type="number" min="1" value="1" style="width:5em"></label>
+          <button class="btn" id="mdgo" type="button" data-t="mdGo"></button>
+        </div>
+      </div>
+      <p class="projstat" id="mdstat" role="status"></p>
     </div>
     <details class="card pjmore"><summary data-t="pjMore"></summary>
     <div class="card" id="cvcard">

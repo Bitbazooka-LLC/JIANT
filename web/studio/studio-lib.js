@@ -106,3 +106,80 @@ export function midiFile(events, ppq = 480, bpm = 120) {
   tag("MTrk", 14); be32(18, trk.length); out.set(trk, 22);
   return out;
 }
+/* (Juan: "cargar archivos midi directo al fm1, elegir a que track va") a Standard MIDI File read: its ticks a quarter, its
+   first tempo and meter, and its parts (one per track and channel that has notes), each with its notes {t, d, n, v} in ticks */
+export function midiParse(bytes) {
+  const b = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes), str = (o, n) => String.fromCharCode(...b.subarray(o, o + n));
+  const be = (o, n) => { let v = 0; for (let i = 0; i < n; i++) v = v * 256 + b[o + i]; return v; };
+  let o = 0;
+  if (b.length >= 8 && str(0, 4) === "RIFF" && str(8, 4) === "RMID") { o = 12; while (o + 8 <= b.length && str(o, 4) !== "data") o += 8 + (b[o + 4] | b[o + 5] << 8 | b[o + 6] << 16 | b[o + 7] << 24); o += 8; }
+  if (b.length < o + 14 || str(o, 4) !== "MThd") throw new Error("not a MIDI file");
+  const ntrk = be(o + 10, 2), div = be(o + 12, 2);
+  if (div & 0x8000) throw new Error("SMPTE timing is not supported");
+  const out = { ppq: div || 480, tempo: 500000, num: 4, den: 4, parts: [] };
+  let tempoSet = false, meterSet = false;
+  o += 8 + be(o + 4, 4);
+  for (let tr = 0; tr < ntrk && o + 8 <= b.length; tr++) {
+    if (str(o, 4) !== "MTrk") break;
+    const end = Math.min(b.length, o + 8 + be(o + 4, 4)), parts = new Map(), held = new Map();
+    let p = o + 8, t = 0, run = 0, name = "";
+    const vlq = () => { let v = 0, c; do { c = b[p++]; v = v * 128 + (c & 127); } while (c & 128 && p < end); return v; };
+    const part = (ch) => { if (!parts.has(ch)) parts.set(ch, { track: tr, ch, name: "", notes: [] }); return parts.get(ch); };
+    const off = (ch, n) => { const k = ch * 128 + n, q = held.get(k); if (q && q.length) { const e = q.shift(); e.d = Math.max(1, t - e.t); } };
+    while (p < end) {
+      t += vlq();
+      let st = b[p];
+      if (st & 0x80) p++; else st = run;
+      if (st === 0xFF) {
+        const ty = b[p++], n = vlq(), d = p;
+        if (ty === 0x51 && n === 3 && !tempoSet) { out.tempo = be(d, 3) || 500000; tempoSet = true; }
+        if (ty === 0x58 && n >= 2 && !meterSet) { out.num = b[d] || 4; out.den = 1 << b[d + 1]; meterSet = true; }
+        if (ty === 0x03 && !name) name = str(d, n).replace(/[^\x20-\x7e]/g, "").trim();
+        p = d + n; continue;
+      }
+      if (st === 0xF0 || st === 0xF7) { p += vlq(); continue; }
+      if (st < 0x80) break;                                       // (a broken running status: the rest of the track left out)
+      run = st;
+      const ty = st & 0xF0, ch = st & 15, d1 = b[p], d2 = ty === 0xC0 || ty === 0xD0 ? 0 : b[p + 1];
+      p += ty === 0xC0 || ty === 0xD0 ? 1 : 2;
+      if (ty === 0x90 && d2) { const e = { t, d: 0, n: d1 & 127, v: d2 & 127 }, k = ch * 128 + e.n; part(ch).notes.push(e); if (!held.has(k)) held.set(k, []); held.get(k).push(e); }
+      else if (ty === 0x80 || ty === 0x90) off(ch, d1 & 127);
+    }
+    for (const q of held.values()) for (const e of q) if (!e.d) e.d = Math.max(1, t - e.t);   // (still held at the end)
+    for (const pt of parts.values()) if (pt.notes.length) { pt.name = name; out.parts.push(pt); }
+    o = end;
+  }
+  return out;
+}
+/* a part's notes as a JIANT sequence: `grid` steps a quarter (2 1/8, 4 1/16, 8 1/32), from bar `bar` (0 the first; bars of
+   the file's meter), at most `max` steps; each step its notes (at most 4: the loudest, low to high), a held note's steps TIE.
+   Returns { steps: [{ n: [..], vel, time 0 NOTE / 1 TIE }], len (the steps used, whole bars), dropped (notes past the end
+   or over 4 in a step) } */
+export function midiSteps(midi, part, grid = 4, bar = 0, max = 64) {
+  const tps = midi.ppq / grid, perBar = Math.max(1, Math.round(grid * midi.num * 4 / midi.den)), t0 = bar * perBar * tps;
+  const steps = Array.from({ length: max }, () => ({ n: [], vel: 0, time: 0, on: [] }));
+  let dropped = 0, last = -1;
+  for (const e of part.notes) {
+    const i = Math.round((e.t - t0) / tps);
+    if (i < 0) continue;
+    if (i >= max) { dropped++; continue; }
+    steps[i].on.push(e);
+  }
+  for (let i = 0; i < max; i++) {
+    const s = steps[i];
+    if (!s.on.length) continue;
+    s.on.sort((a, c) => c.v - a.v);
+    dropped += Math.max(0, s.on.length - 4);
+    const keep = s.on.slice(0, 4);
+    s.n = [...new Set(keep.map((e) => e.n))].sort((a, c) => a - c);
+    s.vel = Math.max(...keep.map((e) => e.v));
+    last = Math.max(last, i);
+    const hold = Math.max(...keep.map((e) => Math.round(e.d / tps)));
+    for (let j = i + 1; j < Math.min(max, i + hold); j++) {
+      if (steps[j].on.length) break;
+      steps[j].time = 1; last = Math.max(last, j);
+    }
+  }
+  const len = last < 0 ? perBar : Math.min(max, Math.ceil((last + 1) / perBar) * perBar);
+  return { steps: steps.map(({ n, vel, time }) => ({ n, vel, time })), len, perBar, dropped };
+}
