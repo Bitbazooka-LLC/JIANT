@@ -2540,6 +2540,13 @@ static void ui_input_frame(void)
             ui.home_t0 |= 2u;
         if (pressed & (1u << panel.btn[B_SEQ]))
             ui.seq_t0 |= 2u;
+        if (ui.ly == LAYER_SEQ && (pressed & (1u << panel.btn[B_FX]))) {   /* (beta111, the owner: "a quick mode in
+                                                         * SEQ") SEQ + FX: PUNCH KEYS ON / OFF (MENU > AUDIO's) */
+            ui_help_off ^= 0x20u;
+            perf_pkeys = (ui_help_off >> 5) & 1u;
+            ui_message(perf_pkeys ? "PUNCH KEYS ON" : "PUNCH KEYS OFF");
+            settings_save();                            /* (deferred while playing) */
+        }
         for (k = 0; k < 4u; k++)                        /* KNOB 1..4: the layer's (ui_layer.c layer_knob); (0.9.9-seq2e)
                                                          * EDIT's: MOMENTARY, the page under (ui_layer.c mom_knob) */
             if ((ks[k] = panel_enc(EN_K1 + k)) != 0) {
