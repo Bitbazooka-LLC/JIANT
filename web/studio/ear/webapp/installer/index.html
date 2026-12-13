@@ -1069,7 +1069,7 @@ const sayK = (k, arg = "") => { lastKey = k; lastArg = arg; $("status").textCont
 const say = (txt) => { lastKey = null; $("status").textContent = txt; };
 const log = (t) => { $("log").textContent += t + "\n"; };
 let image = null;
-const meta = {"version": "EAR-beta113", "product": "FM-1_909", "pkg": "../../firmware/felucca-EAR-beta113.fwsc", "versions": [{"version": "EAR-beta113", "pkg": "../../firmware/felucca-EAR-beta113.fwsc"}]};
+const meta = {"version": "EAR-beta114", "product": "FM-1_909", "pkg": "../../firmware/felucca-EAR-beta114.fwsc", "versions": [{"version": "EAR-beta114", "pkg": "../../firmware/felucca-EAR-beta114.fwsc"}]};
 
 let writing = false, stock = null, stockFileEpoch = 0;
 const lockInstaller = (on) => { writing = on; $("ver").disabled = on; $("go").disabled = on || !image; $("stock-go").disabled = on || !stock; $("stock-file").disabled = on; $("stock-recovery").disabled = on; $("backup-go").disabled = on; };
