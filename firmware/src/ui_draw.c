@@ -2371,8 +2371,20 @@ static void draw_vis_over(void)
     if (toast_on())                                     /* (the owner: the engine's or the preset's name "arriba justo abajo
                                                          * del titulo, con la nueva tipografia bulky": no pill) */
         vis_name(8, 44, ui.msg, T_ACCENT, 224);
-    cv_oy_set(174);                                        /* the foot (66 rows) */
-    for (c = 0; c < 4u; c++) {                          /* the four names at the foot, small, each in its place (the
+    cv_oy_set(24);                                         /* (PRUEBA GRID-LESS, the owner: "volver a poner los parametros
+                                                         * arriba ... sin rectangulos") the four under the top line */
+    for (c = 0; c < 4u; c++) {
+        x = (int32_t)c * 60 + 6;
+        if (!vz_l(c)[0])
+            continue;
+        text_fit(t, sizeof t, vz_v(c), &AF_M, 52);
+        w = cv_text(x, 22 - AF_M_CAP_H - AF_M_CAP_Y, &AF_M, t, c == h && ui.vis != 1u ? T_THEME : T_TEXT);
+        if (w + 2 + text_w(&AF_S, vz_u(c)) <= x + 54)
+            cv_text(w + 2, 22 - AF_S_CAP_H - AF_S_CAP_Y, &AF_S, vz_u(c), T_MID);
+        vis_name(x, 44, vz_l(c), c == h ? T_THEME : T_MID, 52);
+    }
+    cv_oy_set(174);                                        /* the foot (66 rows): the zoom of the knob turned */
+    for (c = 0; c < 0u; c++) {                          /* the four names at the foot, small, each in its place (the
                                                          * owner: "prefiero que los nombres queden abajo, el numero bien
                                                          * grande"); the knob last turned THEME */
         x = (int32_t)c * 60 + 6;
