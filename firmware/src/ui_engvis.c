@@ -2017,7 +2017,7 @@ static const vxg_t VX_G[] = {
     {&ENG_ANALOG, 3, GK_CELL, 3, 4, 5, 6, 112, 32},      /* CUT RES DRIVE */
     {&ENG_WHEEL, 5, GK_TUBES, 9, 6, 5, 4, 100, 0},       /* DRIVE CLICK PERC */
     {&ENG_PHASE, 7, GK_SNAIL, 96, 2, 7, 6, 110, 48},     /* DCW FB SUB */
-    {&ENG_LOFI, 8, GK_CHAIN, 8, 1, 2, 3, 172, 0},   /* (V10.9.03, the owner: "la oruga debería ser más grande") */
+    {&ENG_LOFI, 8, GK_CHAIN, 8, 1, 2, 3, 120, 0},   /* (V10.9.03, the owner: "la oruga debería ser más grande"; V10.9.17: "más chica, que se mantenga más dentro de la pantalla pero puede salirse un poco": its racetrack, 172 -> 120, inside the screen but for a little) */
     {&ENG_STRING, 7, GK_WEB, 6, 2, 4, 3, 95, 0},         /* BRIGHT STRETCH POS */
 };
 static int32_t vx_gw(int32_t i) { return vxs.wv[i & 127]; }   /* the wave out, Q12 (-4096 .. 4096) */
