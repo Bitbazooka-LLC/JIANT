@@ -5014,7 +5014,7 @@ static int test_edit_cycle(void)
     bad += check("an OP page of a track no longer DIGITAL falls back to EDIT 1", str_eq(cur_page()->title, "EDIT 1"));
     go_title("FOCUS"); frame();                         /* (0.9.2: a page put by code brings its entry) */
     go_home(); press(B_EDIT);
-    bad += check("EDIT remembers its last page (as every section: rule 2)", str_eq(cur_page()->title, "FOCUS"));
+    bad += check("V10.9.16 EDIT from elsewhere: its first page, EDIT 1 (HOME and SAVE alone keep theirs)", str_eq(cur_page()->title, "EDIT 1"));
     return bad;
 }
 
@@ -12794,10 +12794,10 @@ static int test_lz_key(void)
     ok &= str_eq(cur_page()->title, "ARP");                         /* (its one group: back to ARP) */
     turn(EN_SELECT, 1); frame();
     press(B_SCL); frame();
-    ok &= str_eq(cur_page()->title, "CHORD");                       /* (SCL from ARP: SCL's page left) */
+    ok &= str_eq(cur_page()->title, "SCL");                         /* (V10.9.16: SCL from ARP: its first page) */
     press(B_ARP); frame();
-    ok &= str_eq(cur_page()->title, "ARP 2");                       /* (ARP from SCL: ARP's) */
-    bad += check("0.9.2 SCL and ARP: two sections; SCL KEY . CHORD, ARP ARP . ARP 2; taps, SELECT, each its page left", ok);
+    ok &= str_eq(cur_page()->title, "ARP");                         /* (ARP from SCL: its first) */
+    bad += check("0.9.2 SCL and ARP: two sections; SCL KEY . CHORD, ARP ARP . ARP 2; taps, SELECT; V10.9.16 each from the other: its first page", ok);
     press(B_SCL); frame();
     pr = TSEL->preset;
     turn(EN_PRESET, 1); frame();

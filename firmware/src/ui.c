@@ -221,6 +221,11 @@ static void prefs_update(void)
         prefs_rev = 7u;
         settings_save();
     }
+    if (prefs_rev < 8u) {                              /* (V10.9.16, the owner) once: COUNT-IN 1 BAR; later choices persist */
+        favorites.factory[15][28] = (uint8_t)((favorites.factory[15][28] & ~0x30u) | 0x10u);   /* (ui_rec_prefs, below) */
+        prefs_rev = 8u;
+        settings_save();
+    }
 }
 /* MENU > AUDIO CLICK, CLICK LEVEL, COUNT-IN (1.1, Discussion #131; click.c, seq.c): two bits each in another byte no
  * engine uses, saved with the settings: bits 0-1 CLICK (OFF REC ON), 2-3 CLICK LEVEL (stored 0 MID, 1 LOW, 2 HIGH),

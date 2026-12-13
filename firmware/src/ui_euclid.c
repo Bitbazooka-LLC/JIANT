@@ -98,7 +98,8 @@ static void eu_take(uint32_t k, eu_t *e)
     uint32_t len = (uint32_t)clamp(t->p[P_SLEN], 2, 64), sg = steps_sig(t), h;
     if (sg == e->sg) return;
     e->sg = sg; e->rl = 0; e->ctr = 0; e->own = 0;
-    h = eu_grab(k, pat_last[k] && sg == pat_sig[k] ? 0u : len);
+    h = eu_grab(k, len);                                /* (V10.9.16: a factory pattern untouched too, so EUCLID can
+                                                         * give it back) */
     if (!h) { if (eu_bk_k == k) eu_bk_k = 0xFF; return; }
     memcpy(eu_bk.st, t->step, sizeof eu_bk.st);         /* (V10.31) the whole of it, to put back */
     eu_bk.slen = t->p[P_SLEN];

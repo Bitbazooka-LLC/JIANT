@@ -305,8 +305,9 @@ static void nav_button(uint32_t sec)
 {
     const ch_t *c = nav_ch(sec);
     uint32_t e, g, j, k;
-    if (nav_sec() != sec || (sec != SEC_HOME && ui.home)) {
-        nav_go(sec, nav_mem(nav_key(sec)), 1);
+    if (nav_sec() != sec || (sec != SEC_HOME && ui.home)) {   /* (V10.9.16, the owner: from elsewhere a room opens on
+                                                         * its first page; HOME and SAVE keep the page they were on) */
+        nav_go(sec, sec == SEC_HOME || sec == SEC_SAVE ? nav_mem(nav_key(sec)) : NAV_DEF[nav_key(sec)], 1);
         return;
     }
     e = nav_cur();
