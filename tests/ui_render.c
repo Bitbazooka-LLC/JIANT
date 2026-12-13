@@ -599,7 +599,7 @@ static void state(void)                          /* a playing song with steps on
 {
     uint32_t i;
     ui_power_on();
-    scn_on = 0; memset(scn_role, 0, sizeof scn_role);   /* (V10.25: the session's NUDGE and SCENE off) */
+    memset(scn_role, 0, sizeof scn_role);   /* (V10.25: the session's NUDGE and SCENE off) */
     dx_mute_set(0);
     memset(macro_v, 0, sizeof macro_v);
     if (large_on) ui_prefs |= PREF_LARGE;

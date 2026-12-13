@@ -716,6 +716,18 @@ def build_app():
             # (V10.14) the sound's tables ('r') too, as they sit once the UI's have left .rodata: the compiler's order
             # may put a UI table ('n') before one of them (V10.14: HALO_X / HALO_Y before FM1_KEYMAP), which then moved
             layout_write([f"{(symt[n] - APP_XIP) if f in 'cr' and n in symt else o:06x} {f} {n}" for o, f, n in rows])
+            # (V10.9.18) the sound's tables and merged constants recorded once the UI's tables are in the holes: recorded
+            # before, with those tables still in .rodata, the constants' floor (layout_cst.ld) stayed that much higher
+            # and left a hole as large before them (19 KB): what made a FELUCCA_REPIN image larger than the one it replaced
+            rows = layout_read()
+            aligns = compile_hot(rows)
+            layout_ld(rows)
+            mapt, syms = link(probe=True)
+            fills, _, _ = layout_fills(rows, sym_table(syms), map_inputs(mapt), aligns, reach)
+            layout_ld(rows, fills)
+            LAYOUT_CST.write_text("\n")
+            symt = sym_table(link(probe=True)[1])
+            layout_write([f"{(symt[n] - APP_XIP) if f in 'cr' and n in symt else o:06x} {f} {n}" for o, f, n in rows])
         rows = layout_read()
         aligns = compile_hot(rows)
         layout_room(rows, objs)

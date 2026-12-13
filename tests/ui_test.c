@@ -205,7 +205,7 @@ static void ui_power_on(void)
     memset(trk_gain, 0, sizeof trk_gain); memset(kt_v, 0, sizeof kt_v); memset(dnz_v, 0, sizeof dnz_v);
     tape_v[0] = tape_v[1] = 0; memset(eq_v, 0, sizeof eq_v); memset(life_v, 0, sizeof life_v);
     memset(clay, 0, sizeof clay); memset(clay_b0, 0, sizeof clay_b0); memset(clay_pq, 0, sizeof clay_pq);
-    scn_on = 0; scn_keys = 0;                     /* (V10.25: SCENE off at power-on, its roles the defaults) */
+    scn_keys = 0;                     /* (V10.25: SCENE off at power-on, its roles the defaults) */
     memset(eu, 0, sizeof eu);                     /* (EUCLID / MUTATE: the session's, none at power-on) */
     memset(scn_role, 0, sizeof scn_role);
     memset(&chain, 0, sizeof chain);
@@ -1844,7 +1844,7 @@ static int test_patterns(void)
         uint32_t i, n = 0;
         for (i = 0; i < NPAGES; i++)
             n += PAGES[i].graph == GR_PATS && !PAGES[i].title[0] && !page_visible(i);   /* (deadcode: the rows without a title) */
-        bad += check("V10.8.38 PHRASES, BAR and SYSTEM 2: their rows kept (the index), none of them a page", n == 3u);
+        bad += check("V10.8.38 PHRASES and BAR: their rows kept (the index), none of them a page (V10.9.18: SYSTEM 2's row GLO > MIDI OUT)", n == 2u);
     }
     (void)before; (void)t;
     /* the hint: PRESETS page K3 PAT, and a load moves the pick there */
@@ -13016,7 +13016,7 @@ static int test_lz_glo(void)
     ui_power_on(); frame();
     press(B_GLO); frame();
     ok = pd_on() && lz_fam() == LZ_GLO && pd_level() == 0u && str_eq(cur_page()->title, "MIXER") && lz_tab_lit(1) &&
-         lz_crumb_is("GLO \xB7 MIXER \xB7 MIXER") && lz_count_is("2/8");   /* (V10.8.89: GLOBAL ENVELOPE) */   /* (GLO > PADS first, GLO still opens on MIXER) */   /* (V10.8.38: SYSTEM 2 gone) */   /* (V10.8.21: G.COMP gone) */   /* (V10.8.3: LIVE gone) */   /* (snd8: SYSTEM 2; p2: LIVE first; V10.7.58: one) */
+         lz_crumb_is("GLO \xB7 MIXER \xB7 MIXER") && lz_count_is("2/9");   /* (V10.8.89: GLOBAL ENVELOPE) */   /* (GLO > PADS first, GLO still opens on MIXER) */   /* (V10.8.38: SYSTEM 2 gone) */   /* (V10.8.21: G.COMP gone) */   /* (V10.8.3: LIVE gone) */   /* (snd8: SYSTEM 2; p2: LIVE first; V10.7.58: one) */
     turn(EN_SELECT, 1); frame();
     ok &= str_eq(cur_page()->title, "SENDS") && lz_crumb_is("GLO \xB7 MIXER \xB7 SENDS");
     v = TSEL->p[P_DLY];
@@ -13028,9 +13028,9 @@ static int test_lz_glo(void)
     ok &= pd_level() == 2u && str_eq(cur_page()->title, "SYSTEM") && lz_tab_lit(2) && lz_crumb_is("GLO \xB7 SETUP \xB7 SYSTEM");
     frames(320); press(B_GLO); frame();                 /* (V10.8.89) GLOBAL ENVELOPE's tab after SETUP */
     ok &= str_eq(cur_page()->title, "GLOBAL ENVELOPE") && lz_tab_lit(3) && lz_crumb_is("GLO \xB7 ENVELOPE \xB7 GLOBAL ENVELOPE") &&
-          lz_count_is("8/8");
+          lz_count_is("9/9");
     frames(320); press(B_GLO); frame();                 /* (round to PADS, LIVE's place; V10.8.3: LIVE gone) */
-    ok &= str_eq(cur_page()->title, "PADS") && lz_tab_lit(0) && lz_crumb_is("GLO \xB7 PADS \xB7 PADS") && lz_count_is("1/8");
+    ok &= str_eq(cur_page()->title, "PADS") && lz_tab_lit(0) && lz_crumb_is("GLO \xB7 PADS \xB7 PADS") && lz_count_is("1/9");
     frames(320); press(B_GLO); frame();
     ok &= pd_level() == 0u && str_eq(cur_page()->title, "MIXER");
     turn(EN_SELECT, 3); frame();
@@ -13108,6 +13108,7 @@ static int dlg_tab_lit(uint32_t l)
 }
 static int test_toasts(void);
 static int test_card_heat(void);
+static int test_midi_out_ch(void);
 static int test_vis(void);
 static int test_lz_dialogs(void)
 {
@@ -13134,6 +13135,7 @@ static int test_lz_dialogs(void)
     (void)x; (void)y; (void)acc;
     bad += test_toasts();                               /* (0.9.5: the toast a pill over the live page; was boxed alone in it) */
     bad += test_card_heat();
+    bad += test_midi_out_ch();
     bad += test_vis();
     ui_power_on();
     return bad;
@@ -14663,6 +14665,27 @@ static int test_vis(void)
     ut_vis = 0;
     ui_power_on(); frame();
     return bad;
+}
+/* (V10.9.18, the owner: "rutear las salidas MIDI: el canal 1 al 10 para mi JD-Xi") GLO > MIDI OUT: KNOB 1 the track, KNOB 2
+ * its channel, saved with the settings; what leaves by USB / Bluetooth on the track's channel goes out on it (usb.c mo_route),
+ * the clock and the other tracks as they were */
+static int test_midi_out_ch(void)
+{
+    int ok;
+    ui_power_on(); ui_prefs = PREF_ACCEL_OFF; frame();
+    go_title("MIDI OUT"); frame();
+    ok = str_eq(cur_page()->title, "MIDI OUT") && moc_ui[0] == 1 && moc_ui[1] == 1;
+    turn(EN_K2, 9); frame();                            /* T1 -> channel 10 */
+    ok &= moc_ui[1] == 10 && MO_ROW[0] == 10u && mo_ch[0] == 10u;
+    ok &= mo_route(0x09u | 0x90u << 8 | 36u << 16 | 100u << 24) == (0x09u | 0x99u << 8 | 36u << 16 | 100u << 24);
+    ok &= mo_route(0x0Bu | 0xB1u << 8 | 7u << 16) == (0x0Bu | 0xB1u << 8 | 7u << 16);   /* (T2: its own) */
+    ok &= mo_route(0x0Fu | 0xF8u << 8) == (0x0Fu | 0xF8u << 8);                         /* (the clock) */
+    turn(EN_K1, 1); frame();                            /* T2: its own, 2 */
+    ok &= moc_ui[0] == 2 && moc_ui[1] == 2;
+    turn(EN_K1, -1); frame(); turn(EN_K2, -9); frame();   /* T1 back on 1 */
+    ok &= MO_ROW[0] == 1u && mo_route(0x09u | 0x90u << 8) == (0x09u | 0x90u << 8);
+    MO_ROW[0] = 0; frame();
+    return check("V10.9.18 GLO > MIDI OUT: a track's MIDI OUT channel (T1 on 10: its notes on 10, T2 and the clock as they were)", ok);
 }
 static int test_card_heat(void)
 {

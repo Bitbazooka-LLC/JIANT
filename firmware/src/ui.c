@@ -232,6 +232,7 @@ static void prefs_update(void)
         prefs_rev = 8u;
         settings_save();
     }
+
 }
 /* MENU > AUDIO CLICK, CLICK LEVEL, COUNT-IN (1.1, Discussion #131; click.c, seq.c): two bits each in another byte no
  * engine uses, saved with the settings: bits 0-1 CLICK (OFF REC ON), 2-3 CLICK LEVEL (stored 0 MID, 1 LOW, 2 HIGH),
@@ -249,6 +250,8 @@ static void prefs_update(void)
 #define PREF_SIX (0x80u << 8)                  /* (JIANT 0.6.18) MENU > TRACKS 6: all six tracks play; clear (the
                                                 * default): 4, T5 and T6 asleep (voice.c trk_live) */
 enum { RP_CLICK, RP_LEVEL, RP_COUNTIN };
+#define MO_ROW (&favorites.factory[15][4])          /* (V10.9.18) GLO > MIDI OUT: 6 bytes of engine 15's row no star reaches (INPUT
+                                                * has 12 presets: bytes 0, 1), 0 in every older setting */
 static uint32_t rp_get(uint32_t f)                     /* a field as the MENU steps it: 0..2 */
 {
     uint32_t v = (ui_rec_prefs >> (2u * f)) & 3u;
@@ -264,6 +267,9 @@ static void rp_apply(void)                             /* the settings into clic
     sys_load = (uint8_t)(ui_load <= LOAD_ECO ? ui_load : LOAD_FULL);   /* (0.6.30) LOAD (voice.c) */
     trks_ui = trk_live == NTRK;                         /* (GLO > SYSTEM's TRACKS and LOAD show them) */
     load_ui = (int16_t)(LOAD_ECO - sys_load);
+    memcpy(mo_ch, MO_ROW, NTRK);                        /* (V10.9.18) GLO > MIDI OUT's channels (usb.c, bt_seg.c), the */
+    moc_ui[0] = (int16_t)((uint32_t)(moc_ui[0] - 1) % NTRK + 1u);   /* page's views */
+    moc_ui[1] = (int16_t)(mo_ch[moc_ui[0] - 1] ? mo_ch[moc_ui[0] - 1] : moc_ui[0]);
     jam_q = (uint8_t)((((favorites.factory[15][31] >> 2) & 7u) ^ 1u) % 6u);   /* (V10.8) JAM's CAMBIO: bits 2..4 of
                                                         * HELP's byte, 1/16 stored as 0 (older settings: 1/16) */
 }

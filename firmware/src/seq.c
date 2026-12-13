@@ -87,7 +87,9 @@ static void ev_at(uint32_t k) { ev_off = k < blk_n ? k : blk_n; }   /* (blk_n: t
 /* a note the FM-1 plays (not a key's): sounded, and with ALL sent as it sounds: the punch-ins' OCT- / OCT+ and RANDOM
  * on it (pfx.c pfx_pit, pfx_rpit: drawn by trk_note_on) */
 static int dxp_overrides(const track_t *t);
-static uint8_t scn_on;                              /* (V10.7.63) SCENE: 0 OFF, 1 the keys lead, 2..7 T1..T6's notes lead */
+#define scn_on 0u                                   /* (V10.7.63) SCENE: 0 OFF, 1 the keys lead, 2..7 T1..T6's notes lead;
+                                                     * (V10.9.18) gone for good: always OFF, its code out of the sound (the
+                                                     * layout recorded anew, tools/build.py FELUCCA_REPIN) */
 static void scene_follow(track_t *t, uint32_t note, uint32_t vel);
 static void (*volatile scene_follow_fp)(track_t *, uint32_t, uint32_t) = scene_follow;   /* (out of RAM code's reach) */
 static void seq_note_on(track_t *t, uint32_t note, uint32_t vel)
@@ -589,7 +591,7 @@ static void rec_release(track_t *t, uint32_t note);
  * down, LEAD an octave up; KEEP: the track as it is (its sequence plays on, the keys do not reach it). Armed, REC
  * records every track with a role into its own steps. The roles are the session's (RAM) */
 enum { SC_KEEP, SC_CHORD, SC_ARP, SC_BASS, SC_LEAD, SC_DRUM, SC_N };
-static uint8_t scn_on, scn_role[NTRK];   /* (V10.26: all KEEP until set or diced) */
+static uint8_t scn_role[NTRK];   /* (V10.26: all KEEP until set or diced) */
 static volatile uint8_t scn_frel;                   /* (V10.7.63) main: SCENE changed, its followed notes to let go */
 static uint8_t scn_fnote = 60;                      /* .. the leading track's last note (the SCENE graph) */
 static uint32_t scn_blk;                            /* .. events_block's count (a chord step's notes: one block) */
@@ -614,7 +616,7 @@ static uint32_t scn_keys;                           /* the keys down that play t
 #define SCENE_KEEP(x) FM1_KEEP(x)
 static __attribute__((noinline)) void scene_ram_kept(void)   /* (project.c: a load, a new project) */
 {
-    SCENE_KEEP(scn_on); SCENE_KEEP(scn_role); SCENE_KEEP(scn_pat); SCENE_KEEP(scn_dreq); SCENE_KEEP(scn_fnote);
+    SCENE_KEEP(scn_role); SCENE_KEEP(scn_pat); SCENE_KEEP(scn_dreq); SCENE_KEEP(scn_fnote);
 }
 static int rec_on(const track_t *t)
 {
