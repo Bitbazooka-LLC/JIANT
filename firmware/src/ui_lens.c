@@ -102,7 +102,7 @@ static const nv_t CE_FX[] = {NV("FX", "SENDS", 0, FXL_TRACK), NV("CHORUS", 0, 0,
                                                          * end of the chain; snd8: its TAPE) */
 static const ng_t CG_FX[] = {{"SENDS", 0}, {"DIST", 0}, {"DELAY", 0}, {"SPACE", 0}, {"STUTTER", "STUT"}, {"MASTER", "MST"}};
 static const nv_t CE_GLO[] = {NV("MIXER", "MIX", 0, 0), NV("SENDS", 0, 1, 0),
-                              NV("GLOBAL", 0, 2, 1), NV("SYSTEM", 0, 2, 2), NV("KEY SPLIT", 0, 2, 2), NV("KEY SPLIT 2", 0, 2, 2),
+                              NV("GLOBAL", 0, 2, 1), NV("SYSTEM", 0, 2, 2), NV("KEY SPLIT", 0, 2, 2), NV("KEY SPLIT 2", 0, 2, 2), NV("MIDI OUT", 0, 2, 2),
                               NV("GLOBAL ENVELOPE", 0, 2, 1)};   /* (JIANT EAR: the mix, its sends, the system; PADS out) */   /* (V10.8.89, the owner) every track's ENV scaled: a tab of
                                                          * its own after SETUP (SETUP a GLO tap from MIXER as before) */   /* (V10.37) the performing pages first, the
                                                          * settings (GLOBAL, SYSTEM) last */   /* (0.9.9-seq2f) the global lane; (p2) LIVE first
