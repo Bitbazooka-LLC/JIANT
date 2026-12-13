@@ -5006,7 +5006,7 @@ static int test_edit_cycle(void)
     bad += check("an OP page of a track no longer DIGITAL falls back to EDIT 1", str_eq(cur_page()->title, "EDIT 1"));
     go_title("FOCUS"); frame();                         /* (0.9.2: a page put by code brings its entry) */
     go_home(); press(B_EDIT);
-    bad += check("EDIT remembers its last page (as every section: rule 2)", str_eq(cur_page()->title, "FOCUS"));
+    bad += check("V10.9.16 EDIT from elsewhere opens on its first page (rule 2)", str_eq(cur_page()->title, "EDIT 1"));
     return bad;
 }
 
@@ -8075,10 +8075,10 @@ static int test_lente(void)
     turn(EN_SELECT, 5); frames(32);                                                /* EUCLID (2463a3b: past RHYTHM; V10.8.38: past NOTE) */
     go_title("ENV"); frame();
     open_family(FAM_SEQ); frame();
-    ok = str_eq(cur_page()->title, "EUCLID");
+    ok = str_eq(cur_page()->title, "STEP");                                        /* (V10.9.16: its first page) */
     track_select(1); frame(); go_home(); frame();
     open_family(FAM_SEQ); frame();
-    ok &= str_eq(cur_page()->title, "EUCLID");                                     /* (T2: the same page) */
+    ok &= str_eq(cur_page()->title, "STEP");                                       /* (T2: the same) */
     track_select(0); frame();
     go_title("COMP 2"); frame();
     ok &= lens_level() == LV_STEP && seq_roll_view(cur_page());                     /* (a page put by code: its entry) */
@@ -8086,7 +8086,7 @@ static int test_lente(void)
     ok &= str_eq(cur_page()->title, "AUTOMATION");                                 /* (from COMP's tab; deadcode: CHANCE's page gone) */
     go_title("NOTE"); frame();
     ok &= roll_view(cur_page()) && seq_roll_view(cur_page());                      /* (NOTE, out of the chain: the roll) */
-    bad += check("0.9.2 SEQ from elsewhere: the page left, on any track (was per track); a page put by code brings its entry", ok);
+    bad += check("V10.9.16 SEQ from elsewhere: its first page, on any track (was per track); a page put by code brings its entry", ok);
     /* (V10.8.38, the owner: SEQ > BAR gone; LEN on LENGTH) STEP's PRESETS into the next bar */
     ui_power_on(); TSEL->p[P_SLEN] = 64;
     open_family(FAM_SEQ); frame();
@@ -9221,7 +9221,9 @@ static int test_fx_sections(void)
     bad += check("0.9.2 FX: tabs (eight, short names, dots), crumb FX . DELAY . DLY 2 7/21; BUSES' knobs; PRESETS a sound (was the module)", ok);
     go_home(); frame();
     press(B_FX); frame();
-    ok = str_eq(cur_page()->title, "REVERB") && fx_level() == FXL_EFFECT;
+    ok = str_eq(cur_page()->title, "FX");                           /* (V10.9.16: its first page, SENDS) */
+    go_title("REVERB"); frame();
+    ok &= str_eq(cur_page()->title, "REVERB") && fx_level() == FXL_EFFECT;
     ui_load = LOAD_ECO; frame();                                   /* LOAD ECO: no CHORUS, no SLICER */
     turn(EN_SELECT, 1); frame(); ok &= str_eq(cur_page()->title, "REVERB 2");
     turn(EN_SELECT, 1); frame(); ok &= str_eq(cur_page()->title, "GATE");   /* (V10.8.74: ECO keeps the GATE: the buses') */
@@ -9229,7 +9231,7 @@ static int test_fx_sections(void)
     ok &= lz_tabs() == 6u && lz_count_is("12/16");   /* (V10.8.27: PUNCH LANE gone; V10.8.71: OTT; V10.8.74: GATE) */
     frames(320); press(B_FX); frame(); ok &= str_eq(cur_page()->title, "MASTER");
     ui_load = LOAD_FULL; frame();
-    bad += check("0.9.2 FX: from elsewhere the page left; LOAD ECO: CHORUS and SLICER out of the chain and the tabs", ok);
+    bad += check("0.9.2 FX: from elsewhere its first page; LOAD ECO: CHORUS and SLICER out of the chain and the tabs", ok);
     ui_power_on();
     return bad;
 }
@@ -12703,11 +12705,13 @@ static int test_lz_edit(void)
     turn(EN_SELECT, 2); frame();
     open_family(FAM_ENV); frame();
     press(B_EDIT); frame();
-    ok = str_eq(cur_page()->title, "FILTER") && pd_level() == 1u;
+    ok = str_eq(cur_page()->title, "EDIT 1");                       /* (V10.9.16: its first page, not FILTER left) */
+    turn(EN_SELECT, 2); frame();
+    ok &= str_eq(cur_page()->title, "FILTER") && pd_level() == 1u;
     pr = TSEL->preset;
     turn(EN_PRESET, 1); frame();
     ok &= (TSEL->preset != pr || TSEL->eng_req != 0u) && str_eq(cur_page()->title, "FILTER");   /* (the next sound) */
-    bad += check("0.9.2 EDIT: EDIT from elsewhere the page left; PRESETS the next sound, the page stays", ok);
+    bad += check("V10.9.16 EDIT: EDIT from elsewhere its first page; PRESETS the next sound, the page stays", ok);
     ui_power_on(); set_engine_of(TSEL, 0); go_title("FOCUS"); frame();
     for (v = 0; v < 12; v++)                                        /* (V10.6i: the preset's own MOD slots cleared: */
         TSEL->p[P_M1SRC + v] = 0;                                   /* the FOCUS rules from a free matrix) */
@@ -12878,11 +12882,12 @@ static int test_lz_key(void)
     ok &= str_eq(cur_page()->title, "ARP");                         /* (its one group: back to ARP) */
     turn(EN_SELECT, 1); frame();
     press(B_SCL); frame();
-    ok &= str_eq(cur_page()->title, "CHORD");                       /* (SCL from ARP: SCL's page left) */
+    ok &= str_eq(cur_page()->title, "SCL");                         /* (V10.9.16: SCL from ARP: its first page) */
     press(B_ARP); frame();
-    ok &= str_eq(cur_page()->title, "MOD");                         /* (ARP from SCL: ARP's) */
-    bad += check("0.9.2 SCL and ARP: two sections; SCL KEY . CHORD, ARP ARP . MOD; taps, SELECT, each its page left", ok);
+    ok &= str_eq(cur_page()->title, "ARP");                         /* (ARP from SCL: ARP's first) */
+    bad += check("V10.9.16 SCL and ARP: two sections; SCL KEY . CHORD, ARP ARP . MOD; taps, SELECT, each from the other its first page", ok);
     press(B_SCL); frame();
+    turn(EN_SELECT, 1); frame();
     pr = TSEL->preset;
     turn(EN_PRESET, 1); frame();
     ok = song.sel == 0u && str_eq(cur_page()->title, "CHORD") && (TSEL->preset != pr || TSEL->eng_req != trk_def_engine(0));
@@ -12999,8 +13004,8 @@ static int test_lz_glo(void)
     ok &= pd_level() == 2u && str_eq(cur_page()->title, "SYSTEM");   /* (V10.8.21: SENDS GLOBAL SYSTEM) */
     open_family(FAM_ENV); frame();
     press(B_GLO); frame();
-    ok &= str_eq(cur_page()->title, "SYSTEM");
-    bad += check("0.9.2 GLO: PADS, MIXER SENDS, SETUP by SELECT, a GLO tap the next group (PADS first, LIVE's place); from elsewhere the page left", ok);
+    ok &= str_eq(cur_page()->title, "MIXER");                       /* (V10.9.16: its first, MIXER) */
+    bad += check("V10.9.16 GLO: PADS, MIXER SENDS, SETUP by SELECT, a GLO tap the next group (PADS first, LIVE's place); from elsewhere MIXER", ok);
     {   /* (0.9.9-snd8b) every chain fits nav_list's buffer (FX's 17th page, TAPE, overran a 16: a crash entering FX) */
         uint32_t k, worst = 0;
         for (k = 0; k < NELEM(CHAINS); k++) worst = CHAINS[k].n > worst ? CHAINS[k].n : worst;
