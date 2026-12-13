@@ -14626,10 +14626,13 @@ static int test_vis(void)
     int bad = 0, ok;
     ut_vis = 1;
     ui_power_on(); go_title("ENV"); ui.force = 1; frames(200);
-    ok = ui.vis == 1u && graph_y() == VF_GY && graph_h() == VF_GH && vis_ink(0, 0, 120, 24u, T_BG) > 20u &&
+    ok = ui.vis == 1u && graph_y() == VB_Y && graph_h() == VB_H && !vis_full() && vis_ink(0, 0, 120, 24u, T_BG) > 20u &&
          vis_ink(120, 0, 240, 24u, T_BG) > 20u && vis_ink(0, 174u, 120, 240, T_BG) > 100u &&
          swap16(host_screen[5u * 240u + 120u]) == T_BG;
-    bad += check("visual-ui at rest: the engine and the group on top, the picture the whole screen (VF_GY 0, VF_GH 240), the four at its foot", ok);
+    bad += check("V10.9.16 visual-ui at rest: the engine and the group on top, ENV's picture in the band between them (VB_Y, VB_H), the four at its foot", ok);
+    go_title("EDIT 1"); ui.force = 1; frames(60);
+    bad += check("V10.9.16 visual-ui: a being (EDIT 1) the whole screen (VF_GY 0, VF_GH 240)", vis_full() && graph_y() == VF_GY && graph_h() == VF_GH);
+    go_title("ENV"); ui.force = 1; frames(60);
     turn(EN_K2, 1); frame();                            /* (the owner's reference: the value large over the names, the
                                                          * panel kept) */
     ok = ui.vis == 2u && vis_ink(0, 174u, 120, 224u, T_BG) > 300u &&

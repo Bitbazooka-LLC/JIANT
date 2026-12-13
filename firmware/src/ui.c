@@ -626,13 +626,25 @@ static uint32_t card_y(void) { return lz_on() ? LZ_CARD_Y : Y_LABEL; }
 static uint32_t foot_y(void) { return lz_on() ? LZ_FOOT_Y : Y_FOOT; }
 static uint32_t foot_h(void) { return lz_on() ? LZ_FOOT_H : H_FOOT; }
 static uint32_t card_h(void) { return large_kind() == LK_TALL ? LG_CARD_H : lz_on() ? LZ_CARD_H : CARD_H; }
+/* (V10.9.16, the owner: "todavia hay graficos mal puestos, descentrados y con figuras superpuestas") the visual page: the
+ * beings the whole screen (HOME, CLAY, an engine's being, a kit's, FM6's colony); every other picture (an envelope, a
+ * filter, a reverb, a colony with its gauge ..) in the band between the top line and the foot's names, VB_Y .. + VB_H */
+#define VB_Y 26u
+#define VB_H 148u
+static __attribute__((noinline)) int vis_full(void)
+{
+    const page_t *pg = cur_page();
+    uint32_t g = pg->graph;
+    return ui.home || g == GR_CLAY || g == GR_TRK || (g == GR_DXSND && pg->title[0] == 'S') || g - GR_FMOP < 2u ||
+           (pg->scope == SC_ENGINE && pg->id[0] == P_E0);
+}
 static uint32_t graph_y(void)
 {
-    return ui.vis ? VF_GY : large_kind() == LK_TALL ? (lz_on() ? LZ_LG_Y_GRAPH : LG_Y_GRAPH) : lz_on() ? LZ_GRAPH_Y : Y_GRAPH;
+    return ui.vis ? (vis_full() ? VF_GY : VB_Y) : large_kind() == LK_TALL ? (lz_on() ? LZ_LG_Y_GRAPH : LG_Y_GRAPH) : lz_on() ? LZ_GRAPH_Y : Y_GRAPH;
 }
 static uint32_t graph_h(void)
 {
-    return ui.vis ? VF_GH : large_kind() == LK_TALL ? LG_H_GRAPH : lz_on() ? LZ_GRAPH_H : H_GRAPH;
+    return ui.vis ? (vis_full() ? VF_GH : VB_H) : large_kind() == LK_TALL ? LG_H_GRAPH : lz_on() ? LZ_GRAPH_H : H_GRAPH;
 }
 static int face_has(const aafont_t *f, const char *s)   /* every glyph of s in a sparse face (L; V, the figures') */
 {

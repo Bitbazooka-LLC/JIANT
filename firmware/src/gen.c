@@ -770,7 +770,7 @@ static int32_t gbass_root(int32_t lo, const gch_t *c)   /* a chord's root as the
 /* (0.8.3) an archetype's degree over the chord as the plan has it, from its root as played: '3' its third (a
  * suspension's second or fourth), '5' its fifth, '7' its seventh, '2' '6' '9' the mode's steps over the root (a coloured
  * chord: its root, fifth, octave: never a step against its own altered tones) */
-static int32_t gbass_tone(const gch_t *c, int32_t root, char ch)
+BTAPP_FN static int32_t gbass_tone(const gch_t *c, int32_t root, char ch)
 {
     int32_t s;
     switch (ch) {

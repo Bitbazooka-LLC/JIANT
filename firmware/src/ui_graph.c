@@ -2082,7 +2082,7 @@ static void graph_body(const page_t *pg, const track_t *t, uint16_t c)
     if (drift_on())
         graph_drift();
     cv_oy_set(GOY);                                     /* graphs on a 100 px scale */
-    graph_ht = ui.vis ? 216 : 100;                   /* (visual-ui: the whole screen, 240 tall; V10.9.09: the visual page's, 150 tall: the same pictures taller) */
+    graph_ht = ui.vis ? (int32_t)graph_h() - 24 : 100;   /* (V10.9.16: the band's, 124) */                   /* (visual-ui: the whole screen, 240 tall; V10.9.09: the visual page's, 150 tall: the same pictures taller) */
     if (strip_kind() != SK_NONE && (ui.home || pg->graph != GR_CLAY)) { /* Clay also draws its key card in LARGE. */
         uint32_t k = strip_kind();
         cv_oy_set(k == SK_ADSR || k == SK_LFO ? 3 : 0);
@@ -2247,8 +2247,9 @@ static void draw_graph(void)
     ui.graph_sig = sig;
     if (ui.vis) {                                    /* (visual-ui) the whole screen, in two bands, the words over it */
         uint32_t s;
+        uint32_t gy = graph_y();
         for (s = 0; s < 2u; s++) {
-            cv_band(240u, s * 120u, 120u, T_BG);
+            cv_band(graph_h(), s * 120u - gy, 120u, T_BG);   /* (V10.9.16: a picture not a being, in the band VB_Y ..) */
             surf = ux.surf;
             ux.surf = ux.bg;
             cv_bg = T_SURF;
@@ -2258,6 +2259,8 @@ static void draw_graph(void)
             graph_body(pg, t, c);
             cv_cy0 = 0;
             cv_cy1 = 120;
+            cv_by = -(int32_t)(s * 120u);               /* (the words: on the whole screen's rows) */
+            cv_h = 240u;
             cv_oy_set(0);
             ux.surf = surf;
             draw_vis_over();
