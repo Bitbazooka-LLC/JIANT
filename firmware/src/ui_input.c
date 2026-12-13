@@ -539,9 +539,16 @@ static void tracks_edit(uint32_t slot, int32_t steps)
 }
 
 /* SEQ > STEP's piano roll (not the DRUM grid, whose white keys stay its steps): where step recording writes */
+/* (V10.9.16, the owner: "el modo rec sin play funciona solamente en la página 1 del secuenciador, debería funcionar en
+ * todas las que tengan piano roll") STEP or any SEQ page that draws the roll (seq_roll_view; not CLAY: its keys) */
+static __attribute__((noinline)) int roll_pg(void)
+{
+    const page_t *p = cur_page();
+    return p->graph == GR_ROLL || (seq_roll_view(p) && p->graph != GR_CLAY);
+}
 static int roll_on(void)
 {
-    return !ui.home && !ui.menu && !ui.confirm && song.seq_mode && cur_page()->graph == GR_ROLL && !drum_track(TSEL);
+    return !ui.home && !ui.menu && !ui.confirm && song.seq_mode && roll_pg() && !drum_track(TSEL);
 }
 
 /* REC tap on every page: arm / disarm recording on the selected track without navigating; arming while stopped
@@ -3052,7 +3059,7 @@ static void ui_input_frame(void)
                 rec_clear_auto(b);
                 break;
             }
-            if (b == B_ARP && ui.entry_open && !ui.home && cur_page()->graph == GR_ROLL) {
+            if (b == B_ARP && ui.entry_open && !ui.home && roll_pg()) {
                 ui.ent_arp ^= 1u;                       /* (0.6.37) a chord held in step recording: arpeggiate it */
                 ent_message();
                 break;
@@ -3122,7 +3129,7 @@ static void ui_input_frame(void)
         tl_keys(notes);
     } else if (song.grid && song.grid != 3u) {         /* (p2: 3, LIVE's KEYS: its board, ui_live.c) */
         grid_keys(notes);
-    } else if (song.seq_mode && cur_page()->graph == GR_ROLL) {   /* STEP (not CHANCE: its knobs only) */
+    } else if (song.seq_mode && roll_pg()) {   /* STEP and every page with the roll (V10.9.16; not CHANCE: its knobs only) */
         if (live_rec_sel() || !((song.rec >> song.sel) & 1u))   /* armed and playing: the keys record live, not
                                                          * into the cursor step too; not armed (1.2, #133): they
                                                          * only play, being on STEP writes nothing */
@@ -3172,7 +3179,7 @@ static void ui_input_frame(void)
             macro_v[k] = (uint8_t)clamp(macro_v[k] + accel(EN_K1 + k, s, 127), 0, 127);
             continue;
         }
-        if (ui.entry_open && !ui.home && cur_page()->graph == GR_ROLL && !grid_on() && lock_held() &&
+        if (ui.entry_open && !ui.home && roll_pg() && !grid_on() && lock_held() &&
             (k == 0u || (ui.ent_arp && k < 3u))) {      /* (0.6.37) a chord being entered: KNOB 1 its LEN (ARP: RES), */
             ent_knob(k, s);                             /* 2 ORDER, 3 OCT; the others still lock */
             continue;

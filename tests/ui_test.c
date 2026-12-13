@@ -914,6 +914,26 @@ static int test_euclid_src(void)
         ok &= !memcmp(was, d->step, sizeof was) && d->p[P_SLEN] == 16;
         bad += check("V10.9.08 .. the kit's copy taken by another track: back on the kit, EUCLID takes what it has", ok);
     }
+    {   /* (V10.9.16, the owner) a factory pattern: HITS added, then back: the pattern as it was */
+        step_t was[NSTEP];
+        int16_t h0;
+        memset(eu, 0, sizeof eu); eu_bk_k = 0xFF;
+        ui_power_on(); frame();
+        pat_load(&trk[1], 0); frame();   /* (factory patterns, untouched) */
+        song.sel = 1; frame(); go_title("EUCLID"); frame();
+        memcpy(was, trk[1].step, sizeof was);
+        h0 = eu[1].l[0].h;
+        ok = h0 > 0 && eu_bk_k == 1u;
+        eu_put(EK_HITS, h0 + 3); frame();
+        ok &= memcmp(was, trk[1].step, sizeof was) != 0;
+        eu_put(EK_HITS, h0); frame();
+        ok &= !memcmp(was, trk[1].step, sizeof was);
+        eu_put(EK_ROT, 5); frame();
+        ok &= memcmp(was, trk[1].step, sizeof was) != 0;
+        eu_put(EK_ROT, 0); frame();
+        ok &= !memcmp(was, trk[1].step, sizeof was);
+        bad += check("V10.9.16 EUCLID on a factory pattern: HITS added or ROTATE, then back, the pattern as it was", ok);
+    }
     memset(eu, 0, sizeof eu);
     return bad;
 }
@@ -5834,6 +5854,19 @@ static int test_step_rec(void)
     ok &= ui.cursor == 4u && !memcmp(before, t->step, 3u * sizeof before[0]) &&
           !memcmp(before + 4, t->step + 4, (NSTEP - 4u) * sizeof before[0]);
     bad += check("#133 armed, stopped: a key writes its note into the cursor step (only), letting go moves on one", ok);
+    {   /* (V10.9.16, the owner) every SEQ page with the roll records the steps the same, stopped */
+        step_t b2[NSTEP];
+        uint8_t pg = ui.page;
+        go_title("RHYTHM"); frame();
+        memcpy(b2, t->step, sizeof b2);
+        cursor_set(8); frame();
+        ok = seq_roll_view(cur_page()) && roll_on();
+        key_down(7); frame(); key_up(7); frame();
+        ok &= t->step[8].n == 1u && t->step[8].note[0] == kb_map(t, 7) && ui.cursor == 9u;
+        memcpy(t->step, b2, sizeof b2);
+        cursor_set(4); ui.page = pg; page_entered(); frame();
+        bad += check("V10.9.16 REC stopped on SEQ > RHYTHM (the roll): a key writes the cursor step as on STEP", ok);
+    }
     key_down(7); frame(); key_down(11); frame(); key_down(14); frame();
     ok = t->step[4].n == 3u && ui.cursor == 4u;
     key_up(7); frame();

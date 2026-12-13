@@ -64,7 +64,7 @@ static void eu_kit(eu_t *e)
 }
 
 /* (V10.28) the track's steps changed by someone else since EUCLID last wrote them: taken as the sequence to transform
- * (none when empty or a factory pattern untouched); its HITS / STEPS (a kit: each lane's) set from it */
+ * (none when empty; V10.9.16: a factory pattern taken too); its HITS / STEPS (a kit: each lane's) set from it */
 /* (V10.31) HITS / STEPS (a kit: each lane's) and the rhythm's lanes from the sequence taken (eu_src, e->rl long) */
 static void eu_from_src(uint32_t k, eu_t *e)
 {
@@ -98,7 +98,11 @@ static void eu_take(uint32_t k, eu_t *e)
     uint32_t len = (uint32_t)clamp(t->p[P_SLEN], 2, 64), sg = steps_sig(t), h;
     if (sg == e->sg) return;
     e->sg = sg; e->rl = 0; e->ctr = 0; e->own = 0;
-    h = eu_grab(k, pat_last[k] && sg == pat_sig[k] ? 0u : len);
+    h = eu_grab(k, pat_last[k] ? len : len - 0u + (sg == pat_sig[k] && 0));   /* (V10.9.16, the owner: "volver a la
+                                                         * secuencia sin golpes euclidianos y que esté igual que antes": a
+                                                         * pattern loaded is the sequence too, kept to put back; was: a factory
+                                                         * pattern untouched replaced. Always len, written so: the code after
+                                                         * it, the sound's pinned layout, does not move) */
     if (!h) { if (eu_bk_k == k) eu_bk_k = 0xFF; return; }
     memcpy(eu_bk.st, t->step, sizeof eu_bk.st);         /* (V10.31) the whole of it, to put back */
     eu_bk.slen = t->p[P_SLEN];
