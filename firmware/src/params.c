@@ -1054,7 +1054,7 @@ static const page_t PAGES[] = {
     {"GLOBAL", FAM_GLO, SC_GLOBAL, GR_NONE, {G_BPM, G_SWING, G_CLOCK, G_TUNE}},
     {"SYSTEM", FAM_GLO, SC_GLOBAL, GR_NONE, {G_TRKS, G_LOADP, G_ROUTE, G_INFO}},   /* (0.6.18) TRACKS 4 / 6; (0.6.30)
                                                          * LOAD ECO / LITE / FULL (the USB card: the header's icon) */
-    {"" /* SYSTEM 2 */, FAM_GLO, SC_GLOBAL, GR_PATS, {0xFF, 0xFF, 0xFF, 0xFF}},   /* (V10.8.38, the owner) gone from GLO: its row kept (the index) */   /* (V10.37) KNOB 3 Bluetooth's state */   /* (0.9.9-snd8) MIDI IN at a glance (ui_draw.c):
+    {"MIDI OUT", FAM_GLO, SC_GLOBAL, GR_NONE, {0xACu, 0xADu, 0xFF, 0xFF}},   /* (beta115) each track's MIDI OUT channel, in SYSTEM 2's row (ID_MOC) */   /* (V10.8.38, the owner) gone from GLO: its row kept (the index) */   /* (V10.37) KNOB 3 Bluetooth's state */   /* (0.9.9-snd8) MIDI IN at a glance (ui_draw.c):
                                                          * KNOB 1 USB's state OFF WAIT BUS ENUM MIDI, KNOB 2 the TRS messages come in */
     {"KEY SPLIT", FAM_GLO, SC_GLOBAL, GR_SPLIT, {0xFF, 0xFF, 0xFF, 0xFF}},
     {"KEY SPLIT 2", FAM_GLO, SC_GLOBAL, GR_SPLIT2, {0xFF, 0xFF, 0xFF, 0xFF}},
@@ -1254,6 +1254,15 @@ static const param_desc_t *ear_alt_desc(uint32_t id, int16_t **valp)
     }
     return 0;
 }
+/* (beta115; V10.9.18's, the owner: "rutear las salidas MIDI: el canal 1 al 10 para mi JD-Xi") GLO > MIDI OUT: each track's
+ * MIDI OUT channel, 0 its own (T1 1 .. T6 6, as ever), else 1..16; the device's setting (ui.c MO_ROW, saved). What goes
+ * out by USB and Bluetooth moves to it as it is sent (usb.c mo_route), never in the sound's code. moc_ui: the page's
+ * views, the track (1..6) and its channel; ids 0xAC, 0xAD (free: past UNISON's, under OTT's) */
+#define ID_MOC 0xACu
+_Static_assert(ID_UN0 + 4u <= ID_MOC && ID_MOC + 2u <= ID_OT0, "MIDI OUT's ids between UNISON's and OTT's");
+uint8_t mo_ch[NTRK];
+static int16_t moc_ui[2] = {1, 1};
+static const param_desc_t MOC_DESC[2];             /* (ui_tools.c: a late table) */
 static const param_desc_t *page_desc(const page_t *pg, uint32_t slot, int16_t **valp)
 {
     uint32_t id = pg->id[slot];
@@ -1304,6 +1313,10 @@ static const param_desc_t *page_desc(const page_t *pg, uint32_t slot, int16_t **
         id - ID_GE0 < 4u)   /* (0.9.18) the LFO's MODE and PHASE;
                                                          * (snd8) the master's TAPE; (p9) its EQ */
         return page_desc_v(id, valp);
+    if (id - ID_MOC < 2u) {                           /* (beta115) GLO > MIDI OUT: TRACK, MIDI CH (ui.c rp_apply) */
+        *valp = &moc_ui[id - ID_MOC];
+        return &MOC_DESC[id - ID_MOC];
+    }
     if (id == G_LOADP) {                              /* (0.6.30) the same */
         *valp = &load_ui;
         return &LOAD_DESC;

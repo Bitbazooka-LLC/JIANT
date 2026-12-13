@@ -1596,6 +1596,11 @@ sect:
         eu_put((uint32_t)(vp - eu_v), v);
         return;
     }
+    if (vp == &moc_ui[1]) {                             /* (beta115) GLO > MIDI OUT: the track's channel, saved */
+        MO_ROW[moc_ui[0] - 1] = (uint8_t)v;
+        settings_save();
+        return;
+    }
     if (vp == &trks_ui) {                               /* (0.6.18) GLO > SYSTEM's TRKS: the MENU's setting, saved */
         trks_put(v);
         ui_message(v ? "6 TRACKS: MORE CPU" : "4 TRACKS: T5-T6 ASLEEP");

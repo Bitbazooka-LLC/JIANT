@@ -265,7 +265,7 @@ static uint8_t pl_rec;                                  /* draw_column records (
 /* the mock-up's words for the cards' short labels (pairs: short, shown) */
 static const char PL_WORD[] = "DLY\0DELAY\0REV\0SPACE\0"
                               "DENSITY\0DENS\0REVERB\0SPACE\0"
-                              "LENGTH\0LEN\0CHORUS\0CHOR\0FEEDBK\0FDBK\0";   /* (beta36: short enough for the large face) */
+                              "LENGTH\0LEN\0CHORUS\0CHOR\0FEEDBK\0FDBK\0MIDI CH\0CHAN\0";   /* (beta36: short enough for the large face) */
 /* (beta29, the owner: "it is not clear what each parameter does") a line for each name, shown while its knob turns
  * (play_top: where the tabs are): the name, what it does in Spanish capitals, then in English (beta43) */
 #include "ui_help_packed.h"                             /* (beta66) PL_HELP .. DL_HELP: tools/ear_help.txt, packed */
