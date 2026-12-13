@@ -369,6 +369,13 @@ static const param_desc_t *clay_page_desc(const track_t *t, uint32_t f, int16_t 
 static const param_desc_t *eu_desc(uint32_t k, int16_t **valp);
 static const param_desc_t *ar_desc(uint32_t k, uint32_t slot, int16_t **valp);   /* (V10.8.98, ui_euclid.c) */
 static const param_desc_t *sc_gone(int16_t **valp);   /* (V10.8.99) ui_harm.c */
+/* (V10.9.18, the owner: "rutear las salidas MIDI: el canal 1 al 10 para mi JD-Xi") GLO > MIDI OUT: each track's MIDI OUT
+ * channel, 0 its own (T1 1 .. T6 6, as ever), else 1..16; the device's setting (ui.c MO_ROW, saved). What goes out by USB
+ * and Bluetooth moves to it as it is sent (usb.c ep1_tx, bt_seg.c), never in the sound's code: the keys, ALL's notes, its
+ * CCs and NRPNs. moc_ui: the page's views, the track (1..6) and its channel */
+uint8_t mo_ch[NTRK];
+static int16_t moc_ui[2] = {1, 1};
+static const param_desc_t MOC_DESC[2];             /* (ui_tools.c: a late table, the sound's tables stay where they are) */
 static const char *const N_CVOI[] = {"CLOSE", "LEAD", "OPEN", "+BASS", 0};
 static const param_desc_t CHORD_DESC[3] = {              /* (0.6.81) SCL > CHORD: P_CHRD P_CVOI P_CSTR */
     {"CHORD", F_ENUM, 0, 16, 0, N_CHRD}, {"VOICING", F_ENUM, 0, 3, 0, N_CVOI}, {"STRUM", F_PCT, 0, 127, 0, 0}};
@@ -990,7 +997,7 @@ static const page_t PAGES[] = {
     {"GLOBAL", FAM_GLO, SC_GLOBAL, GR_NONE, {G_BPM, G_SWING, G_CLOCK, G_TUNE}},
     {"SYSTEM", FAM_GLO, SC_GLOBAL, GR_NONE, {G_TRKS, G_LOADP, G_ROUTE, G_INFO}},   /* (0.6.18) TRACKS 4 / 6; (0.6.30)
                                                          * LOAD ECO / LITE / FULL (the USB card: the header's icon) */
-    {"" /* SYSTEM 2 */, FAM_GLO, SC_GLOBAL, GR_PATS, {0xFF, 0xFF, 0xFF, 0xFF}},   /* (V10.8.38, the owner) gone from GLO: its row kept (the index) */   /* (V10.37) KNOB 3 Bluetooth's state */   /* (0.9.9-snd8) MIDI IN at a glance (ui_draw.c):
+    {"MIDI OUT", FAM_GLO, SC_GLOBAL, GR_NONE, {0xE8u, 0xE9u, 0xFF, 0xFF}},   /* (V10.9.18) each track's MIDI OUT channel, in SYSTEM 2's row */   /* (V10.8.38, the owner) gone from GLO: its row kept (the index) */   /* (V10.37) KNOB 3 Bluetooth's state */   /* (0.9.9-snd8) MIDI IN at a glance (ui_draw.c):
                                                          * KNOB 1 USB's state OFF WAIT BUS ENUM MIDI, KNOB 2 the TRS messages come in */
     {"KEY SPLIT", FAM_GLO, SC_GLOBAL, GR_SPLIT, {0xFF, 0xFF, 0xFF, 0xFF}},
     {"KEY SPLIT 2", FAM_GLO, SC_GLOBAL, GR_SPLIT2, {0xFF, 0xFF, 0xFF, 0xFF}},
@@ -1234,6 +1241,11 @@ static const param_desc_t *page_desc(const page_t *pg, uint32_t slot, int16_t **
         return ar_desc(id - ID_AR0, slot, valp);
     if (id >= ID_EU0 && id < ID_EU0 + 8u)            /* (V10.6) EUCLID's and MODES' views (ui_euclid.c eu_put) */
         return eu_desc(id - ID_EU0, valp);
+    if (id - 0xE8u < 2u) {                            /* (V10.9.18) GLO > MIDI OUT: TRACK, MIDI CH (SCENE's ids, gone; the
+                                                         * views: ui.c rp_apply) */
+        *valp = &moc_ui[id - 0xE8u];
+        return &MOC_DESC[id - 0xE8u];
+    }
     if (id >= 0xE8u && id < 0xECu)                    /* (V10.25 SCENE's ids, V10.8.99 gone: on no page) */
         return sc_gone(valp);
     if (id >= ID_CL0 && id <= ID_CL0 + CL_SEL)        /* (V10.8.21) DRONE CLAY's (seq.c clay.c clay_page_desc) */
