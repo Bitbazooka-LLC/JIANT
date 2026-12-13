@@ -118,16 +118,19 @@ static void graph_adsr(const track_t *t, uint16_t c)
     for (i = 0; i < 160; i += 3) cv_pset(x0 + i, bot + 2, T_LINE);
     {   /* A D S R: tags at the front shape's corners, (v2) each stage's value beside its tag */
         static const char *const L4[4] = {"A", "D", "S", "R"};
-        int32_t cx[4] = {a, a + d, a + d + sl / 2, n - 1}, q;
+        int32_t cx[4] = {a, a + d, a + d + sl / 2, n - 1}, q, px = -99;
         for (q = 0; q < 4; q++) {
             int32_t x = x0 + cx[q], y = bot - lv[cx[q] < n ? cx[q] : n - 1] * H / 1000 - 14;
+            if (ui.vis && x < px + 13)                  /* (the visual page: never one tag on another) */
+                x = px + 13;
+            px = x;
             const char *u = "";
             char vb[12];
             cv_rect(x - 3, y, 9, 11, T_TEXT);
             cv_text_on(x - 1, y + 1 - AF_X_CAP_Y, &AF_X, L4[q], 0x0000u, T_TEXT);
             param_format(track_desc(t, pg->id[q]), t->p[pg->id[q]], vb, &u);
             str_cat(vb, u, sizeof vb - str_len(vb));
-            if (graph_ht >= 100 && (q < 3 || x + 8 + text_w(&AF_X, vb) < 236))   /* (MENU > LARGE's strip: the tags only) */
+            if (graph_ht >= 100 && !ui.vis && (q < 3 || x + 8 + text_w(&AF_X, vb) < 236))   /* (MENU > LARGE's strip, the visual page: the tags only) */
                 cv_text(x + 8, y + 1 - AF_X_CAP_Y, &AF_X, vb, T_MID);
         }
     }

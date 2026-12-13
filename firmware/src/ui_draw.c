@@ -2373,7 +2373,7 @@ static void draw_vis_over(void)
         vis_name(8, 44, ui.msg, T_ACCENT, 224);
     cv_oy_set(24);                                         /* (PRUEBA GRID-LESS, the owner: "volver a poner los parametros
                                                          * arriba ... sin rectangulos") the four under the top line */
-    for (c = 0; c < 4u; c++) {
+    for (c = 0; c < 4u && ui.vis == 1u; c++) {          /* (at rest; a knob turning: its zoom in their place, below) */
         x = (int32_t)c * 60 + 6;
         if (!vz_l(c)[0])
             continue;
@@ -2383,7 +2383,7 @@ static void draw_vis_over(void)
             cv_text(w + 2, 22 - AF_S_CAP_H - AF_S_CAP_Y, &AF_S, vz_u(c), T_MID);
         vis_name(x, 44, vz_l(c), c == h ? T_THEME : T_MID, 52);
     }
-    cv_oy_set(174);                                        /* the foot (66 rows): the zoom of the knob turned */
+    cv_oy_set(24);                                         /* the zoom of the knob turned: in the four's rows, over nothing */
     for (c = 0; c < 0u; c++) {                          /* the four names at the foot, small, each in its place (the
                                                          * owner: "prefiero que los nombres queden abajo, el numero bien
                                                          * grande"); the knob last turned THEME */
@@ -2405,7 +2405,7 @@ static void draw_vis_over(void)
                                                          * size where it fits with the value at least 3x) */
         w = text_w(&AF_M, vz_u(h)) + 26;
         for (nz = 2;; nz--) {
-            for (z = 4; z > 1 && vw * z + w + lw * nz > 236; z--)
+            for (z = 3; z > 1 && vw * z + w + lw * nz > 236; z--)   /* (3: the four's 46 rows) */
                 ;
             if (nz == 1 || (z > nz && vw * z + w + lw * nz <= 236))
                 break;
