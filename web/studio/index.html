@@ -577,6 +577,19 @@
   .pek input[type=range] { width: 100%; accent-color: var(--accent); } .pek select { width: 100%; background: var(--panel); color: var(--fg); border: var(--border) solid var(--line); padding: 5px; }
   .pek.chg { border-color: var(--hud); }
   .pegrp { font: 12px/1 var(--display); color: var(--hud); margin: 14px 0 6px; letter-spacing: .06em; }
+  /* PRESET LAB (presetlab.js) */
+  .labrow { display: flex; flex-wrap: wrap; gap: 8px; align-items: end; margin: 8px 0; }
+  .labf { display: grid; gap: 4px; font: 12px var(--mono); color: var(--dim); } .labf select { background: var(--field); color: var(--fg); border: var(--border) solid var(--line); padding: 8px; min-width: 10em; font: 15px var(--body, inherit); }
+  .labmsg { min-height: 1.2em; font: 13px var(--mono); }
+  .labkeys { display: grid; grid-template-columns: repeat(25, minmax(0, 1fr)); gap: 3px; height: 96px; touch-action: none; user-select: none; }
+  .labkey { border: var(--border) solid var(--line); background: var(--fg); border-radius: 0 0 6px 6px; cursor: pointer; padding: 0; }
+  .labkey.blk { background: #15111d; height: 62%; }
+  .labkey.on { background: var(--accent); }
+  .labslots { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 6px; }
+  .labslot { display: grid; text-align: left; gap: 2px; padding: 8px 10px; background: var(--field); color: var(--fg); border: var(--border) solid var(--line); cursor: pointer; font: 14px var(--mono); min-height: 52px; }
+  .labslot small { color: var(--dim); font-size: 11px; } .labslot.empty span { color: var(--dim); } .labslot.sel { border-color: var(--accent); outline: 2px solid var(--accent); }
+  .labbank input:not([type]) { background: var(--field); color: var(--fg); border: var(--border) solid var(--line); padding: 10px; font: 16px var(--mono); text-transform: uppercase; width: 12em; }
+  @media (max-width: 640px) { .labkeys { grid-template-columns: repeat(13, minmax(0, 1fr)); height: 84px; } .labkey:nth-child(n+14) { display: none; } }
   .wtframes { display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px; margin: 8px 0; }
   .wtframes canvas { width: 100%; aspect-ratio: 1; background: var(--field); border-radius: var(--radius-s); cursor: pointer; }
   .wtframes canvas.on { outline: 2px solid var(--accent); }
@@ -1138,6 +1151,7 @@
       <span class="navgrp" data-t="gMake"></span>
       <button data-go="editor" data-t="vEditor"></button>
       <button data-go="pe" data-t="vPe"></button>
+      <button data-go="lab" data-t="vLab"></button>
       <button data-go="proj" data-t="vProj"></button>
       <button data-go="wt" data-t="vWt"></button>
       <button data-go="smp" data-t="vSmp"></button>
@@ -1302,6 +1316,11 @@
 
   <!-- ======================================================================================= ports -->
   <!-- ======================================================================================= projects and backups -->
+  <!-- ======================================================================================= preset lab (presetlab.js) -->
+  <section class="view" id="v-lab" hidden>
+    <div class="viewhead"><div><p class="eyebrow" data-t="vLab"></p><h1 data-t="labTitle"></h1></div></div>
+    <div class="card" id="labbody"></div>
+  </section>
   <!-- ======================================================================================= project editor -->
   <section class="view" id="v-pe" hidden>
     <div class="viewhead"><div><p class="eyebrow" data-t="vPe"></p><h1 data-t="peTitle"></h1></div></div>

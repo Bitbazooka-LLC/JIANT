@@ -557,6 +557,7 @@ window.jiantEmu = {
     return midiSel;
   },
   sysex: (bytes) => { if (node) node.port.postMessage({ type: "sysex", data: Array.from(bytes) }); },
+  midi: (d) => { if (node && d && d[0] >= 0x80 && d[0] < 0xF0) send({ type: "midi", data: [d[0] & 255, d[1] & 127, (d[2] || 0) & 127] }); },   /* (PRESET LAB) a note from JIANT Studio, as from a MIDI input */
   listen: (f) => { sysexListeners.add(f); return () => sysexListeners.delete(f); },
   /* (studio) the recorder: f gets { at, planes: [T1..T6, FX L, FX R] (44.1 kHz), midi: [{ at, data }] } about every
      93 ms while tapped; returns stop. The stems as MENU > USB STEMS sends them, MIDI as MIDI OUT does */

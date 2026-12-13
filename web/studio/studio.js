@@ -17,6 +17,7 @@ import { checker as cvChecker, classify as cvClassify, convert as cvConvert, put
 import { Vis as VisEngine, Live as VisLive, forDrawing as visRecipe, VI_NAMES, VD_NAMES, VB_NAMES, VP_NAMES } from "./visgen.js";
 import { makeTable, toI16, pack as wtPack, unpack as wtUnpack, parseInfo as parseWtInfo, render as wtRender, wav as wtWav, WT, FRAMES, LEN, CHUNKS } from "./wavetable.js";
 import { AudioEditor } from "./audioedit.js";
+import { PresetLab } from "./presetlab.js";
 import { Eyes, audioFeed, SCENES as EYE_SCENES, FW_SCENES, flatName } from "./eyes.js";
 import { intro } from "./intro.js";
 import { mathLib, compile as fmCompile, preview as fmPreview, wave as fmWave, keepText as fmKeep, textOf as fmTextOf } from "./fmformula.js";
@@ -104,6 +105,7 @@ const TEXT = {
     visSrc: "Fuente", visSrcUsb: "%s por USB (la receta del equipo)", visSrcEmu: "El emulador", visStart: "▶ Empezar", visStop: "Parar", visPal: "PALETA", visNew: "Otro mundo",
     visNoEmu: "Prendé el emulador (pestaña Emulador) y volvé a empezar.", visOld: "El equipo no respondió: los visuales por USB necesitan JIANT BYTE con VIS.", visNone: "VIS no disponible en esta versión de JIANT BYTE. Probá con el emulador o con cualquier aparato MIDI.", visNoneEmu: "VIS no disponible en esta versión de JIANT BYTE: Studio dibuja con lo que suena el emulador.",
     tourV_visT: "JIANT EYES", tourV_vis: "Un mundo con física que se mueve con la música: una pelota que salta con cada golpe en un bosque, en paleta térmica. Para proyectar.", tourV_visH: "Con BYTE, el emulador o cualquier MIDI.",
+    vLab: "Preset Lab", labTitle: "Diseñá presets escuchándolos", tourV_labT: "Preset Lab", tourV_lab: "Diseñá sonidos de cualquier motor escuchándolos, guardalos en un banco y mandalos a los USER o a un archivo.", tourV_labH: "Con el FM-1 por USB o el emulador.",
     vPe: "Proyecto", peTitle: "El proyecto entero", peLead: "Todo el proyecto en grande: SONG, SEQ, SONIDO, MOD · MIX y GEN. Guardalo en un archivo, mandalo al FM-1 o traelo. Funciona con el FM-1 por USB y con el emulador.",
     peUnnamed: "SIN NOMBRE", peImport: "Abrir .%s", peExport: "Guardar .%s", peSend: "Enviar al FM-1", peFetch: "Traer del FM-1", peSound: "SONIDO",
     peSoon_song: "SONG llega con el firmware que guarda las secciones de cada canción (mutes, patrón, FILL, mutación y automatización): las secciones sobre las 6 pistas, para arrastrar y estirar.",
@@ -343,6 +345,7 @@ const TEXT = {
     visSrc: "Source", visSrcUsb: "%s over USB (the device's recipe)", visSrcEmu: "The emulator", visStart: "▶ Start", visStop: "Stop", visPal: "PALETTE", visNew: "Another world",
     visNoEmu: "Switch the emulator on (Emulator tab) and start again.", visOld: "The device did not answer: visuals over USB need JIANT BYTE with VIS.", visNone: "VIS is not available in this JIANT BYTE version. Try the emulator or any MIDI device.", visNoneEmu: "VIS is not available in this JIANT BYTE version: Studio draws from what the emulator plays.",
     tourV_visT: "JIANT EYES", tourV_vis: "A world with physics moving with the music: a ball jumping on each hit in a forest, in a thermal palette. To project.", tourV_visH: "With BYTE, the emulator or any MIDI device.",
+    vLab: "Preset Lab", labTitle: "Design presets while you hear them", tourV_labT: "Preset Lab", tourV_lab: "Design sounds of any engine while you hear them, keep them in a bank and send them to the USER slots or a file.", tourV_labH: "With the FM-1 over USB or the emulator.",
     vPe: "Project", peTitle: "The whole project", peLead: "The whole project, big: SONG, SEQ, SOUND, MOD · MIX and GEN. Keep it in a file, send it to the FM-1 or fetch it. Works with the FM-1 over USB and with the emulator.",
     peUnnamed: "UNTITLED", peImport: "Open .%s", peExport: "Save .%s", peSend: "Send to the FM-1", peFetch: "Fetch from the FM-1", peSound: "SOUND",
     peSoon_song: "SONG arrives with the firmware that keeps each song's sections (mutes, pattern, FILL, mutation and automation): the sections over the 6 tracks, to drag and stretch.",
@@ -705,7 +708,7 @@ try {
   window.navShow = () => { const b = nv.querySelector('[aria-current="page"]'); if (b) nv.scrollTo({ left: b.offsetLeft - (nv.clientWidth - b.offsetWidth) / 2, behavior: "smooth" }); edges(); };
   setTimeout(edges, 50);
 }
-const VIEWS = ["home", "install", "editor", "screen", "emu", "rec", "ed", "proj", "pe", "wt", "smp", "radio", "an", "vis", "learn", "docs", "rescue", "ports"];
+const VIEWS = ["home", "install", "editor", "screen", "emu", "rec", "ed", "proj", "pe", "lab", "wt", "smp", "radio", "an", "vis", "learn", "docs", "rescue", "ports"];
 function go(view, push = true) {
   if (!VIEWS.includes(view)) view = "home";
   state.view = view;
@@ -1503,6 +1506,24 @@ function projLink() {
   }
   return { link: proj.emuLink, name: t("bkTarget") };
 }
+/* PRESET LAB (presetlab.js): its context, the target's link and a note on the track (the FM-1: its channel, CH1-6; the
+   emulator: jiantEmu.midi when it has it, false otherwise) */
+let lab = null, labFw = "", labKey = "";
+function renderLab() {
+  if (!lab || labFw !== state.fw) { lab = new PresetLab({
+    link: projLink, fw: () => state.fw, lang: () => lang, parseInfo, parseDesc, v14, readStr,
+    note: (trk, n, v, on) => {
+      const msg = [(on ? 0x90 : 0x80) | (trk & 15), n & 127, on ? v & 127 : 0];
+      if (state.target === "fm1") { try { state.dev.output.send(msg); return true; } catch (_) { return false; } }
+      try { const e = frames.emu.el.contentWindow.jiantEmu; if (e && e.midi) { e.midi(msg); return true; } } catch (_) {}
+      return false;
+    },
+  }); labFw = state.fw; labKey = ""; }
+  const k = [state.fw, state.target, !!projLink(), lang].join("|");   // (render() runs often: the page again only when
+  if (k === labKey && $("labbody").children.length) return;          // the target, the firmware or the language change)
+  labKey = k; lab.render($("labbody"));
+}
+window.__lab = () => lab;
 /* fm1backup.js's request ([cmd, args], {timeout, retries, match}) over a Link */
 const bkRequest = (link) => async ([cmd, args], o = {}) => {
   for (let k = 0; ; k++) {
@@ -3604,6 +3625,7 @@ function render() {
   if (state.view === "wt") renderWtDev();
   if (state.view === "an") renderAn();
   if (state.view === "pe") renderPe();
+  if (state.view === "lab") renderLab();
   if (state.view === "vis") { visSources(); if (!vis.on) $("visgo").textContent = t("visStart"); }
   if (state.view === "radio" || rd.vis) renderRadio();
   document.querySelector('nav.views [data-go="wt"]').hidden = state.fw !== "byte";
@@ -3756,6 +3778,15 @@ function mockAccess() {
       if (op !== 2 && (P[b][2] & 1 || (op === 1 && P[a][2] & 1))) rc = 1; else if (op !== 2 && P[b][1] && !force) rc = 4;
       else if (op === 2) P[a] = ["", 0, 0]; else { P[b] = [P[a][0], P[a][1], 0]; if (op === 1) P[a] = ["", 0, 0]; }
       deliver(frame(97, [op, a, b, rc])); return; }
+    if (f.cmd === 8) { (window.__mdPreset = window.__mdPreset || []).push(f.a.slice()); deliver(frame(8, f.a.slice(0, 2))); return; }   // PRESET (PRESET LAB)
+    if (f.cmd === 10) { const s0 = (x) => [...x].map((c) => c.charCodeAt(0)).concat(0); deliver(frame(10, [f.a[0], 3, ...s0("INIT"), ...s0("WARM"), ...s0("GLASS"), ...s0("EDIT 1"), ...s0("EDIT 2")])); return; }   // NAMES
+    if (f.cmd >= 16 && f.cmd <= 18 || f.cmd === 68 || f.cmd === 69) {   // the USER slots (PRESET LAB): UP_LIST, UP_GET, UP_PUT; FM6: none
+      const U = window.__up = window.__up || Array(32).fill(null), s0 = (x) => [...x].map((c) => c.charCodeAt(0)).concat(0);
+      if (f.cmd === 16) { const [st, n] = f.a; deliver(frame(16, [st, n, 32, ...Array.from({ length: n }, (_, k) => U[st + k] ? [1, U[st + k].engine, ...s0(U[st + k].name)] : [0, 0, 0]).flat()])); return; }
+      if (f.cmd === 17) { const u = U[f.a[0]]; deliver(frame(17, [f.a[0], u ? 1 : 0, u ? u.engine : 0, ...s0(u ? u.name : ""), ...(u ? u.vals : Array(200).fill(0)), ...Array(32).fill(0)])); return; }
+      if (f.cmd === 18) { const a = f.a, z = a.indexOf(0, 2); U[a[0]] = { engine: a[1], name: String.fromCharCode(...a.slice(2, z)), vals: a.slice(z + 1, z + 1 + 200) }; deliver(frame(18, [a[0], 0])); return; }
+      deliver(frame(f.cmd, [f.a[0], f.a[1], 1])); return;
+    }
     if (f.cmd === 33) { deliver(frame(33, [0, 0, 2, 0, 0, 0, 0, 1, 1, 2])); return; }   // SONG: A x1, B x2
     if (f.cmd === 5) {                                          // DESC: CUT on any id
       const s = (x) => [...x].map((c) => c.charCodeAt(0)).concat(0), e = (v) => [(v + 8192) & 127, (v + 8192) >> 7];
@@ -3829,7 +3860,7 @@ go(QS.get("view") || (VIEWS.includes(fromHash) ? fromHash : state.view), false);
 /* ------------------------------------------------------------------------------------------------ the six spaces */
 const SPACES = [
   { k: "Listen", v: ["radio", "vis", "screen"], ic: '<path d="M4 13a8 8 0 0 1 16 0v5h-3v-5M4 13v5h3v-5"/>' },
-  { k: "Create", v: ["emu", "pe", "editor", "wt", "smp"], ic: '<path d="M4 20l4-1 11-11-3-3L5 16l-1 4zM14 6l3 3"/>' },
+  { k: "Create", v: ["emu", "pe", "lab", "editor", "wt", "smp"], ic: '<path d="M4 20l4-1 11-11-3-3L5 16l-1 4zM14 6l3 3"/>' },
   { k: "Rec", v: ["rec", "ed"], ic: '<circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.6"/>' },
   { k: "Manage", v: ["proj"], ic: '<path d="M4 6h6l2 2h8v10H4z"/>' },
   { k: "Device", v: ["install", "an", "rescue", "ports"], ic: '<rect x="4" y="6" width="16" height="12" rx="1"/><path d="M8 10h3M8 14h8"/>' },
@@ -3837,7 +3868,7 @@ const SPACES = [
 ];
 const spaceOf = (v) => SPACES.findIndex((s) => s.v.includes(v));
 const spLast = {};
-const VNAME = { smp: "vSmp", radio: "vRadio", home: "vHome", emu: "vEmu", screen: "vScreen", rec: "vRec", ed: "vEd", vis: "vVis", editor: "vEditor", pe: "vPe", proj: "vProj", wt: "vWt", learn: "vLearn", docs: "vDocs", install: "vInstall", an: "vAn", rescue: "vRescue", ports: "vPorts" };
+const VNAME = { smp: "vSmp", radio: "vRadio", home: "vHome", emu: "vEmu", screen: "vScreen", rec: "vRec", ed: "vEd", vis: "vVis", editor: "vEditor", pe: "vPe", lab: "vLab", proj: "vProj", wt: "vWt", learn: "vLearn", docs: "vDocs", install: "vInstall", an: "vAn", rescue: "vRescue", ports: "vPorts" };
 function renderSpaces() {
   if (!$("spaces")) return;                                      // (the tab strip as before: the spaces only as sheets)
   const cur = spaceOf(state.view);

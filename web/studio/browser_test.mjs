@@ -32,6 +32,31 @@ try {
     await p.goto(URL0 + q); await p.waitForTimeout(1500);
     return p;
   };
+  /* PRESET LAB (V10.9.18): the device read, a parameter moved (TRACK_PARAM), a starting preset loaded (PRESET), the sound kept in
+     the bank, the bank sent to the USER slots (UP_PUT) and brought back (UP_LIST, UP_GET); a note from the keyboard */
+  {
+    const q = await page("?mock=1&view=lab");
+    await q.click("#labbody button.btn");                          // Read the device
+    await q.waitForSelector("#labbody .pek input[type=range]", { timeout: 15000 });
+    const r = q.locator("#labbody .pek input[type=range]").first();
+    await r.evaluate((e) => { e.value = String(+e.value + 10); e.dispatchEvent(new Event("input", { bubbles: true })); });
+    await q.waitForTimeout(300);
+    const moved = await q.evaluate(() => (window.__mdParams || []).length > 0);
+    await q.locator("#labbody .labf select").nth(1).selectOption("1");
+    await q.locator("#labbody button", { hasText: /^(Cargar|Load)$/ }).click(); await q.waitForTimeout(1500);
+    const preset = await q.evaluate(() => (window.__mdPreset || []).some((a) => a[1] === 1));
+    await q.fill("#labbody .labbank input:not([type])", "MY BASS");
+    await q.locator("#labbody button", { hasText: /^(Guardar en el banco|Save to the bank)$/ }).click(); await q.waitForTimeout(400);
+    const kept = await q.evaluate(() => window.__lab().bank[0] && window.__lab().bank[0].name === "MY BASS");
+    q.once("dialog", (d) => d.accept());
+    await q.locator("#labbody button", { hasText: /^(Mandar el banco a los USER|Send the bank to the USER slots)$/ }).click(); await q.waitForTimeout(1500);
+    const sent = await q.evaluate(() => (window.__up || [])[0] && window.__up[0].name === "MY BASS");
+    await q.evaluate(() => { window.__lab().bank = Array(32).fill(null); });
+    await q.locator("#labbody button", { hasText: /^(Traer los USER del aparato|Bring the device's USER slots)$/ }).click(); await q.waitForTimeout(2000);
+    const back = await q.evaluate(() => window.__lab().bank[0] && window.__lab().bank[0].name === "MY BASS" && window.__lab().bank[0].vals.length === 100);
+    ok(moved && preset && kept && sent && back, `PRESET LAB: a knob live, a preset loaded, the bank to the USER slots and back (${[moved, preset, kept, sent, back]})`);
+    await q.context().close();
+  }
   /* the simulated FM-1 */
   const p = await page("?mock=1");
   ok((await p.textContent("#devtext")).startsWith("JIANT FM V10.8.24") && await p.evaluate(() => document.documentElement.dataset.skin) === "fm",
