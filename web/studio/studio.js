@@ -812,14 +812,14 @@ const EMU_EMBED = `:root{color-scheme:dark!important} #jv-bar,#jv-note,#edition-
    EAR's own page is already noir */
 const EMU_SKIN = {
   fm: `:root{--body:#15111d;--tray:#0c0a12;--part:#251f31;--edge:#3b3350;--label:#efe6c8;--lit:#ffc66b;--green:#7be0a8}
-    .start button,#go{background:#ffc66b!important;color:#15111d!important} .face.btn{rx:22px} .face.key{fill:#0c0a12;stroke:#3b3350} .lit .slit{fill:#c9a2ff;filter:none} .dim .slit{fill:#5a4f73}
+    .start button,#go{background:#ffc66b!important;color:#15111d!important} .face.btn{rx:22px} .face.key{fill:#0c0a12;stroke:#3b3350} .lit .slit{fill:#ffc66b;filter:drop-shadow(0 0 4px rgba(255,198,107,.8))} .dim .slit{fill:#5a4f73} .mid .slit{fill:#7a6c99} .dimlo .mid .slit{fill:#6a5d88}
     .device svg text{font-family:"Instrument Sans",system-ui,sans-serif;font-weight:700} .device svg>rect:first-child{stroke:#3b3350;stroke-width:2}
     .device svg>g:nth-of-type(5)>circle:nth-of-type(2){fill:#ffc66b;stroke:none}
     .device svg>g:nth-of-type(6)>circle:nth-of-type(2){fill:#3a2bd0;stroke:none}
     .device svg>g:nth-of-type(7)>circle:nth-of-type(2){fill:#2a2a30;stroke:#b57cff}
     .device svg>g:nth-of-type(8)>circle:nth-of-type(2){fill:#ff4a3a;stroke:none}`,
   byte: `:root{--body:#050307;--tray:#0d0915;--part:#120d1c;--edge:#a77bff;--label:#f2f0f7;--lit:#ffb21a;--green:#6bff9e}
-    .face.btn{rx:4px;stroke-width:1px} .face.key{fill:#07050b;stroke:#4a3670} .lit .slit{fill:#ff7a1a;filter:none} .dim .slit{fill:#4a3670}
+    .face.btn{rx:4px;stroke-width:1px} .face.key{fill:#07050b;stroke:#4a3670} .lit .slit{fill:#ff7a1a;filter:drop-shadow(0 0 4px rgba(255,122,26,.8))} .dim .slit{fill:#4a3670} .mid .slit{fill:#6a4fa0} .dimlo .mid .slit{fill:#5a4290}
     .device svg text{font-family:"Silkscreen",monospace;font-weight:400} .device svg>rect:first-child{stroke:#a77bff;stroke-opacity:.45;stroke-width:2}
     .device svg>g:nth-of-type(n+5):nth-of-type(-n+8)>circle:nth-of-type(2){stroke:#ff7a1a;stroke-width:3}
     .start button,#go{border-radius:2px!important;background:#a77bff!important;color:#000!important;font:14px/1 "Silkscreen",monospace!important}`,
