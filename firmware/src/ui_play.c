@@ -81,9 +81,47 @@ static __attribute__((noinline)) uint16_t pl_op(int32_t x, int32_t y, uint16_t c
 }
 /* a disc (Q4 centre and radius), a = 0..256 its opacity; mul 1: multiplied with what lies under it, 2: screened,
  * 3: overprinted (pl_op) */
+#ifndef EAR_NOIR
+/* (beta114, the owner: "aplicalo a todas las animaciones": cartoon, exaggerated, chaotic) every ball the pictures draw
+ * is jelly: the last hit of any track squashes it wide then springs it tall, less each time, with a shake on impact;
+ * while playing it keeps wobbling a little, each ball out of step with the next (its phase from where it is) */
+static uint32_t pl_th[NTRK];
+static uint8_t pl_jon;                                  /* (play_mid: on while a picture is drawn) */
+static uint32_t pl_jt, pl_jag;
+static int32_t pl_ja;
+static void pl_jel(void)
+{
+    uint32_t k;
+    if (pl_jt == anim_at) return;
+    pl_jt = anim_at;
+    pl_jag = 9999u;
+    for (k = 0; k < NTRK; k++)
+        if (pl_th[k] && !trk[k].p[P_MUTE] && anim_at - pl_th[k] < pl_jag) pl_jag = anim_at - pl_th[k];
+    pl_ja = pl_jag < 650u ? 82 * (650 - (int32_t)pl_jag) / 650 : 0;
+}
+#endif /* ! EAR_NOIR */
 static __attribute__((noinline)) void pl_disc(int32_t cx, int32_t cy, int32_t r, uint16_t c, int32_t a, int mul)
 {
-    int32_t x0 = (cx - r) >> 4, x1 = (cx + r) >> 4, y0 = (cy - r) >> 4, y1 = (cy + r) >> 4, x, y;
+    int32_t x0, x1, y0, y1, x, y, ix = 256, iy = 256;
+#ifndef EAR_NOIR
+    if (pl_jon && r >= 48) {
+        uint32_t ph = (uint32_t)(cx + cy) * 9u;
+        int32_t j, rx, ry;
+        pl_jel();
+        j = pl_ja * og_cos((pl_jag * 290u + ph) & 0xFFFFu) / 32768 + (song.playing ? 12 * og_sin((anim_at * 70u + ph * 2u) & 0xFFFFu) / 32768 : 0);
+        if (pl_jag < 240u) {                            /* (the shake: a few px, gone in a quarter second) */
+            int32_t sh = (240 - (int32_t)pl_jag) * r / 1400;
+            cx += sh * og_sin((anim_at * 900u + ph * 3u) & 0xFFFFu) / 32768;
+            cy += sh * og_cos((anim_at * 1100u + ph) & 0xFFFFu) / 32768;
+        }
+        ix = 65536 / (256 + j);
+        iy = 65536 / (256 - j);
+        rx = r * (256 + j) >> 8;
+        ry = r * (256 - j) >> 8;
+        x0 = (cx - rx) >> 4; x1 = (cx + rx) >> 4; y0 = (cy - ry) >> 4; y1 = (cy + ry) >> 4;
+    } else
+#endif /* ! EAR_NOIR */
+    { x0 = (cx - r) >> 4; x1 = (cx + r) >> 4; y0 = (cy - r) >> 4; y1 = (cy + r) >> 4; }
     if (r <= 0) return;
     if (y0 + cv_oy < 0) y0 = -cv_oy;
     if (y1 + cv_oy >= (int32_t)cv_h) y1 = (int32_t)cv_h - 1 - cv_oy;
@@ -91,7 +129,7 @@ static __attribute__((noinline)) void pl_disc(int32_t cx, int32_t cy, int32_t r,
     if (x1 >= (int32_t)cv_w) x1 = (int32_t)cv_w - 1;
     for (y = y0; y <= y1; y++)
         for (x = x0; x <= x1; x++) {
-            int32_t dx = x * 16 + 8 - cx, dy = y * 16 + 8 - cy, d2 = dx * dx + dy * dy, k;
+            int32_t dx = (x * 16 + 8 - cx) * ix >> 8, dy = (y * 16 + 8 - cy) * iy >> 8, d2 = dx * dx + dy * dy, k;
             if (d2 >= (r + 8) * (r + 8)) continue;
             k = d2 <= (r - 8) * (r - 8) ? 256 : (r + 8 - (int32_t)pl_isqrt((uint32_t)d2)) * 16;
             if (k > 256) k = 256;
@@ -933,18 +971,22 @@ static void fl_peaks(const smp_t *s, uint32_t n)
 /* a ball's hop t ms after it was thrown up h px: three bounces, each 0.6 as long and 0.36 as high; its height (Q4) and
  * *sq how squashed (0 .. 128: at the floor, as hard as it came down) */
 static int32_t fl_hop(uint32_t t, int32_t h, int32_t *sq)
-{
+{                                                       /* (beta114, the owner: "bien cartoon": squashed flat on the floor
+                                                         * for longer, stretched tall while it flies fast, a wobble as it
+                                                         * settles) */
     uint32_t p = 300u + (uint32_t)h * 4u, i;
     *sq = 0;
     for (i = 0; i < 3u; i++, h = h * 36 / 100, p = p * 6u / 10u) {
+        int32_t hh = h > 40 ? 40 : h;
         if (t < p) {
-            int32_t u = (int32_t)(t * 256u / p), d = (int32_t)(t < p - t ? t : p - t);
-            if (d < 40)
-                *sq = (40 - d) * (h > 40 ? 40 : h) * 128 / 1600;
+            int32_t u = (int32_t)(t * 256u / p), d = (int32_t)(t < p - t ? t : p - t), v = u < 128 ? 256 - 2 * u : 2 * u - 256;
+            *sq = d < 70 ? (70 - d) * hh * 200 / 2800 : -v * hh * 90 / 10240;
             return h * 64 * u * (256 - u) / 65536;
         }
         t -= p;
     }
+    if (t < 420u)                                       /* (the wobble: wide, tall, wide .. less each time) */
+        *sq = 70 * (420 - (int32_t)t) / 420 * og_sin((t * 590u) & 0xFFFFu) / 32768;
     return 0;
 }
 /* (beta38; the owner: "que no coma cpu, que sea un resorte como el de la referencia que se mueva") one loop of the
@@ -971,9 +1013,10 @@ static void fl_span(int32_t a, int32_t b, int32_t y, uint16_t c)   /* (a .. b Q4
 static const uint16_t FL_INK[6] = {RM_RED, RM_YEL, RM_PINK, RM_GREEN, RM_SKY, RM_COBALT};
 static uint16_t fl_ink(uint32_t i) { return FL_INK[i % 6u]; }
 /* a solid ellipse (Q4), a row at a time */
+static int32_t fl_cut;                                  /* (beta114) fl_blob's rows kept within this of its middle (Q4; 0: all) */
 static void fl_blob(int32_t cx, int32_t cy, int32_t rx, int32_t ry, uint16_t c)
 {
-    int32_t y, y0 = (cy - ry) >> 4, y1 = (cy + ry) >> 4;
+    int32_t y, y0 = (cy - (fl_cut && fl_cut < ry ? fl_cut : ry)) >> 4, y1 = (cy + (fl_cut && fl_cut < ry ? fl_cut : ry)) >> 4;
     if (ry < 16 || rx < 16) return;
     if (y0 + cv_oy < 0) y0 = -cv_oy;
     if (y1 + cv_oy >= (int32_t)cv_h) y1 = (int32_t)cv_h - 1 - cv_oy;
@@ -2454,26 +2497,54 @@ C2_FN static void pm_chor(void)
  * its hits (all into one); the big ball on the beat: CLIP cuts it flat top and bottom, PUNCH throws a ring off it on each
  * beat, DUCK squeezes it after the beat and lets it go as slowly as RELEASE */
 C2_FN static void pm_mst(void)
-{
-    int32_t cl = pl_r(0), pu = pl_r(1), du = pl_r(2), rl = pl_r(3), bpm = song.g[G_BPM] > 0 ? song.g[G_BPM] : 120, k;
-    uint32_t per = 60000u / (uint32_t)bpm, t = anim_at % per;
-    int32_t rel = 60 + rl * 5, sq = t < (uint32_t)rel ? du * (rel - (int32_t)t) / rel : 0, r = 36 - sq * 16 / 1000, cut = 36 - cl * 20 / 1000;
+{                                                       /* (beta114, the owner: "bien cartoon ... exagerada, caótica": the
+                                                         * big ball a jelly on each beat (squashed, then over-stretched,
+                                                         * wobbling down); the tracks fly round it on wobbling orbits, dive
+                                                         * into it on their hits and bounce off squashed; CLIP flattens it
+                                                         * (no black blocks: its rows cut), its edges lit) */
+    int32_t cl = pl_r(0), pu = pl_r(1), du = pl_r(2), rl = pl_r(3), bpm = song.g[G_BPM] > 0 ? song.g[G_BPM] : 120, k, pass;
+    uint32_t per = 60000u / (uint32_t)bpm, t = song.playing ? anim_at % per : 999u;
+    int32_t rel = 60 + rl * 5, sq = t < (uint32_t)rel ? du * (rel - (int32_t)t) / rel : 0, r = PL_Q(36 - sq * 16 / 1000),
+            cut = PL_Q(36 - cl * 22 / 1000), j = 0, rx, ry;
+    if (t < 520u)                                       /* (the jelly: 140 squashed at the beat, springing back past round) */
+        j = (110 + pu / 20) * (520 - (int32_t)t) / 520 * og_cos((t * 300u) & 0xFFFFu) / 32768;
+    rx = r * (256 + j) / 256;
+    ry = r * (256 - j) / 256;
     pl_ground(RM_BLACK);
-    for (k = 0; k < (int32_t)NTRK; k++) {               /* the tracks round it, pulled in by their sound */
-        uint32_t a = anim_at * 9u + (uint32_t)k * 10923u;
-        int32_t e = pl_env((uint32_t)k), d = 84 - e * 30 / 1000;
-        uint16_t c = TRK_COL[k] == RM_BLACK ? RM_CREAM : TRK_COL[k];
-        pl_disc(PL_Q(120) + d * og_cos(a & 0xFFFFu) / 2048, PL_Q(60) + d * og_sin(a & 0xFFFFu) / 3072, PL_Q(5 + e * 7 / 1000), c, 256, 0);
+    for (pass = 0; pass < 3; pass++) {                  /* (the tracks behind it, the ball, the tracks in front) */
+        if (pass == 1) {
+            fl_cut = cut < ry ? cut : 0;
+            fl_blob(PL_Q(120), PL_Q(60), rx, ry, RM_RED);
+            fl_cut = 0;
+            if (cut < ry) {                             /* (the clipper: its flat edges lit, as wide as the ball there) */
+                int32_t f = cut * 256 / ry, w = (rx * (int32_t)pl_isqrt((uint32_t)(65536 - f * f)) / 256) >> 4;
+                pl_sq(120 - w, 60 - (cut >> 4) - 1, 2 * w, 3, RM_YEL);
+                pl_sq(120 - w, 60 + (cut >> 4) - 1, 2 * w, 3, RM_YEL);
+            }
+            if (pu && t < 360u)                         /* (PUNCH: a fat ring thrown off it, thinning as it goes) */
+            {                                           /* (out fast, slowing: 1 - (1 - u)^2) */
+                int32_t u = 360 - (int32_t)t;
+                pl_ring(PL_Q(120), PL_Q(60), r + PL_Q((14 + pu / 60) * (129600 - u * u) / 129600), PL_Q(6) - PL_Q((int32_t)t * 5 / 360),
+                        RM_YEL, 256);
+            }
+            continue;
+        }
+        for (k = 0; k < (int32_t)NTRK; k++) {
+            uint32_t a = anim_at * (7u + (uint32_t)k) + (uint32_t)k * 10923u + (uint32_t)og_sin((anim_at * (31u + (uint32_t)k * 7u)) & 0xFFFFu) / 8u;
+            int32_t e = pl_env((uint32_t)k), d = 82 + 10 * og_sin((anim_at * (53u + (uint32_t)k * 11u) + (uint32_t)k * 9000u) & 0xFFFFu) / 32768,
+                    hs = 0, cs = og_sin(a & 0xFFFFu), br = PL_Q(5 + e * 8 / 1000), x, y;
+            uint16_t c = TRK_COL[k] == RM_BLACK ? RM_CREAM : TRK_COL[k];
+            if ((cs < 0) != (pass == 0)) continue;      /* (the upper half of the orbit behind the ball) */
+            if (pl_th[k] && anim_at - pl_th[k] < 700u) {   /* (a hit: a dive into the ball, a bounce back out) */
+                uint32_t u = anim_at - pl_th[k];
+                d -= u < 160u ? (int32_t)u * 44 / 160 : 44 * (int32_t)(700u - u) / 540;
+                if (u < 260u) hs = (260 - (int32_t)u) * 150 / 260;
+            }
+            x = PL_Q(120) + d * og_cos(a & 0xFFFFu) / 2048;
+            y = PL_Q(60) + d * cs / 3072;
+            fl_blob(x, y, br * (256 + hs) / 256, br * (256 - hs) / 256, c);
+        }
     }
-    pl_disc(PL_Q(120), PL_Q(60), PL_Q(r), RM_RED, 256, 0);
-    if (cut < r) {                                      /* (the clipper: the ball cut) */
-        pl_sq(70, 60 - r - 2, 100, r - cut + 2, RM_BLACK);
-        pl_sq(70, 60 + cut, 100, r - cut + 3, RM_BLACK);
-        pl_sq(76, 60 - cut - 1, 88, 2, RM_YEL);
-        pl_sq(76, 60 + cut, 88, 2, RM_YEL);
-    }
-    if (pu && t < 300u)                                 /* (PUNCH: the beat a ring thrown off it) */
-        pl_ring(PL_Q(120), PL_Q(60), PL_Q(r + (int32_t)t * (10 + pu / 40) / 100), PL_Q(3), RM_YEL, 256);
 }
 /* (beta61) EQ: the sound as 26 columns of balls dancing with what plays, low at the left, high at the right; each band
  * lifts or sinks its columns as it boosts or cuts, in its knob's colour; its handle a big ball at its gain */
@@ -5127,6 +5198,9 @@ static int play_mid(void)
 #endif
     ik_y0 += ik_bh;                                    /* (the pictures under the band) */
 #endif /* EAR_NOIR */
+#ifndef EAR_NOIR
+    pl_jon = 1;
+#endif
     switch (bt_hw_seg() ? kind : PM_NONE) {               /* (beta44: the pictures in the second code segment, seg2.c:
                                                          * missing, none; the screen says REINSTALL) */
 #ifdef EAR_NOIR
@@ -5206,6 +5280,9 @@ static int play_mid(void)
     case PM_DSND: pm_dsnd(); break;
     default: break;
     }
+#ifndef EAR_NOIR
+    pl_jon = 0;
+#endif
     cv_oy = 0;
 #ifdef EAR_NOIR
     if (ik_bh) ik_ident();
