@@ -2519,7 +2519,7 @@ static void vx_kit_page(const track_t *t, int32_t lane)
     if (ui.vis)                                         /* (visual-ui, the owner: "tiene un espacio enorme de la animacion
                                                          * abajo sin utilizar, hay que bajarla y agrandarla": the kit lower,
                                                          * 1.3 x, as wide as the screen holds) */
-        vx_kit(t, 120 * 16, (int32_t)graph_h() * 5 / 12 * 16, (int32_t)graph_h() * 2, -1, lane);   /* (whole in the picture under the four) */
+        vx_kit(t, 120 * 16, (int32_t)graph_h() * 11 / 24 * 16, (int32_t)graph_h() * 23 / 8, -1, lane);   /* (whole in the picture under the four; V10.9.20, the owner: "la bateria ahora esta muy chica": as large as it holds) */
     else
         vx_kit(t, 120 * 16, 73 * 16, 368, -1, lane);
     l = lane < 0 ? vxs.last & 7u : (uint32_t)lane & 7u;
