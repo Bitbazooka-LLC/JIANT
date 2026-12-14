@@ -2526,6 +2526,9 @@ static void vx_kit_page(const track_t *t, int32_t lane)
     str_cpy(b, drum_lane_abbr(t, l), sizeof b);
     str_cat(b, " \xB7 ", sizeof b - str_len(b));
     str_cat(b, drum_lane_name(t, l), sizeof b - str_len(b));
-    cv_text(8, 6 - AF_X_CAP_Y, &AF_X, "KIT", T_THEME);
-    cv_text_r(232, 6 - AF_X_CAP_Y, &AF_X, b, lane < 0 ? T_TEXT : T_THEME, T_SURF);
+    if (!ui.vis)                                        /* (V10.9.21, the owner: "que no quede nada por detras de los
+                                                         * parametros": on the visual page KIT is the title's, the sound's
+                                                         * name at the foot, right) */
+        cv_text(8, 6 - AF_X_CAP_Y, &AF_X, "KIT", T_THEME);
+    cv_text_r(232, (ui.vis ? (int32_t)graph_h() - 10 : 6) - AF_X_CAP_Y, &AF_X, b, lane < 0 ? T_TEXT : T_THEME, T_SURF);
 }
