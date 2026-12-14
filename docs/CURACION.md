@@ -146,3 +146,43 @@ Un recorte para el teléfono, en crudo sobre la rama `grok/fm-curacion`:
 - [cowbell, el tick](https://github.com/juanjiant-bit/JIANT/raw/grok/fm-curacion/docs/curacion/renders/before/presets/ANALOG_25_808_COWBELL.wav) · [PHASE GROWL](https://github.com/juanjiant-bit/JIANT/raw/grok/fm-curacion/docs/curacion/renders/before/presets/PHASE_06_GROWL.wav)
 
 Las 16 ondas, las 48 fórmulas y los cuatro golpes (kick, snare, hat cerrado, bell) de los 13 kits están en `before/` y `after/` con el mismo nombre.
+
+## 6. v2 — wavetables de verdad en DRUM-X
+
+MATH no se toca: F01–F48 siguen en `lofi_float`. Lo que DRUM-X llama “onda de fórmula” no es una tabla. Con `dx_fml` en 1..48, `dx_layer` llama a `lofi_float` cada 8 muestras y ese valor es el **modulador** de un seno. El proyecto lo guarda en `'D' 'F'` (id + RATIO). Los lados A/B (`'D' 'W'`, 0 nativo, 1..4 SINE/FM/METAL/BELL, 5..10 U1..U6) sí son ciclos de 64 int8, mezclados por MORPH en `dx_wt_run`. `WT_Z` no entra en ese camino: es solo WAVE, 128 puntos, grilla de 8, Rice.
+
+Reemplazar el id 1..48 por una tabla cambia el golpe de todo proyecto que haya guardado esa fórmula (los kits GLITCH FM y MATH LAB, y cualquiera que haya girado el knob hasta Fxx). No hay truco de costo cero: el id se evalúa en vivo. Los proyectos que nunca pusieron una fórmula (`dx_fml` en 0, el caso de fábrica de casi todos los kits) no entran por ahí.
+
+El hueco de las 16 ciclos de un cuadro (813 B) contra los 8186 de hoy son ~7 KB. El banco v2 los usa **adentro** de ese presupuesto, con el decoder que ya existe (`wv_frame` / `wv_step`, KEPT 1, 2 u 8). Ciclos de 128, armónicos enteros hasta ~20 (el read de DRUM-X se queda con una de cada dos muestras: por encima de eso, en un hat agudo, aliasa). Pico 104, el wrap no salta más que el paso interior. POS 0 es el extremo manso; POS 127, el brillante.
+
+| Banco | Qué es | Bytes | KEPT |
+|---|---|---:|---|
+| WAVE, 16 tablas, los nombres de hoy | seno, FM 2 y 3, tri, sierra→cuadrada, drive, ring, fold, impares, pulso, buzz, bits, formante, ruido en banda, sin→tri, saturación. Casi todas con 8 cuadros | 5195 | 1 / 2 / 8 |
+| DRUM, 8 tablas | SUB, CLICK, METAL, COWBELL, CONGA, TOM, HAT, RIM. El ataque es el cuadro brillante y la cola el manso | 2877 | 8 |
+| Juntos | | **8072** | cabe en 8186 (−114 B) |
+
+Datos en `docs/curacion/data/wave_tables_v2.h`. El generador es `docs/curacion/tools/curar_v2.py`. No lo incluye el firmware.
+
+### Tres opciones
+
+| | Flash | Código | CPU | Proyectos viejos |
+|---|---|---|---|---|
+| **Mínima** | WAVE solo, 5195 B. Libera ~3 KB. DRUM no gana tablas | 0. Se reemplaza `wave_tables.h` | Igual. WAVE ya decodifica Rice una vez por bloque | WAVE con tabla 0..15 cambia (el índice es vivo). DRUM y MATH, idénticos |
+| **Recomendada** | Los dos bancos, 8072 B | ~200–300 B. `dx_cyc_fill` aprende ids nuevos; el knob de SOUND 3 los pone entre U6 y F01; `'D' 'W'` guarda 11..34 (hoy solo llega a 10). Unas 15 líneas más si la envolvente elige el cuadro (ataque en el 7, cola en el 0). Sin eso, MORPH ya mezcla dos ciclos quietos | El decode es una vez por bloque. Por muestra es el lerp de `dx_wt_run`, más barato que `lofi_float` | **DRUM y MATH idénticos**: `'D' 'F'` sigue siendo la fórmula. WAVE con tabla de fábrica cambia, igual que la mínima |
+| **Ambiciosa** | Los mismos 8072 B | ~80 B más en `dx_layer`: si `dx_fml` es 1..16, el modulador es la tabla y no `lofi_float`. 17..48 pueden quedar fórmula | Esos golpes bajan de costo (se va el `lofi_float` cada 8 muestras) | **Rompe** todo DRUM-X guardado con F01–F16 (GLITCH, MATH LAB, y el que haya elegido una fórmula). MATH no, porque llama a `lofi_float` por su cuenta |
+
+La recomendada es la que salta de calidad en DRUM-X sin cobrarle a un tema viejo. La ambiciosa es el mismo salto en los temas que ya usan Fxx, y hay que aceptarlo. Mantener `WT_Z` viejo y sumar el banco al lado, para que WAVE tampoco cambie, son +8072 B: ya no entra en lo que se libera.
+
+El hat de verdad sigue siendo el generador de ruido de DRUM-X. Una tabla de 64 puntos tocada a 2 kHz solo puede tener unos pocos parciales antes de aliasar; HAT y NOISE están pensados más abajo (textura, shaker, metal), no como reemplazo de ese ruido.
+
+### Escuchar v2
+
+Misma envolvente y el mismo barrido de POS en los dos lados. `before/` es la tabla de fábrica; `after/` es v2. Mono, corto, ~4.7 MB, en `docs/curacion/renders/v2/`.
+
+- FM que se abre: [antes](https://github.com/juanjiant-bit/JIANT/raw/grok/fm-curacion/docs/curacion/renders/v2/before/wave/FM2.wav) · [después](https://github.com/juanjiant-bit/JIANT/raw/grok/fm-curacion/docs/curacion/renders/v2/after/wave/FM2.wav)
+- Sierra a cuadrada: [antes](https://github.com/juanjiant-bit/JIANT/raw/grok/fm-curacion/docs/curacion/renders/v2/before/wave/SAWSQ.wav) · [después](https://github.com/juanjiant-bit/JIANT/raw/grok/fm-curacion/docs/curacion/renders/v2/after/wave/SAWSQ.wav)
+- Formante: [antes](https://github.com/juanjiant-bit/JIANT/raw/grok/fm-curacion/docs/curacion/renders/v2/before/wave/FORMT.wav) · [después](https://github.com/juanjiant-bit/JIANT/raw/grok/fm-curacion/docs/curacion/renders/v2/after/wave/FORMT.wav)
+- Fold: [después](https://github.com/juanjiant-bit/JIANT/raw/grok/fm-curacion/docs/curacion/renders/v2/hero/wave_FOLD.wav) · ruido en banda: [después](https://github.com/juanjiant-bit/JIANT/raw/grok/fm-curacion/docs/curacion/renders/v2/hero/drum_NOISE.wav)
+- Percusión nueva: [click](https://github.com/juanjiant-bit/JIANT/raw/grok/fm-curacion/docs/curacion/renders/v2/hero/perc_CLICK.wav) · [metal](https://github.com/juanjiant-bit/JIANT/raw/grok/fm-curacion/docs/curacion/renders/v2/hero/perc_METAL.wav) · [cowbell](https://github.com/juanjiant-bit/JIANT/raw/grok/fm-curacion/docs/curacion/renders/v2/hero/perc_COWBELL.wav) · [conga](https://github.com/juanjiant-bit/JIANT/raw/grok/fm-curacion/docs/curacion/renders/v2/hero/perc_CONGA.wav) · [hat](https://github.com/juanjiant-bit/JIANT/raw/grok/fm-curacion/docs/curacion/renders/v2/hero/perc_HAT.wav)
+
+Las 16 con barrido de POS y las 16 como golpe están en `v2/before` y `v2/after`. Las 8 de percusión, en `v2/after/perc/`. El borde y el centroide, en `v2/metrics.tsv`.
