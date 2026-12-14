@@ -574,6 +574,8 @@ static struct { int16_t r; uint8_t b; char l[12], v[16]; } ly_card[4];   /* (b: 
 #define vz_l(c) (VZ + (c) * 12u)
 #define vz_v(c) (VZ + 48u + (c) * 12u)
 #define vz_u(c) (VZ + 96u + (c) * 6u)
+static int16_t vz_r[4];                                 /* (the visual page) each knob's value 0..1000 (-1 none): its heat */
+static uint8_t vz_b;                                    /* .. bipolar ones (bit c) */
 /* (0.9.1) GLO > MIXER KNOB 4, the DJ FILTER (fx.c djf_block): its value as "OFF", or the cutoff ("800", "1.2k", "12k")
  * with its side for unit ("LP" / "HP"); its card draws the response (djf_curve) where the gauge would be */
 #define DJF_NOCURVE 0x7FFF
@@ -644,6 +646,8 @@ static void draw_column(uint32_t c, const char *label, const char *val, const ch
         str_cpy(vz_l(c), label, 12);
         str_cpy(vz_v(c), val, 12);
         str_cpy(vz_u(c), unit, 6);
+        vz_r[c] = (int16_t)ratio;
+        vz_b = (uint8_t)((vz_b & ~(1u << c)) | (uint32_t)card_bip << c);
         return;
     }
     if (ui.layer && c < 4u) {
@@ -2301,16 +2305,6 @@ static void vis_zt(int32_t x, int32_t y, uint32_t z, const char *s, uint16_t fg,
         cv_text_on(x, y, &AF_M, s, fg, bg);
     cv_zm = 0;
 }
-/* (the owner: "superpondria el numero con outline para no perder visibilidad") vis_zt with a 2 px outline of the ground
- * round it: over the four's values, it still reads */
-static __attribute__((noinline)) void vis_zo(int32_t x, int32_t y, uint32_t z, const char *s, uint16_t fg)
-{
-    int32_t k;
-    for (k = 0; k < 25; k++)                            /* (a ring 2 px out and 4 px out: a clean edge over the four) */
-        if (k != 12)
-            vis_zt(x + (k % 5 - 2) * 2, y + (k / 5 - 2) * 2, z, s, T_BG, T_BG, 0);
-    vis_zt(x, y, z, s, fg, T_BG, 0);
-}
 static void vis_name(int32_t x, int32_t y, const char *s, uint16_t fg, int32_t mw)
 {                                                       /* (the owner: "las palabras chiquitas ... mas bulky y separadas
                                                          * asi se leen desde mas lejos") a knob's name at the foot: M
@@ -2381,69 +2375,36 @@ static void draw_vis_over(void)
     if (toast_on())                                     /* (the owner: the engine's or the preset's name "arriba justo abajo
                                                          * del titulo, con la nueva tipografia bulky": no pill) */
         vis_name(8, 44, ui.msg, T_ACCENT, 224);
-    cv_oy_set(24);                                         /* (PRUEBA GRID-LESS, the owner: "volver a poner los parametros
-                                                         * arriba ... sin rectangulos") the four under the top line */
-    for (c = 0; c < 4u; c++) {                          /* (a knob turning: its zoom over them, outlined, the four dim;
-                                                         * the owner: "pueden ser mas grandes, hay mucho espacio": each
-                                                         * value as large as its column takes, V for a number, M twice its
-                                                         * size for a word, else L, else M) */
-        int32_t uw, vw, cy, xw;
-        uint16_t vc = ui.vis != 1u ? T_DIM : T_TEXT;
-        x = (int32_t)c * 60 + 4;
+    cv_oy_set(24);                                         /* (the owner: "que el parametro seleccionado se haga grande en
+                                                         * su lugar con el numero y los otros se achiquen proporcionalmente
+                                                         * ... con la paleta termica") the four under the top line: at rest
+                                                         * 60 px each; a knob turning, its column 120 and its number large,
+                                                         * the other three 40 and small; each value its heat (JIANT; another
+                                                         * palette its knob's colour) */
+    for (c = 0, x = 4; c < 4u; x += ui.vis != 1u ? (c == h ? 120 : 40) : 60, c++) {
+        int32_t uw, vw, mw = (ui.vis != 1u ? (c == h ? 120 : 40) : 60) - 4, base = ui.vis != 1u ? 40 : 34;
+        uint32_t big = ui.vis != 1u && c == h, small = ui.vis != 1u && c != h;
+        uint16_t vc = knob_col(c, vz_r[c], (vz_b >> c) & 1u);
         if (!vz_l(c)[0])
             continue;
         uw = vz_u(c)[0] ? text_w(&AF_S, vz_u(c)) + 2 : 0;
-        if (face_has(&AF_V, vz_v(c)) && (vw = text_w(&AF_V, vz_v(c))) + uw <= 60) {   /* a number: V, its unit beside */
-            cy = AF_V_CAP_H + AF_V_CAP_Y;
-            w = cv_text(x, 30 - cy, &AF_V, vz_v(c), vc);
-        } else {                                        /* a word (or a number too wide for V): M, its column's face */
-            f = &AF_M;
-            cy = AF_M_CAP_H + AF_M_CAP_Y;
-            text_fit(t, sizeof t, vz_v(c), f, 58);
-            w = cv_text(x, 30 - cy, f, t, vc);
-        }
-        xw = w + 2;
-        if (uw && xw + uw <= x + 62)
-            cv_text(xw, 30 - AF_S_CAP_H - AF_S_CAP_Y, &AF_S, vz_u(c), ui.vis != 1u ? T_DIM : T_MID);
-        vis_name(x, 50, vz_l(c), ui.vis != 1u ? T_DIM : c == h ? T_THEME : T_MID, 58);
-    }
-    cv_oy_set(24);                                         /* the zoom of the knob turned: in the four's rows, over nothing */
-    for (c = 0; c < 0u; c++) {                          /* the four names at the foot, small, each in its place (the
-                                                         * owner: "prefiero que los nombres queden abajo, el numero bien
-                                                         * grande"); the knob last turned THEME */
-        x = (int32_t)c * 60 + 6;
-        if (!vz_l(c)[0])
-            continue;
-        vis_name(x, 64, vz_l(c), c == h ? T_THEME : T_MID, 52);
-        if (ui.vis == 1u) {                             /* at rest: the values over them, small */
-            text_fit(t, sizeof t, vz_v(c), &AF_M, 52);  /* (a long name, cut short in its column) */
-            w = cv_text(x, 46 - AF_M_CAP_H - AF_M_CAP_Y, &AF_M, t, T_TEXT);
-            if (w + 2 + text_w(&AF_S, vz_u(c)) <= x + 54)
-                cv_text(w + 2, 46 - AF_S_CAP_H - AF_S_CAP_Y, &AF_S, vz_u(c), T_MID);
-        }
-    }
-    if (ui.vis != 1u) {                                 /* a knob turned: its value large over the names, as the
-                                                         * reference: its unit and name in THEME */
-        int32_t nz, vw = text_w(&AF_M, vz_v(h)), lw = text_w(&AF_M, vz_l(h));   /* (the owner: "el nombre del
-                                                         * parametro grande deberia ser mas grande": the name twice M's
-                                                         * size where it fits with the value at least 3x) */
-        w = text_w(&AF_M, vz_u(h)) + 26;
-        for (nz = 2;; nz--) {
-            for (z = 3; z > 1 && vw * z + w + lw * nz > 236; z--)   /* (3: the four's 46 rows) */
+        if (big) {                                      /* the one turning: M up to 3x, as large as its column takes */
+            for (z = 3; z > 1 && text_w(&AF_M, vz_v(c)) * z + uw > mw; z--)
                 ;
-            if (nz == 1 || (z > nz && vw * z + w + lw * nz <= 236))
-                break;
+            vis_zt(x, base - (AF_M_CAP_Y + AF_M_CAP_H) * z, (uint32_t)z, vz_v(c), vc, T_BG, 0);
+            w = x + text_w(&AF_M, vz_v(c)) * z;
+        } else if (!small && face_has(&AF_V, vz_v(c)) && (vw = text_w(&AF_V, vz_v(c))) + uw <= mw + 2)
+            w = cv_text(x, base - AF_V_CAP_H - AF_V_CAP_Y, &AF_V, vz_v(c), vc);   /* a number at rest: V */
+        else if (!small && text_w(&AF_M, vz_v(c)) * 2 + uw <= mw) {   /* a short word at rest: M twice */
+            vis_zt(x, base - (AF_M_CAP_Y + AF_M_CAP_H) * 2, 2u, vz_v(c), vc, T_BG, 0);
+            w = x + text_w(&AF_M, vz_v(c)) * 2;
+        } else {                                        /* the rest: M, cut to its column */
+            text_fit(t, sizeof t, vz_v(c), &AF_M, mw);
+            w = cv_text(x, base - AF_M_CAP_H - AF_M_CAP_Y, &AF_M, t, vc);
         }
-        vis_zo(6, 48 - (AF_M_CAP_Y + AF_M_CAP_H) * z, (uint32_t)z, vz_v(h), T_TEXT);
-        x = vw * z + 14;
-        x = cv_text(x, 48 - AF_M_CAP_H - AF_M_CAP_Y, &AF_M, vz_u(h), T_THEME);
-        x += vz_u(h)[0] ? 8 : 0;
-        if (nz == 2)
-            vis_zo(x, 48 - (AF_M_CAP_Y + AF_M_CAP_H) * 2, 2u, vz_l(h), T_THEME);
-        else {
-            text_fit(t, sizeof t, vz_l(h), &AF_M, 236 - x);
-            cv_text(x, 48 - AF_M_CAP_H - AF_M_CAP_Y, &AF_M, t, T_THEME);
-        }
+        if (uw && w + uw <= x + mw + 2)
+            cv_text(w + 2, base - AF_S_CAP_H - AF_S_CAP_Y, &AF_S, vz_u(c), T_MID);
+        vis_name(x, 54, vz_l(c), c == h && ui.vis != 1u ? vc : T_MID, mw);
     }
     cv_oy_set(0);
 }
