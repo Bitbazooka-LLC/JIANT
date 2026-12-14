@@ -441,7 +441,8 @@ static void play_bot(void)
                                                          * the value, a bar of where it stands; the one turning white */
         const char *l = pl_card[c].l, *v = pl_card[c].v;
         char b[16];
-        uint16_t k = LED_W, kn = pl_card[c].hot ? LED_W : 0x8410u;   /* (UI-clear: values white, names #c8,
+        uint16_t k = pl_card[c].hot ? LED_X : LED_D, kn = pl_card[c].hot ? LED_X : LED_T;   /* (beta116: the one turning whole
+                                                         * dots, the other values a light down, their names small) */   /* (UI-clear: values white, names #c8,
                                                          * were #90; the one turning: its name white, its bar thick) */
         int32_t x0 = 60 * (int32_t)c, w, i, n, yo = bars ? 6 : 15;   /* (beta105: centred in the band) */
         if (!l[0] && !v[0]) continue;
@@ -465,7 +466,7 @@ static void play_bot(void)
         }
         if (pl_card[c].r >= 0) {                         /* (the bar: 18 dots, lit to the value, the rest dim) */
             int32_t r = pl_card[c].r > 1000 ? 1000 : pl_card[c].r, m = (r * 18 + 500) / 1000;
-            for (i = 0; i < 18; i++) if (i < m || !(i & 1) || i == 17) pl_sq(x0 + 3 + i * 3, yo + 57 - (i < m && pl_card[c].hot) * 3, 3, 3 + (i < m && pl_card[c].hot) * 3, i < m ? k : 0x2104u);   /* (UI-clear:
+            for (i = 0; i < 18; i++) if (i < m || !(i & 1) || i == 17) pl_sq(x0 + 3 + i * 3, yo + 57 - (i < m && pl_card[c].hot) * 3, 3, 3 + (i < m && pl_card[c].hot) * 3, i < m ? pl_card[c].hot ? LED_X : LED_T : 0x2104u);   /* (UI-clear:
                                                          * lit solid white, the rest a dotted track) */
         }
     }
@@ -551,6 +552,7 @@ static void play_top(void)
     play_top_();
     ux.bg = ob; ux.text = ot; ui.force = f;
 }
+static int32_t pl_env(uint32_t k);
 static void play_top_(void)
 {
     static uint32_t drawn;
@@ -612,6 +614,7 @@ static void play_top_(void)
             sig += (uint32_t)off * 2654435761u;
         }
         if (tab_at) sig += 0x9E3779B9u;
+        for (k = 0; k < NTRK; k++) sig = sig * 31u + (uint32_t)(trk[k].p[P_MUTE] ? 0 : (pl_env(k) * 7 + 999) / 1000);   /* (the meter) */
         sig += at * 2246822519u;
         if (!ui.force && sig == drawn) return;
         drawn = sig;
@@ -630,15 +633,18 @@ static void play_top_(void)
             if (tab_at) {                               /* (a page just turned: the track, the tab, its page) */
                 l[2] = 0;
                 str_cat(l, nm[lv], sizeof l);
-                if (cnt[lv] > 1u) { str_cat(l, " ", sizeof l); fmt_cat(l, (int32_t)at + 1); str_cat(l, "/", sizeof l); fmt_cat(l, cnt[lv]); }
             }
-            if (str_len(l) > 13u) l[13] = 0;
-            led_text(0, 0, l, LED_W, LED_0, 1);
-            ml = 13u - str_len(l);                       /* (the letters left, a space kept) */
-            if (ml > 1u && (str_len(r) <= ml - 1u || ml > 4u)) {   /* (cut only to 4 letters or more: never a lone "C") */
-                if (str_len(r) > ml - 1u) r[ml - 1u] = 0;
-                led_text(240 - led_w(r, 1), 0, r, LED_M, LED_0, 1);
+            if (str_len(l) > 11u) l[11] = 0;                  /* (beta116: the meter at the right) */
+            led_text(0, 0, l, LED_X, LED_0, 1);
+            /* (beta116, the owner's "señal": right, what the ear picks up, a bar a track as loud as it plays; the tempo
+             * left of it on HOME and MIX alone, RADIO's style on RADIO; the sound's name the picture's) */
+            for (k = 0; k < NTRK; k++) {
+                int32_t e = trk[k].p[P_MUTE] ? 0 : pl_env(k), hb = (e * 7 + 999) / 1000, j;
+                for (j = 0; j < 7; j++) pl_sq(204 + (int32_t)k * 6, 18 - j * 3, 3, 3, j < hb ? LED_X : 0x2104u);
             }
+            if (!(room_now == RM_EDIT || room_now == RM_GRAIN ? TSEL->engine == ENGI_RADIO : (room_now == RM_HOME || room_now == RM_GLO) && !(sub[0] && (!pl_layer || ui.msg_t)))) r[0] = 0;
+            while (r[0] && led_w(l, 1) + 6 + led_w(r, 1) > 201) r[str_len(r) - 1u] = 0;   /* (what fits left of the meter) */
+            if (str_len(r) >= 3u || (r[0] && str_len(r) == str_len(bpm))) led_text(201 - led_w(r, 1), 0, r, LED_D, LED_0, 1);
         }
         for (k = 0, off = 0; k < n; k++, off += 6)        /* (UI-clear: where am I: under the words a dot a page, a group
                                                          * a tab, the page open white, its tab's grey, the rest dim) */
@@ -5135,6 +5141,10 @@ static void led_glitch(uint32_t sd)
 /* the panel: the room's object; 0 = none (the page's graph there) */
 static uint16_t pl_ob, pl_ot;
 static void pl_unflash(void) { if (pl_fl) { ux.bg = pl_ob; ux.text = pl_ot; pl_fl = 0; } }
+#ifdef EAR_LED
+static int32_t led_scan_n = -1;
+static uint32_t led_nz_n;
+#endif
 static int play_mid(void)
 {
     uint32_t kind = pl_kind(), sig;
@@ -5174,6 +5184,13 @@ static int play_mid(void)
         sig = say + pm_sig(kind) + (pl_fl ? (fb + 1u) * 2654435761u : 0u) + (pl_ch_on() ? str_hash(0x5bd1e995u, pl_ch_nm) | 1u : 0u) + (uint32_t)neg * 0x9E3779B9u;
 #ifdef EAR_LED
         sig += led_glitch_on() * 40503u;
+        {   /* (beta116, the owner's "señal") playing, a line reads the picture down once a beat (20 stops), the air's
+             * faint dots changing each 150 ms; HOME has its own scanner */
+            uint32_t bms = 60000u / (uint32_t)(song.g[G_BPM] > 20 ? song.g[G_BPM] : 20);
+            led_scan_n = song.playing && kind != PM_HOME ? (int32_t)((anim_at % bms) * 20u / bms) * 2 : -1;
+            led_nz_n = song.playing && kind != PM_HOME ? anim_at / 150u * 2654435761u | 1u : 0u;
+            sig += (uint32_t)(led_scan_n + 1) * 0x85EBCA6Bu + led_nz_n;
+        }
 #endif
 #endif /* EAR_NOIR */
         if (pl_fl) { pl_ob = ux.bg; pl_ot = ux.text; ux.bg = fb; ux.text = pl_ink(fb); }
@@ -5188,6 +5205,9 @@ static int play_mid(void)
     cv_begin(240, kind == PM_HOME ? PL_BOT_Y - PL_HOME_Y : PL_MID_H, T_BG);
 #endif
     cv_oy = kind == PM_HOME || kind == PM_SLCR ? 0 : (int32_t)PL_MID_PAD;   /* (beta49: the 120-row pictures centred) */
+#ifdef EAR_LED
+    led_pic = 1;                                        /* (its words plain white: not thinned at the edges) */
+#endif
 #ifdef EAR_NOIR
     ik_begin();
     ik_listen();
@@ -5316,7 +5336,13 @@ static int play_mid(void)
 #ifdef EAR_LED
     if (led_glitch_on()) led_glitch(lg_sd);
 #endif
+#ifdef EAR_LED
+    led_half = 1; led_scan = led_scan_n; led_nz = led_nz_n;
+#endif
     cv_blit(0, kind == PM_HOME ? PL_HOME_Y : PL_MID_Y);
+#ifdef EAR_LED
+    led_half = 0; led_scan = -1; led_nz = 0; led_pic = 0;
+#endif
     pl_unflash();
     return 1;
 }
