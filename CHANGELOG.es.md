@@ -6,7 +6,9 @@ Firmware personalizado para el M-VAVE FM-1, de Juan Jiant. Primero la versión m
 
 | Versión | Fecha | Estado |
 | --- | --- | --- |
-| **V10.9.20** | 2026-12-14 | **Pública** |
+| **V10.9.25** | 2026-12-14 | **Pública** |
+| V10.9.21 … V10.9.24 | 2026-12-14 | Beta |
+| **V10.9.20** | 2026-12-14 | **Pública** (ahora clásica) |
 | V10.9.08 … V10.9.19 | 2026-12-11 … 12-14 | Beta |
 | **V10.9.07** | 2026-12-09 | **Pública** (ahora clásica) |
 | **V10.9.03** | 2026-12-09 | **Pública** (ahora clásica) |
@@ -70,6 +72,15 @@ Antes de instalar, revisá los apartados **Compatibilidad**.
 > al final.
 
 ---
+
+## V10.9.25 — la página visual fluida, ARRANGE como grilla de partes, REC en ARRANGE, OCTAVE (2026-12-14)
+
+- **La página visual, fluida**: cada cuadro manda solo lo que cambió de la pantalla (las animaciones estaban limitadas a unos 13 cuadros por segundo); los números grandes se dibujan mucho más rápido; no queda nada detrás de los cuatro parámetros; el nombre del preset y el del acorde van abajo de todo; con menos de cuatro parámetros, cada uno queda sobre su perilla.
+- **Animaciones fluidas con carga**: el modo SLOW arranca en 70 % de CPU (antes 60 %) y en SLOW los dibujos van a 20 cuadros por segundo (antes 10).
+- **ARRANGE es una grilla de partes** (compás × pista): KNOB 1 el compás, KNOB 2 el carril (SONG, T1–T6, SCENE); en una pista, KNOB 3 la parte (pasando la D, calla) y KNOB 4 la variación; F3–B3 pintan y avanzan; OCT+ copia el compás anterior y OCT− vuelve a la parte del tramo. Los tramos se parten y se unen solos (hasta 16).
+- **REC en ARRANGE** (también SAVE + E5): tocás F3–B3 y cada parte queda grabada como un tramo, tan largo como sonó.
+- **OCTAVE** en EDIT › LEVEL (KNOB 4): cualquier sonido por octavas, de −2 a +2.
+- **Compatibilidad**: las páginas JAM y TAKE ya no están (una toma de JAM grabada antes no se reproduce); la escena de un tramo está en el carril SCENE de ARRANGE, KNOB 3.
 
 ## V10.9.20 — la página visual con los cuatro arriba, EUCLID sobre tu secuencia, MIDI OUT por pista (2026-12-14)
 

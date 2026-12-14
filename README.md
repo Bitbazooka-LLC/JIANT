@@ -14,11 +14,20 @@ step components you can play live, a song mode you perform and record, a generat
 inside the little keyboard. It is a fork of [Felucca](https://github.com/hugelton/Felucca) 1.1.5.1 by Hügelton
 Instruments (GPL-3.0) and takes its song system from [SLOOP](https://github.com/isod89/sloop-fm1).
 
-> **Current public release: V10.9.20** (not a beta): **JIANT FM · BIO Synthetic System**. **Back up your projects
+> **Current public release: V10.9.25** (not a beta): **JIANT FM · BIO Synthetic System**. **Back up your projects
 > before updating**: save a complete backup with the editor or the installer first. If something doesn't work for you,
-> V10.9.07 is still offered in the installer (classic), as are V10.9.03, V10.9.02, V10.8.99, V10.8.96, V10.8.82, V10.8.76, V10.8.78, V10.8.79 and V10.8.81.
+> V10.9.20 is still offered in the installer (classic), as are V10.9.07, V10.9.03, V10.9.02, V10.8.99, V10.8.96, V10.8.82, V10.8.76, V10.8.78, V10.8.79 and V10.8.81.
 
-**What's new since V10.9.07**, the previous public release (V10.9.07's own list follows) (the full list: [CHANGELOG](CHANGELOG.md) · [ES](CHANGELOG.es.md)):
+**What's new since V10.9.20**, the previous public release (V10.9.20's own list follows) (the full list: [CHANGELOG](CHANGELOG.md) · [ES](CHANGELOG.es.md)):
+
+- **The visual page, smooth**: only the changed parts of the screen are sent each frame (the animations were limited to ~13 frames a second); the large numbers drawn much faster; nothing sits behind the four parameters; the preset's and the chord's name at the foot; with fewer than four parameters each stays over its knob.
+- **Smooth animations under load**: the UI's SLOW step starts at 70 % CPU (was 60 %) and in SLOW the pictures run at 20 frames a second (was 10).
+- **ARRANGE is a grid of parts** (bars × tracks): KNOB 1 the bar, KNOB 2 the lane (SONG, T1–T6, SCENE); on a track KNOB 3 the part (past D silent) and KNOB 4 the variation; F3–B3 paint and step on; OCT+ copies the bar before, OCT− the row's own part. Rows split and join by themselves (16 at most).
+- **REC on ARRANGE** (also SAVE + E5): play F3–B3 and each part is recorded as a row, as long as it sounded.
+- **OCTAVE** on EDIT › LEVEL (KNOB 4): any sound by octaves, −2 to +2.
+- **Compatibility**: the JAM and TAKE pages are gone (a JAM take recorded before does not play); a row's scene is on ARRANGE's SCENE lane, KNOB 3.
+
+**Since V10.9.07 (V10.9.20):**
 
 - **The visual page**: on the pages with a picture (EDIT, ENV, LFO, SCL, GLO, FX…) the four parameters sit on top, under the top line, with no boxes, each value in its thermal colour. Turning a knob, its parameter grows in its place with its number large and the others shrink, gliding to their places. The pictures (envelope, filter, reverb, X-MOD…) sit underneath, whole; the beings (HOME, DRONE CLAY, an engine's EDIT 1, a kit's SOUND, FM6's colony, the MIXER) fill the screen. The drum kit is larger, MATH's caterpillar smaller and inside the screen.
 - **EUCLID modifies your sequence** instead of replacing it: ROTATE turns your steps as they are, STEPS cuts or repeats it, HITS takes hits out evenly or fills the gaps (a kit's ALL: HITS% of each lane). With every value back, your sequence (or the factory pattern) is as it was. MODES, VARY and ROLE work on that.

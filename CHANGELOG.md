@@ -6,7 +6,9 @@ Custom firmware for the M-VAVE FM-1 by Juan Jiant. Newest version first.
 
 | Version | Date | Status |
 | --- | --- | --- |
-| **V10.9.20** | 2026-12-14 | **Public** |
+| **V10.9.25** | 2026-12-14 | **Public** |
+| V10.9.21 … V10.9.24 | 2026-12-14 | Beta |
+| **V10.9.20** | 2026-12-14 | **Public** (now classic) |
 | V10.9.08 … V10.9.19 | 2026-12-11 … 12-14 | Beta |
 | **V10.9.07** | 2026-12-09 | **Public** (now classic) |
 | **V10.9.03** | 2026-12-09 | **Public** (now classic) |
@@ -69,6 +71,15 @@ The sections marked **Compatibility notes** are the ones to check before you ins
 > 31 October 2026 are much older builds with the same names; they are covered under "Older versions" at the end.
 
 ---
+
+## V10.9.25 — the visual page smooth, ARRANGE a grid of parts, REC on ARRANGE, OCTAVE (2026-12-14)
+
+- **The visual page, smooth**: only the changed parts of the screen are sent each frame (the animations were limited to ~13 frames a second); the large numbers drawn much faster; nothing sits behind the four parameters; the preset's and the chord's name at the foot; with fewer than four parameters each stays over its knob.
+- **Smooth animations under load**: the UI's SLOW step starts at 70 % CPU (was 60 %) and in SLOW the pictures run at 20 frames a second (was 10).
+- **ARRANGE is a grid of parts** (bars × tracks): KNOB 1 the bar, KNOB 2 the lane (SONG, T1–T6, SCENE); on a track KNOB 3 the part (past D silent) and KNOB 4 the variation; F3–B3 paint and step on; OCT+ copies the bar before, OCT− the row's own part. Rows split and join by themselves (16 at most).
+- **REC on ARRANGE** (also SAVE + E5): play F3–B3 and each part is recorded as a row, as long as it sounded.
+- **OCTAVE** on EDIT › LEVEL (KNOB 4): any sound by octaves, −2 to +2.
+- **Compatibility**: the JAM and TAKE pages are gone (a JAM take recorded before does not play); a row's scene is on ARRANGE's SCENE lane, KNOB 3.
 
 ## V10.9.20 — the visual page with the four on top, EUCLID on your sequence, MIDI OUT per track (2026-12-14)
 

@@ -1,16 +1,16 @@
 # JIANT FM — Manual de usuario
 
-**JIANT FM V10.9.20 · BIO Synthetic System, para el M-VAVE FM-1** (versión pública; lo que cambió desde la V10.9.07
-está en [Lo nuevo en V10.9.20](#lo-nuevo-en-v10920-desde-v10907), desde la V10.9.03 en [Lo nuevo en V10.9.07](#lo-nuevo-en-v10907-desde-v10903), desde la V10.9.02 en [Lo nuevo en V10.9.03](#lo-nuevo-en-v10903-desde-v10902), desde la V10.8.99 en [Lo nuevo en V10.9.02](#lo-nuevo-en-v10902-desde-v10899), desde la V10.8.96 en [Lo nuevo en V10.8.99](#lo-nuevo-en-v10899-desde-v10896), lo que cambió desde la V10.8.82 en
+**JIANT FM V10.9.25 · BIO Synthetic System, para el M-VAVE FM-1** (versión pública; lo que cambió desde la V10.9.20
+está en [Lo nuevo en V10.9.25](#lo-nuevo-en-v10925-desde-v10920), desde la V10.9.07 en [Lo nuevo en V10.9.20](#lo-nuevo-en-v10920-desde-v10907), desde la V10.9.03 en [Lo nuevo en V10.9.07](#lo-nuevo-en-v10907-desde-v10903), desde la V10.9.02 en [Lo nuevo en V10.9.03](#lo-nuevo-en-v10903-desde-v10902), desde la V10.8.99 en [Lo nuevo en V10.9.02](#lo-nuevo-en-v10902-desde-v10899), desde la V10.8.96 en [Lo nuevo en V10.8.99](#lo-nuevo-en-v10899-desde-v10896), lo que cambió desde la V10.8.82 en
 [Lo nuevo en V10.8.96](#lo-nuevo-en-v10896-desde-v10882); lo que cambió desde la V10.8.48 está en
 [Lo nuevo en V10.8.72](#lo-nuevo-en-v10872-desde-v10848); la V10.8.73 suma la zona extrema del OTT, DEPTH 85–100, la
 V10.8.74 la página FX › GATE y la V10.8.75 [MATH › ALGO USER](#math--algo-user-una-fórmula-propia-v10875), una fórmula propia; la V10.8.76 avisa cómo PRESETS llega a los pasos 17–64;
 la V10.8.78 suma TIME y MORPH en MATH BYTE y el RAMP como fuente de MOD, la V10.8.79 las teclas nuevas de DRONE CLAY, la
 V10.8.81 el REVERB ROOM nuevo y las barras del EQ, la V10.8.82 una segunda parte de código en la flash)
 
-> **La V10.9.20 pública** trae todo lo de las betas V10.9.00 a V10.9.20 (y antes, V10.8.83 a V10.8.99); lo que suma
+> **La V10.9.25 pública** trae todo lo de las betas V10.9.00 a V10.9.25 (y antes, V10.8.83 a V10.8.99); lo que suma
 > cada una está marcado **(V10.8.xx)** o **(V10.9.xx)** donde aparece. **Hacé un respaldo de tus proyectos antes de actualizar.** La
-> V10.9.07 sigue en el instalador (clásicas), igual que la V10.9.03, la V10.9.02, la V10.8.99, la V10.8.96 y la V10.8.82.
+> V10.9.20 sigue en el instalador (clásicas), igual que la V10.9.07, la V10.9.03, la V10.9.02, la V10.8.99, la V10.8.96 y la V10.8.82.
 
 > *English version: [MANUAL.md](MANUAL.md).*
 
@@ -47,6 +47,17 @@ versión pública) o de antes: [Qué hay de nuevo en esta versión](#qué-hay-de
 ---
 
 ## Qué hay de nuevo en esta versión
+
+### Lo nuevo en V10.9.25 (desde V10.9.20)
+
+La V10.9.25 pública; la dan el instalador y el emulador.
+
+- **La página visual, fluida**: cada cuadro manda solo lo que cambió de la pantalla (las animaciones estaban limitadas a unos 13 cuadros por segundo); los números grandes se dibujan mucho más rápido; no queda nada detrás de los cuatro parámetros; el nombre del preset y el del acorde van abajo de todo; con menos de cuatro parámetros, cada uno queda sobre su perilla.
+- **Animaciones fluidas con carga**: el modo SLOW arranca en 70 % de CPU (antes 60 %) y en SLOW los dibujos van a 20 cuadros por segundo (antes 10).
+- **ARRANGE es una grilla de partes** (compás × pista): KNOB 1 el compás, KNOB 2 el carril (SONG, T1–T6, SCENE); en una pista, KNOB 3 la parte (pasando la D, calla) y KNOB 4 la variación; F3–B3 pintan y avanzan; OCT+ copia el compás anterior y OCT− vuelve a la parte del tramo. Los tramos se parten y se unen solos (hasta 16).
+- **REC en ARRANGE** (también SAVE + E5): tocás F3–B3 y cada parte queda grabada como un tramo, tan largo como sonó.
+- **OCTAVE** en EDIT › LEVEL (KNOB 4): cualquier sonido por octavas, de −2 a +2.
+- **Compatibilidad**: las páginas JAM y TAKE ya no están (una toma de JAM grabada antes no se reproduce); la escena de un tramo está en el carril SCENE de ARRANGE, KNOB 3.
 
 ### Lo nuevo en V10.9.20 (desde V10.9.07)
 

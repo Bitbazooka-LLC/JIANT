@@ -1,6 +1,7 @@
 # JIANT FM — User Manual
 
-**JIANT FM V10.9.20 · BIO Synthetic System, for the M-VAVE FM-1** (public release; what changed since V10.9.07 is in
+**JIANT FM V10.9.25 · BIO Synthetic System, for the M-VAVE FM-1** (public release; what changed since V10.9.20 is in
+[New in V10.9.25](#new-in-v10925-since-v10920), since V10.9.07 in
 [New in V10.9.20](#new-in-v10920-since-v10907), since V10.9.03 in
 [New in V10.9.07](#new-in-v10907-since-v10903), since V10.9.02 in
 [New in V10.9.03](#new-in-v10903-since-v10902), since V10.8.99 in
@@ -12,9 +13,9 @@ FX › GATE page and V10.8.75 [MATH › ALGO USER](#math--algo-user-a-formula-of
 V10.8.78 adds MATH's TIME and BYTE MORPH and RAMP as a MOD source, V10.8.79 DRONE CLAY's new keys, V10.8.81 the new
 REVERB ROOM and EQ's bars, V10.8.82 a second code part in flash)
 
-> **Public V10.9.20** brings everything from the betas V10.9.00 to V10.9.20 (and before them V10.8.83 to V10.8.99);
-> what each adds is marked **(V10.8.xx)** or **(V10.9.xx)** where it appears. **Back up your projects before updating.** V10.9.07 stays
-> in the installer (classic), as do V10.9.03, V10.9.02, V10.8.99, V10.8.96 and V10.8.82.
+> **Public V10.9.25** brings everything from the betas V10.9.00 to V10.9.25 (and before them V10.8.83 to V10.8.99);
+> what each adds is marked **(V10.8.xx)** or **(V10.9.xx)** where it appears. **Back up your projects before updating.** V10.9.20 stays
+> in the installer (classic), as do V10.9.07, V10.9.03, V10.9.02, V10.8.99, V10.8.96 and V10.8.82.
 
 > *Versión en español: [MANUAL.es.md](MANUAL.es.md).*
 
@@ -51,6 +52,17 @@ public version) or earlier: [What's new in this version](#whats-new-in-this-vers
 ---
 
 ## What's new in this version
+
+### New in V10.9.25 (since V10.9.20)
+
+The public V10.9.25; the installer and the emulator give it.
+
+- **The visual page, smooth**: only the changed parts of the screen are sent each frame (the animations were limited to ~13 frames a second); the large numbers drawn much faster; nothing sits behind the four parameters; the preset's and the chord's name at the foot; with fewer than four parameters each stays over its knob.
+- **Smooth animations under load**: the UI's SLOW step starts at 70 % CPU (was 60 %) and in SLOW the pictures run at 20 frames a second (was 10).
+- **ARRANGE is a grid of parts** (bars × tracks): KNOB 1 the bar, KNOB 2 the lane (SONG, T1–T6, SCENE); on a track KNOB 3 the part (past D silent) and KNOB 4 the variation; F3–B3 paint and step on; OCT+ copies the bar before, OCT− the row's own part. Rows split and join by themselves (16 at most).
+- **REC on ARRANGE** (also SAVE + E5): play F3–B3 and each part is recorded as a row, as long as it sounded.
+- **OCTAVE** on EDIT › LEVEL (KNOB 4): any sound by octaves, −2 to +2.
+- **Compatibility**: the JAM and TAKE pages are gone (a JAM take recorded before does not play); a row's scene is on ARRANGE's SCENE lane, KNOB 3.
 
 ### New in V10.9.20 (since V10.9.07)
 
