@@ -3994,8 +3994,10 @@ static int test_product_ux(void)
         if (SONG_CLIPS(&PAGES[i])) {                   /* (V10.6s) CLIPS: REC is SONG REC (the launches as rows) */
             ok &= song.rec == 0 && !transport_req && live.srec == 1u && msg_is("JAM REC: PLAY");   /* (V10.8.1: the JAM take) */
             live.srec = 0;
-        } else if (PAGES[i].graph == GR_SONG)
-            ok &= song.rec == 0 && !transport_req && msg_is("[SEQ] TO RECORD");
+        } else if (PAGES[i].graph == GR_SONG) {        /* (V10.9.23) ARRANGE: REC the parts (PLAY asked) */
+            ok &= song.rec == 0 && transport_req == 1u && ar_rec == 1u && msg_is("REC: F3-B3 THE PARTS");
+            ar_rec = 0; transport_req = 0;
+        }
         else if (PAGES[i].graph == GR_ROLL)            /* #133: STEP's roll arms step recording, stopped */
             ok &= song.rec == 1 && !transport_req && ui.page == i && !ui.home;
         else ok &= song.rec == 1 && transport_req == 0 && ui.page == i && !ui.home;
@@ -8966,18 +8968,19 @@ static int test_song_layer(void)
     sl_play(bar);
     bad += check("  a single section tapped ends the quick chain (that section on the next bar)",
                  !chain.running && live.cur == 1 && trk[0].step[0].note[0] == 99);
-    sl_key(13);                                         /* E5: SONG REC, from the next bar */
-    ok = live.srec == 1u;
-    sl_play(bar);                                       /* B: recording from here */
-    ok &= live.srec == 2u;
-    sl_play(bar);                                       /* B, one bar */
-    sl_key(0);                                          /* A on the next bar */
-    sl_play(bar);
-    sl_play(bar / 2u);                                  /* A, half a bar */
-    transport_req = 2; sl_play(128);                    /* STOP: the take ends on its bar line */
-    ok &= !live.srec && jam_len() >= 32u && !(jam_len() & 15u) && msg_is("JAM TAKE KEPT");
-    bad += check("  E5 REC (V10.8.1): the JAM take, from the next bar, its END on a bar line (kept when stopped)",
-                 ok);
+    {   /* (V10.9.23) E5: REC on ARRANGE (JAM's take gone): F3..B3 the parts, each a row as long as it sounded */
+        uint32_t n0 = chain_config.count;
+        sl_key(13);
+        ok = ar_rec == 2u && str_eq(cur_page()->title, "ARRANGE") && ar_part == 1;
+        sl_play(bar);                                   /* B */
+        tl_keys(1u << 0); frame();                      /* F3: A on the next bar */
+        sl_play(bar); frame();
+        sl_play(bar / 2u); frame();                     /* A, half a bar (the main loop sees where it is) */
+        transport_req = 2; sl_play(128); frame();       /* STOP: the last row on its bar line */
+        ok &= !ar_rec && chain_config.count == n0 + 2u && chain_config.row[n0].slot == 1u &&
+              chain_config.row[n0 + 1u].slot == 0u && chain_config.row[n0 + 1u].bars >= 1u && msg_is("SONG RECORDED");
+        bad += check("  E5 REC (V10.9.23): ARRANGE's REC, the parts played the song's rows (B, then A), STOP the last", ok);
+    }
     chain_config.count = 2;                             /* (the rows E5 recorded before V10.8.1: B 2 bars, A 1) */
     chain_config.row[0] = (chain_row_t){1, 2}; chain_config.row[1] = (chain_row_t){0, 1};
     sl_key(12);                                         /* D5: SONG */
