@@ -2383,32 +2383,29 @@ static void draw_vis_over(void)
         vis_name(8, 44, ui.msg, T_ACCENT, 224);
     cv_oy_set(24);                                         /* (PRUEBA GRID-LESS, the owner: "volver a poner los parametros
                                                          * arriba ... sin rectangulos") the four under the top line */
-    {   /* the values' face: V where the four fit their columns, else L, else M (one size for the row) */
-        static const aafont_t *const VF[3] = {&AF_V, &AF_L, &AF_M};
-        for (m = 0; m < 2u; m++) {
-            for (c = 0; c < 4u; c++)
-                if (vz_l(c)[0] && (!face_has(VF[m], vz_v(c)) ||
-                    text_w(VF[m], vz_v(c)) + (vz_u(c)[0] ? text_w(&AF_S, vz_u(c)) + 2 : 0) > 56))
-                    break;
-            if (c == 4u)
-                break;
-        }
-        f = VF[m];
-    }
-    for (c = 0; c < 4u; c++) {                          /* (a knob turning: its zoom over them, outlined, the four dim) */
-        x = (int32_t)c * 60 + 6;
+    for (c = 0; c < 4u; c++) {                          /* (a knob turning: its zoom over them, outlined, the four dim;
+                                                         * the owner: "pueden ser mas grandes, hay mucho espacio": each
+                                                         * value as large as its column takes, V for a number, M twice its
+                                                         * size for a word, else L, else M) */
+        int32_t uw, vw, cy, xw;
+        uint16_t vc = ui.vis != 1u ? T_DIM : T_TEXT;
+        x = (int32_t)c * 60 + 4;
         if (!vz_l(c)[0])
             continue;
-        {   /* its value in the row's face, its unit small beside it where it fits */
-            int32_t uw = vz_u(c)[0] ? text_w(&AF_S, vz_u(c)) + 2 : 0, cy;
-            uint16_t vc = ui.vis != 1u ? T_DIM : T_TEXT;
-            cy = f == &AF_V ? AF_V_CAP_H + AF_V_CAP_Y : f == &AF_L ? AF_L_CAP_H + AF_L_CAP_Y : AF_M_CAP_H + AF_M_CAP_Y;
-            text_fit(t, sizeof t, vz_v(c), f, 56);
-            w = cv_text(x, 26 - cy, f, t, vc);
-            if (uw && w + uw <= x + 58)
-                cv_text(w + 2, 26 - AF_S_CAP_H - AF_S_CAP_Y, &AF_S, vz_u(c), ui.vis != 1u ? T_DIM : T_MID);
+        uw = vz_u(c)[0] ? text_w(&AF_S, vz_u(c)) + 2 : 0;
+        if (face_has(&AF_V, vz_v(c)) && (vw = text_w(&AF_V, vz_v(c))) + uw <= 60) {   /* a number: V, its unit beside */
+            cy = AF_V_CAP_H + AF_V_CAP_Y;
+            w = cv_text(x, 30 - cy, &AF_V, vz_v(c), vc);
+        } else {                                        /* a word (or a number too wide for V): M, its column's face */
+            f = &AF_M;
+            cy = AF_M_CAP_H + AF_M_CAP_Y;
+            text_fit(t, sizeof t, vz_v(c), f, 58);
+            w = cv_text(x, 30 - cy, f, t, vc);
         }
-        vis_name(x, 50, vz_l(c), ui.vis != 1u ? T_DIM : c == h ? T_THEME : T_MID, 56);
+        xw = w + 2;
+        if (uw && xw + uw <= x + 62)
+            cv_text(xw, 30 - AF_S_CAP_H - AF_S_CAP_Y, &AF_S, vz_u(c), ui.vis != 1u ? T_DIM : T_MID);
+        vis_name(x, 50, vz_l(c), ui.vis != 1u ? T_DIM : c == h ? T_THEME : T_MID, 58);
     }
     cv_oy_set(24);                                         /* the zoom of the knob turned: in the four's rows, over nothing */
     for (c = 0; c < 0u; c++) {                          /* the four names at the foot, small, each in its place (the
