@@ -2256,7 +2256,7 @@ static void draw_graph(void)
             surf = ux.surf;
             ux.surf = ux.bg;
             cv_bg = T_SURF;
-            cv_cy0 = (int16_t)(s ? 0 : 72);             /* (the panel's own words kept out of the top line's and the
+            cv_cy0 = (int16_t)(s ? 0 : 80);             /* (the panel's own words kept out of the top line's and the
                                                          * foot's rows: the words there are the page's) */
             cv_cy1 = (int16_t)120;
             graph_body(pg, t, c);
