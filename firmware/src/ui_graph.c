@@ -1444,7 +1444,9 @@ static __attribute__((noinline)) uint32_t graph_signature(void)
     if (pg->graph == GR_SONG) {
         for (uint32_t r = 0; r < CHAIN_ROWS; r++)
             h = (h ^ (song_idx.scene[song_cur][r].on * (r + 1u))) * 16777619u;
-        h ^= ui.song_row * 40503u + chain_config.count * 7919u;
+        h ^= ui.song_row * 40503u + chain_config.count * 7919u + ar_bar * 2654435761u + ar_k * 97u;   /* (V10.9.23) the grid's cursor */
+        for (i = 0; i < CHAIN_ROWS; i++)
+            h = (h ^ song_idx.tsrc[song_cur][i] ^ song_idx.tvar[song_cur][i] * 31u) * 16777619u;
         for (i = 0; i < CHAIN_ROWS; i++)
             h = (h ^ (chain_config.row[i].slot + 4u * chain_config.row[i].bars)) * 16777619u;
         h ^= chain.running ? (chain.row + 1u) * 104729u + chain.remaining * 1299709u + chain.pass * 15485863u : 0u;

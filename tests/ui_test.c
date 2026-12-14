@@ -3851,14 +3851,15 @@ static int test_chain(void)
     ui_power_on();
     open_family(FAM_SEQ);
     go_page(GR_SONG); frame();                          /* (0.6.24: SAVE > ARRANGE, the song in one place) */
+    ar_k = 0; ar_bar = 0;                               /* (V10.9.23: the grid's strip: KNOB 3 the part, KNOB 4 the bars) */
     press(B_PLAY);
     bad += check("SONG page empty PLAY explains how to start", msg_is("ADD A SONG ROW") && !transport_req);
-    turn(EN_K2, 1);
+    turn(EN_K3, 1);
     bad += check("SONG SLOT knob adds the first row with one repeat", chain_config.count == 1 && !chain_config.row[0].slot && chain_config.row[0].bars == 1);
-    turn(EN_K1, 1); turn(EN_K2, 1); turn(EN_K2, 1); turn(EN_K3, 2);
+    turn(EN_K1, 1); turn(EN_K3, 1); turn(EN_K3, 1); turn(EN_K4, 2);
     bad += check("SONG row, slot and repeat knobs build a chain", chain_config.count == 2 && ui.song_row == 1 &&
         chain_config.row[1].slot == 1 && chain_config.row[1].bars == 3);
-    turn(EN_K4, 30);
+    ar_k = 7; turn(EN_K3, 30); ar_k = 0;                /* (V10.9.23: the scenes' lane, KNOB 3) */
     project_save(0);
     chain_config.count = 1;
     chain_config.row[0] = (chain_row_t){0, 1};
@@ -3873,7 +3874,7 @@ static int test_chain(void)
     press(B_PLAY); events_block(32);
     bad += check("SONG PLAY cancels a pending start", !chain.running && !chain.armed && !song.playing);
     uint32_t old_count = chain_config.count;
-    turn(EN_K4, 30);
+    ar_k = 7; turn(EN_K4, 30); ar_k = 0;                /* (V10.9.23: the scenes' lane: KNOB 4 none) */
     bad += check("SONG unused K4 cannot accidentally add or clear rows", chain_config.count == old_count);
     {   /* (0.8.5) SAVE > PROJECT's ARRANGE: OCT+ adds a row after the last (its section and bars), selected */
         chain_config.row[old_count - 1u] = (chain_row_t){2, 5};
@@ -3885,15 +3886,15 @@ static int test_chain(void)
         chain_config.count = old_count;
     }
     ui.song_row = (uint8_t)chain_config.count;          /* (0.6.22: + ADD; past it the END row) */
-    for (k = chain_config.count; k < CHAIN_ROWS; k++) { turn(EN_K2, 1); turn(EN_K1, 1); }
+    for (k = chain_config.count; k < CHAIN_ROWS; k++) { turn(EN_K3, 1); turn(EN_K1, 1); }
     bad += check("SONG: + ADD, then END the last row (full: END right after row 16)", ui.song_row == CHAIN_ROWS);
     bad += check("SONG append row stays bounded at 16", chain_config.count == CHAIN_ROWS && chain_valid(&chain_config));
     go_title("TOOLS"); tools_pick(5); press(B_OCTUP);
     bad += check("CLEAR SONG wants OCT+ held: a tap leaves the full song", !ui.confirm && chain_config.count == CHAIN_ROWS);
     { uint32_t n0 = chain_config.count, pg0 = ui.page;
     go_title("ARRANGE"); frame();
-    ui.song_row = 0; chain_config.row[0].slot = 0;
-    turn(EN_K2, -1);
+    ui.song_row = 0; chain_config.row[0].slot = 0; ar_k = 0;
+    turn(EN_K3, -1);
     ok = ui.confirm == CF_DEL_ROW && ui.confirm_trk == 0u;
     press(B_OCTUP);
     bad += check("SONG: SECT left of A asks DELETE ROW?, OCT+ deletes it", ok && chain_config.count == n0 - 1u);
@@ -5728,14 +5729,14 @@ static int test_macro_layer(void)
     ui_power_on();                                     /* SONG KNOB 4: SCENE, the state now into the row */
     chain_config.count = 2; chain_config.row[0] = (chain_row_t){0, 1}; chain_config.row[1] = (chain_row_t){1, 1};
     memset(song_idx.scene[song_cur], 0, sizeof song_idx.scene[song_cur]);
-    go_title("ARRANGE"); ui.song_row = 1; frame();
+    go_title("ARRANGE"); ui.song_row = 1; ar_k = 7; frame();   /* (V10.9.23: the scenes' lane, KNOB 3) */
     trk[3].p[P_MUTE] = 1; macro_v[1] = 77;
-    turn(EN_K4, 1); frame();
+    turn(EN_K3, 1); frame();
     ok = song_idx.scene[song_cur][1].on && ((song_idx.scene[song_cur][1].mute >> 3) & 1u) &&
          song_idx.scene[song_cur][1].mac[1] == 77 && !song_idx.scene[song_cur][0].on && msg_is("SCENE STORED");
-    turn(EN_K4, -1); frame();
+    turn(EN_K3, -1); frame();
     ok &= !song_idx.scene[song_cur][1].on;
-    trk[3].p[P_MUTE] = 0; chain_config.count = 0;
+    trk[3].p[P_MUTE] = 0; chain_config.count = 0; ar_k = 0;
     bad += check("SONG KNOB 4 SCENE: right stores the mutes and macros into the row, left takes it away", ok);
     ui_power_on();                                     /* (JIANT) LFO > MSEQ: KNOB 1 the step, 2 its level, 3 LEN */
     ms_ui_step = 0;
@@ -8029,7 +8030,7 @@ static int test_save_lens(void)
     chain_config.row[0] = (chain_row_t){0, 4}; chain_config.row[1] = (chain_row_t){1, 8}; chain_config.row[2] = (chain_row_t){2, 2};
     press(B_SAVE); frame();
     nav_put(SEC_HOME, "ARRANGE"); frame();
-    ui.song_row = 1;
+    ui.song_row = 1; ar_k = 0;
     press(B_OCTDN); frame();
     ok = ui.confirm == CF_DEL_ROW && chain_config.count == 3u;
     press(B_OCTUP); frame();
@@ -9003,6 +9004,55 @@ static int test_song_layer(void)
     return bad;
 }
 
+/* (V10.9.23, the owner: "una especie de piano roll de partes") ARRANGE's grid: KNOB 1 the bar, KNOB 2 the lane, a
+ * track's cell KNOB 3 its part (past D silent), KNOB 4 its variation; the bar made a row of its own, rows alike joined;
+ * F3..B3 paint and step on; OCT+ the bar before's cell, OCT- the row's own back */
+static int test_arr_grid(void)
+{
+    int bad = 0, ok;
+    ui_power_on();
+    chain_config.count = 2;
+    chain_config.row[0] = (chain_row_t){0, 4}; chain_config.row[1] = (chain_row_t){1, 4};
+    memset(song_idx.scene[song_cur], 0, sizeof song_idx.scene[song_cur]);
+    memset(song_idx.tsrc[song_cur], 0, sizeof song_idx.tsrc[song_cur]);
+    memset(song_idx.tvar[song_cur], 0, sizeof song_idx.tvar[song_cur]);
+    go_title("ARRANGE"); frame();
+    ar_k = 0; ar_bar = 0; ar_sync();
+    turn(EN_K1, 2); frame();                            /* bar 3: row 1 */
+    ok = ar_bar == 2u && ui.song_row == 0u;
+    turn(EN_K1, 3); frame();                            /* bar 6: row 2 */
+    ok &= ar_bar == 5u && ui.song_row == 1u;
+    bad += check("V10.9.23 ARRANGE grid: KNOB 1 the bar, the row picked its bar's", ok);
+    turn(EN_K1, -3); frame();                           /* bar 3 */
+    turn(EN_K2, 3); frame();                            /* T3 */
+    turn(EN_K3, 1); frame();                            /* its part: B */
+    ok = ar_k == 3u && chain_config.count == 4u && chain_config.row[0].bars == 2u && chain_config.row[1].bars == 1u &&
+         chain_config.row[2].bars == 1u && row_src(1, 2, 0) == 1u && row_src(0, 2, 0) == 0u && row_src(2, 2, 0) == 0u &&
+         ui.song_row == 1u;
+    bad += check("V10.9.23 ARRANGE grid: a track's cell, KNOB 3 B: the bar its own row (2 + 1 + 1), T3 B there alone", ok);
+    turn(EN_K3, -1); frame();                           /* back to A: the rows joined again */
+    ok = chain_config.count == 2u && chain_config.row[0].bars == 4u && !song_idx.tsrc[song_cur][0];
+    bad += check("V10.9.23 ARRANGE grid: back to the row's own part, the rows alike joined (4 bars again)", ok);
+    turn(EN_K3, 9); frame();                            /* past D: silent */
+    ok = row_var(ui.song_row, 2) == RV_MUTE;
+    turn(EN_K4, 1); frame();                            /* a variation: no longer silent */
+    ok &= row_var(ui.song_row, 2) == RV_THIN;
+    turn(EN_K4, 1); frame();
+    ok &= row_var(ui.song_row, 2) == RV_FILL;
+    bad += check("V10.9.23 ARRANGE grid: past D silent; KNOB 4 its variation (THIN, FILL)", ok);
+    press(B_OCTDN); frame();                            /* the row's own part back, no variation */
+    ok = chain_config.count == 2u && !song_idx.tvar[song_cur][0] && !song_idx.tsrc[song_cur][0];
+    bad += check("V10.9.23 ARRANGE grid: OCT- on a track lane: the cell the row's own again (rows joined)", ok);
+    ar_bar = 0; ar_sync(); ar_k = 2;                     /* T2, bar 1: F3..B3 paint */
+    ok = skeys_on() && keys_mode() == 2u;
+    tl_keys(1u << 2);                                   /* (G3: key 2, white place 1: B) */
+    ok &= ar_bar == 1u && row_src(0, 1, 0) == 1u && chain_config.row[0].bars == 1u;
+    press(B_OCTUP); frame();                            /* bar 2: the bar before's cell (B) */
+    ok &= row_src(ui.song_row, 1, 0) == 1u && chain_config.row[0].bars == 2u;
+    bad += check("V10.9.23 ARRANGE grid: a key paints the cell and steps on; OCT+ copies the bar before (rows joined)", ok);
+    ar_k = 0;
+    return bad;
+}
 /* (V10.6s) SAVE > CLIPS (the owner's song proposal C): the six tracks x the four parts. F3..B3 a whole part (stopped: at
  * once, and PLAY); KNOB 1 the track, KNOB 2 the part, OCT+ that cell in on the next bar (queued until then: clip_go, then
  * sounding: clip_now), that track only; OCT- the track stops on the bar; REC: SONG REC, the launches become the song's
@@ -12521,17 +12571,17 @@ static int test_lz_home(void)
     uint32_t c, k;
     ui_power_on(); frame();
     ok = ui.home && lz_on() && lz_fam() == LZ_HOME && home_level() == 0u && !home_set() && lz_tab_lit(0) && lz_tabs() == 4u &&
-         lz_crumb_is("HOME \xB7 ECOSYSTEM \xB7 ECOSYSTEM") && lz_count_is("1/12");   /* (V10.7.62: LIFE in MACROS' place, seven) */   /* (seven pages, as the n/7 below; the "1/8" came
+         lz_crumb_is("HOME \xB7 ECOSYSTEM \xB7 ECOSYSTEM") && lz_count_is("1/10");   /* (V10.7.62: LIFE in MACROS' place, seven) */   /* (seven pages, as the n/7 below; the "1/8" came
                                                          * with e147a98's import, 2026-11-04, the rest of the test says 7) */
     press(B_HOME); frame();                                         /* a HOME tap: BEING (the next group) */
     ok &= ui.home && home_level() == 1u && !home_set() && lz_tab_lit(1) && lz_crumb_is("HOME \xB7 BEING \xB7 BEING") &&
-          lz_count_is("4/12");
+          lz_count_is("4/10");
     k = macro_v[0];
     c = (uint32_t)TSEL->p[ENGINES[TSEL->eng_req]->knob[0]];
     turn(EN_SELECT, -1); frame();                                   /* (V10.8.64) SELECT left: MACROS, KNOB 1 M1 (the FX
                                                                      * layer's own) */
     ok &= home_level() == 0u && home_macros() && !home_life() && lz_crumb_is("HOME \xB7 ECOSYSTEM \xB7 MACROS") &&
-          lz_count_is("3/12");
+          lz_count_is("3/10");
     turn(EN_K1, 5); frame();
     ok &= macro_v[0] != (uint8_t)k && (uint32_t)TSEL->p[ENGINES[TSEL->eng_req]->knob[0]] == c;
     {   /* HOME + SELECT: DICE MACROS, one UNDO */
@@ -12546,7 +12596,7 @@ static int test_lz_home(void)
     k = macro_v[0];
     turn(EN_SELECT, -1); frame();                                   /* SELECT left: LIFE (V10.7.62), its KNOB 1 FILTER */
     ok &= home_level() == 0u && home_set() && home_life() && !home_macros() && lz_crumb_is("HOME \xB7 ECOSYSTEM \xB7 LIFE") &&
-          lz_count_is("2/12");
+          lz_count_is("2/10");
     turn(EN_K1, 3); frame();
     ok &= life_v[0] > 0 && (uint32_t)TSEL->p[ENGINES[TSEL->eng_req]->knob[0]] == c && !strncmp(ui.col[0], "FILTER|", 7);
     {   /* (V10.8.65) the footer says it is LIFE's knob */
@@ -12562,7 +12612,7 @@ static int test_lz_home(void)
     ok &= home_level() == 0u && !home_set() && ui.home && !ui.confirm;
     bad += check("0.9.2 HOME: ECO LIFE BEING .. one chain by SELECT (no wrap), a HOME tap the next group; tabs, crumb, n/7 (V10.7.62: LIFE)", ok);
     turn(EN_SELECT, 3); frame();                                    /* BEING (V10.8.64: past MACROS) */
-    ok = home_level() == 1u && !home_set() && !home_macros() && lz_count_is("4/12");
+    ok = home_level() == 1u && !home_set() && !home_macros() && lz_count_is("4/10");
     {   /* (V10.8.56) VISUAL, BEING's second page: a figure from a seed; KNOB 1 COMPLEX, OCT+ a new one ("VISUAL #n") */
         static uint16_t a[240 * 140];
         uint16_t sd;
@@ -12608,9 +12658,9 @@ static int test_lz_home(void)
         bad += check("V10.8.59 VISUAL: the song's seed (two GEN seeds two scenes, the same seed the same); a new note on a track a hit", okv);
     }
     fm1_ms += 1000u;
-    turn(EN_SELECT, 5); frame();                                    /* GEN 1 (V10.8.2: past the song's three; V10.8.56: VISUAL) */
+    turn(EN_SELECT, 3); frame();                                    /* GEN 1 (V10.8.2: past the song's three; V10.8.56: VISUAL) */
     ok &= gen_on() && gen_page() == 0u && home_level() == 2u && lz_on() && lz_tab_lit(3) && lz_crumb_is("HOME \xB7 GENERATOR \xB7 GENERATOR 1") &&
-          lz_count_is("9/12");
+          lz_count_is("7/10");
     k = gp.genre;
     {   /* (V10.7.22, the owner) PRESETS on GEN: the sound, as on every page but SEQ's; the GENRE only by KNOB 1 */
         uint32_t pr = TSEL->preset, en = TSEL->eng_req;
@@ -12621,15 +12671,15 @@ static int test_lz_home(void)
     ok &= gp.genre == (k == GEN_EXPLORE ? 0u : k == NGENRE ? GEN_EXPLORE : k + 1u);   /* KNOB 1: the GENRE, its order
                                                          * (0.8.6: EXPLORE, RANDOM, the genres) */
     turn(EN_SELECT, 1); frame();
-    ok &= gen_on() && gen_page() == 1u && lz_crumb_is("HOME \xB7 GENERATOR \xB7 GENERATOR 2") && lz_count_is("10/12");
-    turn(EN_SELECT, -6); frame();                                   /* back: BEING, GEN shut */
+    ok &= gen_on() && gen_page() == 1u && lz_crumb_is("HOME \xB7 GENERATOR \xB7 GENERATOR 2") && lz_count_is("8/10");
+    turn(EN_SELECT, -4); frame();                                   /* back: BEING, GEN shut */
     ok &= !ui.confirm && ui.home && home_level() == 1u && !home_set();
-    turn(EN_SELECT, 5); frame();
+    turn(EN_SELECT, 3); frame();
     ok &= gen_on() && gen_page() == 0u;
     press(B_HOME); frame();                                         /* a HOME tap on GEN: round to ECO */
     ok &= !ui.confirm && ui.home && home_level() == 0u && !home_set();
     bad += check("0.9.2 HOME: ROUTES, then GEN 1..3 (KNOB 1 its GENRE, PRESETS the sound); SELECT back out of GEN; a HOME tap on GEN: ECO", ok);
-    turn(EN_SELECT, 9); frame();                                    /* GEN 2 */
+    turn(EN_SELECT, 7); frame();                                    /* GEN 2 */
     ok = gen_on() && gen_page() == 1u;
     press(B_ENV); frame();                                          /* not modal: a section's button leaves it */
     ok &= !ui.confirm && !ui.home && str_eq(cur_page()->title, "ENV");
@@ -12643,14 +12693,14 @@ static int test_lz_home(void)
     bad += check("0.9.2 HOME: GEN is HOME's pages, not modal (ENV leaves it, HOME comes back to GEN 2, ALGORITHM works); OCT- ECO", ok);
     {   /* (V10.8, testers) GEN's GENRE kept when GEN is left and opened again */
         uint32_t g0;
-        turn(EN_SELECT, 8); frame();                    /* GEN 1 */
+        turn(EN_SELECT, 6); frame();                    /* GEN 1 */
         ok = gen_on() && gen_page() == 0u;
         turn(EN_K1, 3); frame();                        /* (V10.7.22: KNOB 1 the GENRE; PRESETS the sound) */
         g0 = gp.genre;
         press(B_OCTDN); frame();                        /* out (ECO) */
         open_family(FAM_ENV); frame();
         go_home(); frames(64);
-        turn(EN_SELECT, 8); frame();
+        turn(EN_SELECT, 6); frame();
         ok &= gen_on() && gp.genre == g0 && g0 != GEN_EXPLORE;
         press(B_OCTDN); frame();
         bad += check("V10.8 GEN: the GENRE picked stays after leaving GEN (was EXPLORE again each visit)", ok);
@@ -13692,13 +13742,13 @@ static int test_lz_reach(void)
                 uint32_t n = 0, e;
                 go_home(); frames(32); press(B_HOME); frames(32);
                 turn(EN_SELECT, -13); frames(2);
-                for (e = 0; e < 13u; e++) {
+                for (e = 0; e < 11u; e++) {
                     n += nav_cur() == e && (e >= HE_GEN ? gen_on() && gen_page() == e - HE_GEN :
                                             e >= HE_SONG ? !ui.home && song_pg(ui.page) :
                                             ui.home && home_level() == HL[e] && home_set() == HS[e]);
                     turn(EN_SELECT, 1); frames(2);
                 }
-                okh &= n == 12u;   /* (V10.8.64: MACROS) */   /* (V10.8: TIMELINE, PARTS gone; V10.8.2: TAKE; V10.8.56: VISUAL in ROUTES' place) */
+                okh &= n == 10u;   /* (V10.9.23: JAM, TAKE gone) */   /* (V10.8.64: MACROS) */   /* (V10.8: TIMELINE, PARTS gone; V10.8.2: TAKE; V10.8.56: VISUAL in ROUTES' place) */
                 press(B_OCTDN); frames(2);
             }
         }
@@ -13711,7 +13761,7 @@ static int test_lz_reach(void)
     bad += check("0.9.2 reach: every page each engine shows (LOFI BYTE, LOAD ECO too) by its button and SELECT alone", ok);
     bad += check("0.9.2 reach: every parameter of those pages (the ids on them)", okp);
     bad += check("0.9.2 reach: every 0.9.1 lens page at its 0.9.1 level (drawn as it was; NOTE's STEP view merged)", okold);
-    bad += check("0.9.2 reach: HOME's twelve pages by SELECT (ECO LIFE MACROS BEING VISUAL JAM TAKE ARRANGE GEN 1..4; V10.8.56)", okh);
+    bad += check("0.9.2 reach: HOME's ten pages by SELECT (ECO LIFE MACROS BEING VISUAL ARRANGE GEN 1..4; V10.9.23)", okh);
     ui_power_on();
     return bad;
 }
@@ -14476,7 +14526,7 @@ int main(void)
     bad += test_fx_latch();
     bad += test_rec_layer();
     bad += test_song_layer();
-    bad += test_clips();
+    bad += test_arr_grid();   /* (V10.9.23) test_clips: JAM gone, ARRANGE the grid */
     bad += test_project_page();
     bad += test_lofi_rtrg();
     bad += test_key_latch();

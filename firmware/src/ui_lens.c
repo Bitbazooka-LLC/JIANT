@@ -47,11 +47,11 @@ typedef struct { const nv_t *e; const ng_t *g; uint8_t n, ng; } ch_t;
  * HOME's tabs, breadcrumb and header (nav_sec). SAVE keeps saving and loading */
 enum { SV_LIB, SV_PROJ, SV_SOUND };
 #define HE_SONG 5u                                      /* CE_HOME: the song's first entry, */
-#define HE_GEN 8u                                       /* .. GENE 1's */
+#define HE_GEN 6u                                       /* .. GENE 1's */
 static const nv_t CE_HOME[] = {NV(0, "ECOSYSTEM", 0, 0), NV(0, "LIFE", 0, 0), NV(0, "MACROS", 0, 0),   /* (V10.8.64, the owner:
                                                          * "la página de macros en HOME con DICE, es clave") */
                                NV(0, "BEING", 1, 1), NV(0, "VISUAL", 1, 1),
-                               NV("JAM", 0, 2, SV_PROJ), NV("TAKE", 0, 2, SV_PROJ), NV("ARRANGE", 0, 2, SV_PROJ),   /* (V10.8: JAM's CLIPS first;
+                               NV("ARRANGE", 0, 2, SV_PROJ),   /* (V10.9.23, the owner: "una especie de piano roll de partes": JAM and TAKE gone, ARRANGE the grid) */   /* (V10.8: JAM's CLIPS first;
                                                          * TIMELINE, PARTS gone, the song mode's redesign) */
                                NV(0, "GENERATOR 1", 3, 2), NV(0, "GENERATOR 2", 3, 2), NV(0, "GENERATOR 3", 3, 2),
                                NV(0, "GENERATOR 4", 3, 2)};   /* (V10.8.11, the owner: the words whole where they fit) */

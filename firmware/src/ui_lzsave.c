@@ -400,6 +400,95 @@ static void graph_score(int gen)
         cv_text_r(236, 128, &AF_X, v, T_MID, T_SURF);
     }
 }
+/* (V10.9.23, the owner: "una especie de piano roll de partes para que sea facil de armar") ARRANGE's grid: eight bars
+ * round the cursor (the playhead while the song plays), the parts' strip on top (a row's part as wide as its bars, its
+ * bars when not 4, a scene a dot), a lane a track: each bar a cell in the track's colour, its part's letter (A full, B ..
+ * D fainter), a variation's mark at its right, a silent bar an empty frame; past the song ADD (+) and END; the cursor a
+ * white ring, the playhead a white line */
+static void graph_arr(void)
+{
+    static const uint8_t PCT[4] = {78, 56, 40, 28};
+    static const char VM[] = "  TFHRS+-1234";
+    uint32_t n = chain_config.count, t = ar_total(), m = t + (n < CHAIN_ROWS), play = 0, f, b, k, i, acc;
+    int32_t H = (int32_t)cv_h, lh = (H - 30) / 6, ph = lh - 3 > 16 ? 16 : lh - 3, cw = 26, x, y;
+    char c[8];
+    if (chain.running && chain.row < n)
+        play = ar_start(chain.row) + chain_config.row[chain.row].bars - chain.remaining;
+    f = chain.running ? play : ar_bar;
+    if (f < ar_w0) ar_w0 = (uint16_t)f;
+    if (f >= ar_w0 + 8u) ar_w0 = (uint16_t)(f - 7u);
+    if (ar_w0 + 8u > m + 1u) ar_w0 = (uint16_t)(m + 1u > 8u ? m + 1u - 8u : 0u);
+    for (k = 0; k < NTRK; k++) {                        /* the lanes' names */
+        y = 16 + (int32_t)k * lh;
+        c[0] = 'T'; c[1] = (char)('1' + k); c[2] = 0;
+        cv_text(4, y + CAP_IN(X, ph), &AF_X, c, ar_k == k + 1u ? trk_col(k) : ux_mix(T_SURF, trk_col(k), 70));
+        if (ar_k == k + 1u) cv_rect(0, y + 2, 2, ph - 4, trk_col(k));
+    }
+    for (i = 0, acc = 0; i < n; acc += chain_config.row[i].bars, i++) {   /* the strip: the rows */
+        const chain_row_t *r = &chain_config.row[i];
+        uint32_t a = acc > ar_w0 ? acc : ar_w0, e = acc + r->bars < ar_w0 + 8u ? acc + r->bars : ar_w0 + 8u;
+        int32_t w;
+        if (acc + r->bars <= ar_w0 || acc >= ar_w0 + 8u)
+            continue;
+        x = 24 + (int32_t)(a - ar_w0) * cw;
+        w = (int32_t)(e - a) * cw - 2;
+        c[0] = (char)('A' + (r->slot & 3u)); c[1] = 0;
+        if (w >= 40 && r->bars != 4u) fmt_int(c + 1, r->bars);
+        gx_chip(x, 0, w, 13, i == ui.song_row ? sec_col(r->slot & 3u) : ux_mix(T_SURF, sec_col(r->slot & 3u), 45), c,
+                i == ui.song_row ? T_INK : T_TEXT);
+        if (song_idx.scene[song_cur][i].on && acc >= ar_w0) cv_rect(x + 3, 5, 3, 3, T_TEXT);   /* a scene: a dot */
+    }
+    for (b = ar_w0; b < ar_w0 + 8u && b <= m; b++) {
+        uint32_t r = ar_row(b, 0);
+        x = 24 + (int32_t)(b - ar_w0) * cw;
+        if (r >= n) {                                   /* ADD, END */
+            gx_chip(x, 0, cw - 2, 13, T_SURF, r == n && n < CHAIN_ROWS ? "+" : "END", T_MID);
+        } else
+            for (k = 0; k < NTRK; k++) {
+                uint32_t s = chain_config.row[r].slot & 3u, src = row_src(r, k, s), v = row_var(r, k);
+                uint16_t tc = trk_col(k), bg;
+                y = 16 + (int32_t)k * lh;
+                if (v == RV_MUTE) {
+                    cv_ring(x, y, cw - 2, ph, ph / 2, ux_mix(T_SURF, tc, 30));
+                    continue;
+                }
+                bg = ux_mix(T_SURF, tc, PCT[src & 3u]);
+                c[0] = (char)('A' + src); c[1] = 0;
+                gx_chip(x, y, cw - 2, ph, bg, 0, 0);
+                cv_text_in(x, y + CAP_IN(X, ph), v > RV_MUTE ? 14 : cw - 2, &AF_X, c, PCT[src & 3u] >= 56 ? T_INK : T_TEXT, bg);
+                if (v > RV_MUTE && v < RV_N) {              /* (its variation's mark beside the letter) */
+                    c[0] = VM[v]; c[1] = 0;
+                    cv_text(x + 14, y + CAP_IN(X, ph), &AF_X, c, T_ACCENT);
+                }
+            }
+        if (b == ar_bar && !chain.running) {            /* the cursor */
+            y = ar_k - 1u < NTRK ? 16 + (int32_t)(ar_k - 1u) * lh : 0;
+            cv_ring(x - 1, y - 1, cw, (ar_k - 1u < NTRK ? ph : 13) + 2, ((ar_k - 1u < NTRK ? ph : 13) + 2) / 2, T_TEXT);
+        }
+    }
+    if (chain.running && play >= ar_w0 && play < ar_w0 + 8u)
+        cv_rect(24 + (int32_t)(play - ar_w0) * cw - 1, 0, 1, 16 + 6 * lh - 4, T_TEXT);
+    {   /* the foot: what the cursor is on, the song's length */
+        char v[28];
+        uint32_t r = ui.song_row;
+        if (r >= song_end_row()) str_cpy(v, "END", sizeof v);
+        else if (r >= n) str_cpy(v, "ADD: OCT+ OR F3-B3", sizeof v);
+        else if (ar_k - 1u < NTRK) {
+            uint32_t q = ar_k - 1u, s = chain_config.row[r].slot & 3u, vv = row_var(r, q);
+            v[0] = 'T'; v[1] = (char)('1' + q); v[2] = ' '; v[3] = '\xB7'; v[4] = ' ';
+            v[5] = vv == RV_MUTE ? '-' : (char)('A' + row_src(r, q, s)); v[6] = 0;
+            if (vv > RV_MUTE) { str_cat(v, " ", sizeof v - str_len(v)); str_cat(v, str_nth(RV_NAME, vv < RV_N ? vv : 0), sizeof v - str_len(v)); }
+            if (vv == RV_MUTE) str_cpy(v + 5, "SILENT", sizeof v - 5);
+        } else {
+            str_cpy(v, ar_k == 7u ? "SCENE \xB7 ROW " : "ROW ", sizeof v);
+            fmt_int(v + str_len(v), (int32_t)r + 1);
+            k = str_len(v); v[k++] = '/'; fmt_int(v + k, (int32_t)n);
+        }
+        cv_text(4, H - 10, &AF_X, v, T_TEXT);
+        song_len_txt(v, t);
+        cv_text_r(236, H - 10, &AF_X, v, T_MID, T_SURF);
+    }
+}
 /* PROJECT: the sections, the arrangement's chips, the song's strip (V10.8.18: ARRANGE's own, ar, gone: graph_score) */
 static uint8_t proj_nofoot;                              /* (gen.c: GENE draws its own words where the song's length stands) */
 static void graph_proj(void)
@@ -566,7 +655,7 @@ static void graph_save_lz(const page_t *pg)
     else if (SONG_TRK(pg)) graph_tl();
     else if (SONG_PARTS(pg)) graph_parts();
     else if (SONG_CLIPS(pg) || SONG_TAKE(pg)) graph_clips();
-    else if (pg->graph == GR_SONG) graph_score(0);   /* (V10.8.14: ARRANGE's partitura viva) */
+    else if (pg->graph == GR_SONG) graph_arr();   /* (V10.8.14: ARRANGE's partitura viva; V10.9.23 the grid) */
     else if (pg->graph == GR_SLOTS) { if (lv == SV_PROJ) graph_proj(); else graph_lib(); }
     else if (pg->graph == GR_USER) graph_sound();
     else graph_lz_presets();
