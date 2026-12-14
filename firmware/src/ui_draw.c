@@ -2305,6 +2305,17 @@ static void vis_zt(int32_t x, int32_t y, uint32_t z, const char *s, uint16_t fg,
         cv_text_on(x, y, &AF_M, s, fg, bg);
     cv_zm = 0;
 }
+/* the width vis_name draws s in, mw at most (its face and spacing as vis_name picks them) */
+static int32_t vis_name_w(const char *s, int32_t mw)
+{
+    int32_t n = 0, w;
+    while (s[n])
+        n++;
+    if ((w = text_w(&AF_M, s) + 2 * (n - 1)) <= mw) return w;
+    if ((w = text_w(&AF_S, s) + 2 * (n - 1)) <= mw) return w;
+    if ((w = text_w(&AF_S, s) + (n - 1)) <= mw) return w;
+    return mw;
+}
 static void vis_name(int32_t x, int32_t y, const char *s, uint16_t fg, int32_t mw)
 {                                                       /* (the owner: "las palabras chiquitas ... mas bulky y separadas
                                                          * asi se leen desde mas lejos") a knob's name at the foot: M
@@ -2381,30 +2392,54 @@ static void draw_vis_over(void)
                                                          * 60 px each; a knob turning, its column 120 and its number large,
                                                          * the other three 40 and small; each value its heat (JIANT; another
                                                          * palette its knob's colour) */
-    for (c = 0, x = 4; c < 4u; x += ui.vis != 1u ? (c == h ? 120 : 40) : 60, c++) {
-        int32_t uw, vw, mw = (ui.vis != 1u ? (c == h ? 120 : 40) : 60) - 4, base = ui.vis != 1u ? 40 : 34;
-        uint32_t big = ui.vis != 1u && c == h, small = ui.vis != 1u && c != h;
-        uint16_t vc = knob_col(c, vz_r[c], (vz_b >> c) & 1u);
-        if (!vz_l(c)[0])
-            continue;
-        uw = vz_u(c)[0] ? text_w(&AF_S, vz_u(c)) + 2 : 0;
-        if (big) {                                      /* the one turning: M up to 3x, as large as its column takes */
-            for (z = 3; z > 1 && text_w(&AF_M, vz_v(c)) * z + uw > mw; z--)
-                ;
-            vis_zt(x, base - (AF_M_CAP_Y + AF_M_CAP_H) * z, (uint32_t)z, vz_v(c), vc, T_BG, 0);
-            w = x + text_w(&AF_M, vz_v(c)) * z;
-        } else if (!small && face_has(&AF_V, vz_v(c)) && (vw = text_w(&AF_V, vz_v(c))) + uw <= mw + 2)
-            w = cv_text(x, base - AF_V_CAP_H - AF_V_CAP_Y, &AF_V, vz_v(c), vc);   /* a number at rest: V */
-        else if (!small && text_w(&AF_M, vz_v(c)) * 2 + uw <= mw) {   /* a short word at rest: M twice */
-            vis_zt(x, base - (AF_M_CAP_Y + AF_M_CAP_H) * 2, 2u, vz_v(c), vc, T_BG, 0);
-            w = x + text_w(&AF_M, vz_v(c)) * 2;
-        } else {                                        /* the rest: M, cut to its column */
-            text_fit(t, sizeof t, vz_v(c), &AF_M, mw);
-            w = cv_text(x, base - AF_M_CAP_H - AF_M_CAP_Y, &AF_M, t, vc);
+    {   /* each column's face and width first (its value with its unit, or its name, the wider), then the four spread
+         * with equal gaps across the screen (the owner: "equitativo y proporcional") */
+        int32_t cw[4], kind[4], zz[4], vw2[4], uw2[4], gap, tot = 0, n = 0;
+        for (c = 0; c < 4u; c++) {
+            int32_t mw = ui.vis != 1u ? (c == h ? 132 : 44) : 58, nw;
+            uint32_t big = ui.vis != 1u && c == h, small = ui.vis != 1u && c != h;
+            cw[c] = 0;
+            if (!vz_l(c)[0])
+                continue;
+            n++;
+            uw2[c] = vz_u(c)[0] ? text_w(&AF_S, vz_u(c)) + 2 : 0;
+            zz[c] = 1;
+            if (big) {
+                for (z = 3; z > 1 && text_w(&AF_M, vz_v(c)) * z + uw2[c] > mw; z--)
+                    ;
+                kind[c] = 0; zz[c] = z; vw2[c] = text_w(&AF_M, vz_v(c)) * z;
+            } else if (!small && face_has(&AF_V, vz_v(c)) && text_w(&AF_V, vz_v(c)) + uw2[c] <= mw + 2)
+                kind[c] = 1, vw2[c] = text_w(&AF_V, vz_v(c));
+            else if (!small && text_w(&AF_M, vz_v(c)) * 2 + uw2[c] <= mw)
+                kind[c] = 0, zz[c] = 2, vw2[c] = text_w(&AF_M, vz_v(c)) * 2;
+            else
+                kind[c] = 2, vw2[c] = text_w(&AF_M, vz_v(c)) < mw ? text_w(&AF_M, vz_v(c)) : mw;
+            nw = vis_name_w(vz_l(c), mw);
+            cw[c] = vw2[c] + uw2[c] > nw ? vw2[c] + uw2[c] : nw;
+            tot += cw[c];
         }
-        if (uw && w + uw <= x + mw + 2)
-            cv_text(w + 2, base - AF_S_CAP_H - AF_S_CAP_Y, &AF_S, vz_u(c), T_MID);
-        vis_name(x, 54, vz_l(c), c == h && ui.vis != 1u ? vc : T_MID, mw);
+        gap = n > 1 ? (232 - tot) / (n - 1) : 0;
+        if (gap < 3)
+            gap = 3;
+        for (c = 0, x = 4; c < 4u; c++) {
+            int32_t mw = ui.vis != 1u ? (c == h ? 132 : 44) : 58, base = ui.vis != 1u ? 40 : 34;
+            uint16_t vc = knob_col(c, vz_r[c], (vz_b >> c) & 1u);
+            if (!cw[c])
+                continue;
+            if (kind[c] == 0) {
+                vis_zt(x, base - (AF_M_CAP_Y + AF_M_CAP_H) * zz[c], (uint32_t)zz[c], vz_v(c), vc, T_BG, 0);
+                w = x + vw2[c];
+            } else if (kind[c] == 1)
+                w = cv_text(x, base - AF_V_CAP_H - AF_V_CAP_Y, &AF_V, vz_v(c), vc);
+            else {
+                text_fit(t, sizeof t, vz_v(c), &AF_M, mw);
+                w = cv_text(x, base - AF_M_CAP_H - AF_M_CAP_Y, &AF_M, t, vc);
+            }
+            if (uw2[c])
+                cv_text(w + 2, base - AF_S_CAP_H - AF_S_CAP_Y, &AF_S, vz_u(c), T_MID);
+            vis_name(x, 54, vz_l(c), c == h && ui.vis != 1u ? vc : T_MID, mw);
+            x += cw[c] + gap;
+        }
     }
     cv_oy_set(0);
 }
