@@ -9007,6 +9007,25 @@ static int test_song_layer(void)
     return bad;
 }
 
+/* (V10.9.23, the owner: "un selector de octava ... una perilla es mas facil y visual") EDIT > LEVEL's KNOB 4 OCTAVE:
+ * the track's TRANS by octaves, its semitones kept, -2 .. +2 */
+static int test_octave(void)
+{
+    int ok;
+    ui_power_on(); set_engine_of(TSEL, 0); frame();
+    go_title("LEVEL"); frame();
+    TSEL->p[P_TRANS] = 3;
+    turn(EN_K4, 1); frame();
+    ok = TSEL->p[P_TRANS] == 15;
+    turn(EN_K4, -2); frame();
+    ok &= TSEL->p[P_TRANS] == -9;
+    turn(EN_K4, -5); frame();
+    ok &= TSEL->p[P_TRANS] == -21;
+    TSEL->p[P_TRANS] = 0; turn(EN_K4, 9); frame();
+    ok &= TSEL->p[P_TRANS] == 24;
+    TSEL->p[P_TRANS] = 0;
+    return check("V10.9.23 EDIT > LEVEL KNOB 4 OCTAVE: TRANS by octaves (3 -> 15 -> -9 -> -21; 0 -> +2 octaves)", ok);
+}
 /* (V10.9.23, the owner: "una especie de piano roll de partes") ARRANGE's grid: KNOB 1 the bar, KNOB 2 the lane, a
  * track's cell KNOB 3 its part (past D silent), KNOB 4 its variation; the bar made a row of its own, rows alike joined;
  * F3..B3 paint and step on; OCT+ the bar before's cell, OCT- the row's own back */
@@ -14529,7 +14548,8 @@ int main(void)
     bad += test_fx_latch();
     bad += test_rec_layer();
     bad += test_song_layer();
-    bad += test_arr_grid();   /* (V10.9.23) test_clips: JAM gone, ARRANGE the grid */
+    bad += test_arr_grid();
+    bad += test_octave();   /* (V10.9.23) test_clips: JAM gone, ARRANGE the grid */
     bad += test_project_page();
     bad += test_lofi_rtrg();
     bad += test_key_latch();

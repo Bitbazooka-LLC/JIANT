@@ -374,8 +374,8 @@ static const param_desc_t *sc_gone(int16_t **valp);   /* (V10.8.99) ui_harm.c */
  * and Bluetooth moves to it as it is sent (usb.c ep1_tx, bt_seg.c), never in the sound's code: the keys, ALL's notes, its
  * CCs and NRPNs. moc_ui: the page's views, the track (1..6) and its channel */
 uint8_t mo_ch[NTRK];
-static int16_t moc_ui[2] = {1, 1};
-static const param_desc_t MOC_DESC[2];             /* (ui_tools.c: a late table, the sound's tables stay where they are) */
+static int16_t moc_ui[3] = {1, 1, 0};           /* (V10.9.23) [2]: EDIT > LEVEL's OCTAVE (TRANS in octaves) */
+static const param_desc_t MOC_DESC[3];             /* (ui_tools.c: a late table, the sound's tables stay where they are) */
 static const char *const N_CVOI[] = {"CLOSE", "LEAD", "OPEN", "+BASS", 0};
 static const param_desc_t CHORD_DESC[3] = {              /* (0.6.81) SCL > CHORD: P_CHRD P_CVOI P_CSTR */
     {"CHORD", F_ENUM, 0, 16, 0, N_CHRD}, {"VOICING", F_ENUM, 0, 3, 0, N_CVOI}, {"STRUM", F_PCT, 0, 127, 0, 0}};
@@ -1045,7 +1045,7 @@ static const page_t PAGES[] = {
     {"EUCLID", FAM_SEQ, SC_TRACK, GR_EUCLID, {ID_EU0, ID_EU0 + 1u, ID_EU0 + 2u, ID_EU0 + 3u}},   /* (V10.6, MUTATE's place)
                                                          * HITS STEPS ROTATE, LANE / VARY (ui_euclid.c) */
     /* (0.8.5) LENTE everywhere (ui_lens.c): pages the mock-up added, appended (the table's order is no one's index) */
-    {"LEVEL", FAM_EDIT, SC_TRACK, GR_NONE, {ID_GAIN, P_LEVEL, P_PAN, 0xFF}},   /* (V10.8.44, the owner: "GAIN near the first parameters") a synth's GAIN LEVEL PAN, after EDIT (the plain MORE's row) */   /* (V10.7.60: was PLAY 2's ALLOC UNISON VEL PRIO) */   /* ALLOC, UNISON's detune (in TP since
+    {"LEVEL", FAM_EDIT, SC_TRACK, GR_NONE, {ID_GAIN, P_LEVEL, P_PAN, 0xEAu}},   /* (V10.9.23) KNOB 4 OCTAVE */   /* (V10.8.44, the owner: "GAIN near the first parameters") a synth's GAIN LEVEL PAN, after EDIT (the plain MORE's row) */   /* (V10.7.60: was PLAY 2's ALLOC UNISON VEL PRIO) */   /* ALLOC, UNISON's detune (in TP since
                                                          * Felucca, on no page until 0.8.5), (after V10.7.2) VEL,
                                                          * (codex/coherence) IMAGE, the voices across (POLY; V10.49's STEREO
                                                          * page gone; was VOICE 2) */
@@ -1211,8 +1211,11 @@ static const param_desc_t *page_desc(const page_t *pg, uint32_t slot, int16_t **
         *valp = &TSEL->p[P_DXIMG];
         return &DXIMG_DESC;
     }
-    if (id - 0xE8u < 2u) {                            /* (V10.9.18) GLO > MIDI OUT: TRACK, MIDI CH (SCENE's ids, gone; the
-                                                         * views: ui.c rp_apply) */
+    if (id - 0xE8u < 3u) {                            /* (V10.9.18) GLO > MIDI OUT: TRACK, MIDI CH (SCENE's ids, gone; the
+                                                         * views: ui.c rp_apply); (V10.9.23, the owner: "un selector de
+                                                         * octava ... una perilla es mas facil y visual") EDIT > LEVEL's
+                                                         * OCTAVE: the track's TRANS in octaves, its semitones kept */
+        if (id == 0xEAu) moc_ui[2] = (int16_t)((TSEL->p[P_TRANS] + 30) / 12 - 2);
         *valp = &moc_ui[id - 0xE8u];
         return &MOC_DESC[id - 0xE8u];
     }
