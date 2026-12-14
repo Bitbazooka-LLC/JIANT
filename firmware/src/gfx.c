@@ -309,54 +309,113 @@ static uint32_t led_lv(uint32_t l) { return l > 130u ? 3u : l > 64u ? 2u : l > 2
  * muchisima cpu") the LED UI draws on the grid of 3: a block's level from one pixel of it (the middle of its part inside
  * the rectangle; was the mean of nine, each block twice), a block row's line made once and sent for both its lit rows in
  * one window (LCD_HAS_STRIDE: stride 0), the dark row a fill */
-static uint16_t led_lc_c = 1, led_lc_v;                 /* (the last colour and its light, in style led_lc_s) */
-static uint8_t led_lc_s;
+/* (beta116, the owner's halftone: "ensanchando los puntos con mas jerarquia ... como un half tone") a dot's size says what
+ * matters: three inks the drawing marks it with (as drawn) light a dot whole (LED_X: 3 x 3, the dots touch: the room's name,
+ * the knob turning), small (LED_T: 1 px, white: the other knobs' names) or plain on a picture (LED_P); a picture
+ * (led_half, play_mid) one light down, each dot whole inside the shape and small at its edge (two of its four neighbours
+ * dark), and while it plays (led_scan) a line reading it down at the tempo, the dots it crosses whole and white, the dark
+ * ones under it faint; led_nz: a few dark dots of the picture faintly lit, the air picked up */
+#define LED_X 0xFFDFu
+#define LED_T 0x4A69u
+#define LED_P 0xFFFEu
+static uint8_t led_half, led_pic, led_gd[10];   /* (led_pic: a picture drawn: its words LED_P) */                    /* (led_gd: a dark row a whole dot lit, to be darkened again) */
+static int32_t led_scan = -1;                           /* (the block row the line reads, in the band; -1: none) */
+static uint32_t led_nz;
+static uint16_t led_lc_c = 1;
+static uint32_t led_h(uint32_t a) { a ^= a >> 16; a *= 0x7FEB352Du; a ^= a >> 15; return a ^ (a >> 13); }
+static uint8_t led_lc_q, led_lc_s;
+static uint32_t led_cls(uint16_t v)                      /* v as sent: its light (bits 0, 1), 16 small, 32 whole, 64 plain */
+{
+    if (v != led_lc_c || led_lc_s != led_style) {
+        led_lc_c = v; led_lc_s = led_style;
+        led_lc_q = (uint8_t)(v == 0xDFFFu ? 3u | 32u : v == 0x694Au ? 3u | 16u : v == 0xFEFFu ? 3u | 64u : v == 0x4A4Au ? 2u | 64u : led_lv(led_lum(v)));
+    }
+    return led_lc_q;
+}
+/* the dots of the block row b0 (its top), x .. x + w - 1 of the rectangle: q[block - x / 3]; past the rectangle: dark.
+ * (beta101) a block's light: the brightest of its diagonal's three pixels (any thin line across the block crosses it) */
+static void led_row(uint8_t *q, const uint16_t *px, uint32_t stride, uint32_t x, uint32_t y, uint32_t w, uint32_t h, int32_t b0)
+{
+    const uint16_t *r3[3];
+    uint32_t k, a0, n = (x + w + 2u) / 3u - x / 3u;
+    if (b0 + 2 < (int32_t)y || b0 >= (int32_t)(y + h)) { for (k = 0; k < n; k++) q[k] = 0; return; }
+    for (k = 0; k < 3u; k++) {
+        int32_t ry = b0 + (int32_t)k < (int32_t)y ? (int32_t)y : b0 + (int32_t)k >= (int32_t)(y + h) ? (int32_t)(y + h) - 1 : b0 + (int32_t)k;
+        r3[k] = px + (uint32_t)(ry - (int32_t)y) * stride;
+    }
+    for (a0 = x - x % 3u; a0 < x + w; a0 += 3u) {
+        uint32_t cx[3];
+        uint16_t v, v1, v2;
+        for (k = 0; k < 3u; k++) cx[k] = a0 + k < x ? 0u : a0 + k >= x + w ? w - 1u : a0 + k - x;
+        v = r3[0][cx[0]]; v1 = r3[1][cx[1]]; v2 = r3[2][cx[2]];
+        if (v1 != v || v2 != v) {                       /* (all one: a flat block, most of them) */
+            uint32_t m = led_lum(v), m1 = led_lum(v1), m2 = led_lum(v2);
+            if (m1 > m) { v = v1; m = m1; }
+            if (m2 > m) v = v2;
+        }
+        q[a0 / 3u - x / 3u] = (uint8_t)led_cls(v);
+    }
+}
 static void led_blit(uint32_t x, uint32_t y, uint32_t w, uint32_t h, const uint16_t *px, uint32_t stride)
 {
-    uint32_t ay = y, i;
+    static uint8_t qa[82], qb[82], qc[82], sz[82];
+    static uint16_t col[82];
+    uint8_t *qp = qa, *qq = qb, *qn = qc, *t;
+    uint32_t bx0, nb, i, r;
+    int32_t b0, first;
     if (w > 240u) w = 240u;
-    while (ay < y + h) {
-        uint32_t b0 = ay - ay % 3u, l0 = ay, l1 = b0 + 2u < y + h ? b0 + 2u : y + h;
-        uint16_t *o = sk_row[sk_k ^= 1u], lit = 0;
-        if (ay % 3u == 2u) {                            /* the dark row (beta99: dark already, nothing sent) */
-            if (!led_gap_ok) lcd_fill(x, ay, w, 1u, 0u);
-            ay++;
-            continue;
-        }
-        {   /* (beta101, the owner: "paginas secundarias que no tienen contraste") a block's light: the brightest of its
-             * diagonal's three pixels (beta98's one pixel, its corner, lost every thin line off it: any line across the
-             * block, either way, crosses the diagonal); the rows and columns inside the rectangle */
-            const uint16_t *r3[3];
-            uint32_t k;
-            for (k = 0; k < 3u; k++) {
-                uint32_t ry = b0 + k < y ? y : b0 + k >= y + h ? y + h - 1u : b0 + k;
-                r3[k] = px + (ry - y) * stride;
+    bx0 = x / 3u; nb = (x + w + 2u) / 3u - bx0;
+    first = (int32_t)(y - y % 3u);
+    if (led_half) led_row(qp, px, stride, x, y, w, h, first - 3);
+    led_row(qq, px, stride, x, y, w, h, first);
+    for (b0 = first; b0 < (int32_t)(y + h); b0 += 3) {
+        int32_t br = (b0 - first) / 3, big = 0, small = 0;
+        if (led_half) led_row(qn, px, stride, x, y, w, h, b0 + 3);
+        for (i = 0; i < nb; i++) {                      /* (each dot: its size, its light) */
+            uint32_t c = qq[i], lv = c & 3u, s = c & 32u ? 3u : c & 16u ? 1u : 2u;
+            if (!lv) {
+                uint16_t o = LED_K[0];
+                if (led_half && br == led_scan) o = 0x8631u;   /* (#303030, swapped) */
+                else if (led_nz && led_h(led_nz + (uint32_t)br * 977u + i * 131u) % 37u == 0u) o = 0x4529u;   /* (#282828) */
+                sz[i] = 0; col[i] = o;
+                continue;
             }
-            for (i = 0; i < w; i++) {
-                uint32_t ax = x + i;
-                if (ax % 3u == 2u) { o[i] = 0; continue; }
-                if (i == 0 || ax % 3u == 0u) {          /* (a new block) */
-                    uint32_t a0 = ax - ax % 3u, cx[3];
-                    uint16_t v, v1, v2;
-                    for (k = 0; k < 3u; k++) cx[k] = a0 + k < x ? 0u : a0 + k >= x + w ? w - 1u : a0 + k - x;
-                    v = r3[0][cx[0]]; v1 = r3[1][cx[1]]; v2 = r3[2][cx[2]];
-                    if (v1 != v || v2 != v) {           /* (all one: a flat block, most of them) */
-                        uint32_t m = led_lum(v), m1 = led_lum(v1), m2 = led_lum(v2);
-                        if (m1 > m) { v = v1; m = m1; }
-                        if (m2 > m) v = v2;
-                    }
-                    if (v != led_lc_c || led_lc_s != led_style) { led_lc_c = v; led_lc_s = led_style; led_lc_v = LED_K[led_lv(led_lum(v))]; }
-                    lit = led_lc_v;
+            if (led_half && !(c & 96u)) {
+                uint32_t nn = ((qp[i] & 3u) != 0) + ((qn[i] & 3u) != 0) + (i > 0 && (qq[i - 1] & 3u)) + (i + 1 < nb && (qq[i + 1] & 3u));
+                lv = lv > 1u ? lv - 1u : 1u;
+                s = nn <= 2u ? 1u : 2u;
+                if (br == led_scan) { lv = 3u; s = 3u; }
+                else if (br + 1 == led_scan) lv = 3u;
+            }
+            sz[i] = (uint8_t)s; col[i] = LED_K[lv];
+            big |= s == 3u; small |= s == 1u;
+        }
+        for (r = 0; r < 3u; r++) {
+            uint32_t ay = (uint32_t)b0 + r;
+            uint16_t *o;
+            if (ay < y) continue;
+            if (ay >= y + h) break;
+            if (r == 2u && !big) {                      /* (the dark row: dark already, nothing sent; beta99) */
+                uint32_t gb = ay / 3u;
+                if (!led_gap_ok || (led_gd[gb >> 3] >> (gb & 7u) & 1u)) {
+                    lcd_fill(x, ay, w, 1u, 0u);
+                    if (!x && w == 240u) led_gd[gb >> 3] &= (uint8_t)~(1u << (gb & 7u));
                 }
-                o[i] = lit;
+                continue;
             }
-        }
+            o = sk_row[sk_k ^= 1u];
+            for (i = 0; i < w; i++) {
+                uint32_t ax = x + i, k = ax / 3u - bx0, p = ax % 3u, s = sz[k];
+                o[i] = s == 3u || (r < 2u && p < 2u && (s == 2u || !s || (s == 1u && !p && !r))) ? col[k] : 0u;
+            }
+            if (r == 2u) { uint32_t gb = ay / 3u; led_gd[gb >> 3] |= (uint8_t)(1u << (gb & 7u)); }
 #ifdef LCD_HAS_STRIDE
-        lcd_blit_stride(x, l0, w, l1 - l0, o, 0u);      /* (its lit rows: one window, the line twice) */
-#else
-        for (i = l0; i < l1; i++) lcd_blit(x, i, w, 1u, o);
+            if (r == 0u && !small && ay + 1u < y + h) { lcd_blit_stride(x, ay, w, 2u, o, 0u); r = 1u; continue; }   /* (both lit rows one window) */
 #endif
-        ay = l1;
+            lcd_blit(x, ay, w, 1u, o);
+        }
+        if (led_half) { t = qp; qp = qq; qq = qn; qn = t; }   /* (the rows roll: above, this, below) */
+        else led_row(qq, px, stride, x, y, w, h, b0 + 3);
     }
 }
 #endif
@@ -388,6 +447,7 @@ static void sk_fill(uint32_t x, uint32_t y, uint32_t w, uint32_t h, uint16_t c)
         uint32_t ay = y;
         if (!x && !y && w == 240u && h == 240u) {      /* (a whole screen: every dark row written, then known dark) */
             led_gap_ok = 0;
+            memset(led_gd, 0, sizeof led_gd);
             for (i = 0; i < w; i++) o[i] = (x + i) % 3u == 2u ? 0u : lit;
             for (; ay < 240u; ay++)
                 if (ay % 3u == 2u) lcd_fill(0, ay, 240u, 1u, 0u);
@@ -1068,6 +1128,13 @@ static void led_blk(int32_t x, int32_t y, int32_t n, uint16_t v)   /* an n x n b
             if ((uint32_t)(x + i) < cv_w) cv_px[(uint32_t)py * cv_w + (uint32_t)(x + i)] = v;
     }
 }
+static uint16_t led_pf(uint16_t v)                      /* (beta116) words on a picture: plain, never thinned at its edges */
+{
+    uint32_t l;
+    if (!led_pic || !v || v == 0xDFFFu || v == 0x694Au) return v;
+    l = led_lv(led_lum(v));
+    return l >= 3u ? 0xFEFFu : l == 2u ? 0x4A4Au : v;
+}
 static void led_draw(int32_t gx, int32_t gy, const char *s, uint16_t fg, uint16_t bg, int32_t S)   /* swapped inks; gy with cv_oy */
 {
     int32_t n, pass, k;
@@ -1081,7 +1148,7 @@ static void led_draw(int32_t gx, int32_t gy, const char *s, uint16_t fg, uint16_
                 for (row = 0; row < 7u; row++)
                     if (g[col] >> row & 1u) {
                         int32_t px = gx + (n * 6 + (int32_t)col) * S, py = gy + (int32_t)row * S;
-                        if (pass) led_blk(px, py, S, fg);
+                        if (pass) led_blk(px, py, S, led_pf(fg));
                         else if (bg != fg) for (k = 0; k < 9; k++) if (k != 4) led_blk(px + (k % 3 - 1) * 3, py + (k / 3 - 1) * 3, 3, bg);
                     }
         }
@@ -1140,7 +1207,7 @@ static void led_stext(int32_t x, int32_t y, const char *s, uint16_t fg)   /* s i
         uint32_t c = (uint8_t)*s, g;
         if (c >= 'a' && c <= 'z') c -= 32u;
         g = LED_S[c >= 32u && c < 96u ? c - 32u : 0u];
-        for (k = 0; k < 15; k++) if (g >> k & 1u) led_blk(gx + k / 5 * 3, gy + k % 5 * 3, 3, v);
+        for (k = 0; k < 15; k++) if (g >> k & 1u) led_blk(gx + k / 5 * 3, gy + k % 5 * 3, 3, led_pf(v));
     }
 }
 static int32_t text_run(int32_t x, int32_t y, const aafont_t *f, const char *s, const uint16_t *rv, int32_t *bb)
