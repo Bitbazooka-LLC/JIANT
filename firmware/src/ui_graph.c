@@ -2239,7 +2239,7 @@ static void draw_graph(void)
          * main loop keeps its time for the keys, the knobs and the LCD. A new page, track or engine: at once */
         static uint32_t gr_ms, gr_key;
         uint32_t key = ui.page * 7u + song.sel * 131u + ui.home * 3u + TSEL->eng_req * 1031u;
-        uint32_t lim = ui_hold ? 95u : sys_load == LOAD_ECO ? 70u : sys_load ? 50u : 0u;   /* (codex/anim: under load ~10
+        uint32_t lim = ui_hold ? 50u : sys_load == LOAD_ECO ? 70u : sys_load ? 50u : 0u;   /* (V10.9.22: SLOW's pictures ~20 a second, was ~10; LITE paced at 100 ms all the same) */   /* (codex/anim: under load ~10
                                                       * a second, as SLOW's panel was drawn, the pictures where the clock
                                                       * has them) */
         if (!ui.force && key == gr_key && fm1_ms - gr_ms < lim)
