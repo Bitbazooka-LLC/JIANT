@@ -3934,7 +3934,11 @@ static void pm_note(void)
     if (hi - lo > 18) { lo = (lo + hi) / 2 - 9; hi = lo + 18; }
     ikm_lo = hi;
     ik_g0();
+#ifdef EAR_LED
+    ik_mat(0, gm_n, hi - lo + 1, 16, 12, 3, ikf_note, (int32_t)(pl - ikm_b), -1);   /* (beta117: the cursor a line, below) */
+#else
     ik_mat(0, gm_n, hi - lo + 1, 16, 12, 3, ikf_note, (int32_t)(pl - ikm_b), (int32_t)(ui.cursor - ikm_b));
+#endif
     {   /* (beta85, the owner: "el piano roll esta dificil de entender, le falta informacion de teclas") a keyboard at
          * the left, a key a row (a white key 4 cells, a black one 2), the keys of the step under the cursor and of the
          * one playing pushed out to the grid; the cursor's notes named (inverted), else every C (dim) */
@@ -3947,7 +3951,12 @@ static void pm_note(void)
             if (cs->time == ST_NOTE) for (j = 0; j < cs->n && j < 4u; j++) cn |= cs->note[j] == n;
             if (ps && ps->time == ST_NOTE) for (j = 0; j < ps->n && j < 4u; j++) on |= ps->note[j] == n;
             for (y = 0; y < h; y++)
+#ifdef EAR_LED                                          /* (beta117, the owner: "se superpone": the keys narrower, a held one a
+                                                         * cell out, the names in the gap between them and the grid) */
+                for (x = 0; x < ((0x54Au >> (n % 12)) & 1u ? 2 : 3) + (on || cn); x++)
+#else
                 for (x = 0; x < ((0x54Au >> (n % 12)) & 1u ? 2 : 4) + (on || cn ? 6 : 0); x++)
+#endif
                     gm_set(x, ikm_top + 1 + r * ikm_rh + y);
         }
         gm_draw(ik_y0);
@@ -3962,10 +3971,28 @@ static void pm_note(void)
                     for (ok = 1, q = 0; q < nd; q++) if (yy - dy[q] < 16 && dy[q] - yy < 16) ok = 0;
                     if (!ok || nd >= 24) continue;
                     note_name(nm, (uint32_t)n);
+#ifdef EAR_LED
+                    led_stext(47 - ((int32_t)str_len(nm) * 4 - 1) * 3, yy - 7, nm, pass ? LED_D : LED_W);
+#else
                     ik_tag(-46, yy, nm, pass ? -1 : 1);
+#endif
                     dy[nd++] = yy;
                 }
         }
+#ifdef EAR_LED
+        {   /* (beta117, the owner: "dejaria los puntitos, agregaria rayitas por compas y los pasos elegidos con una linea
+             * bien contrastada") under the grid a mark each beat (four steps), a bar's first step's taller and white; the
+             * step picked a white line the grid's whole height */
+            int32_t gy0 = ik_y0 + (ikm_top + 1) * gm_p, gy1 = ik_y0 + (ikm_top + 1 + (hi - lo + 1) * ikm_rh) * gm_p, c;
+            for (c = 0; c < 16; c++) {
+                uint32_t st = ikm_b + (uint32_t)c;
+                if (st >= ikm_n || st % 4u) continue;
+                pl_sq(48 + c * 12, gy1 + 1, 3, st % 16u ? 3 : 6, st % 16u ? 0x4A4Au : LED_X);   /* (0x4A4A: a plain #c8, gfx.c) */
+            }
+            c = (int32_t)(ui.cursor - ikm_b);
+            if (c >= 0 && c < 16) pl_sq(48 + c * 12 + 3, gy0, 3, gy1 - gy0, LED_X);
+        }
+#endif
     }
 }
 /* LFO MSEQ: the sixteen levels as columns of blocks, past LEN a dot */
@@ -5187,8 +5214,10 @@ static int play_mid(void)
         {   /* (beta116, the owner's "señal") playing, a line reads the picture down once a beat (20 stops), the air's
              * faint dots changing each 150 ms; HOME has its own scanner */
             uint32_t bms = 60000u / (uint32_t)(song.g[G_BPM] > 20 ? song.g[G_BPM] : 20);
-            led_scan_n = song.playing && kind != PM_HOME ? (int32_t)((anim_at % bms) * 20u / bms) * 2 : -1;
-            led_nz_n = song.playing && kind != PM_HOME ? anim_at / 150u * 2654435761u | 1u : 0u;
+            uint32_t calm = kind == PM_HOME || kind == PM_NOTE || kind == PM_STEP || kind == PM_RING || kind == PM_MSEQ;   /* (beta117:
+                                                         * the sequencer's pages read clean: nothing over the steps) */
+            led_scan_n = song.playing && !calm ? (int32_t)((anim_at % bms) * 20u / bms) * 2 : -1;
+            led_nz_n = song.playing && !calm ? anim_at / 150u * 2654435761u | 1u : 0u;
             sig += (uint32_t)(led_scan_n + 1) * 0x85EBCA6Bu + led_nz_n;
         }
 #endif
@@ -5306,7 +5335,7 @@ static int play_mid(void)
     cv_oy = 0;
 #ifdef EAR_NOIR
     if (ik_bh) ik_ident();
-    if (sayk >= 0 && sayk < 4) ik_say(pl_card[sayk].l, pl_card[sayk].v);
+    if (sayk >= 0 && sayk < 4 && kind != PM_NOTE && kind != PM_STEP) ik_say(pl_card[sayk].l, pl_card[sayk].v);   /* (beta117: never over the roll) */
     else if (sayk == 4) {
         char nm[20];
         const track_t *t = &trk[sh_k % NTRK];
@@ -5334,7 +5363,7 @@ static int play_mid(void)
 #endif /* EAR_NOIR */
     if (pl_ch_on()) pl_ch_draw();                       /* (beta58) the chord played */
 #ifdef EAR_LED
-    if (led_glitch_on()) led_glitch(lg_sd);
+    if (led_glitch_on() && kind != PM_NOTE && kind != PM_STEP && kind != PM_RING && kind != PM_MSEQ) led_glitch(lg_sd);   /* (beta117) */
 #endif
 #ifdef EAR_LED
     led_half = 1; led_scan = led_scan_n; led_nz = led_nz_n;
