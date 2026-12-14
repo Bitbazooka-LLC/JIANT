@@ -1,0 +1,38 @@
+# WT_Z fabrica
+
+WT_ZSIZE 8186, frames kept [1, 8, 8, 8, 2, 8, 8, 8, 2, 8, 8, 8, 8, 8, 2, 8], raw frames 103
+W00 SINE   kept 1  pk 128 rms  90.5 edge   4.0 seam  6 (med  5.0) cen  1.0 hi    0% spread 0.00 DUP FM2,FMR,DRIVE,ODD,FORMT,SINTR
+W01 FM2    kept 8  pk 128 rms  90.5 edge   4.0 seam  6 (med  5.0) cen  1.0 hi    0% spread 0.12 DUP SINE,FMR,DRIVE,ODD,FORMT,SINTR
+W02 FMR    kept 8  pk 128 rms  90.5 edge   4.0 seam  6 (med  5.0) cen  1.0 hi    0% spread 0.12 DUP SINE,FM2,DRIVE,ODD,FORMT,SINTR
+W03 TRISY  kept 8  pk 128 rms  73.9 edge   4.0 seam  4 (med  4.0) cen  1.0 hi    0% spread 0.89 
+W04 SAWSQ  kept 2  pk 128 rms  73.9 edge   4.0 seam 254 (med  2.0) cen  3.2 hi    3% spread 0.02 DUP BITS
+W05 DRIVE  kept 8  pk  97 rms  73.6 edge   3.0 seam  6 (med  3.0) cen  1.0 hi    0% spread 0.01 DUP SINE,FM2,FMR,ODD,FORMT,SINTR
+W06 RING   kept 8  pk  98 rms  64.0 edge   6.1 seam  1 (med  6.0) cen  2.0 hi    0% spread 0.00 
+W07 FOLD   kept 8  pk 128 rms  83.1 edge  15.9 seam 39 (med 13.0) cen  4.4 hi    0% spread 0.87 
+W08 ODD    kept 2  pk 128 rms  90.5 edge   4.0 seam  6 (med  5.0) cen  1.0 hi    0% spread 0.00 DUP SINE,FM2,FMR,DRIVE,FORMT,SINTR
+W09 PULSE  kept 8  pk   1 rms   0.0 edge   0.0 seam  0 (med  0.0) cen  0.0 hi    0% spread 0.00 DUP SILENCE
+W10 STEP   kept 8  pk 128 rms  90.2 edge   4.0 seam 128 (med  0.0) cen  2.4 hi    2% spread 0.14 SEAM
+W11 BITS   kept 8  pk 128 rms  73.9 edge   4.0 seam 254 (med  2.0) cen  3.2 hi    3% spread 0.10 DUP SAWSQ
+W12 FORMT  kept 8  pk  98 rms  51.3 edge   2.1 seam  0 (med  2.0) cen  1.1 hi    0% spread 1.01 DUP SINE,FM2,FMR,DRIVE,ODD,SINTR
+W13 NOISE  kept 8  pk 118 rms  87.3 edge  10.1 seam 118 (med  0.0) cen  7.1 hi    9% spread 0.79 SEAM
+W14 SINTR  kept 2  pk 128 rms  90.5 edge   4.0 seam  6 (med  5.0) cen  1.0 hi    0% spread 0.01 DUP SINE,FM2,FMR,DRIVE,ODD,FORMT
+W15 SATUR  kept 8  pk 121 rms  80.7 edge   5.2 seam 19 (med  4.0) cen  1.6 hi    0% spread 0.07 SEAM
+
+# candidato (ciclo unico, pico 108)
+coded 813 B (fabrica 8186 B)
+W00 SINE   pk 108 rms  76.4 edge   3.4 seam  5 cen  1.0 hi    0%
+W01 FM2    pk 108 rms  92.6 edge   3.4 seam 11 cen  1.1 hi    0%
+W02 FMR    pk 108 rms  76.5 edge   3.6 seam 12 cen  1.2 hi    0%
+W03 TRISY  pk 108 rms  84.6 edge   3.4 seam 10 cen  1.0 hi    0%
+W04 SAWSQ  pk 108 rms  63.8 edge   4.1 seam  3 cen  1.7 hi    0%
+W05 DRIVE  pk 108 rms  91.3 edge   3.4 seam 12 cen  1.1 hi    0%
+W06 RING   pk 108 rms  54.1 edge   7.2 seam  1 cen  3.0 hi    0%
+W07 FOLD   pk 108 rms  60.1 edge   6.1 seam 10 cen  1.9 hi    0%
+W08 ODD    pk 108 rms  89.8 edge   5.5 seam  4 cen  1.5 hi    0%
+W09 PULSE  pk 108 rms  36.0 edge   3.6 seam  3 cen  2.1 hi    1%
+W10 STEP   pk 108 rms  81.4 edge   3.4 seam  0 cen  1.2 hi    0%
+W11 BITS   pk 108 rms  78.1 edge   3.4 seam  0 cen  1.3 hi    1%
+W12 FORMT  pk 108 rms  49.6 edge   7.1 seam 16 cen  3.4 hi    0%
+W13 NOISE  pk 108 rms  34.4 edge  11.7 seam 11 cen  8.6 hi    0%
+W14 SINTR  pk 108 rms  89.1 edge   3.8 seam 10 cen  1.1 hi    0%
+W15 SATUR  pk 108 rms  76.1 edge   3.0 seam  7 cen  1.0 hi    0%

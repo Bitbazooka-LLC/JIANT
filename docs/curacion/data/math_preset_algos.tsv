@@ -1,0 +1,14 @@
+name	algo_now	f_now	algo_cand	f_cand	role
+BYTEBEAT	4	byte	4	byte	se deja: es BYTE, no Fxx
+BYTE VAR	64	byte	64	byte	se deja
+BYTE BENT	16	byte	16	byte	se deja
+MATH KEYS	108	F28	28	F08	órgano estable
+MATH BASS	76	F20	100	F26	bajo FM 1:1
+MATH PAD	44	F12	60	F16	tríada
+MATH LEAD	92	F24	92	F24	el F24 nuevo ya es un FM 3:1 suave
+MATH BELL	40	F11	68	F18	campana
+BYTE TONE	40	byte	40	byte	se deja
+INIT FLOAT	0	F01	0	F01	el F01 nuevo es un seno de verdad
+FLOAT ARP	8	F03	52	F14	escala mayor, una nota por paso
+FLOAT PAD	112	F29	164	F42	quinta con trémolo
+BYTE SYNC	4	byte	4	byte	se deja (mismo byte que BYTEBEAT, el reloj es otro)
