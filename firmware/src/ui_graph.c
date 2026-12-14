@@ -2014,6 +2014,36 @@ static __attribute__((noinline)) void panel_send(uint32_t y)
 }
 /* (V10.7.76, the owner) a DRUM-X sound's MATH formula as the hit plays it: one cycle at four moments of the hit (its
  * t 0, 2048, 4096, 6144), cold to hot, over each other */
+/* SOUND 3: the MORPH blend, one curve, or 0 so the kit (or a formula) draws instead.
+ * The test is dx_tab_on's, copied here: a second caller would pull the audio copy out and move the sound.
+ * id 0 is the lane's native; 1..10 are SINE..U6, id - 1 in dx_cyc_fill (same as dx_fid). */
+static __attribute__((noinline)) int dx_morph_draw(void)
+{
+    int8_t c[128];
+    uint32_t lane = dx_ui_lane & 7u, wave = dx_kit[lane].mode & 3u, i;
+    uint32_t ida = dx_wva[lane], idb = dx_wvb[lane], ra, rb;
+    int32_t m, mid, sc, py, y;
+    uint16_t col;
+    if (!(ida | idb)) return 0;
+    ra = ida ? ida - 1u : wave;
+    rb = idb ? idb - 1u : wave;
+    if (ra == rb && ra < 4u) return 0;
+    m = TSEL->p[P_E0];
+    m = m >= 127 ? 32767 : m * 258;
+    mid = (int32_t)graph_ht >> 1;
+    sc = mid - 4;
+    col = heat_col(200);
+    dx_cyc_fill(c, ra);
+    dx_cyc_fill(c + 64, rb);
+    py = mid;
+    for (i = 0; i < 64u; i++) {
+        int32_t a = c[i], b = c[i + 64u], s = a + (((b - a) * m) >> 15);
+        y = mid - ((s * sc) >> 7);
+        if (i) cv_line(21 + (int32_t)i * 3, py, 24 + (int32_t)i * 3, y, col);
+        py = y;
+    }
+    return 1;
+}
 static __attribute__((noinline)) void dx_wave_draw(uint32_t fm)
 {
     int32_t f, i, py = 0, mid = graph_ht / 2, aux;
@@ -2180,7 +2210,9 @@ static void graph_body(const page_t *pg, const track_t *t, uint16_t c)
             break;
         case GR_DXSND:                               /* EDIT > SOUND: the kit's lanes, the sound edited singled out */
             cv_oy_set(0);
-            if (str_eq(pg->title, "SOUND 3") && dx_fml[dx_ui_lane & 7u])   /* (V10.8.70: no read past a short title) */
+            if (str_eq(pg->title, "SOUND 3") && dx_morph_draw())
+                ;                                /* the mix curve; 0: same native, the formula or the kit below */
+            else if (str_eq(pg->title, "SOUND 3") && dx_fml[dx_ui_lane & 7u])   /* (V10.8.70: no read past a short title) */
                 dx_wave_draw(dx_fml[dx_ui_lane & 7u]);   /* (V10.7.76, the owner) SOUND 3, a formula: its wavetable */
             else if (pg->title[0] == 'S')            /* (0.9.4) SOUND 1..4: the drum kit, the sound edited lit (ui_engvis.c) */
                 vx_kit_page(t, (int32_t)(dx_ui_lane & 7u));

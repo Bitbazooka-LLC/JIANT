@@ -571,14 +571,8 @@ static void quick_chain(const uint8_t *s, uint32_t n)
 #endif
 static void jam_load(void)
 {
-    uint8_t *b = (uint8_t *)&proj_scratch;
+    /* The JAM page is gone. The take stays empty and LOCK loads as 0, so an old project plays its song, not a take. */
     memset(live.jam, 0, sizeof live.jam);
-#if FELUCCA_FLASH
-    if (st_load(OBJ_JAM, b, NSONG * sizeof live.jam) == (int)(NSONG * sizeof live.jam))
-        memcpy(live.jam, b + song_cur % NSONG * sizeof live.jam, sizeof live.jam);
-#else
-    (void)b;
-#endif
     jam_lock = 0;
     jam_undo = 0;
 }
