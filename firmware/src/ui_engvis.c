@@ -2371,7 +2371,7 @@ static __attribute__((noinline)) void vx_add(const track_t *t, const int32_t *A)
 /* half h of WAVE's part t at POS pq (Q8) into F: a user table read from the flash as the engine draws its grid
  * (wv_draw: XIP, as the audio's wv_dread; the main loop is the only writer, editor_wt.c, the interrupts off), a
  * factory table from the frames the audio decoded into the part's line (comb_buf: read only, when whole); 0: none yet */
-static C2_IN int vx_wvf(const track_t *t, uint32_t h, int32_t pq, int8_t *F)
+static __attribute__((noinline)) int vx_wvf(const track_t *t, uint32_t h, int32_t pq, int8_t *F)   /* (V10.9.19: in the slot, the second segment full) */
 {
     uint32_t ti = (uint32_t)(t - trk) % NTRK, f = (uint32_t)clamp(t->p[h ? P_E4 : P_E0], 0, 255), i;
     const wv_t *w = &wv[ti];
@@ -2519,7 +2519,7 @@ static void vx_kit_page(const track_t *t, int32_t lane)
     if (ui.vis)                                         /* (visual-ui, the owner: "tiene un espacio enorme de la animacion
                                                          * abajo sin utilizar, hay que bajarla y agrandarla": the kit lower,
                                                          * 1.3 x, as wide as the screen holds) */
-        vx_kit(t, 120 * 16, 100 * 16, 470, -1, lane);
+        vx_kit(t, 120 * 16, (int32_t)graph_h() * 5 / 12 * 16, (int32_t)graph_h() * 2, -1, lane);   /* (whole in the picture under the four) */
     else
         vx_kit(t, 120 * 16, 73 * 16, 368, -1, lane);
     l = lane < 0 ? vxs.last & 7u : (uint32_t)lane & 7u;

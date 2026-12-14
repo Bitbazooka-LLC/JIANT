@@ -626,8 +626,8 @@ static uint32_t large_kind(void)
  * mock-up's (LZ_*), under its level tabs; a layer's map over it: the usual layout */
 /* (V10.9.08, the owner: "visual primero"; V10.9.11 his mock-ups) an EDIT/ENV/LFO/SCL/GLO lens page: the panel 32..182
  * under the names, the knob last turned under it; a knob turning (ui.hot_t): the poster (ui_draw.c draw_vis, ui.vis) */
-#define VF_GY 0u   /* (the owner: "las visuales lo mas grandes posibles": the top line 24, the foot 66) */
-#define VF_GH 240u
+#define VF_GY 80u   /* (the owner: "las visuales lo mas grandes posibles": the top line 24, the foot 66) */
+#define VF_GH 160u
 static uint32_t card_y(void) { return lz_on() ? LZ_CARD_Y : Y_LABEL; }
 static uint32_t foot_y(void) { return lz_on() ? LZ_FOOT_Y : Y_FOOT; }
 static uint32_t foot_h(void) { return lz_on() ? LZ_FOOT_H : H_FOOT; }
@@ -635,8 +635,8 @@ static uint32_t card_h(void) { return large_kind() == LK_TALL ? LG_CARD_H : lz_o
 /* (V10.9.16, the owner: "todavia hay graficos mal puestos, descentrados y con figuras superpuestas") the visual page: the
  * beings the whole screen (HOME, CLAY, an engine's being, a kit's, FM6's colony); every other picture (an envelope, a
  * filter, a reverb, a colony with its gauge ..) in the band between the top line and the foot's names, VB_Y .. + VB_H */
-#define VB_Y 26u
-#define VB_H 148u
+#define VB_Y 82u
+#define VB_H 156u
 static __attribute__((noinline)) int vis_full(void)
 {
     const page_t *pg = cur_page();

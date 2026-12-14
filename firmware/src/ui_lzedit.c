@@ -39,10 +39,13 @@ static __attribute__((noinline)) void graph_sound_lz(const track_t *t)
         const engine_t *e = trk_engp(t);                /* (visual-ui, the owner: each creature its own size round
                                                          * (120, 106), Q8: "West esta chico, y todos los otros menos cuerda
                                                          * enormes"; STRING's web "que ocupe toda la pantalla") */
-        int32_t k = e == &ENG_ANALOG ? 318 : e == &ENG_WEST ? 256 : e == &ENG_ADD || e == &ENG_INPUT ? 170 :
+        int32_t k = e == &ENG_ANALOG ? 318 : e == &ENG_WEST ? 256 : e == &ENG_ADD || e == &ENG_INPUT ? 170 : e == &ENG_FORMANT && ui.vis ? 132 :
                     e == &ENG_STRING ? 376 : e == &ENG_LOFI || e == &ENG_WAVE ? 300 : 240, w = 232 * k >> 8, h = 236 * k >> 8;
                                                         /* (still, not wandering: the sizes they had wandering, 0.8 x) */
-        if (ui.vis ? !vx_draw(t, 120 - w / 2, 106 - h / 2, w, h, -1) : !vx_draw(t, 4, 2, 232, (int32_t)cv_h - 4, -1))
+        int32_t gh = (int32_t)graph_h(), cy = gh / 2 + (e == &ENG_FORMANT ? 18 : 4);   /* (the visual page: their sizes for a 240 tall picture,
+                                                         * scaled to the one under the four: whole, not cut at the foot) */
+        if (ui.vis) w = w * gh / 200, h = h * gh / 200;
+        if (ui.vis ? !vx_draw(t, 120 - w / 2, cy - h / 2, w, h, -1) : !vx_draw(t, 4, 2, 232, (int32_t)cv_h - 4, -1))
             graph_being_at(t, 120 * 16, ((int32_t)cv_h / 2) * 16, 34 * 16);
     } else {
         if (!vx_draw(t, 8, 14, 108, (int32_t)cv_h - 28, -1))          /* (0.9.4 / 0.9.6: the engines' own creatures: ui_engvis.c) */

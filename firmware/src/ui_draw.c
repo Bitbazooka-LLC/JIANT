@@ -574,6 +574,10 @@ static struct { int16_t r; uint8_t b; char l[12], v[16]; } ly_card[4];   /* (b: 
 #define vz_l(c) (VZ + (c) * 12u)
 #define vz_v(c) (VZ + 48u + (c) * 12u)
 #define vz_u(c) (VZ + 96u + (c) * 6u)
+static int16_t vz_r[4];                                 /* (the visual page) each knob's value 0..1000 (-1 none): its heat */
+static int16_t vz_x[4];                                 /* .. each column's place now, gliding to where it goes (0: none yet) */
+static uint32_t vz_xf;                                  /* .. the frame it last moved on (two bands a frame: one step) */
+static uint8_t vz_b;                                    /* .. bipolar ones (bit c) */
 /* (0.9.1) GLO > MIXER KNOB 4, the DJ FILTER (fx.c djf_block): its value as "OFF", or the cutoff ("800", "1.2k", "12k")
  * with its side for unit ("LP" / "HP"); its card draws the response (djf_curve) where the gauge would be */
 #define DJF_NOCURVE 0x7FFF
@@ -644,6 +648,8 @@ static void draw_column(uint32_t c, const char *label, const char *val, const ch
         str_cpy(vz_l(c), label, 12);
         str_cpy(vz_v(c), val, 12);
         str_cpy(vz_u(c), unit, 6);
+        vz_r[c] = (int16_t)ratio;
+        vz_b = (uint8_t)((vz_b & ~(1u << c)) | (uint32_t)card_bip << c);
         return;
     }
     if (ui.layer && c < 4u) {
@@ -2301,6 +2307,17 @@ static void vis_zt(int32_t x, int32_t y, uint32_t z, const char *s, uint16_t fg,
         cv_text_on(x, y, &AF_M, s, fg, bg);
     cv_zm = 0;
 }
+/* the width vis_name draws s in, mw at most (its face and spacing as vis_name picks them) */
+static int32_t vis_name_w(const char *s, int32_t mw)
+{
+    int32_t n = 0, w;
+    while (s[n])
+        n++;
+    if ((w = text_w(&AF_M, s) + 2 * (n - 1)) <= mw) return w;
+    if ((w = text_w(&AF_S, s) + 2 * (n - 1)) <= mw) return w;
+    if ((w = text_w(&AF_S, s) + (n - 1)) <= mw) return w;
+    return mw;
+}
 static void vis_name(int32_t x, int32_t y, const char *s, uint16_t fg, int32_t mw)
 {                                                       /* (the owner: "las palabras chiquitas ... mas bulky y separadas
                                                          * asi se leen desde mas lejos") a knob's name at the foot: M
@@ -2331,7 +2348,8 @@ static uint32_t vis_sig(void)
     uint32_t c, sig = ui.vis * 977u + (ui.hot_col & 3u) * 131u + ux.gen + song.playing * 7u + song.sel * 313u +
                       (uint32_t)song.g[G_BPM] * 101u;
     for (c = 0; c < 4u; c++)
-        sig = str_hash(str_hash(str_hash(sig, vz_l(c)), vz_v(c)), vz_u(c));
+        sig = str_hash(str_hash(str_hash(sig, vz_l(c)), vz_v(c)), vz_u(c)) + (uint32_t)vz_x[c] * 7u;   /* (a column still
+                                                         * gliding: drawn again) */
     return sig;
 }
 static void draw_vis_over(void)
@@ -2371,43 +2389,69 @@ static void draw_vis_over(void)
     if (toast_on())                                     /* (the owner: the engine's or the preset's name "arriba justo abajo
                                                          * del titulo, con la nueva tipografia bulky": no pill) */
         vis_name(8, 44, ui.msg, T_ACCENT, 224);
-    cv_oy_set(174);                                        /* the foot (66 rows) */
-    for (c = 0; c < 4u; c++) {                          /* the four names at the foot, small, each in its place (the
-                                                         * owner: "prefiero que los nombres queden abajo, el numero bien
-                                                         * grande"); the knob last turned THEME */
-        x = (int32_t)c * 60 + 6;
-        if (!vz_l(c)[0])
-            continue;
-        vis_name(x, 64, vz_l(c), c == h ? T_THEME : T_MID, 52);
-        if (ui.vis == 1u) {                             /* at rest: the values over them, small */
-            text_fit(t, sizeof t, vz_v(c), &AF_M, 52);  /* (a long name, cut short in its column) */
-            w = cv_text(x, 46 - AF_M_CAP_H - AF_M_CAP_Y, &AF_M, t, T_TEXT);
-            if (w + 2 + text_w(&AF_S, vz_u(c)) <= x + 54)
-                cv_text(w + 2, 46 - AF_S_CAP_H - AF_S_CAP_Y, &AF_S, vz_u(c), T_MID);
+    cv_oy_set(24);                                         /* (the owner: "que el parametro seleccionado se haga grande en
+                                                         * su lugar con el numero y los otros se achiquen proporcionalmente
+                                                         * ... con la paleta termica") the four under the top line: at rest
+                                                         * 60 px each; a knob turning, its column 120 and its number large,
+                                                         * the other three 40 and small; each value its heat (JIANT; another
+                                                         * palette its knob's colour) */
+    {   /* each column's face and width first (its value with its unit, or its name, the wider), then the four spread
+         * with equal gaps across the screen (the owner: "equitativo y proporcional") */
+        int32_t cw[4] = {0, 0, 0, 0}, kind[4], zz[4], vw2[4], uw2[4], gap, tot = 0, n = 0;
+        for (m = 0; m < 2u; m++)                        /* (the three small ones first; then the one turning, in the room
+                                                         * they leave with 6 px gaps) */
+        for (c = 0; c < 4u; c++) {
+            int32_t mw = ui.vis != 1u ? (c == h ? 228 - tot - (n + 1) * 6 : 44) : 58, nw;
+            uint32_t big = ui.vis != 1u && c == h, small = ui.vis != 1u && c != h;
+            if ((uint32_t)big != m)
+                continue;
+            cw[c] = 0;
+            if (!vz_l(c)[0])
+                continue;
+            n++;
+            uw2[c] = vz_u(c)[0] ? text_w(&AF_S, vz_u(c)) + 2 : 0;
+            zz[c] = 1;
+            if (big) {
+                for (z = 3; z > 1 && text_w(&AF_M, vz_v(c)) * z + uw2[c] > mw; z--)
+                    ;
+                kind[c] = 0; zz[c] = z; vw2[c] = text_w(&AF_M, vz_v(c)) * z;
+            } else if (!small && text_w(&AF_M, vz_v(c)) * 2 + uw2[c] <= mw)
+                kind[c] = 0, zz[c] = 2, vw2[c] = text_w(&AF_M, vz_v(c)) * 2;
+            else
+                kind[c] = 2, vw2[c] = text_w(&AF_M, vz_v(c)) < mw ? text_w(&AF_M, vz_v(c)) : mw;
+            nw = vis_name_w(vz_l(c), mw);
+            cw[c] = vw2[c] + uw2[c] > nw ? vw2[c] + uw2[c] : nw;
+            tot += cw[c];
         }
-    }
-    if (ui.vis != 1u) {                                 /* a knob turned: its value large over the names, as the
-                                                         * reference: its unit and name in THEME */
-        int32_t nz, vw = text_w(&AF_M, vz_v(h)), lw = text_w(&AF_M, vz_l(h));   /* (the owner: "el nombre del
-                                                         * parametro grande deberia ser mas grande": the name twice M's
-                                                         * size where it fits with the value at least 3x) */
-        w = text_w(&AF_M, vz_u(h)) + 26;
-        for (nz = 2;; nz--) {
-            for (z = 4; z > 1 && vw * z + w + lw * nz > 236; z--)
-                ;
-            if (nz == 1 || (z > nz && vw * z + w + lw * nz <= 236))
-                break;
+        gap = n > 1 ? (232 - tot) / (n - 1) : 0;
+        if (gap < 3)
+            gap = 3;
+        for (c = 0, x = 4; c < 4u; c++) {
+            int32_t mw = ui.vis != 1u ? (c == h ? 132 : 44) : 58, base = ui.vis != 1u ? 40 : 34, to = x;
+            uint16_t vc = knob_col(c, vz_r[c], (vz_b >> c) & 1u);
+            if (!cw[c])
+                continue;
+            x += cw[c] + gap;                           /* (the next one's place) */
+            if (vz_xf != ui.frame) {                    /* (the owner: "si se puede hacer con transicion seria hermoso")
+                                                         * a column glides a third of the way left each frame, then is there */
+                int32_t d = to - vz_x[c];
+                vz_x[c] = (int16_t)(!vz_x[c] || (d < 3 && d > -3) ? to : vz_x[c] + d / 3);   /* (a third a frame: ~8 frames) */
+            }
+            {
+            int32_t x = vz_x[c];
+            if (kind[c] == 0) {
+                vis_zt(x, base - (AF_M_CAP_Y + AF_M_CAP_H) * zz[c], (uint32_t)zz[c], vz_v(c), vc, T_BG, 0);
+                w = x + vw2[c];
+            } else {
+                text_fit(t, sizeof t, vz_v(c), &AF_M, mw);
+                w = cv_text(x, base - AF_M_CAP_H - AF_M_CAP_Y, &AF_M, t, vc);
+            }
+            if (uw2[c])
+                cv_text(w + 2, base - AF_S_CAP_H - AF_S_CAP_Y, &AF_S, vz_u(c), T_MID);
+            vis_name(x, 54, vz_l(c), c == h && ui.vis != 1u ? vc : T_MID, mw);
+            }
         }
-        vis_zt(6, 48 - (AF_M_CAP_Y + AF_M_CAP_H) * z, (uint32_t)z, vz_v(h), T_TEXT, T_BG, 0);
-        x = vw * z + 14;
-        x = cv_text(x, 48 - AF_M_CAP_H - AF_M_CAP_Y, &AF_M, vz_u(h), T_THEME);
-        x += vz_u(h)[0] ? 8 : 0;
-        if (nz == 2)
-            vis_zt(x, 48 - (AF_M_CAP_Y + AF_M_CAP_H) * 2, 2u, vz_l(h), T_THEME, T_BG, 0);
-        else {
-            text_fit(t, sizeof t, vz_l(h), &AF_M, 236 - x);
-            cv_text(x, 48 - AF_M_CAP_H - AF_M_CAP_Y, &AF_M, t, T_THEME);
-        }
+        vz_xf = ui.frame;
     }
     cv_oy_set(0);
 }

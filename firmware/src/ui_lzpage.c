@@ -75,6 +75,8 @@ static void lfo_cap(const track_t *t, int32_t x, int32_t y, int mode)   /* "1.18
     str_cat(b, " \xB7 ", 32 - str_len(b));
     param_format(&TP[P_LWAVE], t->p[P_LWAVE], w, &u);
     str_cat(b, w, 32 - str_len(b));
+    if (ui.vis)                                         /* (the visual page: RATE WAVE MODE on top already) */
+        return;
     if (mode)                                           /* (0.9.18) LFO, LFO 2: MODE too (LFO DEST: no room) */
         str_cat(b, t->p[P_LPHASE] < 0 ? " \xB7 FREE" : " \xB7 TRIG", 32 - str_len(b));
     ed_cap(x, y, b, T_TEXT);
