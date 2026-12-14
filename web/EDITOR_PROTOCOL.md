@@ -312,7 +312,7 @@ before it and loads ALGO −4 as B01); a user preset keeps ALGO USER, not the fo
 ## 1.7: the user wavetables (101..106; WAVE)
 
 `INFO` says `43 02 01 07` and, after it (before `59`, the last tag: BYTE's order), the tag `54 02 06 20` ('T'): the user wavetables, **6 slots** (WAVE's U1..U6,
-A and B 16..21) and at most **32 frames** a table (0x20). JIANT BYTE says `54 02 08 20` (8 slots): a client reads the slots
+A and B 16..21) and at most **32 frames** a table (0x20). DRUM-X uses those same slots: SOUND 3 WAVE, on the side being edited, lists U1..U6. There is no second store. An empty slot plays a sine there too. JIANT BYTE says `54 02 08 20` (8 slots): a client reads the slots
 from this tag or from `WT_LIST`'s `nslot`, never a number of its own. 1.6 is BYTE's number for Studio's project library
 (`PROJ_LIST` 95..97 here, V10.8.54). An older firmware sends no reply to 101..106.
 

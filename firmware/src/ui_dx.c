@@ -3,10 +3,9 @@
  * JIANT (FELUCCA TONIC): EDIT > SOUND and SOUND 2, a sound of the DRUM-X kit (docs/TONIC-DRUMX.md). */
 /* Shown in the EDIT family on a DRUM track (ui.c page_visible). They edit the section's kit
  * (drumx_voice.c dx_kit, saved with the section: project.c FUNA):
- *   SOUND    LANE (the sound: BD .. CB; a key struck on the track picks its lane too), SIDE (patch A or B), PTCH, PMOD
- *   SOUND 2  DCAY, NOIS, COLR, MODE (the oscillator's wave, the noise filter, SNAP: 32 combinations; V10.7.8 the
- *            filter GR, the guiro's scrape: PMOD its SCRAPE, the stroke's length)
- *   SOUND 3  (JIANT 0.4) LANE again, PMOD's mode (DECAY LONG NOISE SINE), DRIVE (OFF / ON), the wave alone
+ *   SOUND    LANE (the sound: BD .. CB; a key struck on the track picks its lane too), SIDE (patch A or B), PITCH, DECAY
+ *   SOUND 2  LANE, NOISE, COLOR, PMOD
+ *   SOUND 3  LANE, WAVE (the side's), FILTER, P.ENV or RATIO
  * The values are the side's; the MORPH plays between the two (EDIT 2 MRPH). The panel shows the kit's specimen
  * with the sound's organ singled out (ui_plates.c graph_p_drum: the iris, its node lit). */
 static uint8_t dx_ui_seen = 0xFFu;                   /* the last key note followed */
@@ -24,8 +23,8 @@ static void dx_follow(void)
 
 /* (JIANT 0.6.54) the pages, the whole kit first, then a sound: KIT (EDIT 1), KIT 2 (EDIT 2), KIT 3 (TONE's BP and FEEDBK,
  * IMAGE: dx_kit3_*), X-MOD, FILTER, LEVELS; then SOUND 1..4, KNOB 1 the sound on each:
- *   (V10.7.63, the owner: "too many pages") SOUND LANE PITCH DECAY LEVEL     SOUND 3  LANE MODE PM.TYPE SEND
- *                                         SOUND 2  LANE NOISE COLOR PMOD    SOUND 4  LANE SIDE LAYER FEEDBK
+ *   SOUND LANE SIDE PITCH DECAY                                        SOUND 3  LANE WAVE FILTER P.ENV
+ *   SOUND 2  LANE NOISE COLOR PMOD                                      SOUND 4  LANE LEVEL SEND KEY MAP
  *   (LEVELS and STEREO gone: a sound's LEVEL here, IMAGE on FILTER; a sound's DRIVE off the panel, kept) */
 static void knob_cap(track_t *t, uint32_t id);      /* (ui_input.c) */
 static void dx_lane_turn(int32_t s) { dx_ui_lane = (uint8_t)clamp((int32_t)dx_ui_lane + (s > 0 ? 1 : -1), 0, 7); }
@@ -55,13 +54,20 @@ static __attribute__((noinline)) void dx_knob(const page_t *pg, uint32_t k, int3
         dx_lane_turn(s);
         return;
     }
-    if (pn == 8u) {                                     /* (V10.7.63, the owner) SOUND 4: SIDE, SEND, the kit's KEY MAP
-                                                         * (PLAY gone; LAYER, FEEDBK off the panel) */
-        if (k == 1u) dx_ui_side = s > 0;
-        else if (k == 2u)
+    if (pn == 8u) {                                     /* SOUND 4: LEVEL (was on SOUND), SEND, the kit's KEY MAP.
+                                                         * SIDE moved to SOUND so it is the second knob of the first page. */
+        if (k == 1u) {
+            uint32_t id = P_LN0 + (dx_ui_lane & 7u);
+            TSEL->p[id] = (int16_t)clamp(TSEL->p[id] + accel(EN_K2, s, 127), 0, 127);
+            knob_cap(TSEL, id);
+        } else if (k == 2u)
             dx_snd[dx_ui_lane & 7u] = dx_send_of(clamp(dx_send_ix(dx_snd[dx_ui_lane & 7u]) + (s > 0 ? 1 : -1), 0, 48));
         else
             TSEL->p[P_DKEYMODE] = (int16_t)clamp(TSEL->p[P_DKEYMODE] + (s > 0 ? 1 : -1), 0, 9);
+        return;
+    }
+    if (pn == 1u && k == 1u) {                          /* SOUND: KNOB 2 is SIDE, on every visit, before the side's values */
+        dx_ui_side = s > 0;
         return;
     }
     if (pn == 3u) {                                     /* (V10.7.63, the owner: "MODE, PM.TYPE: not understood at all")
@@ -69,11 +75,25 @@ static __attribute__((noinline)) void dx_knob(const page_t *pg, uint32_t k, int3
                                                          * click), P.ENV (the pitch envelope's shape) */
         uint32_t m = L->mode, f = ((m >> 2) & 3u) * 2u + ((m >> 4) & 1u);
         int32_t d = s > 0 ? 1 : -1;
-        if (k == 1u) {                                  /* (V10.7.74, the owner) WAVE: SINE FM METAL BELL, then F01..F48 (a
-                                                         * MATH formula the FM's modulator; COLOR its index) */
-            int32_t w = clamp((dx_fml[dx_ui_lane & 7u] ? 3 + (int32_t)dx_fml[dx_ui_lane & 7u] : (int32_t)(m & 3u)) + d, 0, 51);
-            dx_fml[dx_ui_lane & 7u] = (uint8_t)(w > 3 ? w - 3 : 0);
-            m = (m & ~3u) | (uint32_t)(w <= 3 ? w : DXW_FM);   /* (a formula: the FM's loop) */
+        if (k == 1u) {                                  /* WAVE of this side: SINE FM METAL BELL, U1..U6, then F01..F48.
+                                                         * A table (or a native different from the other side) is blended by MORPH. */
+            uint32_t lane = dx_ui_lane & 7u;
+            uint8_t *side = dx_ui_side ? &dx_wvb[lane] : &dx_wva[lane];
+            int32_t cur = *side >= 5u ? (int32_t)*side - 1 : dx_fml[lane] ? 9 + (int32_t)dx_fml[lane]
+                                                                          : *side ? (int32_t)*side - 1 : (int32_t)(m & 3u);
+            int32_t w = clamp(cur + d, 0, 57);
+            if (w <= 3) {
+                *side = (uint8_t)(w + 1);
+                dx_fml[lane] = 0;
+                m = (m & ~3u) | (uint32_t)w;
+            } else if (w <= 9) {
+                *side = (uint8_t)(w + 1);            /* 5..10 = U1..U6 */
+                dx_fml[lane] = 0;
+            } else {
+                *side = 0;                           /* the formula uses the FM loop; the side follows that native */
+                dx_fml[lane] = (uint8_t)(w - 9);
+                m = (m & ~3u) | DXW_FM;
+            }
         }
         else if (k == 2u) {
             f = (uint32_t)clamp((int32_t)f + d, 0, 7);
@@ -93,13 +113,8 @@ static __attribute__((noinline)) void dx_knob(const page_t *pg, uint32_t k, int3
         v[i] = (uint8_t)clamp(v[i] + accel(EN_K1 + k, s, 127), 0, 127);
         return;
     }
-    if (k == 3u) {                                      /* (V10.7.63) SOUND: PITCH DECAY (the side's), LEVEL (LEVELS' gone) */
-        uint32_t id = P_LN0 + (dx_ui_lane & 7u);
-        TSEL->p[id] = (int16_t)clamp(TSEL->p[id] + accel(EN_K1 + k, s, 127), 0, 127);
-        knob_cap(TSEL, id);
-        return;
-    }
-    v[k == 1u ? DXP_PITCH : DXP_DECAY] = (uint8_t)clamp(v[k == 1u ? DXP_PITCH : DXP_DECAY] + accel(EN_K1 + k, s, 127), 0, 127);
+    /* SOUND: KNOB 3 PITCH, KNOB 4 DECAY (LEVEL moved to SOUND 4 with SIDE). KNOB 2 already returned as SIDE. */
+    v[k == 2u ? DXP_PITCH : DXP_DECAY] = (uint8_t)clamp(v[k == 2u ? DXP_PITCH : DXP_DECAY] + accel(EN_K1 + k, s, 127), 0, 127);
 }
 /* the four cards of a SOUND page or X-MOD */
 static void dx_cards(const page_t *pg)
@@ -121,19 +136,19 @@ static void dx_cards(const page_t *pg)
         gauge_column(3, "RAND", val, dx_mot[XM_RAND] ? VAL(3u) : T_DIM, dx_mot[XM_RAND] * 1000 / 127);
         return;
     }
-    str_cpy(ln, str_nth(DX_LANE_ABBR, (unsigned)(dx_ui_lane & 7u)), sizeof ln);   /* KNOB 1: the sound (SOUND, SOUND 2, SOUND 4 its side too: the
-                                                         * values') */
-    if (pn < 3u) {
+    str_cpy(ln, str_nth(DX_LANE_ABBR, (unsigned)(dx_ui_lane & 7u)), sizeof ln);   /* KNOB 1: the sound, and the side, on every SOUND page */
+    if (pn != 4u) {
         ln[2] = ' ';
         ln[3] = dx_ui_side ? 'B' : 'A';
         ln[4] = 0;
     }
     hot_gauge_column(0, "SOUND", ln, (int32_t)(dx_ui_lane & 7u) * 1000 / 7);
-    if (pn == 8u) {                                     /* (V10.7.63) SOUND 4: SIDE SEND KEY MAP */
+    if (pn == 8u) {                                     /* SOUND 4: LEVEL SEND KEY MAP (SIDE is on SOUND) */
         uint32_t sn = dx_snd[dx_ui_lane & 7u], km = (uint32_t)TSEL->p[P_DKEYMODE] % 10u;
-        int32_t ix = dx_send_ix(sn);
+        int32_t ix = dx_send_ix(sn), lv = TSEL->p[P_LN0 + (dx_ui_lane & 7u)];
         char un[8];
-        hot_gauge_column(1, "SIDE", dx_ui_side ? "B" : "A", dx_ui_side ? 1000 : 0);
+        fmt_int(val, lv * 100 / 127);
+        hot_gauge_column(1, "LEVEL", val, lv * 1000 / 127);
         fmt_int(un, ix ? ((ix - 1) % 16 + 1) * 100 / 16 : 0);
         str_cat(un, "%", 2);
         draw_column(2, "SEND", BUS[DXS_BUS(sn)], ix ? un : "", ix ? VAL(2u) : T_DIM, ix * 1000 / 48, ICON_MIX);
@@ -144,10 +159,22 @@ static void dx_cards(const page_t *pg)
         static const char *const PM[4] = {"DECAY", "LONG", "NOISE", "SINE"}, *const W[4] = {"SINE", "FM", "METAL", "BELL"},
                                  *const F[4] = {"LP", "BP", "HP", "GUIRO"};
         uint32_t m = L->mode, f = (m >> 2) & 3u;
-        {   /* (V10.7.74) a formula: "F07" */
-            uint32_t fm = dx_fml[dx_ui_lane & 7u];
-            char wb[4] = {'F', (char)('0' + fm / 10u), (char)('0' + fm % 10u), 0};
-            hot_gauge_column(1, "WAVE", fm ? wb : W[m & 3u], fm ? (int32_t)(fm + 3u) * 1000 / 51 : (int32_t)(m & 3u) * 1000 / 51);
+        {   /* this side: a native, "U3", or "F07" */
+            uint32_t lane = dx_ui_lane & 7u, fm = dx_fml[lane];
+            uint8_t sid = dx_ui_side ? dx_wvb[lane] : dx_wva[lane];
+            char wb[4];
+            const char *nm = W[m & 3u];
+            int32_t g = (int32_t)(m & 3u) * 1000 / 57;
+            if (sid >= 5u) {
+                wb[0] = 'U'; wb[1] = (char)('1' + sid - 5u); wb[2] = 0;
+                nm = wb; g = (int32_t)(sid - 1u) * 1000 / 57;
+            } else if (fm) {
+                wb[0] = 'F'; wb[1] = (char)('0' + fm / 10u); wb[2] = (char)('0' + fm % 10u); wb[3] = 0;
+                nm = wb; g = (int32_t)(9u + fm) * 1000 / 57;
+            } else if (sid) {
+                nm = W[sid - 1u]; g = (int32_t)(sid - 1u) * 1000 / 57;
+            }
+            hot_gauge_column(1, "WAVE", nm, g);
         }
         draw_column(2, "FILTER", F[f], (m >> 4) & 1u ? "SHORT" : "", VAL(2u), (int32_t)(f * 2u + ((m >> 4) & 1u)) * 1000 / 7, ICON_TONE);
         if (dx_fml[dx_ui_lane & 7u])                    /* (V10.7.75) a formula: its RATIO */
@@ -174,21 +201,19 @@ static void dx_cards(const page_t *pg)
         hot_gauge_column(3, ((L->mode >> 2) & 3u) == DXF_GR ? "SCRAPE" : "PMOD", val, v[DXP_PMOD] * 1000 / 127);   /* (V10.7.8: GR's) */
         return;
     }
-    fmt_int(val, v[DXP_PITCH]);                         /* SOUND: PITCH DECAY LEVEL */
-    hot_gauge_column(1, "PITCH", val, v[DXP_PITCH] * 1000 / 127);
+    hot_gauge_column(1, "SIDE", dx_ui_side ? "B" : "A", dx_ui_side ? 1000 : 0);
+    fmt_int(val, v[DXP_PITCH]);                         /* SOUND: SIDE PITCH DECAY */
+    hot_gauge_column(2, "PITCH", val, v[DXP_PITCH] * 1000 / 127);
     fmt_int(val, v[DXP_DECAY]);
-    hot_gauge_column(2, "DECAY", val, v[DXP_DECAY] * 1000 / 127);
-    {
-        int32_t lv = TSEL->p[P_LN0 + (dx_ui_lane & 7u)];
-        fmt_int(val, lv * 100 / 127);
-        hot_gauge_column(3, "LEVEL", val, lv * 1000 / 127);
-    }
+    hot_gauge_column(3, "DECAY", val, v[DXP_DECAY] * 1000 / 127);
 }
 /* what the cards and the panel show changed */
 static uint32_t dx_sig(void)
 {
     const dx_lane_t *L = &dx_kit[dx_ui_lane & 7u];
     uint32_t h = (uint32_t)dx_ui_lane * 31u + dx_ui_side * 977u + L->mode * 131u + (uint32_t)TSEL->p[P_LN0 + (dx_ui_lane & 7u)] * 7919u, i;
+    h ^= (uint32_t)dx_fml[dx_ui_lane & 7u] << 16 ^ (uint32_t)dx_frt[dx_ui_lane & 7u] << 8;
+    h ^= (uint32_t)dx_wva[dx_ui_lane & 7u] * 19u ^ (uint32_t)dx_wvb[dx_ui_lane & 7u] * 23u;
     h ^= (uint32_t)dx_mot[0] << 24 ^ (uint32_t)dx_mot[1] << 16 ^ (uint32_t)dx_mot[2] << 8 ^ dx_mot[3];   /* (X-MOD) */
     h = (h ^ (uint32_t)TSEL->p[P_DKEYMODE] << 24 ^ dx_tone ^ (uint32_t)dx_hands << 8 ^ (uint32_t)dx_glue << 12) * 2654435761u;   /* (TONE, HANDS, GLUE) */
     for (i = 0; i < DV_NLANE; i++)                      /* (0.6.48) the SENDs, (0.6.49) the LAYERs */

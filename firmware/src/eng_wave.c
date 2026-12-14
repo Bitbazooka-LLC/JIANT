@@ -519,3 +519,24 @@ static const engine_t ENG_WAVE = {
     .half = 1,                                       /* (voice.c voice_half's generic path: the increments doubled) */
     .knob = {P_E0, P_E1, P_E2, P_E3},
 };
+/* a DRUM-X cycle (drumx_voice.c): 64 int8. 0..3 a native shape that loops, 4..9 user slot U1..U6 at POS 64
+ * (an empty slot, a sine). Called once a block, and only when a side is not the shared native. */
+static void dx_cyc_fill(int8_t *d, uint32_t id)
+{
+    int8_t fr[128];
+    uint32_t i, u = id - 4u;
+    if (id >= 4u && u < WV_NU && wv_user_ok(u)) {
+        wv_draw(fr, u, 64 << 8);
+        for (i = 0; i < 64u; i++) d[i] = fr[i * 2u];
+        return;
+    }
+    if (id >= 4u) id = 0;
+    for (i = 0; i < 64u; i++) {
+        uint32_t ph = i << 26;
+        int32_t s = sine_i(ph);
+        if (id == 1u) s = sine_i(ph + (uint32_t)(s * 48) * 512u);
+        else if (id == 2u) s = sine_i(ph + (uint32_t)(sine_i(ph + (ph >> 1)) * 40) * 512u);
+        else if (id == 3u) s = sine_i(ph + (uint32_t)(sine_i(ph * 3u) * 36) * 512u);
+        d[i] = (int8_t)(s >> 8);
+    }
+}

@@ -2426,6 +2426,7 @@ static void sound_dice_of(track_t *t, int quiet)
             L->mode = (uint8_t)((D->mode & ~3u) | (rng() % 5u ? (D->mode & 3u) : rng() % 2u));
             dx_fml[l] = 0;                              /* (V10.7.79, the owner) the MATH formulas: half the sounds
                                                          * (the kick one time in five) a table of its own, its RATIO */
+            dx_wva[l] = dx_wvb[l] = 0;                  /* a diced kit: both sides the lane's native */
             if (!(rng() % (l ? 2u : 5u))) {
                 L->mode = (uint8_t)((L->mode & ~3u) | DXW_FM);
                 dx_fml[l] = (uint8_t)(1u + rng() % 48u);

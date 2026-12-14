@@ -3672,6 +3672,8 @@ static __attribute__((noinline)) void gen_go(void)   /* (a gate into the second 
         return;
     }
     gls.u = gp.form == 3u;
+    memset(dx_wva, 0, sizeof dx_wva);                   /* a generated kit: both sides the lane's native */
+    memset(dx_wvb, 0, sizeof dx_wvb);
     gen_make();
     if (!gls.u) gcpu_fit();                             /* (V10.7.39) within the FM-1's budget */
     str_cpy(gp.last, gs.g->name, sizeof gp.last);
@@ -4106,6 +4108,8 @@ static void gen_resound_key(void)
     if (!bt_hw_seg()) { seg_missing(); return; }
     if (!gen_rs_prep(fm1_ms * 2654435761u >> 18)) { ui_message("NOTHING TO RESOUND"); return; }
     undo_mark();                                        /* (GLO + G4: the sounds as they were) */
+    memset(dx_wva, 0, sizeof dx_wva);
+    memset(dx_wvb, 0, sizeof dx_wvb);
     gen_rs_apply();
     rs_banner();
 }

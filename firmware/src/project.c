@@ -118,6 +118,9 @@ typedef struct {
     uint8_t dx_lay[8];                         /* (0.6.49) its sounds' LAYER, FEEDBK (drumx_voice.c): 'D' 'L', 0 before */
     uint8_t dx_fml[16];                        /* (V10.7.74) its sounds' MATH formula modulators, (V10.7.75) then their
                                                 * RATIOs (DX_FRT's place - 3): 'D' 'F', 0 before */
+    uint8_t dx_wv[16];                         /* each sound's side A wave, then side B: 0 the native, 1..4 SINE FM METAL
+                                                * BELL, 5..10 U1..U6. 'D' 'W' after the ARP (an older firmware stops
+                                                * before it); absent: both sides the lane's native */
     uint8_t fugue[NTRK][3][2];                 /* (0.6.52) SEQ > FUGUE's heads (fugue.c): RATE | DIR << 4, INTERVAL (int8);
                                                 * FUNC's 'F' 'G' block, none before */
     uint8_t pfx_lane[32], pfx_ltgt;            /* the punch-in lane (pfx.c), in FUN9's spare bytes (PROJ_PFX_OFF) */
@@ -679,7 +682,8 @@ static uint32_t proj_packed_size(const project_t *q)
     n = proj_blk(0, n, 0, q->gt, sizeof q->gt);         /* (V10.8.44) GATE */
     n = proj_blk(0, n, 0, q->ott, sizeof q->ott);       /* (V10.8.71) OTT */
     n = proj_blk(0, proj_mu_blk(0, n), 0, q->cln, sizeof q->cln);   /* (V10.8.75) MATH USER; (V10.8.79) CLAY's lines */
-    return proj_ar(q, 0, proj_blk(0, n, 0, q->ge, sizeof q->ge));   /* (V10.8.89) GLOBAL ENVELOPE; (V10.8.98) the ARP's */
+    n = proj_ar(q, 0, proj_blk(0, n, 0, q->ge, sizeof q->ge));   /* (V10.8.89) GLOBAL ENVELOPE; (V10.8.98) the ARP's */
+    return proj_blk(0, n, 0, q->dx_wv, sizeof q->dx_wv);   /* DRUM-X side waves, when one is set */
 }
 static int proj_split_ok(const uint8_t *s)
 {
@@ -880,7 +884,8 @@ static int proj_pack(project_store_t *out, const project_t *q)
     pos = proj_mu_blk(b, pos);                          /* (V10.8.75) MATH USER's formulas (the last) */
     pos = proj_blk(b, pos, PB('C', 'K'), q->cln, sizeof q->cln);   /* (V10.8.79) DRONE CLAY's lines */
     pos = proj_blk(b, pos, PB('G', 'E'), q->ge, sizeof q->ge);   /* (V10.8.89) GLOBAL ENVELOPE */
-    pos = proj_ar(q, b, pos);                           /* (V10.8.98) the ARP's packed settings (the last) */
+    pos = proj_ar(q, b, pos);                           /* (V10.8.98) the ARP's packed settings */
+    pos = proj_blk(b, pos, PB('D', 'W'), q->dx_wv, sizeof q->dx_wv);   /* DRUM-X side waves (the last) */
     memcpy(b + PROJC_PFX_OFF, q->pfx_lane, sizeof q->pfx_lane);
     b[PROJC_PFX_OFF + sizeof q->pfx_lane] = q->pfx_ltgt > 2u ? 0u : q->pfx_ltgt;
     for (i = 0; i < 4u; i++)
@@ -1268,6 +1273,10 @@ static int proj_unpack_c(project_t *q, const uint8_t *b)
             for (i = 0; i < 5u; i++)
                 q->t[t].p[PROJ_AR(i)] = (int16_t)((uint8_t)q->t[t].p[PROJ_AR(i)] | (a[t * 5u + i] & 31u) << 8);
     }
+    memset(q->dx_wv, 0, sizeof q->dx_wv);               /* DRUM-X side waves: as saved, else the lane's native */
+    pos = proj_get(q->dx_wv, b, pos, room, PB('D', 'W'), sizeof q->dx_wv);
+    for (i = 0; i < sizeof q->dx_wv; i++)
+        if (q->dx_wv[i] > 10u) q->dx_wv[i] = 0;
     proj_new_tracks(q, nt);                             /* (a FUNC of fewer tracks: the rest at power-on) */
     for (t = nt; t < NTRK; t++)
         memcpy(q->fm6[t], FM6_INIT, FM6_PACKED);
@@ -1447,6 +1456,7 @@ static void project_capture(project_t *p)
     memcpy(p->dx_snd, dx_snd, sizeof p->dx_snd);        /* (0.6.48) */
     memcpy(p->dx_lay, dx_lay, sizeof p->dx_lay);        /* (0.6.49) */
     memcpy(p->dx_fml, dx_fml, 8); memcpy(p->dx_fml + 8, dx_frt, 8);   /* (V10.7.74, V10.7.75) */
+    memcpy(p->dx_wv, dx_wva, 8); memcpy(p->dx_wv + 8, dx_wvb, 8);
     {                                                   /* (0.6.52) FUGUE */
         uint32_t a, h;
         for (a = 0; a < NTRK; a++)
@@ -1578,6 +1588,7 @@ static __attribute__((noinline)) void dx_take(const project_t *p)   /* DRUM-X's 
     memcpy(dx_snd, p->dx_snd, sizeof dx_snd);           /* (0.6.48: its SENDs) */
     memcpy(dx_lay, p->dx_lay, sizeof dx_lay);           /* (0.6.49: its LAYERs) */
     memcpy(dx_fml, p->dx_fml, 8); memcpy(dx_frt, p->dx_fml + 8, 8);   /* (V10.7.74, V10.7.75) */
+    memcpy(dx_wva, p->dx_wv, 8); memcpy(dx_wvb, p->dx_wv + 8, 8);
 }
 static __attribute__((noinline)) int project_recall_sound(uint32_t slot, uint32_t k)
 {
@@ -1816,6 +1827,7 @@ static __attribute__((noinline)) void system_init(void)   /* (snd8: out of its c
     memset(dx_snd, 0, sizeof dx_snd);
     memcpy(dx_lay, DX_LAY_DEF, sizeof dx_lay);
     memset(dx_fml, 0, sizeof dx_fml); memset(dx_frt, 0, sizeof dx_frt);   /* (V10.7.74, V10.7.75) */
+    memset(dx_wva, 0, sizeof dx_wva); memset(dx_wvb, 0, sizeof dx_wvb);
     memset(fg_set, 0, sizeof fg_set);                   /* (0.6.52) no FUGUE */
     live_reset();                                       /* (p2) no LIVE modifier (seq_live.c) */
     dx_mute_set(0);

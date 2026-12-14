@@ -237,6 +237,8 @@ static void upk_load(const track_t *t, uint32_t k)   /* up_load: record k's kit 
         dx_fml[i] = raw[111 + i] > 48u ? 0u : raw[111 + i];
         dx_frt[i] = raw[119 + i] > 23u ? 0u : raw[119 + i];
     }
+    memset(dx_wva, 0, sizeof dx_wva);                   /* the user-kit payload is full: waves live in the project */
+    memset(dx_wvb, 0, sizeof dx_wvb);
     fm1_irq_on();
 }
 

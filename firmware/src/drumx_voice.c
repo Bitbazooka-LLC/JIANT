@@ -138,7 +138,35 @@ static __attribute__((noinline)) int32_t dx_sq(uint32_t ph, int32_t k) { return 
  * they were) */
 static uint8_t dx_fml[8], dx_frt[8];                    /* (V10.7.75: dx_frt its RATIO, DX_FRT's place) */                               /* (V10.7.74, the owner) each sound's MATH formula as its FM's
                                                          * modulator: 0 the sine, 1..48 F01..F48 (project.c 'D' 'F') */
+static uint8_t dx_wva[8], dx_wvb[8];                    /* each side's wave: 0 the lane's native, 1..4 SINE FM METAL BELL,
+                                                         * 5..10 WAVE's U1..U6. Old projects: both 0 (project.c 'D' 'W') */
+static int8_t dx_ca[64], dx_cb[64];                     /* the two cycles while a side uses a table (RAM is full) */
 static uint8_t dx_cur_ln;                               /* (V10.7.74) the sound dx_run_fx renders */
+/* one cycle, 64 int8, of a native shape (0..3) or user slot (4..9 = U1..U6). eng_wave.c */
+static void dx_cyc_fill(int8_t *d, uint32_t id);
+/* Q7 gain of F01..F48, 128 = the formula as written. A tom at COLOR 80, 80 blocks: the peak stays with the
+ * natives (0.95..1.03 of a sine) and the RMS too (0.77..0.94). The edge, the mean |sample to sample|, was up to
+ * 14x a sine and 4x native FM (F13, F48, F29). These bring that edge down to native FM's and never up, so a
+ * formula that was already gentler stays bit for bit. Measured before the table existed. */
+static const uint8_t DX_FGN[48] = {
+    128, 90, 128, 93, 128, 128, 128, 109, 128, 122, 77, 128, 68, 109, 128, 103, 128, 128, 128, 128, 101, 128, 97, 82,
+    128, 128, 128, 128, 74, 97, 128, 125, 128, 76, 128, 111, 118, 128, 128, 128, 128, 88, 128, 128, 86, 108, 113, 70};
+static uint32_t dx_fid(uint8_t id, uint32_t wave)
+{
+    if (!id) return wave & 3u;
+    if (id < 5u) return (uint32_t)id - 1u;
+    return 4u + ((uint32_t)id - 5u);
+}
+/* 1 when the two sides are not the same native wave (a table, or two different natives). Both 0: today's path. */
+static int dx_tab_on(uint32_t ln, uint32_t wave)
+{
+    uint8_t a = dx_wva[ln & 7u], b = dx_wvb[ln & 7u];
+    uint32_t ra, rb;
+    if (!(a | b)) return 0;
+    ra = dx_fid(a, wave);
+    rb = dx_fid(b, wave);
+    return ra != rb || ra >= 4u;
+}
 static __attribute__((noinline)) uint32_t dx_frt_q12(uint32_t ln) { return DX_FRT[(dx_frt[ln & 7u] + 3u) % 24u]; }   /* (V10.7.75) */
 static __attribute__((noinline)) void dx_layer(dx_voice_t *v, int32_t *y, uint32_t n, uint32_t *php, uint32_t *ph2p,
                                                int32_t *op, int32_t *o1p, int32_t inc, int32_t dinc, int32_t ga, int32_t dga,
@@ -193,6 +221,32 @@ static __attribute__((noinline)) void dx_layer(dx_voice_t *v, int32_t *y, uint32
         v->mc = (uint16_t)mc;
         v->hpos = (uint16_t)(v->hpos + n < 65535u ? v->hpos + n : 65535u);
     }
+}
+/* the formula's hit down to native FM's edge. Only when a formula is on, and only when its gain is not 128. */
+static void dx_fml_norm(int32_t *y, uint32_t n, uint32_t fl)
+{
+    uint32_t g, i;
+    if (!fl || fl > 48u) return;
+    g = DX_FGN[fl - 1u];
+    if (g == 128u) return;
+    for (i = 0; i < n; i++)
+        y[i] = (y[i] * (int32_t)g) >> 7;
+}
+/* the two cycles blended by MORPH (Q15). One read and one multiply a sample, and only when a side is not the
+ * shared native. ph steps as the FM loop's carrier. */
+static void dx_wt_run(int32_t *y, uint32_t n, uint32_t *php, int32_t inc, int32_t dinc,
+                      int32_t ga, int32_t dga, int32_t morph, uint32_t ra, uint32_t rb)
+{
+    uint32_t i, ph = *php;
+    int32_t m = morph >= 127 ? 32767 : morph * 258;
+    dx_cyc_fill(dx_ca, ra);
+    dx_cyc_fill(dx_cb, rb);
+    for (i = 0; i < n; i++, inc += dinc, ga += dga) {
+        int32_t a = (int32_t)dx_ca[ph >> 26] << 8, b = (int32_t)dx_cb[ph >> 26] << 8;
+        y[i] = mulq15(a + (((b - a) * m) >> 15), ga >> 8);
+        ph += (uint32_t)inc << 4;
+    }
+    *php = ph;
 }
 
 /* one block of lane L's hit v into y (n <= CTL): Q15, peaks near full scale. morph 0..127; tune16 1/16 semitones;
@@ -405,9 +459,13 @@ static __attribute__((noinline)) void dx_run_fx(const dx_lane_t *L, dx_voice_t *
     dinc = ((int32_t)(inc1 >> 4) * 2 - inc) / (int32_t)n;
     if (og) {                                            /* the oscillator */
         uint32_t ph = v->ph;
+        int tab = dx_tab_on(ln, wave);
         fm = clamp(fm, 0, 127);
         warp = fm || lfb || lay ? 0x100 : 0;            /* (FM ENV, FEEDBK, LAYER: the loop below; the flag stripped there) */
-        if (cw) {                                        /* (V10.6q) the 808's cowbell: two squares at the pitch and x1.47
+        if (tab)                                         /* a table on a side, or two different natives: blend the cycles.
+                                                          * Both native and the same wave: the loops below, as before. */
+            dx_wt_run(y, n, &ph, inc, dinc, ga, dga, morph, dx_fid(dx_wva[ln], wave), dx_fid(dx_wvb[ln], wave));
+        else if (cw) {                                   /* (V10.6q) the 808's cowbell: two squares at the pitch and x1.47
                                                           * (540 / 800 Hz at PITCH 64), each a triangle clipped to an edge
                                                           * of ~2 samples (no wrap folded back: as good as PolyBLEP under
                                                           * the band), through the band-pass (below); COLOR the timbre: 0
@@ -469,6 +527,8 @@ static __attribute__((noinline)) void dx_run_fx(const dx_lane_t *L, dx_voice_t *
             for (i = 0; i < n; i++)
                 y[i] = (softclip(y[i] * 3) * dl) >> 15;
         }
+        if (!tab && dx_fml[ln])
+            dx_fml_norm(y, n, dx_fml[ln]);
     } else {
         for (i = 0; i < n; i++)
             y[i] = 0;

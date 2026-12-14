@@ -440,6 +440,13 @@ int main(void)
     bad += check("the runtime object restores the tracks",
                  put_all(0, &st, sizeof st, st_crc32(&st, sizeof st)) == 0 && trk[2].step[5].note[0] == 67u &&
                  trk[2].p[P_LEVEL] == 77);
+    dx_wva[3] = 6; dx_wvb[3] = 2;
+    project_capture(&proj_scratch);
+    proj_pack(&st, &proj_scratch);
+    dx_wva[3] = dx_wvb[3] = 0;
+    bad += check("a backup keeps DRUM-X side waves (U2 and FM on sound 4)",
+                 put_all(0, &st, sizeof st, st_crc32(&st, sizeof st)) == 0 && dx_wva[3] == 6 && dx_wvb[3] == 2);
+    dx_wva[3] = dx_wvb[3] = 0;
 
     /* user preset banks: unknown record versions are kept as bytes */
     reset();

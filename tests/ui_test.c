@@ -5013,12 +5013,12 @@ static int test_edit_cycle(void)
             TSEL->p[P_DXIMG] = i0;
             bad += check("SOUND 2 on the CLAP: KNOB 4 turns HANDS, not IMAGE; FILTER: KNOB 4 turns IMAGE (V10.7.63)", ok);
         }
-        go_title("SOUND"); frame();
+        go_title("SOUND 4"); frame();
         dx_ui_lane = 5; dx_ui_seen = last_note;        /* (TOM) */
         ok = TSEL->p[P_LN5] == 127;
-        turn(EN_K4, -3);
+        turn(EN_K2, -3);                               /* LEVEL moved here with SIDE (SOUND's KNOB 2) */
         ok &= TSEL->p[P_LN5] == 124 && TSEL->p[P_LN4] == 127 && TSEL->p[P_LN6] == 127;
-        bad += check("SOUND: KNOB 4 turns TOM's LEVEL (100 % by default), the other lanes stay (V10.7.63: LEVELS gone)", ok);
+        bad += check("SOUND 4: KNOB 2 turns TOM's LEVEL (100 % by default), the other lanes stay", ok);
         apply_preset_to(TSEL, 0);
         bad += check("a factory preset load: every lane 100 % again", TSEL->p[P_LN5] == 127);
         set_engine_of(TSEL, 0); frame();
@@ -8858,17 +8858,16 @@ static int test_dx_sound(void)
     go_title("SOUND");
     dx_ui_lane = 0; dx_ui_side = 0; dx_ui_seen = last_note;   /* (no key since: the page keeps its lane) */
     turn(EN_K1, 1); turn(EN_K1, 1);                    /* LANE: CP */
-    go_title("SOUND 4"); turn(EN_K2, 1);               /* SIDE: B (V10.7.63: on SOUND 4) */
-    go_title("SOUND");
+    turn(EN_K2, 1);                                    /* SIDE: B, on SOUND (was SOUND 4) */
     k = dx_kit[2].b[DXP_PITCH];
-    turn(EN_K2, 3);                                    /* (V10.7.63: PITCH on KNOB 2) */
+    turn(EN_K3, 3);                                    /* PITCH on KNOB 3 */
     ok = dx_ui_lane == 2u && dx_ui_side == 1u && dx_kit[2].b[DXP_PITCH] > k && dx_kit[2].a[DXP_PITCH] == DX_KIT_DEF[2].a[DXP_PITCH];
     bad += check("  SOUND: LANE, SIDE, PTCH edit that sound's patch (the other patch stays)", ok);
     go_title("SOUND 3");                               /* (0.6.54: MODE on SOUND 3's KNOB 2, KNOB 1 the sound) */
     turn(EN_K2, 1);
     ok = dx_kit[2].mode != DX_KIT_DEF[2].mode && ((dx_kit[2].mode >> 2) & 3u) <= DXF_HP && dx_ui_lane == 2u;
     go_title("SOUND");
-    turn(EN_K3, -5);                                   /* (V10.7.63: DECAY on SOUND's KNOB 3) */
+    turn(EN_K4, -5);                                   /* DECAY on SOUND's KNOB 4 */
     ok &= dx_kit[2].b[DXP_DECAY] < DX_KIT_DEF[2].b[DXP_DECAY];
     bad += check("  SOUND 3: WAVE steps the wave (V10.7.63); SOUND: DECAY the side's decay", ok);
     {   /* (V10.7.8) MODE past the 24 of before: the filter GR's eight (the guiro's scrape), PMOD's card its SCRAPE; every
@@ -8878,7 +8877,7 @@ static int test_dx_sound(void)
         go_title("SOUND 3");
         for (ix = 0; ix < 60u; ix++) turn(EN_K2, 1);    /* (a step a detent; V10.7.63: WAVE, FILTER, P.ENV each its knob) */
         ok = dx_fml[2] == 48u && (dx_kit[2].mode & 3u) == DXW_FM;   /* (V10.7.74: past BELL the formulas, F48 the last, the FM's) */
-        for (ix = 0; ix < 48u; ix++) turn(EN_K2, -1);   /* (back to BELL) */
+        for (ix = 0; ix < 54u; ix++) turn(EN_K2, -1);   /* (back to BELL: U1..U6 sit between BELL and F01) */
         for (ix = 0; ix < 40u; ix++) turn(EN_K3, 1);
         ok &= !dx_fml[2] && ((dx_kit[2].mode >> 2) & 3u) == DXF_GR && (dx_kit[2].mode & 3u) == DXW_BELL && ((dx_kit[2].mode >> 4) & 1u) &&
              dx_kit_ok(dx_kit);
@@ -13889,9 +13888,9 @@ static int test_nav_tasks(void)
             ok = str_eq(cur_page()->title, "TRACK") && TSEL->p[P_HRQ] == 0;
             break;
         case 11:                                        /* DRUM-X (track 4): the snare's DECAY */
-            tk_start(0); tk_btn(B_EDIT); tk_go(EN_ALGO, 3); tk_btn(B_EDIT); tk_go(EN_K1, 1);   /* (V10.7.63: DECAY on SOUND) */
+            tk_start(0); tk_btn(B_EDIT); tk_go(EN_ALGO, 3); tk_btn(B_EDIT); tk_go(EN_K1, 1);   /* DECAY on SOUND's KNOB 4 */
             { uint32_t c = dx_ui_lane & 7u; uint8_t *dv = dx_ui_side ? dx_kit[c].b : dx_kit[c].a, d0 = dv[DXP_DECAY];
-              tk_val(EN_K3, -6);
+              tk_val(EN_K4, -6);
               ok = song.sel == 3u && str_eq(cur_page()->title, "SOUND") && c == 1u && dv[DXP_DECAY] != d0; }
             break;
         case 12:                                        /* COMP 2 of step 9 */

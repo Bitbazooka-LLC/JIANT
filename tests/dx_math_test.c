@@ -49,6 +49,56 @@ int main(void)
         ok &= !dx_fml[DV_TOM];
         bad += check("DRUM-X MATH: kept with the project ('D' 'F'); one without it: none", ok);
     }
+    {
+        memset(dx_wva, 0, sizeof dx_wva); memset(dx_wvb, 0, sizeof dx_wvb);
+        dx_wva[DV_TOM] = 5; dx_wvb[DV_TOM] = 1;          /* U1 on A, explicit SINE on B */
+        ok = !project_save(1);
+        dx_wva[DV_TOM] = dx_wvb[DV_TOM] = 9;
+        project_load(1); frames(4);
+        ok &= dx_wva[DV_TOM] == 5 && dx_wvb[DV_TOM] == 1;
+        memset(dx_wva, 0, sizeof dx_wva); memset(dx_wvb, 0, sizeof dx_wvb);
+        ok &= !project_save(2);
+        dx_wva[DV_TOM] = 6;
+        project_load(2); frames(4);
+        ok &= !dx_wva[DV_TOM] && !dx_wvb[DV_TOM];
+        bad += check("DRUM-X waves: each side kept ('D' 'W'); a project without them stays native", ok);
+    }
+    {   /* F13's edge was ~4x native FM; the gain brings the hit down and leaves a unity formula (F01) alone */
+        static dx_voice_t v; static int32_t y[CTL];
+        uint32_t b, i; int64_t hf0 = 0, hf = 0, n = 0; int32_t pr, pk0 = 0, pk = 0;
+        dx_kit[DV_TOM].mode = (uint8_t)((dx_kit[DV_TOM].mode & ~3u) | DXW_FM);
+        dx_kit[DV_TOM].a[DXP_COLOR] = dx_kit[DV_TOM].b[DXP_COLOR] = 80;
+        memset(&v, 0, sizeof v); v.trig = 1; dx_fml[DV_TOM] = 0; pr = 0;
+        for (b = 0; b < 40u; b++) {
+            dx_run_fx(&dx_kit[DV_TOM], &v, 0, 0, 0, 0, 0, 0, 0, y, CTL, 0);
+            for (i = 0; i < CTL; i++) {
+                int32_t d = y[i] - pr, a = y[i] < 0 ? -y[i] : y[i];
+                hf0 += d < 0 ? -d : d; pr = y[i]; if (a > pk0) pk0 = a; n++;
+            }
+        }
+        memset(&v, 0, sizeof v); v.trig = 1; dx_fml[DV_TOM] = 13; pr = 0;
+        for (b = 0; b < 40u; b++) {
+            dx_run_fx(&dx_kit[DV_TOM], &v, 0, 0, 0, 0, 0, 0, 0, y, CTL, 0);
+            for (i = 0; i < CTL; i++) {
+                int32_t d = y[i] - pr, a = y[i] < 0 ? -y[i] : y[i];
+                hf += d < 0 ? -d : d; pr = y[i]; if (a > pk) pk = a;
+            }
+        }
+        dx_fml[DV_TOM] = 0;
+        bad += check("DRUM-X MATH: a harsh formula stays under 2.5x native FM's edge, and under full scale",
+                     pk < 30000 && hf * 2 < hf0 * 5);
+    }
+    {
+        uint32_t hN, hD;
+        memset(dx_wva, 0, sizeof dx_wva); memset(dx_wvb, 0, sizeof dx_wvb);
+        dx_fml[DV_TOM] = 0;
+        hN = hit(DV_TOM, 0);
+        dx_wva[DV_TOM] = 1; dx_wvb[DV_TOM] = 3;
+        hD = hit(DV_TOM, 0);
+        dx_wva[DV_TOM] = dx_wvb[DV_TOM] = 0;
+        bad += check("DRUM-X waves: both native twice the same; two different waves change the hit",
+                     hN == hit(DV_TOM, 0) && hD != hN);
+    }
     {   /* (V10.8.32, the owner: "most sound broken") a formula's modulator steps at no block: its time the hit's,
          * its x the phase run on over its cycles, the line from the last block's value (F02, FM with its index
          * walking: a sample's jump 0.74 of the peak before, ~0.28 now, the sine FM's 0.27) */

@@ -760,6 +760,8 @@ static void dx_kit_load(uint32_t k)
             dx_kit[l].b[DXP_COLOR] = (uint8_t)(dx_kit[l].b[DXP_COLOR] * 5u / 8u);
         }
     }
+    memset(dx_wva, 0, sizeof dx_wva);                   /* a factory kit: both sides the lane's native */
+    memset(dx_wvb, 0, sizeof dx_wvb);
 }
 
 static const engine_t ENG_DRUM = {
