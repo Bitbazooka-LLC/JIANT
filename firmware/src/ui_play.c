@@ -746,7 +746,7 @@ static uint32_t pl_mid_kind;
 enum { PM_NONE, PM_HOME, PM_SAMPLE, PM_GRAIN, PM_ENV, PM_LFO, PM_FX, PM_STEP, PM_MIX, PM_ROWS, PM_TEMPO, PM_LIB, PM_PARTS,
        PM_USER, PM_PRESETS, PM_SCALE, PM_HARM, PM_SCENE, PM_RING, PM_NOTE, PM_MSEQ, PM_GEN, PM_RADIO, PM_KIT, PM_REC,
        PM_ECHO, PM_SPACE, PM_DIST, PM_CHOR, PM_MST, PM_EQ, PM_TAPE, PM_SCULPT, PM_MORPH, PM_DSND, PM_TRIM, PM_PUNCH, PM_MO, PM_RS,
-       PM_SLCR, PM_ARP, PM_ENG, PM_LIFE, PM_MAC, PM_GATE, PM_FILT };
+       PM_SLCR, PM_ARP, PM_ENG, PM_LIFE, PM_MAC, PM_GATE, PM_FILT, PM_ARR };
 static uint32_t pl_kind(void)
 {
     const page_t *pg = cur_page();
@@ -800,7 +800,7 @@ static uint32_t pl_kind(void)
     case GR_EUCLID: case GR_FUGUE: return PM_RING;
     case GR_MSEQ: return PM_MSEQ;
     case GR_SLCR: return PM_SLCR;                       /* (beta46) */
-    case GR_SONG: return PM_PARTS;
+    case GR_SONG: return ar_pg() ? PM_ARR : PM_PARTS;   /* (beta118) ARRANGE's grid */
     case GR_TRK: return PM_MIX;
     case GR_SLOTS: return save_level() == SV_PROJ ? PM_PARTS : PM_LIB;
     case GR_USER: return PM_USER;
@@ -1605,6 +1605,69 @@ C2_FN static void pm_parts(void)   /* (beta60) the parts as balls, the arrange a
         }
         x += 2 * rr + 4;
     }
+}
+/* (beta118, FM V10.9.23) ARRANGE's grid: 8 bars across, the rows' parts on top, T1..T6 pills in the track's colour (the
+ * part's letter, A strongest .. ALL faintest), a silent cell a ring; the cursor's cell ringed, the bar playing a line;
+ * the scenes a dot; REC a red foot */
+C2_FN static void pm_arr(void)
+{
+    static const uint8_t PCT[5] = {100, 78, 56, 40, 28};
+    uint32_t w0 = ar_win(), n = chain_config.count, tot = ar_total(), pb = ar_play(), i, k;
+    int32_t x, y;
+    char b[8];
+    pl_ground(T_BG);
+    for (i = 0; i < 8u; i++) {                          /* the strip */
+        uint32_t bb = w0 + i, off, r = ar_row(bb, &off);
+        x = 24 + 27 * (int32_t)i;
+        if (r < n) {
+            uint32_t s = chain_config.row[r].slot % (PART_ALL + 1u);
+            pl_sq(x, 14, off + 1u < chain_config.row[r].bars && i < 7u ? 27 : 25, 3, r == ui.song_row ? T_TEXT : pl_faint(35));
+            if (off == 0u || i == 0u) {
+                str_cpy(b, str_nth(PART_NAME, s), sizeof b);
+                if (chain_config.row[r].bars - off < 2u) b[1] = 0;
+                cv_text_on(x + 1, PL_CAPY(S, 6), &AF_S, b, r == ui.song_row ? T_TEXT : pl_faint(60), T_BG);
+            }
+        } else if (bb == tot && n < CHAIN_ROWS)
+            cv_text_on(x + 8, PL_CAPY(S, 6), &AF_S, "+", ui.song_row == n ? T_TEXT : pl_faint(45), T_BG);
+    }
+    for (k = 0; k < NTRK; k++) {
+        uint16_t tc = TRK_COL[k] == T_BG ? RM_COBALT : TRK_COL[k];
+        y = 22 + 15 * (int32_t)k;
+        b[0] = (char)('1' + k); b[1] = 0;
+        cv_text_on(6, PL_CAPY(S, y + 6), &AF_S, b, ar_k == k + 1u ? T_TEXT : pl_faint(45), T_BG);
+        for (i = 0; i < 8u; i++) {
+            int c = ar_cv(k, w0 + i);
+            x = 24 + 27 * (int32_t)i;
+            if (w0 + i == ar_bar && ar_k == k + 1u) {   /* (the cursor's cell ringed) */
+                cv_rrect(x - 2, y - 2, 29, 17, 7, T_TEXT, T_BG);
+                cv_rrect(x - 1, y - 1, 27, 15, 6, T_BG, T_TEXT);
+            }
+            if (c < 0) continue;
+            if (c == (int)PART_ALL + 1) pl_ring(PL_Q(x + 12), PL_Q(y + 6), PL_Q(4), 24, pl_faint(35), 256);
+            else {
+                uint16_t col = ux_mix(T_BG, tc, PCT[(uint32_t)c & 7u]);
+                cv_rrect(x, y, 25, 13, 5, col, T_BG);
+                str_cpy(b, str_nth(PART_NAME, (uint32_t)c & 7u), sizeof b); b[1] = 0;
+                cv_text_on(x + 8, PL_CAPY(S, y + 6), &AF_S, b, pl_ink(col), col);
+                if (c & 8) pl_sq(x + 19, y + 2, 3, 3, pl_ink(col));   /* (a variation) */
+            }
+        }
+    }
+    y = 113;
+    for (i = 0; i < 8u; i++) {
+        uint32_t off, r = ar_row(w0 + i, &off);
+        if (r < n && !off && song_idx.scene[song_cur][r].on) pl_disc(PL_Q(24 + 27 * (int32_t)i + 4), PL_Q(y), PL_Q(3), T_ACCENT, 256, 0);
+        if (w0 + i == ar_bar && (ar_k == 0u || ar_k == 7u)) pl_sq(24 + 27 * (int32_t)i, ar_k ? 118 : 18, 25, 2, T_TEXT);
+    }
+    if (pb != (uint32_t)-1 && pb >= w0 && pb < w0 + 8u)
+        pl_sq(22 + 27 * (int32_t)(pb - w0), 12, 2, 106, RM_CREAM);
+    if (ar_rec) {
+        str_cpy(b, "REC ", sizeof b);
+        b[4] = ar_part >= 0 ? (char)('A' + ar_part) : '-'; b[5] = 0;
+        cv_rrect(150, 0, 90, 12, 5, T_REC, T_BG);
+        cv_text_on(170, PL_CAPY(S, 6), &AF_S, b, T_INK, T_REC);
+    }
+    if (!n && !ar_rec) pl_text_c(120, 66, &AF_S, 0, pl_tr("F3-C4: PINTA LA PARTE", "F3-C4: PAINT THE PART"), pl_faint(60), T_BG);
 }
 #endif /* ! EAR_NOIR (beta66: NOIR draws it on the grid) */
 /* SAVE PRESETS (the user's): the slot picked, its name large; the 32 slots as dots, full where one is kept */
@@ -4174,6 +4237,70 @@ C2_FN static void pm_parts(void)
     gm_draw(ik_y0);
     if (!chain_config.count) ik_tag(4, ik_y1 - 14, pl_tr("ROW: AGREGA FILAS", "ROW: ADD ROWS"), -1);
 }
+/* (beta118, FM V10.9.23: "una especie de piano roll de partes") ARRANGE's grid on the LEDs: 8 bars across (9 dots each),
+ * the lanes down (the rows' parts, T1..T6, the scenes). A cell's light says its part (A whole white, B white, C mid,
+ * D dim, ALL striped), a silent one a dot; a row's bars touching; the bar playing a line, the cursor a mark under its
+ * bar and its lane's number white. REC: the strip says it */
+static void pm_arr(void)
+{
+    static const uint16_t LV[5] = {LED_X, LED_P, LED_W, LED_M, LED_X};
+    uint32_t w0 = ar_win(), n = chain_config.count, tot = ar_total(), pb = ar_play(), i, k;
+    int32_t y0 = ik_y0, x, y;
+    char b[8];
+    pl_ground(LED_0);
+    for (i = 0; i < 8u; i++) {                          /* the strip: a row's part at its first bar shown */
+        uint32_t bb = w0 + i, off, r = ar_row(bb, &off);
+        x = 24 + 27 * (int32_t)i;
+        if (r < n && (off == 0u || i == 0u)) {
+            const char *nm = str_nth(PART_NAME, chain_config.row[r].slot % (PART_ALL + 1u));
+            uint32_t room = chain_config.row[r].bars - off;
+            str_cpy(b, nm, sizeof b);
+            if (room < 2u) b[1] = 0;
+            led_stext(x, y0, b, r == ui.song_row ? LED_W : LED_M);
+        } else if (bb == tot && n < CHAIN_ROWS)
+            led_stext(x + 9, y0, "+", ui.song_row == n ? LED_W : LED_D);
+        if (!i) pl_sq(ar_k ? 9 : 6, y0 + 6, ar_k ? 3 : 12, 3, ar_k ? LED_T : LED_X);   /* (the strip's lane mark) */
+        if (bb == ar_bar && ar_k != 0u)                 /* (the cursor's bar, under the grid) */
+            pl_sq(x, y0 + 114, 24, 3, LED_X);
+        else if (bb == ar_bar)
+            pl_sq(x, y0 + 15, 24, 3, LED_X);
+    }
+    if (ar_rec) {                                       /* REC: the part sounding, right */
+        str_cpy(b, "REC ", sizeof b);
+        b[4] = ar_part >= 0 ? (char)('A' + ar_part) : '-'; b[5] = 0;
+        pl_sq(144, y0, 96, 15, LED_0);
+        led_stext(180, y0, b, LED_W);
+    }
+    for (k = 0; k < NTRK; k++) {                        /* T1..T6 */
+        y = y0 + 18 + 15 * (int32_t)k;
+        pl_sq(ar_k == k + 1u ? 6 : 9, y + 6, ar_k == k + 1u ? 12 : 3, 3, ar_k == k + 1u ? LED_X : LED_T);   /* (the lane: a mark, the
+                                                         * one picked white; numbers broke up on the dots) */
+        for (i = 0; i < 8u; i++) {
+            int c = ar_cv(k, w0 + i), nx = ar_cv(k, w0 + i + 1u);
+            x = 24 + 27 * (int32_t)i;
+            if (c < 0) continue;
+            if (c == (int)PART_ALL + 1) { pl_sq(x + 9, y + 6, 3, 3, LED_T); continue; }
+            {
+                uint32_t p = (uint32_t)c & 7u, wd = 24;
+                if (i < 7u && nx == c && ar_row(w0 + i, 0) == ar_row(w0 + i + 1u, 0)) wd = 27;   /* (one row: touching) */
+                if (p == PART_ALL) { pl_sq(x, y + 3, wd, 3, LV[p]); pl_sq(x, y + 9, wd, 3, LV[p]); }
+                else if (p == 3u) { int32_t xx; for (xx = 0; xx < (int32_t)wd; xx += 6) pl_sq(x + xx, y + 3, 3, 9, LED_W); }   /* (D:
+                                                         * every other column, apart from C) */
+                else pl_sq(x, y + 3, wd, 9, LV[p % 5u]);
+                if (c & 8) pl_sq(x + 9, y + 6, 6, 3, LED_0);   /* (a variation: a gap in it) */
+            }
+        }
+    }
+    y = y0 + 108;                                       /* the scenes: a mark where a row stores one */
+    pl_sq(ar_k == 7u ? 6 : 9, y, ar_k == 7u ? 12 : 3, 3, ar_k == 7u ? LED_X : LED_T);
+    for (i = 0; i < 8u; i++) {
+        uint32_t off, r = ar_row(w0 + i, &off);
+        if (r < n && song_idx.scene[song_cur][r].on) pl_sq(24 + 27 * (int32_t)i, y, off ? 3 : 24, 3, off ? LED_D : LED_W);
+    }
+    if (pb != (uint32_t)-1 && pb >= w0 && pb < w0 + 8u)   /* the bar playing */
+        pl_sq(21 + 27 * (int32_t)(pb - w0), y0 + 15, 3, 96, LED_X);
+    if (!n && !ar_rec) led_stext(24, y0 + 60, pl_tr("F3-C4 PINTA", "F3-C4 PAINT"), LED_M);
+}
 /* the RAM's slots, a block each one kept (this one framed), and how much room is left */
 /* (beta79) the tracks that play slot k (bit t): SAMPLER's and GRAIN's SLOT, DRUM-S's KIT, RADIO's station */
 static uint32_t slot_users(uint32_t k)
@@ -5036,6 +5163,13 @@ static uint32_t pm_sig(uint32_t kind)
         for (k = 0; k < 4u; k++) h = h * 3u + (uint32_t)graph_project_used(k);
         for (k = 0; k < chain_config.count && k < CHAIN_ROWS; k++) h = h * 33u + chain_config.row[k].slot + chain_config.row[k].bars * 5u;
         break;
+    case PM_ARR:                                        /* (beta118) */
+        h += ar_bar * 7u + ar_k * 131u + ar_rec * 977u + (uint32_t)(ar_part + 1) * 31u + ui.song_row * 3u + chain_config.count * 5u +
+             (chain.running ? ar_play() * 2654435761u + 1u : 0u);
+        for (k = 0; k < chain_config.count && k < CHAIN_ROWS; k++)
+            h = h * 33u + chain_config.row[k].slot + chain_config.row[k].bars * 5u + song_idx.tsrc[song_cur][k] * 7u +
+                song_idx.tvar[song_cur][k] * 13u + song_idx.scene[song_cur][k].on;
+        break;
     case PM_USER: h += ui.uslot * 7u; for (k = 0; k < UP_SLOTS; k++) h = h * 3u + (uint32_t)up_used(k); break;
     case PM_PRESETS: { uint32_t tot; h += preset_pos(&tot) * 7u + tot * 131u + TSEL->eng_req; } break;
     default: break;
@@ -5214,7 +5348,7 @@ static int play_mid(void)
         {   /* (beta116, the owner's "señal") playing, a line reads the picture down once a beat (20 stops), the air's
              * faint dots changing each 150 ms; HOME has its own scanner */
             uint32_t bms = 60000u / (uint32_t)(song.g[G_BPM] > 20 ? song.g[G_BPM] : 20);
-            uint32_t calm = kind == PM_HOME || kind == PM_NOTE || kind == PM_STEP || kind == PM_RING || kind == PM_MSEQ;   /* (beta117:
+            uint32_t calm = kind == PM_HOME || kind == PM_NOTE || kind == PM_STEP || kind == PM_RING || kind == PM_MSEQ || kind == PM_ARR;   /* (beta117:
                                                          * the sequencer's pages read clean: nothing over the steps) */
             led_scan_n = song.playing && !calm ? (int32_t)((anim_at % bms) * 20u / bms) * 2 : -1;
             led_nz_n = song.playing && !calm ? anim_at / 150u * 2654435761u | 1u : 0u;
@@ -5283,6 +5417,7 @@ static int play_mid(void)
 #endif /* EAR_NOIR */
     case PM_LIB: pm_lib(); break;
     case PM_PARTS: pm_parts(); break;
+    case PM_ARR: pm_arr(); break;
     case PM_USER: pm_user(); break;
     case PM_PRESETS: pm_presets(); break;
     case PM_SCALE: pm_scale(); break;
@@ -5335,7 +5470,7 @@ static int play_mid(void)
     cv_oy = 0;
 #ifdef EAR_NOIR
     if (ik_bh) ik_ident();
-    if (sayk >= 0 && sayk < 4 && kind != PM_NOTE && kind != PM_STEP) ik_say(pl_card[sayk].l, pl_card[sayk].v);   /* (beta117: never over the roll) */
+    if (sayk >= 0 && sayk < 4 && kind != PM_NOTE && kind != PM_STEP && kind != PM_ARR) ik_say(pl_card[sayk].l, pl_card[sayk].v);   /* (beta117: never over the roll) */
     else if (sayk == 4) {
         char nm[20];
         const track_t *t = &trk[sh_k % NTRK];
@@ -5363,7 +5498,7 @@ static int play_mid(void)
 #endif /* EAR_NOIR */
     if (pl_ch_on()) pl_ch_draw();                       /* (beta58) the chord played */
 #ifdef EAR_LED
-    if (led_glitch_on() && kind != PM_NOTE && kind != PM_STEP && kind != PM_RING && kind != PM_MSEQ) led_glitch(lg_sd);   /* (beta117) */
+    if (led_glitch_on() && kind != PM_NOTE && kind != PM_STEP && kind != PM_RING && kind != PM_MSEQ && kind != PM_ARR) led_glitch(lg_sd);   /* (beta117) */
 #endif
 #ifdef EAR_LED
     led_half = 1; led_scan = led_scan_n; led_nz = led_nz_n;

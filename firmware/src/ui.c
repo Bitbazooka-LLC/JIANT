@@ -879,6 +879,68 @@ static void chain_cut(void);
 static int section_jump(uint32_t s);
 /* (0.6.22) ARRANGE: the rows 0..count-1, + ADD (while there is room), then the song's END row */
 static uint32_t song_end_row(void) { return chain_config.count < CHAIN_ROWS ? chain_config.count + 1u : CHAIN_ROWS; }
+/* (beta118, FM V10.9.23, the owner: "una especie de piano roll de partes para que sea facil de armar") ARRANGE's grid:
+ * the cursor a bar of the song (past the last: ADD while there is room, then END) and a lane: 0 the parts' strip (the
+ * rows), 1..6 T1..T6 (the part each plays in that bar, or silent; its variation), 7 the rows' scenes. ARRANGE 2 stays
+ * the rows' list (a track's SLOT in a row) */
+static uint16_t ar_bar, ar_w0;
+static uint8_t ar_k;
+static uint8_t ar_rec;                                  /* REC on ARRANGE: 1 asked (PLAY to come), 2 recording */
+static int8_t ar_part;                                  /* .. the part sounding (-1 none yet) */
+static uint16_t ar_r0;                                  /* .. the bar its row began */
+static uint32_t ar_gl;                                  /* .. the last 16th seen playing */
+static int ar_pg(void) { return cur_page()->graph == GR_SONG && cur_page()->title[0] == 'A' && !cur_page()->title[7]; }
+static uint32_t ar_start(uint32_t r)                    /* row r's first bar (r = count: the bar past the song) */
+{
+    uint32_t i, t = 0;
+    for (i = 0; i < r && i < chain_config.count; i++)
+        t += chain_config.row[i].bars;
+    return t;
+}
+static uint32_t ar_total(void) { return ar_start(CHAIN_ROWS); }
+static uint32_t ar_row(uint32_t b, uint32_t *off)       /* the row bar b is in (count: ADD, count + 1: END), off its bar */
+{
+    uint32_t i, t = 0, n = chain_config.count;
+    if (off) *off = 0;
+    for (i = 0; i < n; t += chain_config.row[i].bars, i++)
+        if (b < t + chain_config.row[i].bars) {
+            if (off) *off = b - t;
+            return i;
+        }
+    return n + (b > t);
+}
+static uint32_t ar_max(void) { return ar_total() + (chain_config.count < CHAIN_ROWS); }
+static void ar_sync(void)                               /* the row picked: the cursor's bar's */
+{
+    if (ar_bar > ar_max()) ar_bar = (uint16_t)ar_max();
+    ui.song_row = (uint8_t)ar_row(ar_bar, 0);
+}
+/* track k's cell at bar b (the picture): -1 past the song, 0..PART_ALL its part (+ 8: a variation), PART_ALL + 1 silent */
+static int ar_cv(uint32_t k, uint32_t b)
+{
+    uint32_t r = ar_row(b, 0), v;
+    if (r >= chain_config.count) return -1;
+    v = row_var(r, k);
+    if (v == RV_MUTE) return (int)PART_ALL + 1;
+    return (int)row_src(r, k, chain_config.row[r].slot % (PART_ALL + 1u)) | (v ? 8 : 0);
+}
+static uint32_t ar_win(void)                            /* the first bar shown (8 at a time), the cursor's in */
+{
+    if (ar_bar < ar_w0) ar_w0 = ar_bar;
+    if (ar_bar >= ar_w0 + 8u) ar_w0 = (uint16_t)(ar_bar - 7u);
+    return ar_w0;
+}
+static uint32_t ar_play(void)                           /* the bar playing (-1: none) */
+{
+    if (!chain.running || chain.row >= chain_config.count) return (uint32_t)-1;
+    return ar_start(chain.row) + chain_config.row[chain.row].bars - (chain.remaining ? chain.remaining : 1u);
+}
+static void ar_to_row(void)                             /* the cursor to the row picked (a row added, deleted, shorter) */
+{
+    if (ar_row(ar_bar, 0) != ui.song_row)
+        ar_bar = (uint16_t)(ui.song_row <= chain_config.count ? ar_start(ui.song_row) : ar_max());
+    ar_sync();
+}
 /* Main loop only, with interrupts enabled. PLAY may be consumed between reads;
  * take one coherent snapshot before a flash operation or song preparation. */
 static int transport_busy(void)
@@ -1170,7 +1232,7 @@ static const char SFX_NM[16][13] = {"STUTTER", "STUTTER /2", "STUTTER /4", "RATC
                                     "RATCHET x8", "ARP UP", "ARP DOWN", "ARP UP-DOWN", "OCTAVE UP", "OCTAVE DOWN", "RANDOM",
                                     "TRANSPOSE +2", "CHORD", "MUTE"};
 /* (V10.6o) PARTS, TIMELINE: the keys are the page's (silent): F3..B3 the parts; T1..T6's mutes, F4..B4 a track's FROM */
-static int skeys_on(void) { return keys_pg(GR_SONG) && cur_page()->title[0] != 'A'; }
+static int skeys_on(void) { return keys_pg(GR_SONG) && (cur_page()->title[0] != 'A' || (ar_pg() && (ar_k - 1u < NTRK || ar_rec))); }   /* (beta118: ARRANGE's track lanes, F3..B3 paint; REC) */
 static void step_clear(step_t *st)
 {
     st->n = 0;
