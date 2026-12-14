@@ -145,7 +145,7 @@ typedef char anim_st_fits[sizeof(anim_st_t) <= 2u * (DC_MAX - DC_USE) ? 1 : -1];
 #define anim_tk (anim_st.tk)
 #define ui_lod (anim_st.lod)
 #define lod_ms (anim_st.ms)
-static const uint8_t UI_ON[3] = {60u, 75u, 85u}, UI_OFF[3] = {50u, 65u, 78u};   /* SLOW, LITE, FREEZE: from, back under
+static const uint8_t UI_ON[3] = {70u, 75u, 85u}, UI_OFF[3] = {60u, 65u, 78u};   /* (V10.9.22, the owner: "las animaciones se entrecortan" at 60 %: SLOW from 70, back under 60) */   /* SLOW, LITE, FREEZE: from, back under
                                                          * (FREEZE from the voices' guard's own 85 %: voice.c GUARD_ON_AVG) */
 #define ANIM_TICK 15u                                  /* a tick of the animation: a frame at full pace (main.c) */
 #define LOD_MS 300u                                    /* a change of detail glided over this long (a few frames) */

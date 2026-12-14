@@ -10765,11 +10765,11 @@ static int test_click_menu(void)
         uint32_t q0 = load_avg_q8, f0, m0 = fm1_ms;
         uint8_t pl0 = song.playing;
         song.playing = 1;
-        load_avg_q8 = 59u << 8; ui_hold_poll(); ok = ui_hold == 0u && !ANIM_OFF() && UI_PACE() == 15u;
-        load_avg_q8 = 60u << 8; ui_hold_poll(); ok &= ui_hold == 1u && !ANIM_OFF() && ANIM_SNAP() && UI_PACE() == 50u;
+        load_avg_q8 = 69u << 8; ui_hold_poll(); ok = ui_hold == 0u && !ANIM_OFF() && UI_PACE() == 15u;
+        load_avg_q8 = 70u << 8; ui_hold_poll(); ok &= ui_hold == 1u && !ANIM_OFF() && ANIM_SNAP() && UI_PACE() == 50u;
         anim_sync(); f0 = anim_at; fm1_ms += 45u; anim_sync(); ok &= anim_at == f0 + 45u;   /* (SLOW: it moves, by the time) */
         load_avg_q8 = 74u << 8; ui_hold_poll(); ok &= ui_hold == 1u;
-        load_avg_q8 = 51u << 8; ui_hold_poll(); ok &= ui_hold == 1u;            /* (not back yet) */
+        load_avg_q8 = 61u << 8; ui_hold_poll(); ok &= ui_hold == 1u;            /* (not back yet) */
         load_avg_q8 = 75u << 8; ui_hold_poll(); ok &= ui_hold == 2u && !ANIM_OFF() && UI_PACE() == 100u;
         f0 = anim_at; fm1_ms += 100u; anim_sync(); ok &= anim_at == f0 + 100u;   /* (LITE: it moves) */
         load_avg_q8 = 84u << 8; ui_hold_poll(); ok &= ui_hold == 2u;
@@ -10780,11 +10780,11 @@ static int test_click_menu(void)
         f0 = anim_at; fm1_ms += 30u; anim_sync(); ok &= anim_at == f0 + 30u;     /* (on from where it stood: no jump) */
         load_avg_q8 = 66u << 8; ui_hold_poll(); ok &= ui_hold == 2u;            /* (not back yet) */
         load_avg_q8 = 64u << 8; ui_hold_poll(); ok &= ui_hold == 1u && !ANIM_OFF();
-        load_avg_q8 = 49u << 8; ui_hold_poll(); ok &= ui_hold == 0u && !ANIM_SNAP();
+        load_avg_q8 = 59u << 8; ui_hold_poll(); ok &= ui_hold == 0u && !ANIM_SNAP();
         load_avg_q8 = 90u << 8; song.playing = 0; ui_hold_poll(); ok &= ui_hold == 0u;   /* (stopped: never) */
         song.playing = pl0; load_avg_q8 = q0; ui_hold_poll();
         fm1_ms = m0 + 1000u; anim_sync(); ui_lod = 0;
-        bad += check("UI under load: SLOW from 60 %, LITE from 75 % (it moves on, by the clock), FREEZE from 85 %, each back lower, never stopped", ok);
+        bad += check("UI under load: SLOW from 70 % (V10.9.22), LITE from 75 % (it moves on, by the clock), FREEZE from 85 %, each back lower, never stopped", ok);
     }
     {   /* (0.6.29) 6 LITE: the heavy parts swapped while they sound, the project's values kept */
         int16_t rt0 = song.g[G_RTYPE], dp0 = song.g[G_DPIT];
