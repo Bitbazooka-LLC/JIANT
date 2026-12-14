@@ -1914,6 +1914,11 @@ sect:
         eu_put((uint32_t)(vp - eu_v), v);
         return;
     }
+    if (vp == &moc_ui[2]) {                             /* (V10.9.23) EDIT > LEVEL's OCTAVE: TRANS by octaves, its semitones kept */
+        int32_t t0 = TSEL->p[P_TRANS], r = t0 - ((t0 + 30) / 12 - 2) * 12;
+        TSEL->p[P_TRANS] = (int16_t)clamp((int32_t)v * 12 + r, -24, 24);
+        return;
+    }
     if (vp == &moc_ui[1]) {                             /* (V10.9.18) GLO > MIDI OUT: the track's channel, saved */
         MO_ROW[moc_ui[0] - 1] = (uint8_t)v;
         settings_save();

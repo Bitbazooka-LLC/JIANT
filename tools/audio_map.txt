@@ -446,7 +446,7 @@ ed_unpack7 138 text
 ed_v 32 c2 clamp ed_b
 ed_val 30 c2 tsel_p
 ed_wt_handle 584 text ed_b ed_bk_pack ed_bk_r32 ed_bk_u32 wt_begin wt_data wt_end wt_get wt_list_dir wt_op wt_rd32 wt_used
-edit_param 4712 text accel act_cols ar_cell ar_max ar_sync ar_to_row arp_f arp_fset bt_hw_seg chain_busy comp_knob confirm_open cur_page cursor_set djf_knob dx_knob eng_rank eng_vis eu_anchor eu_every eu_gen eu_kit eu_of ev_knob excite_turn favorite_set fit_span fit_ui_edit fm6_max fm6_set_patch focus_knob fop_byte fop_field fop_ok knob_cap lfo_fade_restart list_turn load_put memcpy memset mo_knob mod_dst_offer motion_set_enabled pads_knob page_desc param_turn preset_step rp_apply save_level save_on select_engine settings_save song_end_row song_idx_touch split_field split_value step_edit sw_ui_knob_bt trackgen_knob_bt trk_slot tsel_p ui_message undo_mark user_of
+edit_param 4778 text accel act_cols ar_cell ar_max ar_sync ar_to_row arp_f arp_fset bt_hw_seg chain_busy comp_knob confirm_open cur_page cursor_set djf_knob dx_knob eng_rank eng_vis eu_anchor eu_every eu_gen eu_kit eu_of ev_knob excite_turn favorite_set fit_span fit_ui_edit fm6_max fm6_set_patch focus_knob fop_byte fop_field fop_ok knob_cap lfo_fade_restart list_turn load_put memcpy memset mo_knob mod_dst_offer motion_set_enabled pads_knob page_desc param_turn preset_step rp_apply save_level save_on select_engine settings_save song_end_row song_idx_touch split_field split_value step_edit sw_ui_knob_bt trackgen_knob_bt trk_slot tsel_p ui_message undo_mark user_of
 edit_recallable 12 text project_recall_slot
 empty_column 22 text
 enc_drop 18 text panel_enc
@@ -635,7 +635,7 @@ fop_bytes 56 text
 fop_dec 72 text fmt_int str_len
 fop_field 48 text cur_page
 fop_ok 22 text trk_eng tsel_p
-form_fexp 50 text
+form_fexp 50 text *
 form_isqrt 42 text
 formant_amp 102 text *
 formant_block 1156 text * sy_enter sy_norm_lang sy_seek sy_take_entry sy_tick sy_voices sy_word sy_word_next
@@ -1313,8 +1313,8 @@ pads_leds 92 text black_held key_black key_place pd_state
 pads_on 54 text cur_page name_on
 pads_sig 98 text black_held pd_state
 page_big 62 text cv_text
-page_desc 2308 text arp_f eu_of page_desc_v sc_gone str_cpy str_len str_nth track_desc trk_slot tsel_p
-page_desc_v 322 text
+page_desc 2348 text arp_f eu_of page_desc_v sc_gone str_cpy str_len str_nth track_desc trk_slot tsel_p
+page_desc_v 326 text
 page_entered 352 text cur_page ev_fix fmt_cat fmt_int fx_mod_of fx_trk_k lock_page_ok seq_roll_view str_cpy str_len tsel_p ui_say
 page_first 28 text
 page_flash 32 text
@@ -1522,7 +1522,7 @@ rev_run 120 hot_text * rev_idle rev_room rev_spring
 rev_shimmer 486 hot_text rev_room
 rev_spring 584 hot_text spring_block
 rev_spring_side 94 text *
-rev_state_clear 158 text *
+rev_state_clear 158 text
 rl_name 24 text
 rng 24 text
 roll_note 264 text str_cpy
@@ -1595,7 +1595,7 @@ seq_sel 70 text trk_index
 seq_src 44 text
 seq_start 372 text chain_apply fg_reset memset mo_clock_on mo_send motion_begin
 seq_step 5158 text ! arp_owner cg_near chord_auto cp_order drum_note_lane glide_from_trk glide_q8 hum_pm hum_rnd lm_hits lm_once lm_touch memcpy midi_out_event_at mo_plays rng scale_snap scale_steps seq_note_off seq_note_on seq_release shift_ahead step_lmode step_parts step_rolls step_samples trk_index trk_trans tvel
-seq_stop 346 text ! arp_off fg_reset gl_step_at memset mo_clock_on mo_flush_of mo_send motion_restore seq_release
+seq_stop 348 text ! arp_off fg_reset gl_step_at memset mo_clock_on mo_flush_of mo_send motion_restore seq_release
 seq_unit 68 text
 set_engine 16 text tsel_p
 set_engine_of 106 text apply_preset_to load_begin
@@ -1639,7 +1639,7 @@ song_bars 52 text
 song_copy_section 326 bt chain_defaults memcpy memset mom_base motion_djf_value proj_import proj_master_put proj_pack proj_sum str_len
 song_draft_begin 214 text bt_hw_seg memset seg_missing song_flush song_index_save transport_busy ui_message
 song_end_row 20 text
-song_erase_parts 562 text bt_hw_seg memcpy memset seg_missing song_index_target song_remove_parts song_saved_index st_save system_init transport_busy ui_message
+song_erase_parts 564 text bt_hw_seg memcpy memset seg_missing song_index_target song_remove_parts song_saved_index st_save system_init transport_busy ui_message
 song_flush 96 text proj_obj st_save
 song_idx_touch 32 text
 song_index_load 224 text chain_defaults chain_valid memset st_load
