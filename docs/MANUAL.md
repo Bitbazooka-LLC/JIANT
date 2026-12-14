@@ -1,6 +1,7 @@
 # JIANT FM — User Manual
 
-**JIANT FM V10.9.07 · BIO Synthetic System, for the M-VAVE FM-1** (public release; what changed since V10.9.03 is in
+**JIANT FM V10.9.20 · BIO Synthetic System, for the M-VAVE FM-1** (public release; what changed since V10.9.07 is in
+[New in V10.9.20](#new-in-v10920-since-v10907), since V10.9.03 in
 [New in V10.9.07](#new-in-v10907-since-v10903), since V10.9.02 in
 [New in V10.9.03](#new-in-v10903-since-v10902), since V10.8.99 in
 [New in V10.9.02](#new-in-v10902-since-v10899), since V10.8.96 in
@@ -11,9 +12,9 @@ FX › GATE page and V10.8.75 [MATH › ALGO USER](#math--algo-user-a-formula-of
 V10.8.78 adds MATH's TIME and BYTE MORPH and RAMP as a MOD source, V10.8.79 DRONE CLAY's new keys, V10.8.81 the new
 REVERB ROOM and EQ's bars, V10.8.82 a second code part in flash)
 
-> **Public V10.9.07** brings everything from the betas V10.9.00 to V10.9.07 (and before them V10.8.83 to V10.8.99);
-> what each adds is marked **(V10.8.xx)** or **(V10.9.xx)** where it appears. **Back up your projects before updating.** V10.9.03 stays
-> in the installer (classic), as do V10.9.02, V10.8.99, V10.8.96 and V10.8.82.
+> **Public V10.9.20** brings everything from the betas V10.9.00 to V10.9.20 (and before them V10.8.83 to V10.8.99);
+> what each adds is marked **(V10.8.xx)** or **(V10.9.xx)** where it appears. **Back up your projects before updating.** V10.9.07 stays
+> in the installer (classic), as do V10.9.03, V10.9.02, V10.8.99, V10.8.96 and V10.8.82.
 
 > *Versión en español: [MANUAL.es.md](MANUAL.es.md).*
 
@@ -50,6 +51,20 @@ public version) or earlier: [What's new in this version](#whats-new-in-this-vers
 ---
 
 ## What's new in this version
+
+### New in V10.9.20 (since V10.9.07)
+
+The public V10.9.20; the installer and the emulator give it.
+
+- **The visual page**: on the pages with a picture (EDIT, ENV, LFO, SCL, GLO, FX…) the four parameters sit on top, under the top line, with no boxes, each value in its thermal colour. Turning a knob, its parameter grows in its place with its number large and the others shrink, gliding to their places. The pictures (envelope, filter, reverb, X-MOD…) sit underneath, whole; the beings (HOME, DRONE CLAY, an engine's EDIT 1, a kit's SOUND, FM6's colony, the MIXER) fill the screen. The drum kit is larger, MATH's caterpillar smaller and inside the screen.
+- **EUCLID modifies your sequence** instead of replacing it: ROTATE turns your steps as they are, STEPS cuts or repeats it, HITS takes hits out evenly or fills the gaps (a kit's ALL: HITS% of each lane). With every value back, your sequence (or the factory pattern) is as it was. MODES, VARY and ROLE work on that.
+- **JAM REC** records a part switched for every track (F3..B3) on its bar.
+- **DRONE CLAY redrawn**: at rest a sphere with a face, each modulator pulling it far out along its own axis with each hit. With **KEYS ON**, the punch-in keys (D4 OCT- to F5 RANDOM and G#4 LOOP 3) act on the CLAY track alone while held.
+- **Each section's button**, pressed from another section, opens on its first page (EDIT 1, SEQ STEP, GLO MIXER…); HOME and SAVE still remember theirs.
+- **REC without PLAY** records steps on every SEQ page with the piano roll, not only STEP. **COUNT-IN** of 1 bar is on by default.
+- **GLO › MIDI OUT**: each track's MIDI out channel (KNOB 1 the track, KNOB 2 the channel 1–16; its own by default), saved on the device, for USB and Bluetooth (for example the drums on channel 10 of an external synth).
+- **CPU TEST in JIANT Studio** over USB (Projects › CPU TEST): it sends the test song, you press PLAY, it measures 30 s and puts your music back. SAVE › TOOLS › CPU TEST is no longer on the device.
+- **The emulator** in the new format (the screen on top, every control under it); the lit steps show on the keys.
 
 ### New in V10.9.07 (since V10.9.03)
 

@@ -6,7 +6,9 @@ Firmware personalizado para el M-VAVE FM-1, de Juan Jiant. Primero la versión m
 
 | Versión | Fecha | Estado |
 | --- | --- | --- |
-| **V10.9.07** | 2026-12-09 | **Pública** |
+| **V10.9.20** | 2026-12-14 | **Pública** |
+| V10.9.08 … V10.9.19 | 2026-12-11 … 12-14 | Beta |
+| **V10.9.07** | 2026-12-09 | **Pública** (ahora clásica) |
 | **V10.9.03** | 2026-12-09 | **Pública** (ahora clásica) |
 | **V10.9.02** | 2026-12-08 | **Pública** (ahora clásica) |
 | V10.9.00 … V10.9.01 | 2026-12-08 | Beta |
@@ -68,6 +70,18 @@ Antes de instalar, revisá los apartados **Compatibilidad**.
 > al final.
 
 ---
+
+## V10.9.20 — la página visual con los cuatro arriba, EUCLID sobre tu secuencia, MIDI OUT por pista (2026-12-14)
+
+- **La página visual**: en las páginas con dibujo (EDIT, ENV, LFO, SCL, GLO, FX…) los cuatro parámetros van arriba, bajo la barra, sin recuadros, cada valor con su color térmico. Al girar una perilla, su parámetro crece en su lugar con el número grande y los otros se achican, deslizándose a su lugar. Los dibujos (envolvente, filtro, reverb, X-MOD…) quedan debajo, enteros; los seres (HOME, DRONE CLAY, el EDIT 1 de un motor, el SOUND de un kit, la colonia de FM6, el MIXER) ocupan la pantalla. La batería es más grande y la oruga de MATH más chica y dentro de la pantalla.
+- **EUCLID modifica tu secuencia** en vez de reemplazarla: ROTATE corre tus pasos tal cual, STEPS la corta o la repite, HITS saca golpes parejo o llena los huecos (en un kit, ALL: HITS% de cada carril). Volviendo cada valor, tu secuencia (o el patrón de fábrica) queda como estaba. MODES, VARY y ROLE trabajan sobre eso.
+- **JAM REC** graba el cambio de parte de todas las pistas (F3..B3) en su compás.
+- **DRONE CLAY rediseñado**: en reposo una esfera con cara, y cada modificador la estira por su propio eje con cada golpe. Con **KEYS ON**, las teclas de los punch-ins (D4 OCT- a F5 RANDOM y G#4 LOOP 3) actúan solo sobre la pista de CLAY mientras las mantenés.
+- **El botón de cada sección**, tocado desde otra, abre en su primera página (EDIT 1, SEQ STEP, GLO MIXER…); HOME y SAVE siguen recordando la suya.
+- **REC sin PLAY** graba pasos en todas las páginas de SEQ con piano roll, no solo en STEP. **COUNT-IN** de 1 compás activado por defecto.
+- **GLO › MIDI OUT**: el canal de salida MIDI de cada pista (KNOB 1 la pista, KNOB 2 el canal 1–16; por defecto el suyo), guardado en el aparato, para USB y Bluetooth (por ejemplo, la batería al canal 10 de un sinte externo).
+- **CPU TEST en JIANT Studio** por USB (Proyectos › CPU TEST): manda el tema del test, apretás PLAY, mide 30 s y devuelve tu música. SAVE › TOOLS › CPU TEST ya no está en el equipo.
+- **El emulador** con el formato nuevo (la pantalla arriba y todos los controles abajo); los pasos encendidos se ven en las teclas.
 
 ## V10.9.07 — vuelven los casilleros, números y nombres más grandes, identificador de acordes (2026-12-09)
 

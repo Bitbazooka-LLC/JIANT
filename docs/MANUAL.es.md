@@ -1,16 +1,16 @@
 # JIANT FM — Manual de usuario
 
-**JIANT FM V10.9.07 · BIO Synthetic System, para el M-VAVE FM-1** (versión pública; lo que cambió desde la V10.9.03
-está en [Lo nuevo en V10.9.07](#lo-nuevo-en-v10907-desde-v10903), desde la V10.9.02 en [Lo nuevo en V10.9.03](#lo-nuevo-en-v10903-desde-v10902), desde la V10.8.99 en [Lo nuevo en V10.9.02](#lo-nuevo-en-v10902-desde-v10899), desde la V10.8.96 en [Lo nuevo en V10.8.99](#lo-nuevo-en-v10899-desde-v10896), lo que cambió desde la V10.8.82 en
+**JIANT FM V10.9.20 · BIO Synthetic System, para el M-VAVE FM-1** (versión pública; lo que cambió desde la V10.9.07
+está en [Lo nuevo en V10.9.20](#lo-nuevo-en-v10920-desde-v10907), desde la V10.9.03 en [Lo nuevo en V10.9.07](#lo-nuevo-en-v10907-desde-v10903), desde la V10.9.02 en [Lo nuevo en V10.9.03](#lo-nuevo-en-v10903-desde-v10902), desde la V10.8.99 en [Lo nuevo en V10.9.02](#lo-nuevo-en-v10902-desde-v10899), desde la V10.8.96 en [Lo nuevo en V10.8.99](#lo-nuevo-en-v10899-desde-v10896), lo que cambió desde la V10.8.82 en
 [Lo nuevo en V10.8.96](#lo-nuevo-en-v10896-desde-v10882); lo que cambió desde la V10.8.48 está en
 [Lo nuevo en V10.8.72](#lo-nuevo-en-v10872-desde-v10848); la V10.8.73 suma la zona extrema del OTT, DEPTH 85–100, la
 V10.8.74 la página FX › GATE y la V10.8.75 [MATH › ALGO USER](#math--algo-user-una-fórmula-propia-v10875), una fórmula propia; la V10.8.76 avisa cómo PRESETS llega a los pasos 17–64;
 la V10.8.78 suma TIME y MORPH en MATH BYTE y el RAMP como fuente de MOD, la V10.8.79 las teclas nuevas de DRONE CLAY, la
 V10.8.81 el REVERB ROOM nuevo y las barras del EQ, la V10.8.82 una segunda parte de código en la flash)
 
-> **La V10.9.07 pública** trae todo lo de las betas V10.9.00 a V10.9.07 (y antes, V10.8.83 a V10.8.99); lo que suma
+> **La V10.9.20 pública** trae todo lo de las betas V10.9.00 a V10.9.20 (y antes, V10.8.83 a V10.8.99); lo que suma
 > cada una está marcado **(V10.8.xx)** o **(V10.9.xx)** donde aparece. **Hacé un respaldo de tus proyectos antes de actualizar.** La
-> V10.9.03 sigue en el instalador (clásicas), igual que la V10.9.02, la V10.8.99, la V10.8.96 y la V10.8.82.
+> V10.9.07 sigue en el instalador (clásicas), igual que la V10.9.03, la V10.9.02, la V10.8.99, la V10.8.96 y la V10.8.82.
 
 > *English version: [MANUAL.md](MANUAL.md).*
 
@@ -47,6 +47,20 @@ versión pública) o de antes: [Qué hay de nuevo en esta versión](#qué-hay-de
 ---
 
 ## Qué hay de nuevo en esta versión
+
+### Lo nuevo en V10.9.20 (desde V10.9.07)
+
+La V10.9.20 pública; la dan el instalador y el emulador.
+
+- **La página visual**: en las páginas con dibujo (EDIT, ENV, LFO, SCL, GLO, FX…) los cuatro parámetros van arriba, bajo la barra, sin recuadros, cada valor con su color térmico. Al girar una perilla, su parámetro crece en su lugar con el número grande y los otros se achican, deslizándose a su lugar. Los dibujos (envolvente, filtro, reverb, X-MOD…) quedan debajo, enteros; los seres (HOME, DRONE CLAY, el EDIT 1 de un motor, el SOUND de un kit, la colonia de FM6, el MIXER) ocupan la pantalla. La batería es más grande y la oruga de MATH más chica y dentro de la pantalla.
+- **EUCLID modifica tu secuencia** en vez de reemplazarla: ROTATE corre tus pasos tal cual, STEPS la corta o la repite, HITS saca golpes parejo o llena los huecos (en un kit, ALL: HITS% de cada carril). Volviendo cada valor, tu secuencia (o el patrón de fábrica) queda como estaba. MODES, VARY y ROLE trabajan sobre eso.
+- **JAM REC** graba el cambio de parte de todas las pistas (F3..B3) en su compás.
+- **DRONE CLAY rediseñado**: en reposo una esfera con cara, y cada modificador la estira por su propio eje con cada golpe. Con **KEYS ON**, las teclas de los punch-ins (D4 OCT- a F5 RANDOM y G#4 LOOP 3) actúan solo sobre la pista de CLAY mientras las mantenés.
+- **El botón de cada sección**, tocado desde otra, abre en su primera página (EDIT 1, SEQ STEP, GLO MIXER…); HOME y SAVE siguen recordando la suya.
+- **REC sin PLAY** graba pasos en todas las páginas de SEQ con piano roll, no solo en STEP. **COUNT-IN** de 1 compás activado por defecto.
+- **GLO › MIDI OUT**: el canal de salida MIDI de cada pista (KNOB 1 la pista, KNOB 2 el canal 1–16; por defecto el suyo), guardado en el aparato, para USB y Bluetooth (por ejemplo, la batería al canal 10 de un sinte externo).
+- **CPU TEST en JIANT Studio** por USB (Proyectos › CPU TEST): manda el tema del test, apretás PLAY, mide 30 s y devuelve tu música. SAVE › TOOLS › CPU TEST ya no está en el equipo.
+- **El emulador** con el formato nuevo (la pantalla arriba y todos los controles abajo); los pasos encendidos se ven en las teclas.
 
 ### Lo nuevo en V10.9.07 (desde V10.9.03)
 

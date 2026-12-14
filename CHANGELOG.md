@@ -6,7 +6,9 @@ Custom firmware for the M-VAVE FM-1 by Juan Jiant. Newest version first.
 
 | Version | Date | Status |
 | --- | --- | --- |
-| **V10.9.07** | 2026-12-09 | **Public** |
+| **V10.9.20** | 2026-12-14 | **Public** |
+| V10.9.08 … V10.9.19 | 2026-12-11 … 12-14 | Beta |
+| **V10.9.07** | 2026-12-09 | **Public** (now classic) |
 | **V10.9.03** | 2026-12-09 | **Public** (now classic) |
 | **V10.9.02** | 2026-12-08 | **Public** (now classic) |
 | V10.9.00 … V10.9.01 | 2026-12-08 | Beta |
@@ -67,6 +69,18 @@ The sections marked **Compatibility notes** are the ones to check before you ins
 > 31 October 2026 are much older builds with the same names; they are covered under "Older versions" at the end.
 
 ---
+
+## V10.9.20 — the visual page with the four on top, EUCLID on your sequence, MIDI OUT per track (2026-12-14)
+
+- **The visual page**: on the pages with a picture (EDIT, ENV, LFO, SCL, GLO, FX…) the four parameters sit on top, under the top line, with no boxes, each value in its thermal colour. Turning a knob, its parameter grows in its place with its number large and the others shrink, gliding to their places. The pictures (envelope, filter, reverb, X-MOD…) sit underneath, whole; the beings (HOME, DRONE CLAY, an engine's EDIT 1, a kit's SOUND, FM6's colony, the MIXER) fill the screen. The drum kit is larger, MATH's caterpillar smaller and inside the screen.
+- **EUCLID modifies your sequence** instead of replacing it: ROTATE turns your steps as they are, STEPS cuts or repeats it, HITS takes hits out evenly or fills the gaps (a kit's ALL: HITS% of each lane). With every value back, your sequence (or the factory pattern) is as it was. MODES, VARY and ROLE work on that.
+- **JAM REC** records a part switched for every track (F3..B3) on its bar.
+- **DRONE CLAY redrawn**: at rest a sphere with a face, each modulator pulling it far out along its own axis with each hit. With **KEYS ON**, the punch-in keys (D4 OCT- to F5 RANDOM and G#4 LOOP 3) act on the CLAY track alone while held.
+- **Each section's button**, pressed from another section, opens on its first page (EDIT 1, SEQ STEP, GLO MIXER…); HOME and SAVE still remember theirs.
+- **REC without PLAY** records steps on every SEQ page with the piano roll, not only STEP. **COUNT-IN** of 1 bar is on by default.
+- **GLO › MIDI OUT**: each track's MIDI out channel (KNOB 1 the track, KNOB 2 the channel 1–16; its own by default), saved on the device, for USB and Bluetooth (for example the drums on channel 10 of an external synth).
+- **CPU TEST in JIANT Studio** over USB (Projects › CPU TEST): it sends the test song, you press PLAY, it measures 30 s and puts your music back. SAVE › TOOLS › CPU TEST is no longer on the device.
+- **The emulator** in the new format (the screen on top, every control under it); the lit steps show on the keys.
 
 ## V10.9.07 — the cards are back, larger numbers and names, a chord identifier (2026-12-09)
 
