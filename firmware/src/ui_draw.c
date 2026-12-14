@@ -2388,7 +2388,7 @@ static void draw_vis_over(void)
         cv_text_in(w, 18 - AF_S_CAP_H - AF_S_CAP_Y, x - w, &AF_S, t, song.playing ? T_THEME : T_MID, T_BG);
     if (toast_on())                                     /* (the owner: the engine's or the preset's name "arriba justo abajo
                                                          * del titulo, con la nueva tipografia bulky": no pill) */
-        vis_name(8, 44, ui.msg, T_ACCENT, 224);
+        vis_name(8, 234, ui.msg, T_ACCENT, 224);   /* (V10.9.21, the owner: "el nombre del preset lo pondria abajo de todo": it sat on the four) */
     cv_oy_set(24);                                         /* (the owner: "que el parametro seleccionado se haga grande en
                                                          * su lugar con el numero y los otros se achiquen proporcionalmente
                                                          * ... con la paleta termica") the four under the top line: at rest

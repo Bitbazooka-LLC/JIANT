@@ -675,19 +675,27 @@ static const uint16_t *hc_lut(const uint8_t *hc)
 /* (V10.9.11) a glyph cv_zm x from its coverage (CV_ZB): bilinear, each output pixel from the four nearest of the glyph's
  * (16ths), the edge kept sharp; turned as cv_turn has it. Out of the recorded layout (new code goes after the tables) */
 static __attribute__((noinline)) void cv_zoom_out(int32_t x, int32_t y, uint32_t w, uint32_t h, const uint16_t *rv)
-{
-    uint32_t z = cv_zm, ox, oy;
+{                                                   /* (V10.9.21, the owner: "siento todo mas laggeado en lo visual": the same
+                                                     * pixels, the rows outside the band skipped and no division a pixel) */
+    uint32_t z = cv_zm, ox, oy, wz = w * z, o0 = 0, o1 = h * z;
+#define ZDIV(n) (z == 2u ? (n) >> 1 : ((n) * 43691u) >> 17)   /* (n / z: z 2 or 3 (vis_zt), n under 2^15) */
     x = cv_zx0 + (x - cv_zx0) * (int32_t)z;
     y = cv_zy0 + (y - cv_zy0) * (int32_t)z;
-    for (oy = 0; oy < h * z; oy++)
-        for (ox = 0; ox < w * z; ox++) {
-            int32_t sx = (int32_t)((ox * 16u + 8u) / z) - 8, sy = (int32_t)((oy * 16u + 8u) / z) - 8, q[4], k, v;
-            int32_t fx = sx & 15, fy = sy & 15, px, py;
-            for (k = 0; k < 4; k++) {
-                int32_t ix = (sx >> 4) + (k & 1), iy = (sy >> 4) + (k >> 1);
-                q[k] = (uint32_t)ix < w && (uint32_t)iy < h ? CV_ZB[(uint32_t)iy * w + (uint32_t)ix] : 0;
-            }
-            v = ((q[0] * (16 - fx) + q[1] * fx) * (16 - fy) + (q[2] * (16 - fx) + q[3] * fx) * fy + 128) >> 8;
+    if (!cv_turn) {                                 /* (only the rows the band holds) */
+        if (cv_cy0 > y) o0 = (uint32_t)(cv_cy0 - y);
+        if (cv_cy1 - y < (int32_t)o1) o1 = cv_cy1 > y ? (uint32_t)(cv_cy1 - y) : 0u;
+    }
+    for (oy = o0; oy < o1; oy++) {
+        int32_t sy = (int32_t)ZDIV(oy * 16u + 8u) - 8, fy = sy & 15, iy = sy >> 4;
+        const uint8_t *r0 = (uint32_t)iy < h ? CV_ZB + (uint32_t)iy * w : 0, *r1 = (uint32_t)(iy + 1) < h ? CV_ZB + (uint32_t)(iy + 1) * w : 0;
+        for (ox = 0; ox < wz; ox++) {
+            int32_t sx = (int32_t)ZDIV(ox * 16u + 8u) - 8, fx = sx & 15, ix = sx >> 4, q0, q1, q2, q3, v, px, py;
+            uint32_t a0 = (uint32_t)ix < w, a1 = (uint32_t)(ix + 1) < w;
+            q0 = r0 && a0 ? r0[ix] : 0; q1 = r0 && a1 ? r0[ix + 1] : 0;
+            q2 = r1 && a0 ? r1[ix] : 0; q3 = r1 && a1 ? r1[ix + 1] : 0;
+            if (!(q0 | q1 | q2 | q3))
+                continue;
+            v = ((q0 * (16 - fx) + q1 * fx) * (16 - fy) + (q2 * (16 - fx) + q3 * fx) * fy + 128) >> 8;
             v = v * 2 - 8;                       /* (the edge kept sharp: twice the slope round the middle) */
             v = v < 0 ? 0 : v > 15 ? 15 : v;
             px = cv_turn ? x + (int32_t)oy : x + (int32_t)ox;
@@ -695,7 +703,9 @@ static __attribute__((noinline)) void cv_zoom_out(int32_t x, int32_t y, uint32_t
             if (v && (uint32_t)px < cv_w && py >= cv_cy0 && py < cv_cy1)
                 cv_px[(uint32_t)py * cv_w + (uint32_t)px] = rv[v];
         }
+    }
 }
+#undef ZDIV
 
 static void cv_alpha_hc(int32_t x, int32_t y, uint32_t w, uint32_t h, const uint8_t *d, const uint8_t *hc,
                         const uint16_t *rv)
