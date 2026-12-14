@@ -290,12 +290,15 @@ static void cv_band(uint32_t h, uint32_t r0, uint32_t rows, uint16_t bg)
     cv_by = -(int32_t)r0;
     cv_oy = cv_by;
 }
+static __attribute__((noinline)) void cv_blit_cells(uint32_t x, uint32_t y);
 static void cv_band_blit(uint32_t y)
 {
     cv_h = cv_hb;
     cv_by = 0;
     cv_oy = 0;
-    cv_blit(0, y);
+    cv_blit_cells(0, y);                                /* (V10.9.25, the owner: "las animaciones entrecortadas": only the
+                                                         * cells that changed to the panel, the top line and the four
+                                                         * mostly not, the picture's own) */
 }
 /* canvas rows r0 .. cv_h-1 only, to screen row y + r0 */
 static void cv_blit_from(uint32_t x, uint32_t y, uint32_t r0)
@@ -688,8 +691,9 @@ static __attribute__((noinline)) void cv_zoom_out(int32_t x, int32_t y, uint32_t
     for (oy = o0; oy < o1; oy++) {
         int32_t sy = (int32_t)ZDIV(oy * 16u + 8u) - 8, fy = sy & 15, iy = sy >> 4;
         const uint8_t *r0 = (uint32_t)iy < h ? CV_ZB + (uint32_t)iy * w : 0, *r1 = (uint32_t)(iy + 1) < h ? CV_ZB + (uint32_t)(iy + 1) * w : 0;
-        for (ox = 0; ox < wz; ox++) {
-            int32_t sx = (int32_t)ZDIV(ox * 16u + 8u) - 8, fx = sx & 15, ix = sx >> 4, q0, q1, q2, q3, v, px, py;
+        uint32_t qx = 8u / z, rx = 8u % z, st = 16u / z, sr = 16u % z;   /* ((ox * 16 + 8) / z, a step at a time) */
+        for (ox = 0; ox < wz; ox++, qx += st, rx += sr, rx >= z ? (rx -= z, qx++) : 0u) {
+            int32_t sx = (int32_t)qx - 8, fx = sx & 15, ix = sx >> 4, q0, q1, q2, q3, v, px, py;
             uint32_t a0 = (uint32_t)ix < w, a1 = (uint32_t)(ix + 1) < w;
             q0 = r0 && a0 ? r0[ix] : 0; q1 = r0 && a1 ? r0[ix + 1] : 0;
             q2 = r1 && a0 ? r1[ix] : 0; q3 = r1 && a1 ? r1[ix + 1] : 0;
@@ -713,6 +717,13 @@ static void cv_alpha_hc(int32_t x, int32_t y, uint32_t w, uint32_t h, const uint
     const uint16_t *lut = hc_lut(hc);
     uint32_t gy, v = 0, run = 0, acc = 0, nb = 0;
     y += cv_oy;
+    if (!cv_turn) {                                  /* (V10.9.25, the owner: "todavia estoy viendo todas las animaciones
+                                                      * entrecortadas") a glyph (as drawn: zoomed too) outside the band's
+                                                      * rows: not decoded at all */
+        int32_t y0 = cv_zm > 1u ? cv_zy0 + (y - cv_zy0) * (int32_t)cv_zm : y;
+        if (y0 >= cv_cy1 || y0 + (int32_t)(h * (cv_zm > 1u ? cv_zm : 1u)) <= cv_cy0)
+            return;
+    }
     for (gy = 0; gy < h; gy++) {
         int32_t py = y + (int32_t)gy;
         uint16_t *row = py < cv_cy0 || py >= cv_cy1 ? 0 : cv_px + (uint32_t)py * cv_w;

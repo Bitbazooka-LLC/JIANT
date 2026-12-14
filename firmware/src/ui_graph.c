@@ -2253,6 +2253,8 @@ static void draw_graph(void)
     if (ui.vis) {                                    /* (visual-ui) the whole screen, in two bands, the words over it */
         uint32_t s;
         uint32_t gy = graph_y();
+        dc_frame(ui.force);                             /* (V10.9.25: the bands sent by their changed cells, as the panel:
+                                                         * the whole screen was ~77 ms of the SPI at 12 MHz a frame) */
         for (s = 0; s < 2u; s++) {
             cv_band(graph_h(), s * 120u - gy, 120u, T_BG);   /* (V10.9.16: a picture not a being, in the band VB_Y ..) */
             surf = ux.surf;
