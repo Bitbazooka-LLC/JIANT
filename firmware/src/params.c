@@ -1104,7 +1104,7 @@ static const page_t PAGES[] = {
     {"" /* RADIO: an engine now (beta78, eng_radio.c) */, FAM_SEQ, SC_TRACK, GR_NONE, {0xFF, 0xFF, 0xFF, 0xFF}},   /* (beta66) the stations:
                                                          * DIAL SIGNAL FORM BARS (ui_gen.c) */
     /* (0.8.5) LENTE everywhere (ui_lens.c): pages the mock-up added, appended (the table's order is no one's index) */
-    {"LEVEL", FAM_EDIT, SC_TRACK, GR_NONE, {ID_GAIN, P_LEVEL, P_PAN, 0xFF}},   /* (V10.8.44, the owner: "GAIN near the first parameters") a synth's GAIN LEVEL PAN, after EDIT (the plain MORE's row) */   /* (V10.7.60: was PLAY 2's ALLOC UNISON VEL PRIO) */   /* ALLOC, UNISON's detune (in TP since
+    {"LEVEL", FAM_EDIT, SC_TRACK, GR_NONE, {ID_GAIN, P_LEVEL, P_PAN, 0xAEu}},   /* (beta118, FM V10.9.24) KNOB 4 OCTAVE */   /* (V10.8.44, the owner: "GAIN near the first parameters") a synth's GAIN LEVEL PAN, after EDIT (the plain MORE's row) */   /* (V10.7.60: was PLAY 2's ALLOC UNISON VEL PRIO) */   /* ALLOC, UNISON's detune (in TP since
                                                          * Felucca, on no page until 0.8.5), (after V10.7.2) VEL,
                                                          * (codex/coherence) IMAGE, the voices across (POLY; V10.49's STEREO
                                                          * page gone; was VOICE 2) */
@@ -1259,10 +1259,10 @@ static const param_desc_t *ear_alt_desc(uint32_t id, int16_t **valp)
  * out by USB and Bluetooth moves to it as it is sent (usb.c mo_route), never in the sound's code. moc_ui: the page's
  * views, the track (1..6) and its channel; ids 0xAC, 0xAD (free: past UNISON's, under OTT's) */
 #define ID_MOC 0xACu
-_Static_assert(ID_UN0 + 4u <= ID_MOC && ID_MOC + 2u <= ID_OT0, "MIDI OUT's ids between UNISON's and OTT's");
+_Static_assert(ID_UN0 + 4u <= ID_MOC && ID_MOC + 3u <= ID_OT0, "MIDI OUT's ids between UNISON's and OTT's");
 uint8_t mo_ch[NTRK];
-static int16_t moc_ui[2] = {1, 1};
-static const param_desc_t MOC_DESC[2];             /* (ui_tools.c: a late table) */
+static int16_t moc_ui[3] = {1, 1, 0};
+static const param_desc_t MOC_DESC[3];             /* (ui_tools.c: a late table) */
 static const param_desc_t *page_desc(const page_t *pg, uint32_t slot, int16_t **valp)
 {
     uint32_t id = pg->id[slot];
@@ -1313,7 +1313,10 @@ static const param_desc_t *page_desc(const page_t *pg, uint32_t slot, int16_t **
         id - ID_GE0 < 4u)   /* (0.9.18) the LFO's MODE and PHASE;
                                                          * (snd8) the master's TAPE; (p9) its EQ */
         return page_desc_v(id, valp);
-    if (id - ID_MOC < 2u) {                           /* (beta115) GLO > MIDI OUT: TRACK, MIDI CH (ui.c rp_apply) */
+    if (id - ID_MOC < 3u) {                           /* (beta115) GLO > MIDI OUT: TRACK, MIDI CH (ui.c rp_apply); (beta118, FM
+                                                         * V10.9.24, the owner: "una perilla es mas facil y visual") EDIT > LEVEL's
+                                                         * OCTAVE: the track's TRANS in octaves, its semitones kept */
+        if (id == ID_MOC + 2u) moc_ui[2] = (int16_t)((TSEL->p[P_TRANS] + 42) / 12 - 3);
         *valp = &moc_ui[id - ID_MOC];
         return &MOC_DESC[id - ID_MOC];
     }
