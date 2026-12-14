@@ -62,3 +62,14 @@ Este archivo es solo un traspaso: no publica nada. Escribile a Juan en español 
 - Sacar el código muerto de JAM y TAKE para liberar flash. Quedan unos 800 B libres.
 - REC con grabación abierta hasta el límite: Juan nunca aclaró cómo lo quiere.
 - Diferencia previa de 36 píxeles en la página MOD entre un dibujo forzado y uno normal. Es menor, pero vale revisarla.
+
+## La V10.9.25 se publicó como pública (Juan: "Funciona perfecto")
+
+## Pedidos nuevos de Juan para DRUM-X (2026-12-14), todavía sin empezar
+1. **Una forma de onda distinta en A y en B, con MORPH por forma de onda.**
+   - Juan quiere recorrer un ciclo e interpolar punto a punto hacia los valores de la otra forma de onda.
+   - Tiene que ser muy liviano: el CPU no puede subir para quien no lo usa.
+   - Idea: dos tablas de un ciclo con la misma cantidad de puntos (por ejemplo 256) y una interpolación lineal por muestra. Por cada muestra eso cuesta una lectura extra y una multiplicación (`a + (b - a) * morph >> 15`).
+   - Además, que los usuarios puedan subir sus wavetables a DRUM-X o generarlas en el Studio. Se puede reusar el mecanismo de tablas de usuario de WAVE (U1–U6) y el protocolo del editor.
+2. **El volumen salta al doble o al triple** al pasar de las formas de onda nativas de DRUM-X a las wavetables nuevas (las generadas desde float). Hay que normalizar el pico o el RMS de esas tablas al nivel de las nativas.
+3. **El selector de lado A/B está lejos del principio del editor** de DRUM-X. Tiene que ir al principio de las páginas de edición, en la primera página o en KNOB 1 de la primera página del sonido.
