@@ -575,6 +575,8 @@ static struct { int16_t r; uint8_t b; char l[12], v[16]; } ly_card[4];   /* (b: 
 #define vz_v(c) (VZ + 48u + (c) * 12u)
 #define vz_u(c) (VZ + 96u + (c) * 6u)
 static int16_t vz_r[4];                                 /* (the visual page) each knob's value 0..1000 (-1 none): its heat */
+static int16_t vz_x[4];                                 /* .. each column's place now, gliding to where it goes (0: none yet) */
+static uint32_t vz_xf;                                  /* .. the frame it last moved on (two bands a frame: one step) */
 static uint8_t vz_b;                                    /* .. bipolar ones (bit c) */
 /* (0.9.1) GLO > MIXER KNOB 4, the DJ FILTER (fx.c djf_block): its value as "OFF", or the cutoff ("800", "1.2k", "12k")
  * with its side for unit ("LP" / "HP"); its card draws the response (djf_curve) where the gauge would be */
@@ -2346,7 +2348,8 @@ static uint32_t vis_sig(void)
     uint32_t c, sig = ui.vis * 977u + (ui.hot_col & 3u) * 131u + ux.gen + song.playing * 7u + song.sel * 313u +
                       (uint32_t)song.g[G_BPM] * 101u;
     for (c = 0; c < 4u; c++)
-        sig = str_hash(str_hash(str_hash(sig, vz_l(c)), vz_v(c)), vz_u(c));
+        sig = str_hash(str_hash(str_hash(sig, vz_l(c)), vz_v(c)), vz_u(c)) + (uint32_t)vz_x[c] * 7u;   /* (a column still
+                                                         * gliding: drawn again) */
     return sig;
 }
 static void draw_vis_over(void)
@@ -2394,10 +2397,14 @@ static void draw_vis_over(void)
                                                          * palette its knob's colour) */
     {   /* each column's face and width first (its value with its unit, or its name, the wider), then the four spread
          * with equal gaps across the screen (the owner: "equitativo y proporcional") */
-        int32_t cw[4], kind[4], zz[4], vw2[4], uw2[4], gap, tot = 0, n = 0;
+        int32_t cw[4] = {0, 0, 0, 0}, kind[4], zz[4], vw2[4], uw2[4], gap, tot = 0, n = 0;
+        for (m = 0; m < 2u; m++)                        /* (the three small ones first; then the one turning, in the room
+                                                         * they leave with 6 px gaps) */
         for (c = 0; c < 4u; c++) {
-            int32_t mw = ui.vis != 1u ? (c == h ? 132 : 44) : 58, nw;
+            int32_t mw = ui.vis != 1u ? (c == h ? 228 - tot - (n + 1) * 6 : 44) : 58, nw;
             uint32_t big = ui.vis != 1u && c == h, small = ui.vis != 1u && c != h;
+            if ((uint32_t)big != m)
+                continue;
             cw[c] = 0;
             if (!vz_l(c)[0])
                 continue;
@@ -2408,9 +2415,7 @@ static void draw_vis_over(void)
                 for (z = 3; z > 1 && text_w(&AF_M, vz_v(c)) * z + uw2[c] > mw; z--)
                     ;
                 kind[c] = 0; zz[c] = z; vw2[c] = text_w(&AF_M, vz_v(c)) * z;
-            } else if (!small && face_has(&AF_V, vz_v(c)) && text_w(&AF_V, vz_v(c)) + uw2[c] <= mw + 2)
-                kind[c] = 1, vw2[c] = text_w(&AF_V, vz_v(c));
-            else if (!small && text_w(&AF_M, vz_v(c)) * 2 + uw2[c] <= mw)
+            } else if (!small && text_w(&AF_M, vz_v(c)) * 2 + uw2[c] <= mw)
                 kind[c] = 0, zz[c] = 2, vw2[c] = text_w(&AF_M, vz_v(c)) * 2;
             else
                 kind[c] = 2, vw2[c] = text_w(&AF_M, vz_v(c)) < mw ? text_w(&AF_M, vz_v(c)) : mw;
@@ -2422,24 +2427,31 @@ static void draw_vis_over(void)
         if (gap < 3)
             gap = 3;
         for (c = 0, x = 4; c < 4u; c++) {
-            int32_t mw = ui.vis != 1u ? (c == h ? 132 : 44) : 58, base = ui.vis != 1u ? 40 : 34;
+            int32_t mw = ui.vis != 1u ? (c == h ? 132 : 44) : 58, base = ui.vis != 1u ? 40 : 34, to = x;
             uint16_t vc = knob_col(c, vz_r[c], (vz_b >> c) & 1u);
             if (!cw[c])
                 continue;
+            x += cw[c] + gap;                           /* (the next one's place) */
+            if (vz_xf != ui.frame) {                    /* (the owner: "si se puede hacer con transicion seria hermoso")
+                                                         * a column glides a third of the way left each frame, then is there */
+                int32_t d = to - vz_x[c];
+                vz_x[c] = (int16_t)(!vz_x[c] || (d < 3 && d > -3) ? to : vz_x[c] + d / 3);   /* (a third a frame: ~8 frames) */
+            }
+            {
+            int32_t x = vz_x[c];
             if (kind[c] == 0) {
                 vis_zt(x, base - (AF_M_CAP_Y + AF_M_CAP_H) * zz[c], (uint32_t)zz[c], vz_v(c), vc, T_BG, 0);
                 w = x + vw2[c];
-            } else if (kind[c] == 1)
-                w = cv_text(x, base - AF_V_CAP_H - AF_V_CAP_Y, &AF_V, vz_v(c), vc);
-            else {
+            } else {
                 text_fit(t, sizeof t, vz_v(c), &AF_M, mw);
                 w = cv_text(x, base - AF_M_CAP_H - AF_M_CAP_Y, &AF_M, t, vc);
             }
             if (uw2[c])
                 cv_text(w + 2, base - AF_S_CAP_H - AF_S_CAP_Y, &AF_S, vz_u(c), T_MID);
             vis_name(x, 54, vz_l(c), c == h && ui.vis != 1u ? vc : T_MID, mw);
-            x += cw[c] + gap;
+            }
         }
+        vz_xf = ui.frame;
     }
     cv_oy_set(0);
 }

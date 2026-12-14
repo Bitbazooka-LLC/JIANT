@@ -2371,7 +2371,7 @@ static __attribute__((noinline)) void vx_add(const track_t *t, const int32_t *A)
 /* half h of WAVE's part t at POS pq (Q8) into F: a user table read from the flash as the engine draws its grid
  * (wv_draw: XIP, as the audio's wv_dread; the main loop is the only writer, editor_wt.c, the interrupts off), a
  * factory table from the frames the audio decoded into the part's line (comb_buf: read only, when whole); 0: none yet */
-static C2_IN int vx_wvf(const track_t *t, uint32_t h, int32_t pq, int8_t *F)
+static __attribute__((noinline)) int vx_wvf(const track_t *t, uint32_t h, int32_t pq, int8_t *F)   /* (V10.9.19: in the slot, the second segment full) */
 {
     uint32_t ti = (uint32_t)(t - trk) % NTRK, f = (uint32_t)clamp(t->p[h ? P_E4 : P_E0], 0, 255), i;
     const wv_t *w = &wv[ti];
