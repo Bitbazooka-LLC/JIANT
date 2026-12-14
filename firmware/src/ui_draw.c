@@ -2405,10 +2405,13 @@ static void draw_vis_over(void)
             uint32_t big = ui.vis != 1u && c == h, small = ui.vis != 1u && c != h;
             if ((uint32_t)big != m)
                 continue;
-            cw[c] = 0;
-            if (!vz_l(c)[0])
-                continue;
+            cw[c] = 40;                                 /* (V10.9.22, the owner: "cada parametro tiene que estar en su
+                                                         * espacio relativo al knob": a knob with none keeps its place) */
             n++;
+            if (!vz_l(c)[0]) {
+                tot += 40;
+                continue;
+            }
             uw2[c] = vz_u(c)[0] ? text_w(&AF_S, vz_u(c)) + 2 : 0;
             zz[c] = 1;
             if (big) {
@@ -2429,9 +2432,9 @@ static void draw_vis_over(void)
         for (c = 0, x = 4; c < 4u; c++) {
             int32_t mw = ui.vis != 1u ? (c == h ? 132 : 44) : 58, base = ui.vis != 1u ? 40 : 34, to = x;
             uint16_t vc = knob_col(c, vz_r[c], (vz_b >> c) & 1u);
-            if (!cw[c])
-                continue;
             x += cw[c] + gap;                           /* (the next one's place) */
+            if (!vz_l(c)[0])
+                continue;
             if (vz_xf != ui.frame) {                    /* (the owner: "si se puede hacer con transicion seria hermoso")
                                                          * a column glides a third of the way left each frame, then is there */
                 int32_t d = to - vz_x[c];
