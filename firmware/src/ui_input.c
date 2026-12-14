@@ -569,6 +569,10 @@ static int rec_tap(void)                                /* 1: the arming changed
         ui_message("STOP TO RECORD");
         return 0;
     }
+    if (!ui.home && cur_page()->graph == GR_SONG && cur_page()->title[0] == 'A') {   /* (V10.9.23) ARRANGE: REC the parts */
+        ar_rec_tap();
+        return 1;
+    }
     if (!ui.home && cur_page()->graph == GR_SONG && !(song.rec & bit)) {
         ui_message("[SEQ] TO RECORD");
         return 0;
@@ -1410,6 +1414,80 @@ static void ar_paint(uint32_t p)
     if (ar_bar < ar_max()) ar_bar++;
     ar_sync();
 }
+/* (V10.9.23, the owner: "JAM RECORDING lo pondria como un modo de recording, facil de ver, que actúe sobre la pagina
+ * de arrangement") REC on ARRANGE: PLAY (if stopped), then F3..B3 jump to a part on the next bar (the SAVE layer's live
+ * jump); each part as long as it sounded a row at the song's end (64 bars a row at most); REC again or STOP: the last */
+static uint32_t ar_now(void)
+{
+    uint32_t g;
+    fm1_irq_off();
+    g = gl_step_at(0);
+    fm1_irq_on();
+    return g;
+}
+static int arr_put(uint32_t s, uint32_t bars)
+{
+    while (bars) {
+        uint32_t c = bars > CHAIN_BARS ? CHAIN_BARS : bars, n = chain_config.count;
+        if (n >= CHAIN_ROWS) { ui_message("SONG FULL: 16 ROWS"); return 1; }
+        row_copy(n, CHAIN_ROWS);
+        chain_config.row[n].slot = (uint8_t)(s & 3u);
+        chain_config.row[n].bars = (uint8_t)c;
+        chain_config.count = n + 1u;
+        bars -= c;
+    }
+    ar_merge();
+    song_idx_touch();
+    return 0;
+}
+static void ar_rec_end(uint32_t g)
+{
+    uint32_t b = (g + 15u) >> 4;
+    if (ar_part >= 0 && b > ar_r0) (void)arr_put((uint32_t)ar_part, b - ar_r0);
+    ar_rec = 0;
+    ar_bar = (uint16_t)ar_max();
+    ar_sync();
+    ui_message("SONG RECORDED");
+}
+static void ar_rec_tap(void)
+{
+    if (ar_rec) {
+        ar_rec_end(song.playing ? ar_now() : ar_gl);
+        return;
+    }
+    if (chain.running && !chain.loop) { ui_message("STOP THE SONG FIRST"); return; }
+    ar_part = live.cur;
+    ar_gl = 0;
+    if (!song.playing) {
+        transport_req = 1;
+        ar_r0 = 0;
+        ar_rec = 1;
+    } else {
+        ar_r0 = (uint16_t)((ar_now() >> 4) + 1u);
+        ar_rec = 2;
+    }
+    ui_message(ar_part >= 0 ? "REC: F3-B3 THE PARTS" : "REC: F3-B3 A PART");
+}
+static void ar_rec_key(uint32_t p)
+{
+    uint32_t b;
+    if ((int8_t)p == ar_part || section_jump(p))
+        return;
+    b = song.playing ? (ar_now() >> 4) + 1u : ar_r0;
+    if (ar_part >= 0 && b > ar_r0 && arr_put((uint32_t)ar_part, b - ar_r0)) {
+        ar_rec = 0;
+        return;
+    }
+    ar_r0 = (uint16_t)b;
+    ar_part = (int8_t)p;
+}
+static void ar_rec_poll(void)                           /* (each frame) STOP ends it */
+{
+    if (ar_rec == 1u && song.playing) ar_rec = 2;
+    if (ar_rec != 2u) return;
+    if (song.playing) ar_gl = ar_now();
+    else ar_rec_end(ar_gl);
+}
 /* OCT+ on a track lane: the bar before's cell (its part, its variation); OCT-: the row's own part, no variation */
 static void ar_oct(int up)
 {
@@ -1479,7 +1557,9 @@ static __attribute__((noinline)) void tl_keys(uint32_t pressed)
         if (!((pressed >> k) & 1u) || key_black(k))
             continue;
         p = key_place(k);
-        if (p < 4u && ar_k - 1u < NTRK)                 /* (V10.9.23) ARRANGE's track lanes: paint the cell */
+        if (p < 4u && ar_rec)                           /* (V10.9.23) REC: the part on the next bar, recorded */
+            ar_rec_key(p);
+        else if (p < 4u && ar_k - 1u < NTRK)            /* (V10.9.23) ARRANGE's track lanes: paint the cell */
             ar_paint(p);
     }
 }
@@ -3258,6 +3338,7 @@ static void ui_input_frame(void)
         else
             go_home();
     }
+    if (ar_rec) ar_rec_poll();                          /* (V10.9.23) REC on ARRANGE */
     song.grid = (uint8_t)keys_mode();                 /* (seq.c: the keys are the grid's) */
     seq_fill = (uint8_t)((fm1_in.buttons >> panel.btn[B_FX]) & 1u);   /* (0.6.42) FILL steps: FX held */
     lock_keys();                                        /* (a grid key on a hit let go: the hit goes) */

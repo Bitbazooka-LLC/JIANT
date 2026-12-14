@@ -909,6 +909,11 @@ static uint32_t song_end_row(void) { return chain_config.count < CHAIN_ROWS ? ch
  * T1..T6 (the part each plays in that bar, or silent; its variation), 7 the rows' scenes */
 static uint16_t ar_bar, ar_w0;
 static uint8_t ar_k;
+static uint8_t ar_rec;                                  /* (V10.9.23) REC on ARRANGE: 1 asked (PLAY to come), 2 recording */
+static int8_t ar_part;                                  /* .. the part sounding (-1 none yet) */
+static uint16_t ar_r0;                                  /* .. the bar its row began */
+static uint32_t ar_gl;                                  /* .. the last 16th seen playing */
+static void ar_rec_tap(void);
 static uint32_t ar_start(uint32_t r)                    /* row r's first bar (r = count: the bar past the song) */
 {
     uint32_t i, t = 0;
@@ -1231,7 +1236,7 @@ static const char SFX_NM[16][13] = {"STUTTER", "STUTTER /2", "STUTTER /4", "RATC
                                     "RATCHET x8", "ARP UP", "ARP DOWN", "ARP UP-DOWN", "OCTAVE UP", "OCTAVE DOWN", "RANDOM",
                                     "TRANSPOSE +2", "CHORD", "MUTE"};
 /* (V10.6o) PARTS, TIMELINE: the keys are the page's (silent): F3..B3 the parts; T1..T6's mutes, F4..B4 a track's FROM */
-static int skeys_on(void) { return keys_pg(GR_SONG) && (cur_page()->title[0] != 'A' || ar_k - 1u < NTRK); }   /* (V10.9.23: ARRANGE's track lanes, F3..B3 paint) */
+static int skeys_on(void) { return keys_pg(GR_SONG) && (cur_page()->title[0] != 'A' || ar_k - 1u < NTRK || ar_rec); }   /* (V10.9.23: ARRANGE's track lanes, F3..B3 paint) */
 static void step_clear(step_t *st)
 {
     st->n = 0;

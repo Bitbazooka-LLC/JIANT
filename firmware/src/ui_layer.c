@@ -647,8 +647,11 @@ static void song_key(uint32_t p)
     } else if (p == SK_MODE) {
         live.mode ^= 1u;
         ui_message(live.mode ? "PLAY: THE SONG" : "PLAY: THE PART");
-    } else if (p == SK_REC) {
-        song_rec_toggle();
+    } else if (p == SK_REC) {                           /* (V10.9.23) SONG REC: ARRANGE's REC (JAM's take gone) */
+        for (k = 0; k < NPAGES && !(PAGES[k].graph == GR_SONG && PAGES[k].title[0] == 'A'); k++)
+            ;
+        if (k < NPAGES) { ui.home = 0; ui.page = (uint8_t)k; page_entered(); }
+        ar_rec_tap();
     } else if (p == SK_NAME) {                          /* (0.9.2) SAVE + C5: USER's slot, PROJECT's project or section */
         if (!ui.home && (cur_page()->graph == GR_USER || cur_page()->graph == GR_SLOTS))
             name_rename();
