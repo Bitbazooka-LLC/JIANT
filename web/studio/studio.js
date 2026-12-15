@@ -769,8 +769,8 @@ function showFrames() {
   if (state.view === "screen" && state.target === "emu") loadFrame("emu");
 }
 const BETA_PATH = { fm: "preview/emu/", byte: "emu/beta/", ear: "emu/beta/" };   // each firmware's beta emulator, beside its public one
-// (Juan: "Subi la nueva ui al studio") FM's emulator opens on its beta (preview/emu/, the new UI) until another is picked
-const emuV = () => state.emuVer ?? (state.fw === "fm" ? "beta" : "");
+// FM opens on its public emulator; the beta remains available in the version picker.
+const emuV = () => state.emuVer ?? "";
 function loadFrame(k) {
   const f = frames[k];
   if (f.fw === state.fw && f.el.src) return;

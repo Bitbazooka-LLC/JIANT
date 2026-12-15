@@ -12,7 +12,8 @@
     "song_draft",
     "gen"
   ],
-  "publication_revision": 1,
+  "publication_revision": 2,
   "emulator_sha256": "5c44efff20d47a39c6ded1e90d4d38a9b05859d54d5e04ed80d1af47293dae51",
-  "loader_sha256": "c13f07ab46a5ee62dd570164a158c5dc04b177b4bbc3f8eade5875f03502b0f0"
+  "loader_sha256": "c13f07ab46a5ee62dd570164a158c5dc04b177b4bbc3f8eade5875f03502b0f0",
+  "studio_public_default": true
 }

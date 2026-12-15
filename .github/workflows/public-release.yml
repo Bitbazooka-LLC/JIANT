@@ -149,7 +149,7 @@ jobs:
           pages=Path('build/pages');fw=pages/'firmware'
           def digest(p):return hashlib.sha256(p.read_bytes()).hexdigest()
           def protected():
-              return {p.relative_to(pages).as_posix():digest(p) for p in pages.rglob('*') if p.is_file() and p.relative_to(pages).parts[0] not in ('firmware','webapp','emu')}
+              return {p.relative_to(pages).as_posix():digest(p) for p in pages.rglob('*') if p.is_file() and p.relative_to(pages).parts[0] not in ('firmware','webapp','emu') and p.relative_to(pages).as_posix()!='studio/studio.js'}
           before=protected()
           prior=json.loads((fw/'versions.json').read_text())
           old={v['file']:digest(fw/v['file']) for v in prior}
@@ -184,6 +184,13 @@ jobs:
           (target/'SHA256SUMS').unlink(missing_ok=True)
           (target/'SOURCE_COMMIT').write_text(m['source']+'\n')
           (target/'SHA256SUMS').write_text(''.join(digest(p)+'  '+p.relative_to(target).as_posix()+'\n' for p in sorted(target.rglob('*')) if p.is_file()))
+          if m.get('studio_public_default'):
+              studio=pages/'studio/studio.js'
+              old='const emuV = () => state.emuVer ?? (state.fw === "fm" ? "beta" : "");'
+              new='const emuV = () => state.emuVer ?? "";'
+              text=studio.read_text()
+              assert old in text,'unexpected Studio default'
+              studio.write_text(text.replace(old,new,1))
           assert before==protected(),'a beta or unrelated file changed'
           print('PASS exact tested public emulator')
           print('PASS previous public packages preserved; beta and unrelated files preserved')
