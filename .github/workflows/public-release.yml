@@ -35,7 +35,8 @@ jobs:
           req=urllib.request.Request(f'https://api.github.com/repos/{os.environ["GITHUB_REPOSITORY"]}/actions/runs/{m["candidate_run_id"]}',headers={'Authorization':'Bearer '+os.environ['GH_TOKEN']})
           run=json.load(urllib.request.urlopen(req))
           assert run['status']=='completed' and run['conclusion']=='success','candidate checks failed'
-          assert run['head_sha']==m['source'] and run['head_branch'] in ('codex/reference-v53','codex/v56-fm','codex/v66-clean'),'candidate provenance mismatch'   # (V10.7.81: the line V10.7.59 .. V10.7.81 was built on)
+          assert run['head_sha']==m['source'] and run['head_branch'] in ('codex/reference-v53','codex/v56-fm','codex/v66-clean','release/visual-minimal-10926'),'candidate provenance mismatch'   # (V10.7.81: the line V10.7.59 .. V10.7.81 was built on)
+          if run['head_branch']=='release/visual-minimal-10926': assert run['name']=='JIANT visual minimal release candidate','unexpected candidate workflow'
           with open(os.environ['GITHUB_OUTPUT'],'a') as f:
               f.write('source='+m['source']+'\n')
               f.write('run_id='+str(m['candidate_run_id'])+'\n')
@@ -179,8 +180,8 @@ jobs:
           assert label in html,'emulator version mismatch'
           (emu/'index.html').write_text(html.replace(label,'<small class="version">'+v+'</small>'))
           target=pages/'emu'
-          if target.exists():shutil.rmtree(target)
-          shutil.copytree(emu,target)
+          shutil.copytree(emu,target,dirs_exist_ok=True)
+          (target/'SHA256SUMS').unlink(missing_ok=True)
           (target/'SOURCE_COMMIT').write_text(m['source']+'\n')
           (target/'SHA256SUMS').write_text(''.join(digest(p)+'  '+p.relative_to(target).as_posix()+'\n' for p in sorted(target.rglob('*')) if p.is_file()))
           assert before==protected(),'a beta or unrelated file changed'

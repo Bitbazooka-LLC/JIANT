@@ -15,11 +15,11 @@ permissions:
   pages: write
   id-token: write
 concurrency:
-  group: ${{ github.event_name == 'push' && contains(github.event.head_commit.message, '[private-preview]') && 'pages-full-idle' || 'pages' }}
+  group: ${{ github.event_name == 'push' && (contains(github.event.head_commit.message, '[private-preview]') || contains(github.event.head_commit.message, '[public-release]')) && 'pages-full-idle' || 'pages' }}
   cancel-in-progress: false            # a deploy takes ~19 min and main moves faster: queue (only the newest waits) instead of cancelling, so one always lands
 jobs:
   build:
-    if: github.event_name != 'push' || !contains(github.event.head_commit.message, '[private-preview]')
+    if: github.event_name != 'push' || !(contains(github.event.head_commit.message, '[private-preview]') || contains(github.event.head_commit.message, '[public-release]'))
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
