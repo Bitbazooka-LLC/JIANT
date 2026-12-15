@@ -2361,7 +2361,9 @@ static uint32_t vis_sig(void)
 {                                                       /* (visual-ui) what the words over the picture show (the page, the
                                                          * engine: graph_signature's) */
     uint32_t c, sig = ui.vis * 977u + (ui.hot_col & 3u) * 131u + ux.gen + song.playing * 7u + song.sel * 313u +
-                      (uint32_t)song.g[G_BPM] * 101u;
+                      (uint32_t)song.g[G_BPM] * 101u + (uint32_t)song.rec * 65537u +
+                      (uint32_t)seq_counting() * 8191u + head_load() * 37u +
+                      (uint32_t)batt_shown() * 173u + (uint32_t)ui.page * 7919u;
     for (c = 0; c < 4u; c++)
         sig = str_hash(str_hash(str_hash(sig, vz_l(c)), vz_v(c)), vz_u(c)) + (uint32_t)vz_x[c] * 7u;   /* (a column still
                                                          * gliding: drawn again) */
@@ -2381,29 +2383,66 @@ static void draw_vis_over(void)
     char t[16];
     uint32_t lv, at, i, m, c, h = ui.hot_col & 3u;
     int32_t z, w, x;
-    nav_groups(cnt, gi, &lv, &at, &i, &m);
+    uint32_t ng = nav_groups(cnt, gi, &lv, &at, &i, &m);
     g = nav_group_name(gi[lv]);
     cv_oy_set(0);                                          /* the top: the engine, the track and BPM small, the group */
-    f = face_has(&AF_L, g) ? &AF_L : &AF_M;
-    x = 232 - text_w(f, g);
-    cv_text(x, 18 - (f == &AF_L ? AF_L_CAP_H + AF_L_CAP_Y : AF_M_CAP_H + AF_M_CAP_Y), f, g, T_THEME);
-    f = face_has(&AF_L, e) && text_w(&AF_L, e) <= x - 18 ? &AF_L : &AF_M;   /* (the engine's name: what room the group
-                                                         * leaves, smaller or cut short where it must) */
+    /* Two lines keep transport and track visible even when the engine
+     * and group names are long. */
     {
-        char en[24];
-        text_fit(en, sizeof en, e, f, x - 18);
-        w = x - 18 < 48 ? 8 : cv_text(8, 18 - (f == &AF_L ? AF_L_CAP_H + AF_L_CAP_Y : AF_M_CAP_H + AF_M_CAP_Y), f, en, T_TEXT);
+        const char *state = seq_counting() ? "COUNT" : song.playing ? "PLAY" : "STOP";
+        char bpm[12], load[12], track[4] = {'T', (char)('1' + song.sel % NTRK), 0};
+        int32_t yy = 1 - AF_X_CAP_Y;
+        fmt_int(bpm, song.g[G_BPM]);
+        fmt_int(load, (int32_t)head_load());
+        cv_text(5, yy, &AF_X, track, trk_col(song.sel));
+        cv_text(27, yy, &AF_X, state, song.playing ? T_THEME : T_MID);
+        if (song.rec) cv_text(65, yy, &AF_X, "REC", T_REC);
+        cv_text(88, yy, &AF_X, bpm, T_THEME);
+        cv_text(113, yy, &AF_X, "BPM", T_MID);
+        cv_text(146, yy, &AF_X, "CPU", T_MID);
+        cv_text(169, yy, &AF_X, load, T_THEME);
+        cv_text(195, yy, &AF_X, batt_shown() == 4 ? "USB" : "BAT", T_MID);
+        {
+            int32_t level = batt_shown();
+            uint16_t col = level == 1 ? T_ACCENT : T_THEME;
+            cv_frame(222, 2, 13, 8, T_MID);
+            if (level) cv_rect(224, 4, level >= 3 ? 9 : level * 3, 4, col);
+        }
+        cv_rect(0, 11, 240, 1, T_LINE);
     }
-    t[0] = (char)('1' + song.sel);
-    t[1] = ' ';
-    t[2] = (char)0xB7;
-    t[3] = ' ';
-    fmt_int(t + 4, song.g[G_BPM]);
-    if (w + 10 + text_w(&AF_S, t) <= x - 10)            /* (where it fits between them) */
-        cv_text_in(w, 18 - AF_S_CAP_H - AF_S_CAP_Y, x - w, &AF_S, t, song.playing ? T_THEME : T_MID, T_BG);
-    if (toast_on())                                     /* (the owner: the engine's or the preset's name "arriba justo abajo
-                                                         * del titulo, con la nueva tipografia bulky": no pill) */
-        vis_name(8, 234, ui.msg, T_ACCENT, 224);   /* (V10.9.21, the owner: "el nombre del preset lo pondria abajo de todo": it sat on the four) */
+    f = &AF_X;
+    {
+        char en[24], group[20];
+        int32_t gw = text_w(f, g);
+        if (gw > 100) gw = 100;
+        text_fit(group, sizeof group, g, f, gw);
+        text_fit(en, sizeof en, e, f, 220 - gw);
+        cv_text(6, 13 - AF_X_CAP_Y, f, en, T_TEXT);
+        cv_text_r(234, 13 - AF_X_CAP_Y, f, group, T_THEME, T_BG);
+    }
+    if (toast_on())
+        vis_name(8, 80, ui.msg, T_ACCENT, 224);
+    /* Group tabs and the current page position occupy the lower edge. */
+    {
+        uint32_t first = tab_first(ng, lv), j, shown = ng > TAB_SHOWN ? TAB_SHOWN : ng;
+        char count[16], title[24];
+        cv_rect(0, 216, 240, 24, T_BG);
+        cv_rect(0, 216, 240, 1, T_LINE);
+        for (j = 0; j < shown; j++) {
+            uint32_t idx = first + j;
+            int32_t x0 = 4 + (int32_t)(j * 232u / shown);
+            int32_t w0 = (int32_t)((j + 1u) * 232u / shown) - (int32_t)(j * 232u / shown) - 2;
+            char name[16];
+            text_fit(name, sizeof name, nav_group_tab(gi[idx]), &AF_X, w0 - 4);
+            cv_text_in(x0, 218 - AF_X_CAP_Y, w0, &AF_X, name,
+                       idx == lv ? T_THEME : T_MID, T_BG);
+            if (idx == lv) cv_rect(x0 + 2, 227, w0 - 4, 1, T_THEME);
+        }
+        fmt_frac(count, (int32_t)i + 1, (int32_t)m);
+        text_fit(title, sizeof title, pg->title, &AF_X, 170);
+        cv_text(6, 230 - AF_X_CAP_Y, &AF_X, title, T_TEXT);
+        cv_text_r(234, 230 - AF_X_CAP_Y, &AF_X, count, T_MID, T_BG);
+    }
     cv_oy_set(24);                                         /* (the owner: "que el parametro seleccionado se haga grande en
                                                          * su lugar con el numero y los otros se achiquen proporcionalmente
                                                          * ... con la paleta termica") the four under the top line: at rest

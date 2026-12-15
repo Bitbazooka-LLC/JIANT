@@ -100,7 +100,7 @@ static struct {
     uint8_t pfx_lane[32], pfx_ltgt;   /* .. its punch-in lane (pfx.c) */
     int16_t slg[G_SL_N];              /* .. (0.6.3) its SLICER (the globals G_SLMODE ..) */
     volatile uint8_t ready;           /* main: staged; ISR: taken (0) */
-    uint8_t row, section;             /* the song row it is for (SEC_LIVE: a live jump), the section (0..3) */
+    uint8_t row, section, silent;     /* row, section, and tracks whose source is silent */
     uint32_t src;                     /* (V10.6s) CLIPS: each track's part as a row's tsrc has it (SONG REC's rows) */
 } sec_stage __attribute__((section(".lowbuf")));
 static uint8_t sec_stage_fit[NTRK] __attribute__((section(".pool")));   /* (0.6.78: app.ld LOWBUF) */

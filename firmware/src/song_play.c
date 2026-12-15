@@ -110,7 +110,7 @@ static void chain_apply(void)                         /* a song row's section in
     scene_apply(chain.row);
     if (!chain.loop)                                  /* (add15-beta4) ARRANGE 2's MUTE: over the scene, for the row */
         for (uint32_t k = 0; k < NTRK; k++)
-            if (row_var(chain.row, k) == RV_MUTE)
+            if (row_var(chain.row, k) == RV_MUTE || ((sec_stage.silent >> k) & 1u))
                 trk[k].p[P_MUTE] = 1;
 }
 

@@ -128,15 +128,39 @@ static void row_vary(step_t *st, uint32_t len, int kit, uint32_t v, uint32_t see
  * patch, automation; DRUM's kit with the DRUM track) taken from it; the row's own section last, with the rest.
  * (V10.6s) clip_mix (CLIPS): the row's own is the music as it is (song_keep, 4), the tracks asked for (clip_go) from
  * their parts, a track asked to stop muted; s the section the stage is said to be (SONG REC's row: its tracks' tsrc) */
+static uint8_t arrange_valid_parts;
+static void arrange_scan_parts(void)
+{
+    uint32_t i;
+    arrange_valid_parts = 0;
+    for (i = 0; i < 4u; i++)
+        if (project_used(i)) arrange_valid_parts |= (uint8_t)(1u << i);
+}
 static int song_stage(uint32_t s, uint32_t row)
 {
     project_t *p = &proj_scratch;
     uint32_t own = clip_mix ? 4u : s & 3u, k, i, u, n = 0, on = 0, dx_from = own, use = 0, srcs[NTRK], src = 0;
+    uint32_t silent = 0, valid = 0;
     sec_stage.ready = 0;
+    /* A missing part is silent in ARRANGE. Use a saved project for the
+     * shared settings and for initializing muted tracks. */
+    if (!clip_mix && row < CHAIN_ROWS && !chain.loop) {
+        valid = arrange_valid_parts;
+        if (!valid) return 1;
+        if (!(valid & (1u << own))) {
+            for (own = 0; !(valid & (1u << own)); own++) {}
+            dx_from = own;
+        }
+    }
     for (k = 0; k < NTRK; k++) {
         uint32_t c = (uint32_t)(clip_go[k] ? clip_go[k] : clip_now[k]) - 1u;
         srcs[k] = clip_mix ? ((uint32_t)clip_go[k] - 1u < 4u ? clip_go[k] - 1u : 4u) :
                   row < CHAIN_ROWS && !chain.loop ? row_src(row, k, s) : s & 3u;
+        if (!clip_mix && row < CHAIN_ROWS && !chain.loop &&
+            (row_var(row, k) == RV_MUTE || srcs[k] >= 4u || !(valid & (1u << srcs[k])))) {
+            silent |= 1u << k;
+            srcs[k] = own;
+        }
         use |= 1u << srcs[k];
         if (clip_mix && c < 4u && c != (s & 3u))
             src |= (c + 1u) << (3u * k);
@@ -167,6 +191,7 @@ static int song_stage(uint32_t s, uint32_t row)
                          (song_cur + 1u) * 40503u ^ (row + 1u) * 104729u ^ (k + 1u) * 1299709u ^ v * 15485863u);
                 if (v == RV_MUTE) d->p[P_MUTE] = 1;
             }
+            if ((silent >> k) & 1u) d->p[P_MUTE] = 1;
             if (clip_mix && clip_go[k] == CLIP_STOP)    /* (V10.6s) CLIPS' OCT-: the track stops */
                 d->p[P_MUTE] = 1;
             fm6_unpack(p->fm6[k], d->fm6);
@@ -193,6 +218,7 @@ static int song_stage(uint32_t s, uint32_t row)
     sec_stage.row = (uint8_t)row;
     sec_stage.section = (uint8_t)(s & 3u);
     sec_stage.src = src;
+    sec_stage.silent = (uint8_t)silent;
     RING_PUBLISH();
     sec_stage.ready = 1;
     return 0;
@@ -230,29 +256,17 @@ static uint32_t part_scan(uint32_t s)
     return m;
 }
 
-/* 3 + the section of the song's first row that does not decode (not saved), 0 when every row's does */
-static uint32_t song_unsaved(const chain_config_t *c)
-{
-    uint32_t r;
-    for (r = 0; r < c->count; r++)
-        if (!proj_import(&proj_scratch, &proj_slot[c->row[r].slot], sizeof(project_store_t)))
-            return 3u + c->row[r].slot;
-    return 0;
-}
 /* Main loop only: PLAY a song (V10.6o: from row r0). 0 = armed, 1 = no rows, 2 = busy, 3 + s = section s not saved */
 static uint32_t chain_prepare_at(uint32_t r0)
 {
-    uint32_t rc;
     if (transport_busy())
         return 2;
     if (!chain_valid(&chain_config) || r0 >= chain_config.count)
         return 1;
-    rc = song_unsaved(&chain_config);
-    if (rc)
-        return rc;
     jam_lock = 0;                                     /* (V10.8.1: the song plays, not the JAM take) */
     project_capture(&proj_scratch);                   /* the music as it is: back when the song ends */
     chain.kept = proj_pack(&song_keep, &proj_scratch) ? (uint8_t)(1u | ((uint32_t)(live.cur + 1) << 1)) : 0u;
+    arrange_scan_parts();
     chain.config = chain_config;
     chain.loop = 0;
     chain.pass = 0;
@@ -314,6 +328,7 @@ static int chain_goto(uint32_t r, uint32_t hold)
     } else {
         if (r >= chain_config.count || !chain_valid(&chain_config)) { ui_message("ADD A SONG ROW"); return 1; }
         chain_cut();
+        arrange_scan_parts();
         chain.config = chain_config;
         chain.loop = 0;
         chain.pass = 0;

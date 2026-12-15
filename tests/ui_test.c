@@ -14471,6 +14471,41 @@ static int test_seq_tip(void)
     ui_power_on();
     return bad;
 }
+/* ARRANGE: an empty part or a silent cell must leave the transport running,
+ * including when the row has a scene that changes mutes. */
+static int test_arrange_silent(void)
+{
+    int bad = 0;
+    uint32_t i;
+    ui_power_on();
+    section_store(0);
+    chain_defaults(&chain_config);
+    chain_config.count = 3;
+    for (i = 0; i < 3u; i++) {
+        chain_config.row[i].slot = 0;
+        chain_config.row[i].bars = 1;
+    }
+    song_idx.tvar[song_cur][1] = RV_MUTE << (4u * 2u);
+    song_idx.tsrc[song_cur][1] = 4u << (3u * 3u);  /* D is unsaved */
+    song_idx.scene[song_cur][1].on = 1;
+    if (chain_prepare_at(0)) return check("ARRANGE starts", 0);
+    chain_start();
+    song.playing = 1;
+    song_poll();
+    chain_tick(chain_bar());
+    bad += check("ARRANGE advances through silent and missing parts", chain.running && chain.row == 1);
+    bad += check("ARRANGE silence survives scene mutes", trk[2].p[P_MUTE] && trk[3].p[P_MUTE]);
+    song_poll();
+    chain_tick(chain_bar());
+    bad += check("ARRANGE restores tracks on the next bar", chain.running && chain.row == 2 &&
+                 !trk[2].p[P_MUTE] && !trk[3].p[P_MUTE]);
+    song_idx.tvar[song_cur][1] = 0;
+    song_idx.tsrc[song_cur][1] = 0;
+    memset(&song_idx.scene[song_cur][1], 0, sizeof(scene_t));
+    ui_power_on();
+    return bad;
+}
+
 int main(void)
 {
 #ifdef SONG_SAVE_ONLY
@@ -14482,6 +14517,7 @@ int main(void)
 #endif
     setvbuf(stdout, NULL, _IONBF, 0);
     int bad = 0;
+    bad += test_arrange_silent();
     bad += test_song_save_ui();
     bad += test_seg_missing();
     bad += test_seq_tip();
