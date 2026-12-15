@@ -25,6 +25,7 @@ button:disabled{background:#38343a;color:#aaa}label{display:block;margin:15px 0}
 <section><details><summary>Registro de la sesión</summary><pre id="log"></pre></details></section><small><a href="https://github.com/juanjiant-bit/JIANT/tree/ae1572018ca349fbbfc90ed14d3489bfe4c327af">Código y licencias del firmware</a></small>
 <script type="module">
 import {Updater} from './fm1ota.js';
+import {classify, runningJiantMessage, installFrom} from './upgrade-policy.js';
 import {productOf, logicalImage, sha256hex} from './fm1pkg.js';
 const images = {
   "SMK-37 Pro": {file:"felucca-smk37-pro.fwsc", sha:"7ce49aec0fb1e8971676f8189a2d0b59497e0f22d03d3d5323b706a740448577"},
@@ -36,14 +37,6 @@ let selection, busy = false;
 const log = s => { get('log').textContent += s + '\n'; };
 const status = s => { get('status').textContent = s; log(s); };
 const midi = () => navigator.requestMIDIAccess({sysex:true});
-function classify(text) {
-  const match = /^(ota-)?(SMK-37 (?:Elite|Pro))_(\d+)$/.exec(text);
-  if (!match) return null;
-  const [, loader, model, version] = match;
-  // the stock firmware (V016), JIANT already on it (9xx: an update) or JIANT's update loader (ota-…_900)
-  if (loader ? version !== '900' : version !== '016' && !/^9\d\d$/.test(version)) return null;
-  return {model, loader: Boolean(loader), id:text, jiant: !loader && version !== '016'};
-}
 async function imageFor(model) {
   const p = images[model];
   const response = await fetch(p.file);
@@ -76,6 +69,10 @@ detect.onclick = () => run(async () => {
   }
   const target = classify(dev.id.text);
   if (!target) throw Error('Teclado no compatible: ' + dev.id.text);
+  if (target.jiant) {
+    status(runningJiantMessage);
+    return;
+  }
   await imageFor(target.model);
   selection = target;
   install.textContent = target.loader ? 'Reanudar escritura' : target.jiant ? 'Actualizar JIANT' : 'Instalar JIANT';
@@ -84,7 +81,7 @@ detect.onclick = () => run(async () => {
 accept.onchange = () => { install.disabled = busy || !selection || !accept.checked; };
 install.onclick = () => run(async () => {
   const target = selection;
-  if (!target || !accept.checked) return;
+  if (!target || target.jiant || !accept.checked) return;
   const {image, product} = await imageFor(target.model);
   const up = updater(await midi());
   const step = (s, value) => {
@@ -96,7 +93,7 @@ install.onclick = () => run(async () => {
   selection = null; accept.checked = false;
   if (target.loader) {
     if (!await up.resume(image, step, product, target.id)) throw Error('El cargador no completó la transferencia.');
-  } else await up.install(image, product, step);   // (the loader says _900 whatever the package's _9xx: found by model)
+  } else await installFrom(up, image, product, step, target.id);   // (the loader says _900 whatever the package's _9xx: found by model)
   status('Instalación verificada por USB. Probá pantalla, audio, teclas y pads.');
 });
 /* back to M-VAVE's firmware: a package the user downloaded from M-VAVE (never shipped here), read by smkstock.js
@@ -136,11 +133,17 @@ get('sinstall').onclick = () => run(async () => {
     else status(({start:'Iniciando actualización', loader:'Esperando el cargador de ' + k.name, reboot:'Esperando el reinicio',
                   done:'Identidad confirmada tras el reinicio'})[s] + (value ? ' · ' + value : ''));
   };
-  const ota = await up.find(id => /^ota-/i.test(id.model), {tries:1});
-  if (ota) {                                        // already in update mode: the official package finishes it
-    ota.link.close();
-    if (!await up.resume(k.image, step, k.product)) throw Error('El cargador no completó la transferencia. Reconectá el USB y volvé a instalar.');
-  } else await up.install(k.image, k.product, step);   // (the device's model must be the package's: checked there)
+  const dev = await up.find(null, {tries:1});
+  if (!dev) throw Error('No se detectó un teclado MIDI compatible.');
+  const id = dev.id;
+  dev.link.close();
+  if (id.model === 'ota-' + k.name && id.version === 900) {
+    if (!await up.resume(k.image, step, k.product, id.text)) throw Error('El cargador no completó la transferencia.');
+  } else {
+    if (id.model !== k.name) throw Error('El modelo conectado no coincide con el firmware oficial.');
+    if (!['015', '016'].includes(id.text.split('_')[1])) throw Error(runningJiantMessage);
+    await installFrom(up, k.image, k.product, step, id.text);
+  }
   status('Listo: el teclado tiene el firmware oficial ' + k.product + '. M-UPGRADE vuelve a funcionar si lo necesitás.');
 });
 slock();
