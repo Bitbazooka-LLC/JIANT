@@ -50,12 +50,38 @@ jobs:
             timeout 120 "/tmp/$suite"
           done
           python3 tools/build.py
+      - uses: actions/checkout@v4
+        with:
+          ref: 23f4a2a23865738982441562cb291fce4de6ed92
+          path: studio-shell
+          persist-credentials: false
+      - name: Add Studio emulator interfaces
+        run: |
+          set -euo pipefail
+          for api in additive transfer pm wt notes; do
+            cp "studio-shell/web/emu/${api}-api.h" "web/emu/${api}-api.h"
+            cat "web/emu/${api}-api.h" >> web/emu/felucca_web.c
+          done
       - uses: mymindstorm/setup-emsdk@v14
         with:
           version: 6.0.11
       - name: Build emulator
         run: |
           sh web/emu/build.sh
+          python3 - <<'PY'
+          from pathlib import Path
+          import shutil
+          target=Path('build/emu/index.html')
+          shell=Path('studio-shell/web/emu')
+          target.write_text((shell/'index-additive.html').read_text().replace('@VERSION@','V10.9.26').replace('@PREVIEW@',' (preview)'))
+          for f in ('worklet.js','devices.html','transfer.js','transfer-ui.js','pm.js','pm-fm.js','pm-ui.js','stems.js','emu-bar.js'):
+              shutil.copy(shell/f,Path('build/emu')/f)
+          shutil.copy('studio-shell/web/fm1backup.js','build/emu/fm1backup.js')
+          PY
+          node studio-shell/web/emu/additive-boot-test.mjs build/emu/felucca.wasm
+          node studio-shell/web/emu/wavetable-test.mjs build/emu/felucca.wasm
+          node studio-shell/web/emu/midi_test.mjs build/emu/felucca.wasm
+          node studio-shell/web/emu/stems_test.mjs build/emu/felucca.wasm
           python3 -c "from pathlib import Path;assert Path('build/emu/felucca.wasm').read_bytes()[:4] == b'\\x00asm'"
       - name: Stage verified artifacts
         run: |
