@@ -1488,6 +1488,85 @@
   <section class="view" id="v-learn" hidden>
     <div class="viewhead"><div><p class="eyebrow" data-t="vLearn"></p><h1 id="lrtitle"></h1></div></div>
     <p class="lead" id="lrintro"></p>
+
+    <!-- MIDI reference: fixed CCs from midi_control.c; globals from docs/NRPN.md -->
+    <section id="midi-ref" aria-labelledby="midi-title">
+      <style>
+        #midi-ref{margin:20px 0 28px;padding:20px;border:1px solid var(--line);border-radius:18px;background:var(--panel);color:var(--fg)}
+        #midi-ref h2{margin:0 0 8px} #midi-ref p{line-height:1.55}
+        #midi-ref .mr-controls{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:16px 0}
+        #midi-ref input,#midi-ref select{background:var(--field);color:var(--fg);border:1px solid var(--line);border-radius:10px;padding:10px;font:inherit;max-width:100%}
+        #midi-ref input{flex:1;min-width:150px}
+        #midi-ref .mr-scroll{overflow-x:auto;max-height:540px;overflow-y:auto}
+        #midi-ref table{border-collapse:collapse;width:100%;text-align:left;font-size:.92rem}
+        #midi-ref th,#midi-ref td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+        #midi-ref th{position:sticky;top:0;background:var(--panel);color:var(--dim);z-index:1}
+        #midi-ref td:first-child{color:var(--accent);font-family:var(--mono,monospace);white-space:nowrap}
+        #midi-ref code{color:var(--accent);overflow-wrap:anywhere}
+        #midi-ref details{margin:14px 0} #midi-ref summary{cursor:pointer;font-weight:600}
+        #midi-ref .mr-note{color:var(--dim);font-size:.92rem}
+      </style>
+      <h2 id="midi-title">MIDI · CC / NRPN</h2>
+      <p data-mr="intro"></p>
+      <div class="mr-controls">
+        <label><span data-mr="scope"></span> <select id="mr-scope"><option value="cc">CC</option><option value="global" data-mr="globals"></option></select></label>
+        <input id="mr-search" type="search" aria-label="Buscar MIDI / Search MIDI" placeholder="Buscar / Search">
+        <select id="mr-lang" aria-label="Idioma / Language"><option value="es">Español</option><option value="en">English</option></select>
+      </div>
+      <p class="mr-note" id="mr-hint"></p>
+      <div class="mr-scroll"><table><thead><tr><th id="mr-col"></th><th data-mr="name"></th><th data-mr="range" id="mr-range"></th><th data-mr="meaning"></th></tr></thead><tbody id="mr-body"></tbody></table></div>
+      <p class="mr-note" id="mr-count" role="status"></p>
+      <details><summary data-mr="nrpn"></summary><p data-mr="nrpnhelp"></p><p><code>CC99 = 1 → CC98 = 26 → CC6 = 64</code></p><p data-mr="example"></p><p data-mr="route"></p></details>
+      <details><summary data-mr="learn"></summary><p data-mr="learnhelp"></p></details>
+      <details><summary data-mr="projects"></summary><p data-mr="newproj"></p><p data-mr="saveproj"></p><p data-mr="eraseproj"></p></details>
+      <p class="mr-note"><a href="https://github.com/juanjiant-bit/JIANT/blob/main/docs/NRPN.md" target="_blank" rel="noopener" data-mr="source"></a> · <a href="https://github.com/juanjiant-bit/JIANT/blob/main/firmware/src/midi_control.c" target="_blank" rel="noopener">MIDI CC source</a></p>
+      <script>
+      (() => {
+        const data = {"cc": [[5, "GLIDE", "Deslizamiento entre notas", "Glide between notes"], [7, "LEVEL", "Volumen de la pista", "Track volume"], [10, "PAN", "Panorama de la pista", "Track pan"], [16, "E1", "Parámetro EDIT 1 del motor", "Engine EDIT parameter 1"], [17, "E2", "Parámetro EDIT 2 del motor", "Engine EDIT parameter 2"], [18, "E3", "Parámetro EDIT 3 del motor", "Engine EDIT parameter 3"], [19, "E4", "Parámetro EDIT 4 del motor", "Engine EDIT parameter 4"], [20, "E5", "Parámetro EDIT 5 del motor", "Engine EDIT parameter 5"], [21, "E6", "Parámetro EDIT 6 del motor", "Engine EDIT parameter 6"], [22, "E7", "Parámetro EDIT 7 del motor", "Engine EDIT parameter 7"], [23, "E8", "Parámetro EDIT 8 del motor", "Engine EDIT parameter 8"], [71, "RES", "Resonancia del motor si está disponible", "Engine resonance, when available"], [72, "REL", "Release de la envolvente de amplitud", "Amplitude envelope release"], [73, "ATK", "Ataque de la envolvente de amplitud", "Amplitude envelope attack"], [74, "CUT / TONE", "Brillo o filtro del motor, según el sintetizador", "Engine brightness or filter, depending on synth"], [75, "DEC", "Decay de la envolvente de amplitud", "Amplitude envelope decay"], [91, "REV", "Envío de la pista a reverb", "Track reverb send"], [93, "CHORUS", "Envío de la pista a chorus", "Track chorus send"], [94, "DLY", "Envío de la pista a delay", "Track delay send"], [102, "FCUT", "Corte del filtro final de la pista", "Track final filter cutoff"], [103, "FRES", "Resonancia del filtro final de la pista", "Track final filter resonance"], [104, "DIST", "Distorsión de la pista", "Track distortion"], [105, "SUS", "Sustain de la envolvente de amplitud", "Amplitude envelope sustain"]], "global": [[0, "BPM", "40..240", "Tempo BPM", "Tempo BPM"], [1, "SWING", "0..100", "Swing", "Swing"], [3, "TUNE", "-50..50", "Afinación global", "Global tuning"], [4, "TIME", "0..66", "Tiempo del delay", "Delay time"], [5, "FEEDBK", "0..120", "Feedback del delay", "Delay feedback"], [6, "TONE", "0..127", "Tono del delay", "Delay tone"], [7, "MIX", "0..127", "Mezcla del delay", "Delay mix"], [8, "SIZE", "0..127", "Tamaño de reverb", "Reverb size"], [9, "DAMP", "0..127", "Amortiguación de reverb", "Reverb damping"], [10, "RATE", "0..127", "Velocidad del chorus", "Chorus rate"], [11, "DEPTH", "0..127", "Profundidad del chorus", "Chorus depth"], [13, "REL", "0..100", "Release del ducking", "Ducking release"], [17, "DJ FILT", "-64..63", "Filtro DJ del master", "Master DJ filter"], [21, "CLIP", "0..100", "Clipper del master", "Master clipper"], [24, "TYPE", "0..4", "Tipo de reverb", "Reverb type"], [25, "PUNCH", "0..100", "Punch del bus de batería", "Drum bus punch"], [26, "DUCK", "0..100", "Ducking del kick sobre las demás pistas", "Kick ducking on other tracks"], [27, "STEREO", "-64..63", "Estéreo del chorus", "Chorus stereo"], [28, "WIDE", "0..127", "Ancho del delay / chorus", "Delay / chorus width"], [29, "MOD", "0..127", "Modulación de reverb", "Reverb modulation"], [30, "RATE", "0..127", "Velocidad de modulación de reverb", "Reverb modulation rate"], [31, "PRE", "-24..100", "Predelay / aire de reverb", "Reverb pre-delay / air"], [32, "FILT", "-64..63", "Filtro de reverb", "Reverb filter"], [33, "WIDE", "0..127", "Ancho de reverb", "Reverb width"], [34, "PITCH", "-12..12", "Pitch del delay", "Delay pitch"], [35, "SPRAY", "0..127", "Spray del delay", "Delay spray"], [36, "ALL TR", "-14..14", "Transposición de todas las pistas", "All-track transpose"], [37, "MODE", "0..2", "Modo del slicer", "Slicer mode"], [38, "PAT", "1..16", "Patrón del slicer", "Slicer pattern"], [39, "RATE", "0..5", "División del slicer", "Slicer division"], [40, "DEPTH", "0..127", "Profundidad del slicer", "Slicer depth"], [41, "T1", "0..1", "Incluir T1 en slicer", "Include T1 in slicer"], [42, "T2", "0..1", "Incluir T2 en slicer", "Include T2 in slicer"], [43, "T3", "0..1", "Incluir T3 en slicer", "Include T3 in slicer"], [44, "T4", "0..1", "Incluir T4 en slicer", "Include T4 in slicer"], [45, "T5", "0..1", "Incluir T5 en slicer", "Include T5 in slicer"], [46, "T6", "0..1", "Incluir T6 en slicer", "Include T6 in slicer"], [47, "FX", "0..1", "Incluir retornos FX en slicer", "Include FX returns in slicer"], [48, "LEN", "1..16", "Longitud del slicer", "Slicer length"], [49, "QUANT", "0..1", "Cuantización de pitch del slicer", "Slicer pitch quantization"], [50, "PITCH", "-24..24", "Pitch del paso 1", "Step 1 pitch"], [51, "PITCH", "-24..24", "Pitch del paso 2", "Step 2 pitch"], [52, "PITCH", "-24..24", "Pitch del paso 3", "Step 3 pitch"], [53, "PITCH", "-24..24", "Pitch del paso 4", "Step 4 pitch"], [54, "PITCH", "-24..24", "Pitch del paso 5", "Step 5 pitch"], [55, "PITCH", "-24..24", "Pitch del paso 6", "Step 6 pitch"], [56, "PITCH", "-24..24", "Pitch del paso 7", "Step 7 pitch"], [57, "PITCH", "-24..24", "Pitch del paso 8", "Step 8 pitch"], [58, "PITCH", "-24..24", "Pitch del paso 9", "Step 9 pitch"], [59, "PITCH", "-24..24", "Pitch del paso 10", "Step 10 pitch"], [60, "PITCH", "-24..24", "Pitch del paso 11", "Step 11 pitch"], [61, "PITCH", "-24..24", "Pitch del paso 12", "Step 12 pitch"], [62, "PITCH", "-24..24", "Pitch del paso 13", "Step 13 pitch"], [63, "PITCH", "-24..24", "Pitch del paso 14", "Step 14 pitch"], [64, "PITCH", "-24..24", "Pitch del paso 15", "Step 15 pitch"], [65, "PITCH", "-24..24", "Pitch del paso 16", "Step 16 pitch"], [66, "MOD", "0..127", "Modulación del delay", "Delay modulation"], [67, "TYPE", "0..2", "Tipo de delay", "Delay type"], [68, "PING", "0..1", "Ping-pong del delay", "Delay ping-pong"], [69, "LEN", "1..64", "Longitud de punch-in", "Punch-in length"], [70, "RES", "0..2", "Resolución de punch-in", "Punch-in resolution"], [71, "DRIVE", "0..100", "Drive", "Drive"], [72, "R TIME", "0..6", "Tiempo relativo R", "Relative R time"]]};
+        const words={
+          intro:['Referencia rápida para conectar un controlador MIDI al JIANT FM. Los CC fijos controlan pistas. Los parámetros globales indicados usan NRPN.','Quick reference for connecting a MIDI controller to JIANT FM. Fixed CCs control tracks. The globals listed use NRPN.'],
+          scope:['Mapa','Map'],globals:['Globales NRPN','Global NRPN'],name:['Parámetro','Parameter'],range:['Rango interno','Internal range'],meaning:['Función','Function'],
+          cchint:['CC de pista: valores MIDI 0–127. ROUTE determina la pista de destino. No hay un CC fijo de volumen master en este mapa.','Track CCs use MIDI values 0–127. ROUTE determines the destination track. This map has no fixed master-volume CC.'],
+          globalhint:['NRPN global: CC99 = 1 y CC98 = ID. El rango mostrado es el del parámetro, no el valor directo de CC6.','Global NRPN: CC99 = 1 and CC98 = ID. The range shown is the parameter range, not a direct CC6 value.'],
+          nrpn:['Cómo enviar NRPN','How to send NRPN'],nrpnhelp:['Elegí el parámetro con CC99 y CC98. Enviá CC6 para un valor de 7 bits o CC6 seguido de CC38 para 14 bits. El valor se escala al rango interno.','Select a parameter with CC99 and CC98. Send CC6 for 7-bit values or CC6 followed by CC38 for 14-bit values. Values are scaled to the internal range.'],
+          example:['Ejemplo: DUCK global a un valor intermedio. Para parámetros de pista, usá CC99 = 0 y el ID del parámetro del mapa NRPN completo.','Example: global DUCK at a middle value. For track parameters, use CC99 = 0 and the parameter ID from the full NRPN map.'],
+          route:['Los globales aceptan cualquier canal recibido. Con ROUTE CH1–6, el canal n controla Tn; con SEL, el canal recibido controla la pista seleccionada. El canal 16 también permite NRPN sobre la pista seleccionada si se recibe.','Globals accept any received channel. With ROUTE CH1–6, channel n controls Tn. With SEL, received channels control the selected track. Channel 16 also addresses selected-track NRPN if received.'],
+          learn:['MIDI Learn','MIDI Learn'],learnhelp:['En MENU › MIDI › LEARN activá ON. Girá una perilla del sonido y luego la del controlador. Apagá Learn al terminar. Se guardan hasta 10 asignaciones. Los CC reservados y los del mapa fijo no se pueden aprender.','In MENU › MIDI › LEARN set LEARN to ON. Turn a sound knob, then move the controller knob. Turn Learn off when finished. Up to 10 assignments are saved. Reserved and fixed-map CCs cannot be learned.'],
+          projects:['Crear y borrar proyectos','Create and erase projects'],newproj:['Para empezar desde cero, detené PLAY y abrí SAVE › TOOLS › TARGET PROJECT › CLEAR. Confirmá con OCT+. Esto limpia la música actual y conserva los proyectos guardados.','To start fresh, stop PLAY and open SAVE › TOOLS › TARGET PROJECT › CLEAR. Confirm with OCT+. This clears the current music and keeps saved projects.'],
+          saveproj:['Para guardar, abrí SAVE › PROJECTS, elegí el destino con KNOB 1, SAVE con KNOB 4 y OCT+. Confirmá si vas a sobrescribir y completá NAME.','To save, open SAVE › PROJECTS, choose the destination with KNOB 1, select SAVE with KNOB 4 and press OCT+. Confirm any overwrite and complete NAME.'],
+          eraseproj:['Para borrar un proyecto guardado, detené PLAY, abrí SAVE › PROJECTS, elegí el proyecto con KNOB 1, ERASE con KNOB 3 y OCT+. Confirmá ERASE PROJECT con OCT+. OCT− cancela.','To erase a saved project, stop PLAY, open SAVE › PROJECTS, choose the project with KNOB 1, select ERASE with KNOB 3 and press OCT+. Confirm ERASE PROJECT with OCT+. OCT− cancels.'],
+          source:['Mapa NRPN completo','Full NRPN map'],empty:['Sin resultados','No results']
+        };
+        const el=id=>document.getElementById(id), root=el('midi-ref');
+        function render(){
+          const lang=el('mr-lang').value==='en'?1:0, scope=el('mr-scope').value, q=el('mr-search').value.trim().toLowerCase();
+          root.querySelectorAll('[data-mr]').forEach(n=>{n.textContent=words[n.dataset.mr][lang]});
+          el('mr-hint').textContent=words[scope==='cc'?'cchint':'globalhint'][lang];
+          el('mr-col').textContent=scope==='cc'?'CC':'CC98 / ID';
+          el('mr-range').textContent=scope==='cc'?'MIDI 0–127':words.range[lang];
+          const body=el('mr-body');body.replaceChildren();let count=0;
+          for(const row of data[scope]){
+            const cells=scope==='cc'?[row[0],row[1],'0–127',row[2+lang]]:[row[0],row[1],row[2],row[3+lang]];
+            const searchable=(scope==='cc'?'cc'+row[0]+' cc '+row[0]:'nrpn '+row[0]+' cc98 '+row[0])+' '+cells.join(' ');
+            if(q&&!searchable.toLowerCase().includes(q))continue;
+            const tr=document.createElement('tr');
+            const values=cells;
+            values.forEach((v,i)=>{const td=document.createElement('td');td.textContent=v;tr.append(td)});
+            body.append(tr);count++;
+          }
+          el('mr-count').textContent=count?String(count)+(lang?' results':' resultados'):words.empty[lang];
+        }
+        // CC table has no internal-range column.
+        const rangeHead=el('mr-range');
+        const oldRender=render;
+        function update(){oldRender();rangeHead.style.display='';}
+        ['mr-scope','mr-lang','mr-search'].forEach(id=>el(id).addEventListener(id==='mr-search'?'input':'change',update));
+        if(document.documentElement.lang==='en')el('mr-lang').value='en';
+        update();
+      })();
+      </script>
+    </section>
+
     <nav class="lrsec" id="lrsec" aria-label="sectors"></nav>
     <p class="dim lrlead" id="lrlead"></p>
     <div class="lrindex" id="lrindex" hidden></div>
