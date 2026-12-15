@@ -1,0 +1,40 @@
+# SPDX-License-Identifier: GPL-3.0-only
+name: ARRANGE visual emulator preview
+on:
+  push:
+    branches: [fix/arrange-visual-10925]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: arrange-visual-preview-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install Pillow numpy fonttools
+      - name: Generate firmware headers
+        run: python3 -c "import sys; sys.path.insert(0, 'tools'); import build; build.generate()"
+      - uses: mymindstorm/setup-emsdk@v14
+        with:
+          version: 6.0.11
+      - name: Build browser emulator
+        run: sh web/emu/build.sh
+      - name: Package preview
+        run: |
+          python3 -c "from pathlib import Path; assert Path('build/emu/felucca.wasm').read_bytes()[:4] == b'\\x00asm'"
+          printf '%s\n' "$GITHUB_SHA" > build/emu/SOURCE_COMMIT
+          (cd build/emu && sha256sum felucca.wasm > SHA256SUMS)
+          cd build
+          zip -r JIANT-ARRANGE-Visual-Preview.zip emu
+      - uses: actions/upload-artifact@v4
+        with:
+          name: jiant-arrange-visual-preview
+          path: build/JIANT-ARRANGE-Visual-Preview.zip
+          if-no-files-found: error
+          retention-days: 14
