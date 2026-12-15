@@ -2260,8 +2260,7 @@ static void draw_graph(void)
             surf = ux.surf;
             ux.surf = ux.bg;
             cv_bg = T_SURF;
-            cv_cy0 = (int16_t)(s ? 0 : 80);             /* (the panel's own words kept out of the top line's and the
-                                                         * foot's rows: the words there are the page's) */
+            cv_cy0 = (int16_t)(s ? 0 : 64);  /* Leave the parameter labels clear. */
             cv_cy1 = (int16_t)120;
             graph_body(pg, t, c);
             cv_cy0 = 0;
@@ -2269,10 +2268,6 @@ static void draw_graph(void)
             cv_by = -(int32_t)(s * 120u);               /* (the words: on the whole screen's rows) */
             cv_h = 240u;
             cv_oy_set(0);
-            if (!s)                                     /* (V10.9.21, the owner: "que no quede nada por detras de los
-                                                         * parametros, porque no se entiende ninguna de las dos cosas":
-                                                         * the top line's and the four's rows clear of the picture) */
-                cv_rect(0, 0, 240, 82, T_BG);
             ux.surf = surf;
             draw_vis_over();
             cv_band_blit(s * 120u);
