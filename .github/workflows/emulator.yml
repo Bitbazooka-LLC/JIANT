@@ -8,6 +8,13 @@ name: emulator
 on:
   push:
     branches: [main]
+    paths-ignore:
+      - web/manual/**
+      - docs/MANUAL*.md
+      - tools/gen_manual.py
+      - tools/gen_manual_html.py
+      - tools/render_manual_shots.*
+      - .github/workflows/manual-pages.yml
   workflow_dispatch:
 permissions:
   contents: read
