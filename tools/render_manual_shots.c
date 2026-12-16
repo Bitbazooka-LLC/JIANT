@@ -1,9 +1,8 @@
 /* SPDX-License-Identifier: GPL-3.0-only
  * Render a small set of current manual screens with the public firmware's UI.
  * Reuse the scene setup and drawing code; the renderer's test main is not called. */
-#define main ui_render_unused_main
+#define UI_RENDER_NO_MAIN 1
 #include "ui_render.c"
-#undef main
 
 int main(int argc, char **argv)
 {
