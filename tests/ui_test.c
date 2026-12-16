@@ -13182,6 +13182,7 @@ static int test_toasts(void);
 static int test_card_heat(void);
 static int test_midi_out_ch(void);
 static int test_vis(void);
+static int test_mixer_visual(void);
 static int test_lz_dialogs(void)
 {
     int bad = 0, ok;
@@ -14732,6 +14733,51 @@ static uint32_t vis_ink(uint32_t x0, uint32_t y0, uint32_t x1, uint32_t y1, uint
             n += swap16(host_screen[y * 240u + x]) != bg;
     return n;
 }
+/* The visual mixer must replace the previous page's words and picture. */
+static int test_mixer_visual(void)
+{
+    static uint16_t first[240 * 240];
+    char value[12];
+    const char *unit;
+    int bad = 0, ok;
+    ui_power_on();
+    ut_vis = 1;
+    song.playing = 0;
+    trk[song.sel].p[P_LEVEL] = 85;
+    song.g[G_SWING] = 73;
+    go_title("GLOBAL"); frame(); frames(600);
+    param_format(&GP[G_SWING], song.g[G_SWING], value, &unit);
+    ok = str_eq(vz_l(1), "SWING") && str_eq(vz_v(1), value);
+    go_title("MIXER"); frame(); frames(600);
+    param_format(&TP[P_LEVEL], (int32_t)trk_level(song.sel), value, &unit);
+    ok &= ui.vis && str_eq(vz_l(0), "LEVEL") && str_eq(vz_v(0), value) &&
+          str_eq(vz_l(1), "PAN") && str_eq(vz_l(2), "MUTE");
+    memcpy(first, host_screen, sizeof first);
+    go_title("ENV"); frame(); frames(600);
+    go_title("MIXER"); frame(); frames(600);
+    ok &= !memcmp(first, host_screen, sizeof first);
+    bad += check("visual MIXER replaces GLOBAL and ENV, with the same screen on return", ok);
+    memcpy(first, host_screen, sizeof first);
+    go_title("SENDS"); frame(); frames(600);
+    ok = cur_page()->graph == GR_TRK && vis_ink(0, 202, 240, 240, T_BG) == 0;
+    go_title("MIXER"); frame(); frames(600);
+    ok &= !memcmp(first, host_screen, sizeof first);
+    ut_vis = 0; frame(); frames(200);
+    ut_vis = 1; frame(); frames(600);
+    ok &= !memcmp(first, host_screen, sizeof first);
+    bad += check("visual MIXER returns from SENDS and the standard layout cleanly", ok);
+    memcpy(first, host_screen, sizeof first);
+    song.g[G_SWING] = 25; frame(); frames(100);
+    ok = memcmp(first + 202 * 240, host_screen + 202 * 240, 38 * 240 * sizeof *first) != 0;
+    memcpy(first, host_screen, sizeof first);
+    trk[song.sel].p[P_LEVEL] = 40; frame(); frames(100);
+    ok &= memcmp(first, host_screen, 202 * 240 * sizeof *first) != 0;
+    bad += check("visual MIXER redraws global swing and track level", ok);
+    ut_vis = 0;
+    ui_power_on(); frame();
+    return bad;
+}
+
 static int test_vis(void)
 {
     int bad = 0, ok;
@@ -14771,6 +14817,7 @@ static int test_vis(void)
     ok &= ui.vis == 0u;
     ui.menu = 0; ui.force = 1; frame();
     bad += check("V10.9.11 VISUAL page: HOME visual too; the menu keeps its layout", ok);
+    bad += test_mixer_visual();
     ut_vis = 0;
     ui_power_on(); frame();
     return bad;

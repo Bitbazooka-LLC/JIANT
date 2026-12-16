@@ -1800,6 +1800,10 @@ static void track_strip(uint32_t c, uint32_t sel, uint32_t st, uint32_t mute, ui
  * beside it, PAN (from the middle) and the REV send as the two bars under it */
 #define T6_W 38
 #define T6_X(c) (3 + 39 * (int32_t)(c))
+static uint32_t track_columns_y(void)
+{
+    return ui.vis ? graph_y() : lz_on() ? graph_y() + 9u : Y_GRAPH;
+}
 /* a track's number in its colour: the selected one full, the others half into the card, a muted one dim */
 static uint16_t trk_num_col(uint32_t c, uint32_t sel)
 {
@@ -1832,7 +1836,7 @@ static __attribute__((noinline)) void track_col6(uint32_t c, uint32_t sel, uint3
             gx_tube(5 + k * 10, 100, 8, 80, trk[c].p[P_CHOR + (uint32_t)k] * 1000 / 127, mute ? T_DIM : 0);
             cv_text_in(4 + k * 10, 106 - AF_X_CAP_Y, 10, &AF_X, l, sel && hot == (uint32_t)k + 1u ? T_ACCENT : T_MID, T_BG);
         }
-        cv_blit((uint32_t)T6_X(c), lz_on() ? graph_y() + 9u : Y_GRAPH);
+        cv_blit((uint32_t)T6_X(c), track_columns_y());
         return;
     }
     gx_tube(13, 88, 12, 68, (int32_t)lvl * 1000 / 127, mute ? T_DIM : 0);   /* LEVEL: the tube; the meter a thin one */
@@ -1859,7 +1863,7 @@ static __attribute__((noinline)) void track_col6(uint32_t c, uint32_t sel, uint3
     cv_rrect(4, 106, 30, 4, 2, T_RAISE, T_BG);        /* PAN: a dot on a pill, from the middle */
     cv_rrect(4 + 12 + pan * 12 / 64, 104, 7, 7, 3, mute ? T_DIM : hot == 2u ? T_ACCENT : TRK_COL[c % 6u], T_BG);
     gx_pill(4, 113, 30, rv * 1000 / 127, mute ? T_DIM : 0);   /* the REV send */
-    cv_blit((uint32_t)T6_X(c), lz_on() ? graph_y() + 9u : Y_GRAPH);
+    cv_blit((uint32_t)T6_X(c), track_columns_y());
 }
 static __attribute__((noinline)) void draw_tracks(void)
 {
@@ -2221,6 +2225,36 @@ static void graph_body(const page_t *pg, const track_t *t, uint16_t c)
         }
     }
 }
+/* The mixer has its own channel canvases. In visual mode the parameter
+ * values are collected by draw_column(), so draw their overlay here too. */
+static __attribute__((noinline)) void draw_tracks_visual(void)
+{
+    static uint32_t last_sig;
+    uint32_t sig;
+    draw_tracks();
+    sig = vis_sig() ^ (uint32_t)song.g[G_SWING] * 104729u;
+    if (!ui.force && sig == last_sig)
+        return;
+    last_sig = sig;
+    /* The channel canvases occupy rows 80..201. Keep the value overlay
+     * above them and the global swing readout below them. */
+    cv_band(240, 0, 80, T_BG);
+    draw_vis_over();
+    cv_h = cv_hb;
+    cv_by = cv_oy = 0;
+    cv_blit(0, 0);
+    if (cur_page()->scope == SC_TRK) {
+        char val[12];
+        cv_begin(240, 38, T_BG);
+        cv_text(6, 4, &AF_S, "GLOBAL SWING", T_MID);
+        fmt_int(val, song.g[G_SWING]);
+        str_cat(val, "%", 2u);
+        cv_text_r(234, 4, &AF_S, val, T_THEME, T_BG);
+        gx_pill(6, 25, 228, song.g[G_SWING] * 10, T_THEME);
+        cv_blit(0, 202);
+    }
+}
+
 static void draw_graph(void)
 {
     const page_t *pg = cur_page();
@@ -2228,7 +2262,10 @@ static void draw_graph(void)
     uint16_t c = ACC, surf;
     uint32_t sig;
     if (!ui.home && pg->graph == GR_TRK) {
-        draw_tracks();
+        if (ui.vis)
+            draw_tracks_visual();
+        else
+            draw_tracks();
         return;
     }
     sig = graph_signature();

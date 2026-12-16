@@ -40,6 +40,8 @@ jobs:
         run: |
           set -euo pipefail
           python3 -c "import sys;sys.path.insert(0,'tools');import build;build.generate()"
+          cc -O1 -w -Wno-implicit-function-declaration -ffunction-sections -fdata-sections -Wl,--gc-sections -DUI_ONLY=test_vis -Ibuild/gen -Ifirmware/src tests/ui_test.c -lm -o /tmp/visual-mixer
+          /tmp/visual-mixer
           python3 tests/uac_input_irq_test.py
           for CDC in 0 1; do
             cc -O2 -w -DHALF_FRAMES=128 -DT_CDC="$CDC" tests/uac_test.c -lm -o "/tmp/uac-$CDC"
@@ -73,7 +75,7 @@ jobs:
           import shutil
           target=Path('build/emu/index.html')
           shell=Path('studio-shell/web/emu')
-          target.write_text((shell/'index-additive.html').read_text().replace('@VERSION@','V10.9.26').replace('@PREVIEW@',' (preview)'))
+          target.write_text((shell/'index-additive.html').read_text().replace('@VERSION@','V10.9.27').replace('@PREVIEW@',' (preview)'))
           for f in ('worklet.js','devices.html','transfer.js','transfer-ui.js','pm.js','pm-fm.js','pm-ui.js','stems.js','emu-bar.js'):
               shutil.copy(shell/f,Path('build/emu')/f)
           shutil.copy('studio-shell/web/fm1backup.js','build/emu/fm1backup.js')
