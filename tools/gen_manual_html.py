@@ -54,8 +54,9 @@ ESSENTIAL = {
             ("<kbd>SAVE</kbd> + <kbd>C5</kbd>", "NAME: rename."),
             ("<kbd>SEQ</kbd> + <kbd>REC</kbd>", "Clear all sequences (asks first)."),
         ]),
-        ("New in V10.8.21", [
-            ("HOME › JAM", "Keys F3–B3 pick A–D on every track, <kbd>OCT+</kbd> go, <kbd>OCT−</kbd> stop, <kbd>REC</kbd> records a take, K4 LOCK plays it."),
+        ("New in V10.9.26", [
+            ("HOME › ARRANGE", "<kbd>KNOB 1</kbd> bar · <kbd>KNOB 2</kbd> lane · <kbd>KNOB 3</kbd> section · <kbd>KNOB 4</kbd> variation; <kbd>F3–B3</kbd> writes sections. Avoid cells pointing to empty sections (known playback issue)."),
+            ("MENU › MIDI › LEARN", "Turn on LEARN, turn a sound knob, then move the controller. Up to ten CCs; LEARN CLEAR erases them."),
             ("SEQ › STEP FX", "Hold a white key: a step component plays; with <kbd>REC</kbd> it is written into the step."),
             ("SEQ › CLAY", "DRONE CLAY: a low drone and four modulators per track."),
         ]),
@@ -93,8 +94,9 @@ ESSENTIAL = {
             ("<kbd>SAVE</kbd> + <kbd>C5</kbd>", "NAME: cambiar el nombre."),
             ("<kbd>SEQ</kbd> + <kbd>REC</kbd>", "Borra todas las secuencias (pregunta antes)."),
         ]),
-        ("Nuevo en V10.8.21", [
-            ("HOME › JAM", "Las teclas F3–B3 eligen A–D en todas las pistas, <kbd>OCT+</kbd> lanza, <kbd>OCT−</kbd> para, <kbd>REC</kbd> graba una toma, K4 LOCK la reproduce."),
+        ("Nuevo en V10.9.26", [
+            ("HOME › ARRANGE", "<kbd>KNOB 1</kbd> compás · <kbd>KNOB 2</kbd> carril · <kbd>KNOB 3</kbd> parte · <kbd>KNOB 4</kbd> variación; <kbd>F3–B3</kbd> escribe partes. Evitá celdas que apunten a partes vacías (problema conocido de reproducción)."),
+            ("MENU › MIDI › LEARN", "Activá LEARN, girá una perilla de sonido y mové el controlador. Hasta diez CC; LEARN CLEAR los borra."),
             ("SEQ › STEP FX", "Mantené una tecla blanca: suena un componente de paso; con <kbd>REC</kbd> queda grabado en el paso."),
             ("SEQ › CLAY", "DRONE CLAY: un drone grave y cuatro moduladores por pista."),
         ]),
@@ -107,9 +109,9 @@ ESSENTIAL = {
 
 UI = {
     "en": {"title": "JIANT FM — User Manual", "toc": "Contents", "dl": "Download", "other": ("Español", "manual.es.html"),
-           "new": ("What's new in V10.8.21", "whats-new-v10.8.21.html"), "self": "manual.html"},
+           "new": ("What's new in V10.9.26", "manual.html#new-in-v10926-since-v10925"), "self": "manual.html"},
     "es": {"title": "JIANT FM — Manual de uso", "toc": "Índice", "dl": "Descargar", "other": ("English", "manual.html"),
-           "new": ("Lo nuevo en V10.8.21", "whats-new-v10.8.21.es.html"), "self": "manual.es.html"},
+           "new": ("Lo nuevo en V10.9.26", "manual.es.html#lo-nuevo-en-v10926-desde-v10925"), "self": "manual.es.html"},
 }
 
 # JIANT BYTE's essential commands, from docs/MANUAL-BYTE.md (v1.9.1: the panel's tables and combinations)
