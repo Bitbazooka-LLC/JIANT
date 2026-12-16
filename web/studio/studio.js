@@ -3436,7 +3436,7 @@ $("rsmake").addEventListener("click", rsMake);
 const DOCS = {
   fm: { inter: "manual/", full: { es: "docs/guide/manual.es.html", en: "docs/guide/manual.html" },
         ctl: "docs/cheatsheet-controls", snd: "docs/cheatsheet-sound",
-        extra: [["docNew", "docNewText", { es: "docs/guide/whats-new-v10.8.21.es.html", en: "docs/guide/whats-new-v10.8.21.html" }, null],
+        extra: [["docNew", "docNewText", { es: "docs/guide/manual.es.html#lo-nuevo-en-v10926-desde-v10925", en: "docs/guide/manual.html#new-in-v10926-since-v10925" }, null],
                 ["docMap", "docMapText", { es: "docs/navigation-map.es.png", en: "docs/navigation-map.png" }, "docs/navigation-map.png"],
                 ["docPorts", "docPortsText", { es: "docs/guide/smk37.html", en: "docs/guide/smk37.html" }, "studio/img/smk37.webp"]] },
   // (JIANT BYTE's full manual and cheat sheets are made with JIANT FM's docs too, so on its site; its interactive manual on its own)

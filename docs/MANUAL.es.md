@@ -1,7 +1,7 @@
 # JIANT FM — Manual de usuario
 
-**JIANT FM V10.9.25 · BIO Synthetic System, para el M-VAVE FM-1** (versión pública; lo que cambió desde la V10.9.20
-está en [Lo nuevo en V10.9.25](#lo-nuevo-en-v10925-desde-v10920), desde la V10.9.07 en [Lo nuevo en V10.9.20](#lo-nuevo-en-v10920-desde-v10907), desde la V10.9.03 en [Lo nuevo en V10.9.07](#lo-nuevo-en-v10907-desde-v10903), desde la V10.9.02 en [Lo nuevo en V10.9.03](#lo-nuevo-en-v10903-desde-v10902), desde la V10.8.99 en [Lo nuevo en V10.9.02](#lo-nuevo-en-v10902-desde-v10899), desde la V10.8.96 en [Lo nuevo en V10.8.99](#lo-nuevo-en-v10899-desde-v10896), lo que cambió desde la V10.8.82 en
+**JIANT FM V10.9.26 · BIO Synthetic System, para el M-VAVE FM-1** (versión pública; lo que cambió desde la V10.9.20
+está en [Lo nuevo en V10.9.26](#lo-nuevo-en-v10926-desde-v10925), desde la V10.9.07 en [Lo nuevo en V10.9.20](#lo-nuevo-en-v10920-desde-v10907), desde la V10.9.03 en [Lo nuevo en V10.9.07](#lo-nuevo-en-v10907-desde-v10903), desde la V10.9.02 en [Lo nuevo en V10.9.03](#lo-nuevo-en-v10903-desde-v10902), desde la V10.8.99 en [Lo nuevo en V10.9.02](#lo-nuevo-en-v10902-desde-v10899), desde la V10.8.96 en [Lo nuevo en V10.8.99](#lo-nuevo-en-v10899-desde-v10896), lo que cambió desde la V10.8.82 en
 [Lo nuevo en V10.8.96](#lo-nuevo-en-v10896-desde-v10882); lo que cambió desde la V10.8.48 está en
 [Lo nuevo en V10.8.72](#lo-nuevo-en-v10872-desde-v10848); la V10.8.73 suma la zona extrema del OTT, DEPTH 85–100, la
 V10.8.74 la página FX › GATE y la V10.8.75 [MATH › ALGO USER](#math--algo-user-una-fórmula-propia-v10875), una fórmula propia; la V10.8.76 avisa cómo PRESETS llega a los pasos 17–64;
@@ -47,6 +47,10 @@ versión pública) o de antes: [Qué hay de nuevo en esta versión](#qué-hay-de
 ---
 
 ## Qué hay de nuevo en esta versión
+
+### Lo nuevo en V10.9.26 (desde V10.9.25)
+
+V10.9.26 es la versión pública actual del instalador y el emulador. Esta publicación conserva las funciones introducidas en V10.9.25; no agrega cambios de controles. Este manual ya refleja ARRANGE como grilla y las rutas actuales del menú MIDI.
 
 ### Lo nuevo en V10.9.25 (desde V10.9.20)
 
@@ -366,7 +370,7 @@ Las versiones V10.8.22 a V10.8.48 en una lista. Donde un capítulo de abajo toda
 
 Las betas V10.8.1 a V10.8.20 en una lista. Donde un capítulo de abajo todavía describe la pantalla anterior, vale esta lista.
 
-- **Modo canción** (HOME › JAM · TAKE · ARRANGE): tocás en vivo las cuatro secuencias A–D de cada pista (F3–B3 eligen
+- **Modo canción** (HOME › ARRANGE): tocás en vivo las cuatro secuencias A–D de cada pista (F3–B3 eligen
   A–D en todas, OCT+ GO, OCT− STOP, CAMBIO dice cuándo entra el cambio). **REC** graba la toma; **K4 LOCK** la
   reproduce y lo que tocás encima queda marcado **YOU**; con una pista elegida, **REC** rehace esa pista una vuelta y
   **OCT−** la deshace. **TAKE** edita los cambios (K1 elegir, K2 mover, K3 secuencia, K4 compases, OCT+ nuevo, OCT−
@@ -497,7 +501,7 @@ Todo lo que cambió desde la V10.6c, la última versión pública, en una lista;
 
 **Tocar**
 - **Velocidad y aftertouch en las teclas** (V10.6z7, a partir de *Velo* de Charles Vestal): F3..C5 sensibles, cada
-  tecla se calibra mientras tocás; MENU > CONTROL > **VELOCITY**, **VEL MIN**, **AFTERTOUCH**, **VEL LEARN**. Ver
+  tecla se calibra mientras tocás; sin ajustes de menú para VELOCITY, VEL MIN ni AFTERTOUCH. Ver
   [Velocidad y aftertouch](#velocidad-y-aftertouch-de-las-teclas-v106z7).
 - **Teclas de expresión** (V10.6z4): una nota mantenida + OCT− un vibrato, + OCT+ un bend (MENU > AUDIO > **OCT BEND**).
 - **SWARM** (el instrumento de Bluetooth de EXT): una melodía según qué tan cerca estás, el morph FAR / NEAR, la
@@ -577,14 +581,14 @@ Los nombres de abajo son los que usa el firmware (la pantalla HARDWARE CALIBRATI
 | **SELECT** (encoder) | Solo (0.9.2): **recorre las páginas de la sección**, una página por paso, en una sola cadena, frenando en la primera y en la última (sin niveles, sin zoom; ver [Cómo funciona la navegación](#cómo-funciona-la-navegación-seis-reglas-092)). En el MENU: sus filas, las cuatro pestañas en una cadena. Con un botón mantenido: **HOME** + SELECT el **generador**, **EDIT** + SELECT el **dado de sonido**, **GLO** + SELECT el **tempo**, **SEQ / FX / ENV / LFO / SCL / ARP / SAVE** + SELECT recorren la cadena de esa sección desde donde estés (V10.7.66: los dados de LFO y de FX se fueron; V10.8.21: el de secuencia). Con teclas de paso mantenidas en SEQ: **COPY**. |
 | **ALGORITHM** (encoder) | Elige la pista desde cualquier página: T1–T6 (T1–T4 con TRACKS 4). La pista es siempre de ALGORITHM (0.9.2: PRESETS ya no la elige en ENV, LFO, CHORD, ARP). En el MENU: la pestaña siguiente / anterior. Con una capa mantenida no hace nada (V10.7.66: la capa muestra solo su MAP). |
 | **PRESETS** (encoder) | **Siempre presets** (0.9.2): los sonidos de la pista seleccionada (los presets de fábrica de cada motor y después tus presets de usuario) en todas las páginas, también en las del generador. En las páginas **SEQ** mueve el **cursor de pasos** (V10.7.60: girada despacio un paso, rápido un compás entero; el encabezado dice el compás y el paso). La grilla muestra 16 pasos a la vez y sigue al cursor, así que **PRESETS es la forma de llegar a los pasos 17–64**; V10.8.76: en una página SEQ con LEN mayor que 16 la pantalla lo avisa ("PRESETS: STEPS 1-16 OF 64", las primeras tres veces después de prender). El GENRE del generador es el KNOB 1 de GENERATOR 1. En el MENU y con un botón mantenido no hace nada, salvo con **EDIT mantenido** (V10.7): salta al primer sonido del motor siguiente / anterior, con el nombre del motor en pantalla. Con MENU › DISPLAY › PRESETS en MENU abre SAVE › PRESETS en vez de cargar de una. |
-| **KNOB 1–4** | Las cuatro tarjetas (columnas) de la pantalla. Una página que elige algo lo elige con **KNOB 1** (el slot, el operador, el sonido del kit, la fila, un modulador, una macro; en SEQ › STEP es SEQ, la secuencia A–D de la pista). Con una capa mantenida, las perillas propias de la capa. Girar rápido recorre todo el rango, despacio ajusta fino (MENU › CONTROL › KNOB ACCEL lo desactiva). En el MENU: KNOB n el ajuste de la tarjeta n. |
+| **KNOB 1–4** | Las cuatro tarjetas (columnas) de la pantalla. Una página que elige algo lo elige con **KNOB 1** (el slot, el operador, el sonido del kit, la fila, un modulador, una macro; en SEQ › STEP es SEQ, la secuencia A–D de la pista). Con una capa mantenida, las perillas propias de la capa. Girar rápido recorre todo el rango, despacio ajusta fino (MENU › SYSTEM › CONTROLS › KNOB SPEEDUP ajusta la respuesta). En el MENU: KNOB n el ajuste de la tarjeta n. |
 | **MASTER** | El volumen de salida. |
 
 ### Botones
 
 | Botón | Toque | Mantener |
 | --- | --- | --- |
-| **HOME** | HOME (0.9.2, como el botón de cualquier sección): desde otra sección, la última página de HOME; en HOME la primera página del grupo siguiente, en ronda: **ECOSYSTEM → BEING → SONG → GENERATOR**, y de vuelta a ECOSYSTEM (SONG: JAM · TAKE · ARRANGE; GENERATOR: el generador de temas, GEN hasta la V10.6m). | Unos 0,7 s: abre el **MENU**. |
+| **HOME** | HOME (0.9.2, como el botón de cualquier sección): desde otra sección, la última página de HOME; en HOME la primera página del grupo siguiente, en ronda: **ECOSYSTEM → BEING → SONG → GENERATOR**, y de vuelta a ECOSYSTEM (SONG: ARRANGE; GENERATOR: el generador de temas, GEN hasta la V10.6m). | Unos 0,7 s: abre el **MENU**. |
 | **ENV** | La sección ENV: desde otro lado, la última página mostrada (al encender, ENV); adentro recorre sus páginas: **ENV → ENV DEST → ENV 2** (V10.8.35; TRACKS se fue en V10.8.16 y STAGE en V10.8.35). | (sin capa) |
 | **LFO** | La sección LFO: desde otro lado, la última página mostrada (al encender, LFO); adentro **MODULATION → LFO → MOD SEQUENCE**, en ronda. | (sin capa desde V10.7.66: las macros son las perillas de la capa FX) |
 | **FX** | La sección FX: desde otro lado, la última página mostrada; adentro, el módulo siguiente: **TRACK → BUSES → DELAY → REVERB → CHORUS → SLICER → PUNCH IN → MASTER** (PUNCH IN · MACROS; MASTER · TAPE · EQ), en ronda. | Capa de **FX punch-in**. |
@@ -640,23 +644,18 @@ Las teclas F3..C5 del FM-1 apoyan sobre una pastilla de carbón cuya resistencia
 de Charles Vestal, *Velo*, github.com/charlesvestal/fm1-velocity, GPL-3.0). JIANT la lee en cada toque:
 
 - **Velocidad**: qué tan fuerte llega la tecla, en los primeros milisegundos después de tocar. Es continua (1..127:
-  cada toque entre suave y fuerte da un valor intermedio), y después pasa por la curva de MENU > CONTROL >
-  **VELOCITY** y el piso de **VEL MIN**. En una pista de sintetizador una nota espera su golpe como mucho 2,2 ms (V10.7.10: un límite fijo, aunque se pierda una lectura de la tecla), por debajo de lo que se nota; en una pista **DRUM** (la elegida, o la mitad de KEY SPLIT que va a una) no espera nada: suena enseguida con el golpe leído hasta ahí, o el promedio reciente de la tecla. Llega a todo lo que toca una tecla: el sonido (los motores y el VEL de la matriz), los
+  cada toque entre suave y fuerte da un valor intermedio). En una pista de sintetizador una nota espera su golpe como mucho 2,2 ms (V10.7.10: un límite fijo, aunque se pierda una lectura de la tecla), por debajo de lo que se nota; en una pista **DRUM** (la elegida, o la mitad de KEY SPLIT que va a una) no espera nada: suena enseguida con el golpe leído hasta ahí, o el promedio reciente de la tecla. Llega a todo lo que toca una tecla: el sonido (los motores y el VEL de la matriz), los
   acordes y el strum, el arpegiador, la grabación (solo 127 se graba como acento) y el MIDI OUT. VELOCITY **OFF**:
   todas las teclas 100, como antes.
 - **La fila de arriba (C#5..G5)** no tiene sensor (el FM-1 no puede leer la presión de esas siete teclas), así que toca con el
   **promedio de tus golpes recientes** (100 hasta que toques las otras). No tiene aftertouch (un acorde con teclas
   sensadas conserva el de ellas).
-- **Calibración**: cada tecla es distinta, y cada una aprende tus toques suave, normal y fuerte mientras tocás (VEL
-  LEARN ON, por defecto: se mueve despacio, un toque raro no la desarma). Empieza de la calibración de fábrica (medida
-  en el FM-1 del dueño) y se guarda en la configuración, medio minuto después de que dejás de tocar. **VEL LEARN
-  RESET** vuelve a la de fábrica. Para verla: la página <https://juanjiant-bit.github.io/JIANT/webapp/vel/> (*En vivo*, Chrome, por el cable USB del editor) muestra la velocidad de cada nota y
-  la calibración de cada tecla.
+- **Calibración**: las teclas F3–C5 van ajustando automáticamente su respuesta a tus toques suaves, normales y fuertes mientras tocás. La calibración se guarda en la configuración; no hay un control de aprendizaje ni un botón RESET en el MENU actual. Para observar la velocidad y la calibración de cada tecla, usá la página de diagnóstico por USB desde Chrome en una computadora.
 - **Aftertouch**: con una tecla abajo, apretala más: su presión (0..127) es la fuente **AT** de la matriz (EDIT > MOD:
   cualquier destino: filtro, profundidad del vibrato, nivel ...). Los sonidos nuevos (INIT SOUND, un proyecto nuevo)
   la mandan al filtro (ranura 4, AT -> CUT +20) si esa ranura está libre; los proyectos y presets guardados mantienen su
   propia matriz. Un dedo apoyado no hace nada (una zona muerta), el valor se desliza (sin escalones) y al soltar la
-  tecla vuelve a 0. MENU > CONTROL > **AFTERTOUCH** elige la sensibilidad (LOW, MID, HIGH) o lo apaga (OFF). Funciona
+  tecla vuelve a 0. la presión se ofrece como fuente AT en la matriz MOD; no hay un ajuste AFTERTOUCH en el menú actual. Funciona
   también con OCT− / OCT+ mantenidos; se graba como automatización junto con las teclas de expresión y sale como
   aftertouch de canal con MIDI OUT ALL.
 - **El VEL de un sonido** (EDIT > VOICE 2, KNOB 3; 0..100 %, todos los motores menos DRUM): cuánta velocidad le llega
@@ -921,7 +920,7 @@ la misma de la 0.9.1, con sus perillas y su dibujo (los que dibujaban las lentes
 
 | Sección | Grupos (el botón) · páginas (SELECT) | Páginas |
 | --- | --- | --- |
-| **HOME** | **ECOSYSTEM**: ECOSYSTEM · LIFE · MACROS (V10.8.64) — **BEING**: BEING · VISUAL (V10.8.56) — **SONG**: JAM · TAKE · ARRANGE — **GENERATOR**: GENERATOR 1 · GENERATOR 2 · GENERATOR 3 · GENERATOR 4 | 12 |
+| **HOME** | **ECOSYSTEM**: ECOSYSTEM · LIFE · MACROS (V10.8.64) — **BEING**: BEING · VISUAL (V10.8.56) — **SONG**: ARRANGE — **GENERATOR**: GENERATOR 1 · GENERATOR 2 · GENERATOR 3 · GENERATOR 4 | 12 |
 | **EDIT** (un sinte) | **SOUND**: las dos páginas del motor, con su propio nombre (WAVES · SHAPE, FORMULA · MOTION …, ver [4](#4-motores); ANALOG tiene una, OSC) · **LEVEL** (V10.8.44) — **TONE**: FILTER · WORDS (VOICE) · SWARM · SWARM 2 (EXT con SOURCE SWARM) — **FOCUS**: FOCUS (no en EXT) — **PLAY**: MORE (ANALOG, PHASE, MATH, WHEEL) · PLAY | 5 a 7 |
 | **EDIT** (FM6) | **SOUND**: ALGO · PATCH · LEVEL — **TONE**: FILTER — **OPERATOR**: OPERATOR · OP ENV · OPERATOR 2 — **PLAY**: PLAY | 8 |
 | **EDIT** (DRUM) | **KIT**: KIT · KIT 2 · LEVEL — **SOUND**: SOUND · SOUND 2 · SOUND 3 · SOUND 4 — **TONE**: CROSS MOD · FILTER | 9 |
@@ -2569,162 +2568,58 @@ para todas las pistas.
 
 ## 7. ARRANGE: canciones, secciones y escenas
 
-### Las piezas
+### Cómo se organiza una canción
 
-- Un **proyecto** es un tema. Hay **6 proyectos** (V10.6p: antes 8; los temas 7 y 8 ya no están, su flash queda
-  reservada para un banco de samples de batería: pasalos a 1–6 o guardalos en un backup antes de actualizar).
-- Cada proyecto tiene **4 secciones (partes), A–D**. Una sección es una foto completa de la música: el sonido, los pasos y
-  la automatización de cada pista, el kit DRUM-X y sus mutes, el carril de punch-in, el SLICER, las macros, más el tempo
-  y los efectos globales.
-- Cada proyecto tiene un **arreglo**: hasta **16 filas**, cada una una sección tocada durante **1–64 compases**, con una
-  **escena** opcional, y una regla de **END**.
-- (V10.8) Cada proyecto tiene además una **toma de JAM**: cada pista tocando su propia secuencia A–D, con cada cambio
-  escrito donde sonó.
-- Las páginas del tema son el grupo **SONG** de HOME desde V10.7.63: **JAM · TAKE · ARRANGE** (HOME, tocado hasta la
-  pestaña SONG; SAVE + G5 va directo a ARRANGE). SAVE se queda con lo que guarda y carga: TOOLS, PART SLOTS, PROJECTS,
-  USER, PRESETS ([12](#12-guardar-y-cargar)).
+- Un **proyecto** es un tema y contiene seis pistas y cuatro partes, **A–D**. Cada parte guarda el sonido y la secuencia de cada pista.
+- **ARRANGE** convierte esas partes en una canción mediante una grilla: cada columna es un compás y cada carril corresponde a **SONG**, **T1–T6** o **SCENE**.
+- En los carriles de pista, cada celda indica qué parte toca esa pista en ese compás. La parte puede cambiar en cualquier compás sin copiar la secuencia.
+- El arreglo se divide automáticamente en tramos cuando hace falta y vuelve a unir tramos contiguos iguales. El límite es **16 tramos**.
+- Las partes deben estar guardadas y contener una secuencia válida para que la canción avance. **Problema conocido en V10.9.26:** una celda que apunte a una parte inexistente o vacía puede detener la reproducción en el compás anterior. Para una demo confiable, asigná en cada carril las partes que existen y probá el arreglo completo antes de grabar.
 
-Son 24 secciones en total (6 × 4).
+### Crear un arreglo paso a paso
 
-### Tu primer tema, paso a paso
+1. Creá y guardá las partes que vas a usar: A, B, C y D. Probá cada una con **PLAY**.
+2. Abrí **HOME › SONG › ARRANGE** (también podés mantener **SAVE** y tocar **G5**).
+3. Elegí el compás con **KNOB 1** y el carril con **KNOB 2**: **SONG**, **T1–T6** o **SCENE**.
+4. En un carril de pista, elegí la parte con **KNOB 3**: A–D. Pasado D, la celda queda silenciosa. Elegí la variación con **KNOB 4**.
+5. Para escribir mientras tocás, seleccioná el carril de la pista y tocá **F3–B3** (partes A–D). La celda se escribe y la selección avanza al compás siguiente.
+6. **OCT+** copia al compás actual el contenido del compás anterior. **OCT−** restaura la parte propia del tramo seleccionado.
+7. Repetí el proceso por pista: por ejemplo, batería A durante la intro, batería B en el estribillo; bajo A y luego C; acordes B y después D. La fila SONG define el recorrido de la canción.
+8. Para escuchar el arreglo desde el inicio, detené el transporte y tocá **PLAY** en ARRANGE. Tocá **PLAY** otra vez para detenerlo. Revisá que no haya celdas apuntando a partes vacías.
+9. Para conservar los cambios, detené el transporte y guardá el proyecto en **SAVE › PROJECTS**.
 
-1. **Armá un loop**: grabalo (REC), escribí pasos, usá [EUCLID](#euclid-y-modes-v106) o el generador
-   ([Tu primer tema (5 minutos)](#tu-primer-tema-5-minutos)).
-2. **Guardalo como sección A**: mantené **SAVE** y apretá **C4** (SAVE A). La pantalla dice **SAVED A** (STORED A antes de V10.8.47). Funciona mientras
-   suena. Para ponerle nombre, guardalo en SAVE › PART SLOTS ([12](#para-guardar-una-sección-de-un-proyecto)).
-3. **Armá B, C, D**: cambiá la música (pasos, sonidos, una pista muteada…) y mantené SAVE + **D4** (SAVED B), después
-   **E4** (C) y **F4** (D). SAVE + F3–B3 toca una sección para chequearla (sonando: en el compás siguiente).
-4. **Abrí el tema**: pará (PLAY), tocá **HOME** hasta la pestaña **SONG** y girá **SELECT** hasta **ARRANGE** (o mantené
-   SAVE y apretá **G5**). Sin filas dice **NO ROWS**.
-5. **Agregá las filas**: **OCT+** agrega una fila (ROW ADDED): la primera es A, 4 compases; cada una de las siguientes
-   es una copia de la fila elegida, después de ella (V10.6o). **KNOB 1** la fila, **KNOB 2** su PART A–D, **KNOB 3** sus
-   BARS (1–64). Por ejemplo A 8 · B 8 · A 8 · C 4 · D 8.
-6. **END y escenas**: **KNOB 1** más allá de la última fila es **+ ADD**, y después **END**: ahí **KNOB 2** elige
-   **STOP** (una vez), **x2–x8** o **REPEAT** (LOOP hasta V10.8.47). Una escena: dejá los mutes (GLO mantenido + negras 1–6) y las macros como
-   los querés, **KNOB 1** a la fila, **KNOB 4** a la derecha: **SCENE STORED** (a la izquierda: SCENE CLEARED).
-7. **Tocalo**: parado, apretá **PLAY** en ARRANGE. El tema suena desde el principio; PLAY otra vez lo para y vuelve la
-   música que tenías antes (**SONG END**). Desde cualquier otra página: mantené SAVE + **D5** (**PLAY: THE SONG**) y PLAY
-   toca el tema; SAVE + D5 otra vez vuelve al modo **PART** de PLAY (en V10.8.48 el cartel todavía dice PLAY: THE LOOP). Sin filas dice **ADD A SONG ROW**; con una fila sobre
-   una sección vacía el tema no arranca (**PART EMPTY**).
-8. **Borrar una fila**: parado, en ARRANGE, **KNOB 1** a la fila, **OCT−**: **DELETE SONG ROW?**. **OCT+** la borra,
-   OCT− la deja. No se puede deshacer.
-9. **O tocalo en vez de escribir filas**: [JAM y TAKE](#jam-y-take-home--song).
+### Controles de ARRANGE
 
-### La página ARRANGE (HOME › ARRANGE)
-
-ARRANGE es la tercera página del grupo SONG de HOME (JAM · TAKE · ARRANGE; hasta V10.7.63 era una página de SAVE; SAVE
-+ G5 desde cualquier lado). (V10.8.14) Su panel es el tema como una partitura: las filas como bloques tan anchos como
-sus compases, un carril por pista; sin filas dice **NO ROWS**.
-
-| Perilla | En una fila | En + ADD | En END |
-| --- | --- | --- | --- |
-| KNOB 1 (ROW) | elige la fila | | |
-| KNOB 2 (PART) | su sección A–D; a la izquierda más allá de A: **DELETE SONG ROW?** | agrega una fila (la misma sección que la fila de arriba, 1 compás) | **STOP**, **x2 … x8**, **REPEAT** (LOOP hasta V10.8.47) |
-| OCT+ | agrega una fila después de la elegida, copia de ella, y la selecciona (V10.6o; 16 como mucho: **16 ROWS**) | | |
-| OCT− | (V10.4) **DELETE SONG ROW?** para la fila elegida: OCT+ la borra, OCT− la deja (parado) | | |
-| KNOB 3 (BARS) | sus compases (1–64) | agrega una fila | |
-| KNOB 4 (SCENE) | a la derecha: guarda una **escena** (SCENE STORED); a la izquierda: la borra (SCENE CLEARED) | | |
-
-- **PLAY** en ARRANGE toca el tema desde el principio; otra vez: para. (Hasta la 0.8.4 OCT+ también; ahora agrega una
-  fila.)
-- Cuando el tema termina (o lo parás), vuelve la música que tenías antes de apretar PLAY (SONG END).
-- (V10.6z8) **Un sonido que cambiás mientras suena un tema se queda.** Cambiá el preset de una pista, su motor, una
-  perilla de sonido (EDIT, ENV, LFO, FX, MOD… todo lo que fija un preset), un patch de FM6 o el kit DRUM-X mientras suena
-  un tema (o un tema generado, o una cadena rápida), y esa pista conserva tu sonido en todas las secciones que siguen:
-  las secciones siguen trayendo sus pasos, su patrón (LEN, DIV, swing, gate), su arpegio, su escala, su mezcla (nivel,
-  paneo) y sus mutes. Al parar vuelve la música que tenías antes de PLAY (SONG END, también lo que no habías guardado)
-  con tus sonidos encima (V10.7.6), y PLAY otra vez los sigue sosteniendo. Vuelven a seguir a las secciones después de
-  una tirada nueva del generador, de cargar un proyecto o una sección, de un salto de sección en vivo o, para una sola
-  pista, del **RECALL** de la capa EDIT (G3; ahora funciona mientras suena un tema): vuelve el sonido guardado de la
-  sección, y los de las siguientes después.
-- END: **STOP** toca el tema una vez, **x2–x8** esa cantidad de veces, **REPEAT** para siempre. El pie dice el largo
-  del tema y su final: **40 BARS · STOP**, **40 BARS · x2**, **40 BARS · END REPEAT**.
-- Si una fila apunta a una sección vacía el tema no arranca: la pantalla dice **PART EMPTY**.
-- Mientras suena un tema, editar pasos, el generador y EUCLID están bloqueados (**SONG PLAYS: STOP IT TO EDIT**).
-- Para borrar una fila también podés usar SAVE › TOOLS (TARGET SONG, ACTION DEL ROW: la fila que ARRANGE tiene
-  elegida). Para borrar todo el arreglo: TARGET SONG, ACTION CLEAR (**CLEAR SONG ORDER?**). Ninguna de las dos se puede
-  deshacer.
-- El arreglo se guarda solo (unos 2 segundos después de un cambio, parado). Ver [12](#12-guardar-y-cargar).
-- El **FROM** y el **VAR** por pista de una fila (la página TIMELINE, de V10 a V10.7) ya no tienen página; un tema que
-  los tiene los sigue tocando.
-
-### JAM y TAKE (HOME › SONG)
-
-(V10.8) **JAM** es el tema tocado a mano. Cada pista tiene su secuencia en cada una de las partes A–D; en JAM elegís,
-pista por pista, cuál suena, mientras suena. El panel son seis pistas × cuatro partes: la celda que toca cada pista
-enmarcada, una pedida que todavía no entró punteada, la celda a la que apuntan KNOB 1 y KNOB 2 con un marco blanco.
-
-| | JAM | TAKE |
-| --- | --- | --- |
-| KNOB 1 | TRACK | CHANGE: el cambio de la toma que editás (n/N) |
-| KNOB 2 | PART: la parte A–D (la celda; SEQ hasta V10.8.47) | WHEN: lo corre (compás.tiempo.semicorchea) |
-| KNOB 3 | SWITCH: cuándo entra un cambio (AT ONCE, 1/16, 1/8, 1/4, 1/2, BAR; CAMBIO hasta V10.8.47) | PART: su secuencia A–D |
-| KNOB 4 | TAKE: FREE o **LOCK** | BARS: el largo de la toma |
-| OCT+ | GO: la pista elegida a la secuencia elegida, en el paso de SWITCH (parado: de una) | un cambio nuevo (TAKE FULL si no hay lugar) |
-| OCT− | esa pista para en el compás siguiente; después de una vuelta en LOCK: deshace la vuelta (ROUND UNDONE) | borra el cambio |
-| F3–B3 | la parte A–D en todas las pistas (sonando: en el compás siguiente; **PART EMPTY** si no hay nada guardado ahí) | — |
-| REC | graba la toma | — |
-
-- **La toma**: apretá **REC** en JAM (**JAM REC NEXT BAR**; parado: **JAM REC: PLAY**). Desde la próxima barra de
-  compás escribe las secuencias de las pistas como están y después cada cambio donde suena, exacto a la semicorchea.
-  REC otra vez o parar la termina en una barra de compás. Reemplaza la toma que había; parado, queda guardada con el
-  proyecto (**JAM TAKE KEPT**). Mantener SAVE y apretar **E5** hace lo mismo desde cualquier página (el mapa sigue
-  diciendo SONG REC).
-- **LOCK** (KNOB 4 a la derecha, con una toma): la toma suena en ronda y vos tocás encima; una pista que moviste vos
-  se dibuja en blanco y dice **YOU** hasta el próximo cambio de la toma en esa pista.
-- **Una pista de nuevo**: en LOCK, elegí una pista y apretá **REC** (**REC TRACK**): desde el compás siguiente se graban
-  los cambios de esa pista durante una vuelta de la toma y reemplazan los que tenía (**TRACK DONE**). **OCT−** después
-  trae la toma como estaba (ROUND UNDONE).
-- **TAKE** muestra la toma entera, el cambio elegido con un marco y su pista encendida; sin toma las tarjetas dicen
-  **--** y las perillas dicen NO TAKE.
-- Elegir una secuencia en JAM (o con el KNOB 1 de SEQ › STEP, que es el mismo cambio para la pista seleccionada) termina
-  el tema o la cadena rápida que estuviera sonando y deja PLAY en PART (el loop).
-
-### TIMELINE, PARTS y CLIPS (SAVE › SONG)
-
-*Se fueron en V10.8: el modo canción de arriba, **HOME › JAM · TAKE · ARRANGE**, ocupó su lugar.*
-
-### SAVE SONG AS (SAVE › PROJECT)
-
-*La página se fue en V10.7.20; lo hace **SAVE › PROJECTS**.* **KNOB 1** elige el proyecto de destino (1–6; no se abre),
-**KNOB 4** a la derecha arma SAVE, **OCT+**. Un destino usado pregunta **OVERWRITE PROJECT n?**; después la pantalla
-NAME, donde **KNOB 3** dice si se escribe el **SONG** entero o solo el **LOOP**. Copia el tema entero: las secciones A–D
-(con lo que no guardaste de la que suena), el tempo y los globales, las filas, los compases, END y las escenas, y PART
-/ SONG. Pará antes (**STOP TO SAVE**). El proyecto del que copiaste queda abierto y sin cambios; abrí la copia con el
-LOAD de PROJECTS.
+| Control | Acción |
+| --- | --- |
+| **KNOB 1** | Selecciona el compás. |
+| **KNOB 2** | Selecciona el carril: SONG, T1–T6 o SCENE. |
+| **KNOB 3** | En T1–T6, elige la parte A–D; pasado D, deja la celda en silencio. |
+| **KNOB 4** | En T1–T6, elige la variación. |
+| **F3–B3** | En un carril de pista, escribe la parte A–D y avanza un compás. |
+| **OCT+** | Copia el compás anterior al compás seleccionado. |
+| **OCT−** | Restaura la parte propia del tramo seleccionado. |
+| **REC** | Graba los cambios de parte tocados con F3–B3 como tramos del arreglo, con la duración que tocaron. También se inicia con **SAVE + E5**. |
+| **PLAY** | Reproduce el arreglo desde el comienzo o lo detiene. |
 
 ### Escenas
 
-Una escena se guarda por fila y recupera, cuando empieza esa fila: los mutes de pista (T1–T6), los mutes de grupo de
-DRUM-X, las macros M1–M4 y los efectos de nota de punch-in que estén mantenidos. Sigue vigente en las filas siguientes
-que no tengan una. Las escenas se aplican cuando suena un tema, no en una cadena rápida.
+El carril **SCENE** permite organizar escenas dentro del arreglo. Una escena puede guardar los mutes de pista, los mutes de DRUM-X, las macros M1–M4 y los efectos de nota de punch-in mantenidos. La escena se aplica cuando comienza su compás y sigue activa hasta otra escena.
 
-### Tocar secciones en vivo (capa SAVE)
+### Guardar el tema en otro proyecto
 
-Mantené **SAVE**:
+En **SAVE › PROJECTS**, elegí un proyecto de destino, armá el guardado y confirmá. Si el destino ya tiene datos, el FM-1 pide confirmar que querés sobrescribirlos. Al elegir **SONG**, el proyecto copia el tema completo; elegí **LOOP** para copiar solo el loop. El proyecto original queda abierto.
 
-- **F3–B3**: tocar la sección A–D. Sonando, entra en el **compás siguiente**; parado, carga de una.
-- Tocá **dos o más** de F3–B3 en una misma mantenida: una **cadena rápida** — suenan por turno, cada una el largo de su
-  patrón más largo, en ronda, desde el compás siguiente (parado: de una).
-- **C4–F4**: **SAVE A–D** (STORE A–D hasta V10.8.47), guardar la música de ahora en A–D; la pantalla dice **SAVED A**
-  (funciona sonando; ver en [12](#12-guardar-y-cargar) cuándo llega a la flash). F3 y después D4 copia la parte A en B.
-- **OCT+**: **SAVE** en la sección que suena (PLAY A PART FIRST si no hay). **OCT−**: **RECALL**, recuperarla como
-  estaba guardada.
-- **D5**: **PART / SONG** (LOOP / SONG hasta V10.8.47) — en modo SONG, PLAY desde cualquier página toca el arreglo.
-- **E5**: graba la **toma de JAM** (V10.8; la tecla sigue diciendo SONG REC), como REC en JAM: ver
-  [JAM y TAKE](#jam-y-take-home--song). Antes de V10.8 escribía en las filas del arreglo las secciones que tocabas.
-- **G5**: saltar a ARRANGE.
-- **C5**: NAME, en SAVE › USER, PART SLOTS o PROJECTS.
-- **KNOB 1**: elegir otro proyecto; cambia al soltar SAVE (solo parado) y **carga su sección A**.
+### Tocar partes en vivo
 
----
+Fuera de ARRANGE, **SAVE + F3–B3** carga o toca las partes A–D. Mientras suena una canción, el cambio entra en el compás siguiente. Podés mantener más de una tecla de parte para crear una cadena rápida. **OCT+** guarda la parte actual y **OCT−** recupera la versión guardada.
 
 ## 8. Dados y UNDO
 
 ### GEN — el generador de temas (HOME + SELECT)
 
 Mantené **HOME** y girá **SELECT**, desde cualquier página, o en HOME recorré la cadena con **SELECT** (ECOSYSTEM · LIFE
-· BEING · JAM · TAKE · ARRANGE · **GENERATOR 1 · 2 · 3 · 4**) o tocá HOME hasta su grupo siguiente (ECOSYSTEM → BEING →
+· BEING · ARRANGE · **GENERATOR 1 · 2 · 3 · 4**) o tocá HOME hasta su grupo siguiente (ECOSYSTEM → BEING →
 SONG → GENERATOR). El **GENERATOR** es el último grupo de HOME, cuatro páginas comunes: **SELECT** cambia de página,
 **KNOB 1–4** fijan los cuatro valores que se ven (PRESETS carga ahí los sonidos de la pista, como en todos lados),
 **OCT+** arma la pieza y **OCT−** vuelve a ECOSYSTEM (la pieza queda; **UNDO**, GLO + G4, devuelve lo que había antes);
@@ -3566,7 +3461,7 @@ como las macros con LFO; las teclas tocan los efectos (momentáneos: apretada su
 las macros del FX y OCT− es ALL OFF, con las dos manos libres. Apretá **FX** otra vez para destrabar (los efectos
 trabados que dejaste prendidos siguen). Si lo mantenés tocando teclas o perillas, FX funciona como siempre y se cierra al soltar.
 
-**FX LATCH** (MENU > CONTROL > FX LATCH, **OFF por defecto**; ON por defecto de 0.6.44 a 0.6.63): en ON, una tecla
+**FX LATCH** (MENU › SYSTEM › CONTROLS › FX LATCH, **OFF por defecto**; ON por defecto de 0.6.44 a 0.6.63): en ON, una tecla
 apretada con FX activa y desactiva su efecto, las macros de las perillas conservan sus valores, **FX + OCT−** apaga
 todo (FX ALL OFF). Los efectos trabados no se graban en el carril.
 
@@ -3654,7 +3549,7 @@ distintas.
 
 SAVE es una cadena de cinco páginas en tres grupos, como todas las secciones: **SELECT** recorre TOOLS → PART SLOTS →
 PROJECTS → USER → PRESETS, un toque de **SAVE** salta al grupo siguiente (en ronda). Al encender SAVE abre en
-**PROJECTS**. (Las páginas del tema, JAM · TAKE · ARRANGE, son de HOME desde V10.7.63; hasta la 0.9.1 SELECT hacía zoom
+**PROJECTS**. (Las páginas del tema, ARRANGE, son de HOME desde V10.7.63; hasta la 0.9.1 SELECT hacía zoom
 LIBRARY ↔ PROJECT ↔ SOUND.)
 
 | Grupo | Páginas | Qué muestra la pantalla | Perillas |
@@ -3883,57 +3778,17 @@ ajustes de ninguna. Es la pestaña ENV de GLO, después de SETUP (MIXER → SETU
 
 ### El MENU (mantené HOME)
 
-**SELECT** recorre todas las filas (0.9.2), las cuatro pestañas en una sola cadena (DISPLAY → CONTROL → AUDIO →
-SYSTEM; frena en la primera y en la última), **ALGORITHM** salta a la pestaña siguiente / anterior (a su primera fila),
-**cualquier perilla** u **OCT+ / OCT−** cambia el valor; PRESETS acá no hace nada. HOME lo cierra (en ese momento se
-guarda la configuración). La pantalla muestra las filas de la pestaña, las cuatro de la fila elegida como tarjetas
-(ROWS 1–4, ROWS 5–8, ROWS 9–12) con el número de su perilla; las pestañas arriba, el pie **MENU · DISPLAY ·
-SCOPE  2/37**. El encabezado dice MENU · DISPLAY.
+El MENU tiene cinco pestañas: **SCREEN**, **AUDIO**, **MIDI**, **USB** y **SYSTEM**. **ALGORITHM** cambia de pestaña; **PRESETS** recorre sus filas; **SELECT** avanza por las páginas; las perillas y **OCT−/OCT+** cambian el valor. **HOME** cierra el MENU y guarda los ajustes. Las acciones como **LEARN CLEAR** y **CALIBRATION** se confirman con **OCT+**.
 
-| Pestaña | Fila | Valores |
-| --- | --- | --- |
-| DISPLAY | COLOR | GREY, GREEN, AMBER, ICE, VIOLET, ROSE, PAPER, HI-CON, NIGHT, MONO, **JIANT** (por defecto) |
-| DISPLAY | SCOPE | **OFF** (de fábrica), ON — (0.9.7) las páginas EDIT de un motor: OFF la criatura en todo el panel, centrada, el nombre de la página y el del sonido chiquitos en sus esquinas; ON la criatura a la izquierda, la carta SCOPE y las fichas como antes. Los ajustes guardados antes de 0.9.7 cargan OFF |
-| DISPLAY | LARGE | OFF, ON (etiquetas y valores grandes) |
-| DISPLAY | ANIM | ON, OFF (los valores saltan directo; la firma de encendido aparece entera) |
-| DISPLAY | LEDS | OFF, DIM LO, **DIM HI** (por defecto), INV — (0.7.3) los LEDs del brillo de reposo se turnan cuadro a cuadro, así el brillo ya no zumba por el parlante cuando la música para |
-| DISPLAY | SCREEN OFF | **NEVER** (por defecto), 5 MIN, 15 MIN, 30 MIN, 60 MIN |
-| DISPLAY | SAVER | OFF, 1 MIN, **3 MIN** (de fábrica), 5 MIN, 10 MIN — (V10.8.56) el protector de pantalla: una figura de VISUAL después de ese tiempo sin tocar el panel; ver [VISUAL y SAVER](#visual-y-saver-v10856v10867) |
-| DISPLAY | HELP | ON, OFF — (V10.7.60) qué hace una perilla, en el encabezado, donde no es obvio, y la línea de ayuda de JAM y TAKE |
-| DISPLAY | PRESETS | **SCROLL** (la perilla PRESETS recorre los sonidos), MENU (la lista se abre al girar) — (V10.7.81) |
-| DISPLAY | PANEL | **AUTO** (de fábrica), A, B — (V10.8.63) cómo se configura la pantalla; ver [PANEL](#panel-las-pantallas-de-fines-de-2026-v10863) |
-| CONTROL | HOLD | 0.3 s, **0.4 s** (por defecto), 0.5 s, 0.6 s — cuánto tarda un botón mantenido en abrir su capa |
-| CONTROL | KNOB ACCEL | **ON** (por defecto), OFF |
-| CONTROL | FX LATCH | **OFF** (por defecto desde 0.6.64), ON |
-| CONTROL | BPM LOCK | OFF, ON — DICE ALL conserva el tempo (el tempo es GLO + SELECT, F4 TAP de GLO o el BPM de GLOBAL) |
-| CONTROL | SCALE LEDS | OFF, ON — las teclas de la escala se iluminan, la tónica más brillante |
-| CONTROL | MIDI OUT | **KEYS**, CLOCK, ALL, OFF — qué sale por MIDI USB (y Bluetooth; ver [14](#14-midi-y-usb)) |
-| CONTROL | MIDI MAP | **FACTORY** (el mapa de CC estándar), CUSTOM ADD (el mapa y tus CC aprendidos), CUSTOM (solo tus CC aprendidos) — ver [MIDI LEARN](#midi-learn-0912) |
-| CONTROL | LEARN | **OFF**, SEL TRACK, FIXED TRK, CLEAR ALL — arma el MIDI LEARN al cerrar el MENU; no se guarda |
-| CONTROL | VELOCITY | OFF, SOFT, **NORMAL** (por defecto), HARD — las teclas suenan tan fuerte como las tocás (F3..C5; la fila de arriba C#5..G5 no tiene sensor y sigue tu dinámica reciente). La curva: SOFT más fuerte con menos, HARD pide más. OFF: todas las teclas 100, exactamente como antes. Ver [Velocidad y aftertouch de las teclas](#velocidad-y-aftertouch-de-las-teclas-v106z7) |
-| CONTROL | VEL MIN | 1, 10, **20** (por defecto), 30, 40, 50, 64, 80 — la velocidad del toque más suave (el rango se escala, sin saltos) |
-| CONTROL | AFTERTOUCH | OFF, LOW, **MID** (por defecto), HIGH — apretar más una tecla ya abajo: la fuente **AT** de la matriz (los sonidos nuevos la mandan al filtro, CUT +20), se graba y sale como aftertouch de canal con MIDI OUT ALL |
-| CONTROL | VEL LEARN | **ON** (por defecto), OFF, RESET — cada tecla aprende tus toques suave, normal y fuerte mientras tocás (queda en la configuración); RESET vuelve a la calibración de fábrica y sigue aprendiendo |
-| AUDIO | SPEAKER EQ | FLAT, LOWCUT, BASS+ (un EQ en el master para el parlante chico; también llega a las salidas y al USB) |
-| AUDIO | USB LEVEL | MASTER (el USB sigue a la perilla MASTER), FIXED (USB a nivel completo), −6 / −12 / −18 / −24 dB (USB fijo y atenuado: para un celular o una computadora cuya entrada satura a nivel completo) |
-| AUDIO | CLICK | OFF, REC (mientras una pista está armada y sonando), ON |
-| AUDIO | CLICK LEVEL | LOW, MID, HIGH |
-| AUDIO | COUNT-IN | OFF, 1 BAR, 2 BARS |
-| AUDIO | TRACKS | **4** (por defecto), 6 |
-| AUDIO | LOAD | ECO, LITE, **FULL** (por defecto) — lo mismo que GLO › SYSTEM KNOB 2 |
-| AUDIO | OCT BEND | OFF, 1, **2** (por defecto), 3, 4, 5, 7, 12 ST — (V10.6z4) las teclas de expresión: OCT+ mantenido sobre una nota dobla hasta acá, OCT− un vibrato; OFF: OCT es la octava aunque haya una nota mantenida (ver Combinaciones útiles) |
-| SYSTEM | USB | AUDIO (audio USB estéreo y MIDI, por defecto; hasta la V10.6d era CONSOLE, cuando se fue la consola serie), STEREO (solo audio + MIDI, clase 0; era OFF: ayuda a que macOS 13–15 vea la entrada de audio USB), STEMS (0.7.1: entrada de audio de 8 canales, ver "Stems" más abajo), IN+OUT (0.7.5: audio estéreo en los dos sentidos, ver "Entrada de audio USB" más abajo), STEMS+IN (0.8.0: los stems con la salida de audio también, ver "Stems con una voz" más abajo) |
-| SYSTEM | RESTORE LAST | **OFF** (por defecto: sin autoguardado, el encendido arranca en cero), ON (la última sesión vuelve al encender) |
-| SYSTEM | CPU CORES | 1 CORE, **2 CORES** (por defecto) — desde el próximo arranque; (V10.6z2) el segundo núcleo arranca solo con la alimentación de fábrica (no después de un SAFE START) |
-| SYSTEM | CPU CLOCK | **360 MHZ** (por defecto), 320 MHZ — desde el próximo arranque |
-| SYSTEM | BLUETOOTH | **OFF**, ON (MIDI por Bluetooth: ADV, después CONN), AIR (solo escucha: PROX y SWARM) — OCT+ en la fila abre la página PROX (FAR / NEAR); ver [Bluetooth](#midi-por-bluetooth-y-prox-v1013v1020) |
-| SYSTEM | CALIBRATION | OCT+ abre HARDWARE CALIBRATION (enseñarle cada botón y perilla) |
-| SYSTEM | ABOUT | OCT+ abre: versión, código QR, **LAST CRASH** (se conserva al apagar) y créditos (se desplaza con SELECT, OCT− vuelve). V10.8.45 sacó las líneas del reloj y los rieles de la CPU y las líneas hexadecimales de un cuelgue desde el encendido; V10.8.49 las líneas AUDIO LOAD (el número del encabezado muestra la carga) |
+| Pestaña | Ajustes principales |
+| --- | --- |
+| **SCREEN** | COLOR, SKIN, STYLE, LARGE, SCOPE, ANIM, SCREEN OFF, LEDS y SCALE LEDS. |
+| **AUDIO** | LOW CUT, TRACKS, LOAD, BPM LOCK, CLICK, CLICK LEVEL y COUNT-IN. |
+| **MIDI** | MIDI OUT, LEARN y LEARN CLEAR. |
+| **USB** | SERIAL y USB AUDIO. |
+| **SYSTEM** | HOLD TIME, KNOB SPEEDUP, FX LATCH, CALIBRATION, RESTORE LAST, CPU CORES y CPU CLOCK. |
 
-INIT SYSTEM ya no está en el MENU: lo hace **SAVE › TOOLS › CLEAR PROJECT**. Si escuchás clicks, mirá el número de
-carga del encabezado y el **LAST CRASH** de ABOUT: una foto de esa pantalla ayuda cuando reportás un problema.
-
----
+**MIDI LEARN** no es una asignación global de pista: se fija a la pista seleccionada cuando aprendés el CC. Para mapear una perilla, activá **MENU › MIDI › LEARN**, girá la perilla del parámetro y mové el control MIDI externo. Se guardan hasta diez asignaciones. **MENU › MIDI › LEARN CLEAR** las borra. No hay opciones **MIDI MAP**, **SEL TRACK** o **FIXED TRK** en V10.9.26.
 
 ## 14. MIDI y USB
 
@@ -3942,7 +3797,7 @@ carga del encabezado y el **LAST CRASH** de ABOUT: una foto de esa pantalla ayud
 - **USB** es MIDI y audio class-compliant: la salida master le llega a la computadora como una entrada de audio USB.
 - **MIDI IN** por USB y por el jack **TRS**. **ROUTE** decide qué pista toca cada canal (ver
   [13](#13-sistema-tracks-load-y-el-menu)). Las notas entrantes en una pista armada se graban igual que las teclas.
-- **MIDI OUT** (por USB; MENU > CONTROL > **MIDI OUT**, 0.6.72), cada pista por su canal (T1 = canal 1 … T6 =
+- **MIDI OUT** (por USB; MENU › MIDI › **MIDI OUT**, 0.6.72), cada pista por su canal (T1 = canal 1 … T6 =
   canal 6):
   - **KEYS** (por defecto): las teclas mandan sus notas, como siempre.
   - **CLOCK**: y además el clock (24 por negra) con **START / STOP**, mientras el tempo es el del FM-1 (CLOCK INT): una
@@ -4011,7 +3866,7 @@ STORED) son otra cosa y siguen.
   (V10.8.92–V10.8.94: **JIANT BIO**; desde la V10.8.95, otra vez JIANT FM-1: volvé a emparejarlo después de
   cualquiera de los dos cambios.)
 - **MIDI de entrada**: lo que manda la app toca el FM-1 igual que por USB-MIDI (notas, CC, program change, bend,
-  clock con CLOCK USB +BT, MIDI LEARN y MAP). **MIDI de salida**: lo que deja salir MENU › CONTROL › MIDI OUT (KEYS / CLOCK / ALL)
+  clock con CLOCK USB +BT y MIDI LEARN). **MIDI de salida**: lo que deja salir MENU › MIDI › MIDI OUT (KEYS / CLOCK / ALL)
   también va a la app. Sin SysEx (el editor y las actualizaciones siguen por USB).
 - **PROX**: una fuente de modulación según **qué tan cerca está el celular conectado** (su señal Bluetooth,
   filtrada). Sigue al celular, no a la mano. En la fila BLUETOOTH (CONN) apretá **OCT+**: la página PROX. Celular lejos (a un
@@ -4049,32 +3904,17 @@ por USB-MIDI: notas, CC, program change, bend, el clock y start / stop (CLOCK US
 - Solo entrada: no se le manda nada al teclado. Su código vive en la zona Bluetooth de la flash (una instalación rota
   dice USB HOST: INSTALL AGAIN). De Melodee (Kerem Kilic; la enumeración USB host de recursivefieldinstruments).
 
-### MIDI LEARN (0.9.12)
+### MIDI LEARN
 
-Cualquier perilla del sonido de una pista a cualquier CC de tu controlador, en el equipo (del MIDI LEARN de Felucca 1.5):
+Asigná una perilla de un sonido a un CC MIDI externo desde el FM-1:
 
-1. **MENU › CONTROL › LEARN**: **SEL TRACK** (el CC sigue a la pista que esté elegida cuando llega) o **FIXED TRK** (el
-   CC queda en la pista donde lo aprendiste). Mantené HOME, ALGORITHM hasta la pestaña CONTROL, SELECT hasta LEARN, y
-   después HOME para cerrar el menú: empieza el aprendizaje.
-2. **Girá una perilla** en cualquier página que edite un parámetro de una pista (HOME, EDIT, ENV, LFO, FX, el MIXER,
-   los niveles de GLO): la pantalla dice **LEARN T2 CUT: SEND A CC** (o su CC si ya tiene uno).
-3. **Mové la perilla del controlador** (mandá el CC): **CC21 > T2 CUT**. Desde ahí ese CC mueve el CUT de T2 como la
-   perilla (0–127 sobre su rango, grabado como automatización igual que una perilla), en **cualquier canal** y por
-   **USB o el jack TRS**.
-4. Girá la próxima perilla, mandá el próximo CC … **LEARN OFF** cuando termines (con LEARN prendido, las perillas
-   siguen eligiendo).
+1. Abrí **MENU › MIDI** y activá **LEARN**.
+2. Girá la perilla del parámetro que querés controlar. La pantalla espera un CC.
+3. Mové el control MIDI externo. El FM-1 aprende ese CC para el parámetro y la pista seleccionados.
+4. Repetí para otros parámetros. Se guardan hasta **10 asignaciones** en la configuración.
+5. Para borrar las asignaciones aprendidas, usá **MENU › MIDI › LEARN CLEAR**.
 
-- Un CC mueve un parámetro y un parámetro tiene un CC: aprenderlo de nuevo reemplaza el anterior. Como máximo **diez**
-  (**LEARN FULL**: liberá uno aprendiendo su CC en otra perilla, o todos con LEARN **CLEAR ALL**).
-- **Nunca se aprenden** (**CC7 RESERVED**, y siguen haciendo lo suyo): CC0 / 32 (bank select), CC1 (rueda de
-  modulación), CC6 / 38 / 96–101 (data entry, RPN), CC11 (expresión), CC64 (sustain), CC120–127 (modos de canal). Los CC del mapa
-  estándar (CC5 7 10 16–23 71–75 91 93 94 102–105) sí se aprenden: con MIDI MAP en CUSTOM ADD, el CC aprendido le gana
-  al significado que ese número tiene en el mapa.
-- **Se guarda con la configuración** (no en un proyecto; un backup de la configuración lo lleva); **MENU › CONTROL ›
-  LEARN CLEAR ALL** (al cerrar el MENU) los olvida todos. ROUTE sigue decidiendo qué canales se escuchan (CH1-6 ignora los canales 7–16).
-- **MENU › CONTROL › MIDI MAP** decide qué hacen los CC: **FACTORY** solo el mapa estándar, **CUSTOM ADD** el mapa y
-  tus CC aprendidos (aprender con FACTORY pasa a este), **CUSTOM** solo tus CC aprendidos. Los CC aprendidos andan
-  por USB, el jack TRS y Bluetooth.
+El aprendizaje se fija a la pista seleccionada al momento de aprender. Los CC reservados para controles del sistema no se pueden asignar. Funciona con MIDI por USB, TRS y Bluetooth; no existen las opciones **SEL TRACK** ni **FIXED TRK**.
 
 ### Stems (0.7.1)
 

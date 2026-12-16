@@ -1,7 +1,7 @@
 # JIANT FM — User Manual
 
-**JIANT FM V10.9.25 · BIO Synthetic System, for the M-VAVE FM-1** (public release; what changed since V10.9.20 is in
-[New in V10.9.25](#new-in-v10925-since-v10920), since V10.9.07 in
+**JIANT FM V10.9.26 · BIO Synthetic System, for the M-VAVE FM-1** (public release; what changed since V10.9.20 is in
+[New in V10.9.26](#new-in-v10926-since-v10925), since V10.9.07 in
 [New in V10.9.20](#new-in-v10920-since-v10907), since V10.9.03 in
 [New in V10.9.07](#new-in-v10907-since-v10903), since V10.9.02 in
 [New in V10.9.03](#new-in-v10903-since-v10902), since V10.8.99 in
@@ -52,6 +52,10 @@ public version) or earlier: [What's new in this version](#whats-new-in-this-vers
 ---
 
 ## What's new in this version
+
+### New in V10.9.26 (since V10.9.25)
+
+V10.9.26 is the current public installer and emulator version. This publication carries the features introduced in V10.9.25; it adds no control changes. This manual now reflects the ARRANGE grid and the current MIDI menu paths.
 
 ### New in V10.9.25 (since V10.9.20)
 
@@ -356,7 +360,7 @@ The versions V10.8.22 to V10.8.48 in one list. Where a chapter below still descr
 
 The betas V10.8.1 to V10.8.20 in one list. Where a chapter below still describes the older screen, this list wins.
 
-- **Song mode** (HOME › JAM · TAKE · ARRANGE): play the four sequences A–D of every track live (F3–B3 pick A–D on
+- **Song mode** (HOME › ARRANGE): play the four sequences A–D of every track live (F3–B3 pick A–D on
   all tracks, OCT+ GO, OCT− STOP, CAMBIO sets when a change lands). **REC** records the take; **K4 LOCK** plays it back
   and what you play over it is marked **YOU**; with a track selected, **REC** redoes that track for one round and
   **OCT−** undoes it. **TAKE** edits the changes (K1 pick, K2 move, K3 sequence, K4 bars, OCT+ new, OCT− delete). A help
@@ -477,7 +481,7 @@ Everything since V10.6c, the last public version, in one list; each item links t
 
 **Playing**
 - **Key velocity and aftertouch** (V10.6z7, after Charles Vestal's *Velo*): F3..C5 sensed, each key calibrated as you
-  play; MENU > CONTROL > **VELOCITY**, **VEL MIN**, **AFTERTOUCH**, **VEL LEARN**. See
+  play; without VELOCITY, VEL MIN or AFTERTOUCH menu settings. See
   [Key velocity and aftertouch](#key-velocity-and-aftertouch-v106z7).
 - **Expression keys** (V10.6z4): a note held + OCT− a vibrato, + OCT+ a bend (MENU > AUDIO > **OCT BEND**).
 - **SWARM** (EXT's Bluetooth instrument): a melody from how near you are, FAR / NEAR morph, the scale walk and
@@ -556,14 +560,14 @@ The names below are the ones the firmware uses (the HARDWARE CALIBRATION screen 
 | **SELECT** (encoder) | Alone (0.9.2): **walks the section's pages**, one page a detent, as one chain, stopping at its first and last page (no levels, no zoom; see [How navigation works](#how-navigation-works-six-rules-092)). In the MENU: its rows, all four tabs in one chain. With a button held: **HOME** + SELECT the **generator**, **EDIT** + SELECT the **sound dice**, **GLO** + SELECT the **tempo**, **SEQ / FX / ENV / LFO / SCL / ARP / SAVE** + SELECT walk that section's chain from wherever you are (V10.7.66: LFO's and FX's dice went; V10.8.21: the sequence's). With step keys held on SEQ: **COPY**. |
 | **ALGORITHM** (encoder) | Selects the track from any page: T1–T6 (T1–T4 with TRACKS 4). The track is always ALGORITHM's (0.9.2: PRESETS no longer picks it on ENV, LFO, CHORD, ARP). In the MENU: the next / previous tab. With a layer held it does nothing (V10.7.66: the layer shows its MAP alone). |
 | **PRESETS** (encoder) | **Always presets** (0.9.2): the selected track's sounds (every engine's factory presets, then your user presets) on every page, the generator's too. On the **SEQ** pages it moves the **step cursor** instead (V10.7.60: turned slowly a step, fast a whole bar; the header says the bar and the step). The grid shows 16 steps at a time and follows the cursor, so **PRESETS is how you reach steps 17–64**; V10.8.76: on a SEQ page with LEN over 16 the screen says so ("PRESETS: STEPS 1-16 OF 64", the first three times after power-on). The generator's GENRE is GENERATOR 1's KNOB 1. In the MENU and with a button held it does nothing, except **EDIT held** (V10.7): it jumps to the first sound of the next / previous engine, the engine's name on screen. With MENU › DISPLAY › PRESETS on MENU it opens SAVE › PRESETS instead of loading at once. |
-| **KNOB 1–4** | The four cards (columns) on screen. A page that picks something picks it with **KNOB 1** (the slot, the operator, the kit's sound, the row, a modulator, a macro; on SEQ › STEP it is SEQ, the track's sequence A–D). With a layer held, the layer's own knobs. Turning fast sweeps the whole range, slowly fine-tunes (MENU › CONTROL › KNOB ACCEL turns this off). In the MENU: KNOB n the setting on card n. |
+| **KNOB 1–4** | The four cards (columns) on screen. A page that picks something picks it with **KNOB 1** (the slot, the operator, the kit's sound, the row, a modulator, a macro; on SEQ › STEP it is SEQ, the track's sequence A–D). With a layer held, the layer's own knobs. Turning fast sweeps the whole range, slowly fine-tunes (MENU › SYSTEM › CONTROLS › KNOB SPEEDUP adjusts the response). In the MENU: KNOB n the setting on card n. |
 | **MASTER** | The output volume. |
 
 ### Buttons
 
 | Button | Tap | Hold |
 | --- | --- | --- |
-| **HOME** | HOME (0.9.2, as every section's button): from another section the HOME page last shown; on HOME the first page of the next group, round: **ECOSYSTEM → BEING → SONG → GENERATOR**, back to ECOSYSTEM (SONG: JAM · TAKE · ARRANGE; GENERATOR: the song generator, GEN until V10.6m). | About 0.7 s: opens the **MENU**. |
+| **HOME** | HOME (0.9.2, as every section's button): from another section the HOME page last shown; on HOME the first page of the next group, round: **ECOSYSTEM → BEING → SONG → GENERATOR**, back to ECOSYSTEM (SONG: ARRANGE; GENERATOR: the song generator, GEN until V10.6m). | About 0.7 s: opens the **MENU**. |
 | **ENV** | The ENV section: from elsewhere the page last shown (at power-on ENV); inside it walks its pages: **ENV → ENV DEST → ENV 2** (V10.8.35; TRACKS went in V10.8.16, STAGE in V10.8.35). | (no layer) |
 | **LFO** | The LFO section: from elsewhere the page last shown (at power-on LFO); inside **MODULATION → LFO → MOD SEQUENCE**, round. | (no layer since V10.7.66: the macros are the FX layer's knobs) |
 | **FX** | The FX section: from elsewhere the page last shown; inside, the next module: **TRACK → BUSES → DELAY → REVERB → CHORUS → SLICER → PUNCH IN → MASTER** (PUNCH IN · MACROS; MASTER · TAPE · EQ), round. | **Punch-in FX** layer. |
@@ -619,8 +623,7 @@ The FM-1's keys F3..C5 sit over a carbon pill whose resistance falls as you pres
 Vestal's, *Velo*, github.com/charlesvestal/fm1-velocity, GPL-3.0). JIANT reads it on every strike:
 
 - **Velocity**: how hard the key lands, in the first milliseconds after it touches. It is continuous (1..127: every
-  strike between soft and hard gives a value between), then MENU > CONTROL > **VELOCITY**'s curve and **VEL MIN**'s
-  floor. On a synth track a note waits for its strike at most 2.2 ms (V10.7.10: a hard limit, even when a reading of
+  strike between soft and hard gives a value between), then the velocity response. On a synth track a note waits for its strike at most 2.2 ms (V10.7.10: a hard limit, even when a reading of
   the key is lost), under what you can feel; on a **DRUM** track (the selected one, or KEY SPLIT's half that goes to
   one) it never waits: it plays at once with the strike as read so far, or the key's recent average. It reaches
   everything a key plays: the sound (the engines and the matrix's VEL), chords and strums, the arpeggiator, recording
@@ -635,8 +638,7 @@ Vestal's, *Velo*, github.com/charlesvestal/fm1-velocity, GPL-3.0). JIANT reads i
 - **Aftertouch**: with a key held, press it further down: its pressure (0..127) is the matrix's **AT** source (EDIT >
   MOD: any destination: filter, vibrato depth, level ...). New sounds (INIT SOUND, a new project) route it to the
   filter (slot 4, AT -> CUT +20) when that slot is free; saved projects and presets keep their own matrix. A resting
-  finger does nothing (a dead zone), the value glides (no zipper), and lifting the key ends it. MENU > CONTROL >
-  **AFTERTOUCH** sets how sensitive it is (LOW, MID, HIGH) or turns it OFF. It works with OCT− / OCT+ held too; it
+  finger does nothing (a dead zone), the value glides (no zipper), and lifting the key ends it. pressure is available as the MOD matrix's AT source; there is no AFTERTOUCH menu setting in the current version. It works with OCT− / OCT+ held too; it
   is recorded as automation with the expression keys and sent as channel aftertouch with MIDI OUT ALL.
 - **A sound's VEL** (EDIT > VOICE 2, KNOB 3; 0..100 %, every engine but DRUM): how much velocity reaches *this* sound.
   **100 %** (every project, preset and song made before it) plays each note as hard as it was played; less brings every
@@ -886,7 +888,7 @@ it was in 0.9.1, with its knobs and its picture (the ones 0.8.5's lenses drew).
 
 | Section | Groups (the button) · pages (SELECT) | Pages |
 | --- | --- | --- |
-| **HOME** | **ECOSYSTEM**: ECOSYSTEM · LIFE · MACROS (V10.8.64) — **BEING**: BEING · VISUAL (V10.8.56) — **SONG**: JAM · TAKE · ARRANGE — **GENERATOR**: GENERATOR 1 · GENERATOR 2 · GENERATOR 3 · GENERATOR 4 | 12 |
+| **HOME** | **ECOSYSTEM**: ECOSYSTEM · LIFE · MACROS (V10.8.64) — **BEING**: BEING · VISUAL (V10.8.56) — **SONG**: ARRANGE — **GENERATOR**: GENERATOR 1 · GENERATOR 2 · GENERATOR 3 · GENERATOR 4 | 12 |
 | **EDIT** (a synth) | **SOUND**: the engine's two pages, shown by their own names (WAVES · SHAPE, FORMULA · MOTION …, see [4](#4-engines); ANALOG has one, OSC) · **LEVEL** (V10.8.44) — **TONE**: FILTER · WORDS (VOICE) · SWARM · SWARM 2 (EXT with SOURCE SWARM) — **FOCUS**: FOCUS (not on EXT) — **PLAY**: MORE (ANALOG, PHASE, MATH, WHEEL) · PLAY | 5 to 7 |
 | **EDIT** (FM6) | **SOUND**: ALGO · PATCH · LEVEL — **TONE**: FILTER — **OPERATOR**: OPERATOR · OP ENV · OPERATOR 2 — **PLAY**: PLAY | 8 |
 | **EDIT** (DRUM) | **KIT**: KIT · KIT 2 · LEVEL — **SOUND**: SOUND · SOUND 2 · SOUND 3 · SOUND 4 — **TONE**: CROSS MOD · FILTER | 9 |
@@ -2467,156 +2469,58 @@ A track clear says **T3 CLEARED** with **SEQ+REC: ALL TRACKS** under it as a rem
 
 ## 7. ARRANGE: songs, sections and scenes
 
-### The pieces
+### How a song is organised
 
-- A **project** is a song. There are **6 projects** (V10.6p: 8 before; songs 7 and 8 are gone, their flash
-  is kept for a drum sample bank: move them into 1–6 or keep them in a backup before updating).
-- Each project has **4 sections (parts), A–D**. A section is a full snapshot of the music: every track's sound, steps and
-  automation, the DRUM-X kit and its mutes, the punch-in lane, the SLICER, the macros, plus the tempo and global effects.
-- Each project has one **arrangement**: up to **16 rows**, each a section played for **1–64 bars**, optionally with a
-  **scene**, and an **END** rule.
-- (V10.8) Each project also has one **JAM take**: every track playing its own sequence A–D, each change written where
-  it sounded.
-- The song's pages are HOME's **SONG** group since V10.7.63: **JAM · TAKE · ARRANGE** (HOME, tapped to the SONG tab;
-  SAVE + G5 goes straight to ARRANGE). SAVE keeps what stores and loads: TOOLS, PART SLOTS, PROJECTS, USER, PRESETS
-  ([12](#12-saving-and-loading)).
+- A **project** is a song with six tracks and four sections, **A–D**. Each section stores every track's sound and sequence.
+- **ARRANGE** turns those sections into a song on a grid: each column is a bar; each lane is **SONG**, **T1–T6** or **SCENE**.
+- In a track lane, each cell says which section that track plays in that bar. You can change sections bar by bar without copying a sequence.
+- The arrangement splits into segments when needed and joins adjacent identical segments automatically. The limit is **16 segments**.
+- Sections must be saved and contain a valid sequence for the song to advance. **Known issue in V10.9.26:** a cell that points to a missing or empty section can stop playback at the previous bar. For a reliable demo, assign existing sections in every track lane and play through the full arrangement before recording.
 
-That's 24 sections in total (6 × 4).
+### Build an arrangement step by step
 
-### Your first song, step by step
+1. Create and save the sections you need: A, B, C and D. Check each one with **PLAY**.
+2. Open **HOME › SONG › ARRANGE** (or hold **SAVE** and press **G5**).
+3. Pick a bar with **KNOB 1** and a lane with **KNOB 2**: **SONG**, **T1–T6** or **SCENE**.
+4. In a track lane, choose the section with **KNOB 3**: A–D. Past D, the cell is silent. Choose the variation with **KNOB 4**.
+5. To write while you play, select a track lane and press **F3–B3** (sections A–D). The cell is written and the selection advances to the next bar.
+6. **OCT+** copies the previous bar into the selected bar. **OCT−** restores the selected segment's own section.
+7. Repeat for each track: for example, drums A in the intro and B in the chorus; bass A then C; chords B then D. The SONG lane sets the song's structure.
+8. To hear the arrangement from the top, stop transport and press **PLAY** on ARRANGE. Press **PLAY** again to stop. Check that no cells point to empty sections.
+9. Stop transport and save the project in **SAVE › PROJECTS** to keep your changes.
 
-1. **Make a loop**: record it (REC), write steps, use [EUCLID](#euclid-and-modes-v106) or the generator
-   ([Your first song (5 minutes)](#your-first-song-5-minutes)).
-2. **Store it as section A**: hold **SAVE** and press **C4** (SAVE A). The screen says **SAVED A** (STORED A before V10.8.47). It works while playing. To
-   give it a name, save it on SAVE › PART SLOTS instead ([12](#to-save-a-project-section)).
-3. **Make B, C, D**: change the music (steps, sounds, a track muted…) and hold SAVE + **D4** (SAVED B), then
-   **E4** (C) and **F4** (D). SAVE + F3–B3 plays a section back to check it (playing: on the next bar).
-4. **Open the song**: stop (PLAY), tap **HOME** until the **SONG** tab and turn **SELECT** to **ARRANGE** (or hold SAVE
-   and press **G5**). With no rows it says **NO ROWS**.
-5. **Add the rows**: **OCT+** adds a row (ROW ADDED): the first is A, 4 bars; each next one is a copy of the row
-   picked, after it (V10.6o). **KNOB 1** the row, **KNOB 2** its PART A–D, **KNOB 3** its BARS (1–64). For example
-   A 8 · B 8 · A 8 · C 4 · D 8.
-6. **END and scenes**: **KNOB 1** past the last row is **+ ADD**, then **END**: there **KNOB 2** picks **STOP** (once),
-   **x2–x8** or **REPEAT** (LOOP until V10.8.47). A scene: set the mutes (GLO held + black keys 1–6) and macros you want, **KNOB 1** to the
-   row, **KNOB 4** right: **SCENE STORED** (left: SCENE CLEARED).
-7. **Play it**: stopped, press **PLAY** on ARRANGE. The song plays from the top; PLAY again stops it and the music you
-   had before comes back (**SONG END**). From any other page: hold SAVE + **D5** (**PLAY: THE SONG**) and PLAY plays the
-   song; SAVE + D5 again goes back to PLAY's mode **PART** (V10.8.48's banner still reads PLAY: THE LOOP). With no rows it says **ADD A SONG ROW**; a row on an empty
-   section: the song won't start (**PART EMPTY**).
-8. **Delete a row**: stopped, on ARRANGE, **KNOB 1** to the row, **OCT−**: **DELETE SONG ROW?**. **OCT+**
-   deletes it, OCT− keeps it. It cannot be undone.
-9. **Or play it instead of writing rows**: [JAM and TAKE](#jam-and-take-home--song).
+### ARRANGE controls
 
-### The ARRANGE page (HOME › ARRANGE)
-
-ARRANGE is the third page of HOME's SONG group (JAM · TAKE · ARRANGE; until V10.7.63 it was a SAVE page; SAVE + G5
-from anywhere). (V10.8.14) Its panel is the song as a score: the rows as blocks as wide as their bars, one lane per
-track; with no rows it says **NO ROWS**.
-
-| Knob | On a row | On + ADD | On END |
-| --- | --- | --- | --- |
-| KNOB 1 (ROW) | choose the row | | |
-| KNOB 2 (PART) | its section A–D; turned left past A: **DELETE SONG ROW?** | adds a row (same section as the row above, 1 bar) | **STOP**, **x2 … x8**, **REPEAT** (LOOP until V10.8.47) |
-| OCT+ | adds a row after the one picked, a copy of it, and selects it (V10.6o; 16 at most: **16 ROWS**) | | |
-| OCT− | (V10.4) **DELETE SONG ROW?** for the row picked: OCT+ deletes it, OCT− keeps it (stopped) | | |
-| KNOB 3 (BARS) | its bars (1–64) | adds a row | |
-| KNOB 4 (SCENE) | right: store a **scene** (SCENE STORED); left: clear it (SCENE CLEARED) | | |
-
-- **PLAY** on ARRANGE plays the song from the top; again: stop. (Until 0.8.4 OCT+ did too; now it adds a row.)
-- When the song ends (or you stop it), the music you had before pressing PLAY comes back (SONG END).
-- (V10.6z8) **A sound you change while a song plays stays.** Change a track's preset, its engine, a sound knob (EDIT,
-  ENV, LFO, FX, MOD… anything a preset sets), an FM6 patch or the DRUM-X kit while a song (or a generated song, or a
-  quick chain) plays, and that track keeps your sound over every section after it: the sections still bring their steps,
-  pattern (LEN, DIV, swing, gate), arpeggio, scale, mix (level, pan) and mutes. Stopping brings the music you had before PLAY
-  back (SONG END, your unsaved edits too) with your sounds over it (V10.7.6), and PLAY again keeps holding them. They
-  follow the sections again after a new throw of the generator, a project or section loaded, a live section jump, or,
-  for one track, EDIT layer **RECALL** (G3; it works while a song plays now): the section's stored sound back, and the
-  next sections' after it.
-- END: **STOP** plays the song once, **x2–x8** that many times, **REPEAT** forever. The footer gives the song's
-  length and its end: **40 BARS · STOP**, **40 BARS · x2**, **40 BARS · END REPEAT**.
-- If a row points to an empty section the song won't start: the screen says **PART EMPTY**.
-- While a song plays, step editing, the generator and EUCLID are blocked (**SONG PLAYS: STOP IT TO EDIT**).
-- To delete a row you can also use SAVE › TOOLS (TARGET SONG, ACTION DEL ROW: the row ARRANGE has selected). To delete
-  the whole arrangement: TARGET SONG, ACTION CLEAR (**CLEAR SONG ORDER?**). Neither can be undone.
-- The arrangement is saved automatically (about 2 seconds after a change, while stopped). See [12](#12-saving-and-loading).
-- The per-track **FROM** and **VAR** of a row (the TIMELINE page, V10 to V10.7) have no page now; a song that has them
-  still plays them.
-
-### JAM and TAKE (HOME › SONG)
-
-(V10.8) **JAM** is the song played by hand. Every track has its sequence in each of the parts A–D; on JAM you choose,
-track by track, which one plays, while it plays. The panel is six tracks × four parts: the cell each track plays framed,
-one asked for and not in yet dashed, the cell KNOB 1 and KNOB 2 point at ringed white.
-
-| | JAM | TAKE |
-| --- | --- | --- |
-| KNOB 1 | TRACK | CHANGE: the take's change you edit (n/N) |
-| KNOB 2 | PART: the part A–D (the cell; SEQ until V10.8.47) | WHEN: moves it (bar.beat.16th) |
-| KNOB 3 | SWITCH: when a change lands (AT ONCE, 1/16, 1/8, 1/4, 1/2, BAR; CAMBIO until V10.8.47) | PART: its sequence A–D |
-| KNOB 4 | TAKE: FREE or **LOCK** | BARS: the take's length |
-| OCT+ | GO: the picked track to the picked sequence, on SWITCH's step (stopped: at once) | a new change (TAKE FULL when there is no room) |
-| OCT− | that track stops on the next bar; after a LOCK round: undoes the round (ROUND UNDONE) | deletes the change |
-| F3–B3 | part A–D on every track (playing: on the next bar; **PART EMPTY** if nothing is stored there) | — |
-| REC | records the take | — |
-
-- **The take**: press **REC** on JAM (**JAM REC NEXT BAR**; stopped: **JAM REC: PLAY**). From the next bar line it
-  writes the tracks' sequences as they are and then every change where it sounds, a 16th exact. REC again or stopping
-  ends it on a bar line. It replaces the take there was; stopped, it is kept with the project (**JAM TAKE KEPT**).
-  Holding SAVE and pressing **E5** does the same from any page (the map still reads SONG REC).
-- **LOCK** (KNOB 4 to the right, with a take): the take plays round and round and you jam over it; a track you moved
-  yourself is drawn white and says **YOU** until the take's next change of it.
-- **One track again**: in LOCK, pick a track and press **REC** (**REC TRACK**): from the next bar that track's changes
-  are recorded for one round of the take and replace the ones it had (**TRACK DONE**). **OCT−** then brings the take
-  back as it was (ROUND UNDONE).
-- **TAKE** shows the take whole, the change picked ringed and its track lit; with no take the cards say **--** and the
-  knobs say NO TAKE.
-- Choosing a sequence on JAM (or SEQ › STEP's KNOB 1, which is the same switch for the selected track) ends a song or
-  quick chain that was playing and puts PLAY back to PART (the loop).
-
-### TIMELINE, PARTS and CLIPS (SAVE › SONG)
-
-*Gone in V10.8: the song mode above, **HOME › JAM · TAKE · ARRANGE**, took their place.*
-
-### SAVE SONG AS (SAVE › PROJECT)
-
-*The page went in V10.7.20; **SAVE › PROJECTS** does it.* **KNOB 1** picks the destination project (1–6; it is not
-opened), **KNOB 4** to the right arms SAVE, **OCT+**. A used destination asks **OVERWRITE PROJECT n?**; then the NAME
-screen, where **KNOB 3** says whether the whole **SONG** or only the **LOOP** is written. It copies the whole song:
-sections A–D (with the unsaved edits of the one playing), the tempo and globals, the rows, bars, END and scenes, and
-PART / SONG. Stop first (**STOP TO SAVE**). The project you copied from stays open and unchanged; open the copy with
-PROJECTS' LOAD.
+| Control | Action |
+| --- | --- |
+| **KNOB 1** | Selects the bar. |
+| **KNOB 2** | Selects the lane: SONG, T1–T6 or SCENE. |
+| **KNOB 3** | In T1–T6, chooses section A–D; past D, the cell is silent. |
+| **KNOB 4** | In T1–T6, chooses the variation. |
+| **F3–B3** | In a track lane, writes section A–D and advances one bar. |
+| **OCT+** | Copies the previous bar into the selected bar. |
+| **OCT−** | Restores the selected segment's own section. |
+| **REC** | Records section changes played with F3–B3 as arrangement segments for as long as they played. Also starts with **SAVE + E5**. |
+| **PLAY** | Plays the arrangement from the beginning or stops it. |
 
 ### Scenes
 
-A scene is stored per row and recalls, when that row starts: the track mutes (T1–T6), the DRUM-X group mutes, the
-macros M1–M4 and the punch-in note effects being held. It stays in effect through the following rows that have none.
-Scenes apply when a song plays, not in a quick chain.
+The **SCENE** lane lets you organise scenes in the arrangement. A scene can store track mutes, DRUM-X group mutes, macros M1–M4 and held punch-in note effects. The scene takes effect at the start of its bar and stays active until another scene.
 
-### Playing sections live (SAVE layer)
+### Save the song to another project
 
-Hold **SAVE**:
+In **SAVE › PROJECTS**, choose a destination project, arm the save and confirm. If the destination already has data, the FM-1 asks you to confirm the overwrite. Choose **SONG** to copy the complete song, or **LOOP** to copy only the loop. The original project stays open.
 
-- **F3–B3**: play section A–D. While playing it comes in on the **next bar**; stopped, it loads at once.
-- Tap **two or more** of F3–B3 in one hold: a **quick chain** — they play in turn, each for its longest pattern's
-  length, round and round, starting on the next bar (stopped: at once).
-- **C4–F4**: **SAVE A–D** (STORE A–D until V10.8.47), the music now into A–D; the screen says **SAVED A** (works
-  while playing; see [12](#12-saving-and-loading) for when it reaches flash). F3 then D4 copies part A into B.
-- **OCT+**: **SAVE** into the section playing (PLAY A PART FIRST if none). **OCT−**: **RECALL** it as stored.
-- **D5**: **PART / SONG** (LOOP / SONG until V10.8.47) — in SONG mode, PLAY from any page plays the arrangement.
-- **E5**: records the **JAM take** (V10.8; the key still reads SONG REC), as REC on JAM: see
-  [JAM and TAKE](#jam-and-take-home--song). Before V10.8 it wrote the sections you played into the arrangement's rows.
-- **G5**: jump to ARRANGE.
-- **C5**: NAME, on SAVE › USER, PART SLOTS or PROJECTS.
-- **KNOB 1**: pick another project; it switches when you let go of SAVE (stopped only) and **loads its section A**.
+### Play sections live
 
----
+Outside ARRANGE, **SAVE + F3–B3** loads or plays sections A–D. While a song is playing, the change comes in on the next bar. Hold more than one section key to make a quick chain. **OCT+** saves the current section and **OCT−** recalls its saved version.
 
 ## 8. Dice and UNDO
 
 ### GEN — the song generator (HOME + SELECT)
 
 Hold **HOME** and turn **SELECT**, from any page, or on HOME walk the chain with **SELECT** (ECOSYSTEM · LIFE · BEING ·
-JAM · TAKE · ARRANGE · **GENERATOR 1 · 2 · 3 · 4**) or tap HOME to its next group (ECOSYSTEM → BEING → SONG →
+ARRANGE · **GENERATOR 1 · 2 · 3 · 4**) or tap HOME to its next group (ECOSYSTEM → BEING → SONG →
 GENERATOR). The **GENERATOR** is HOME's last group, four ordinary pages: **SELECT** turns the page, **KNOB 1–4** set the
 four values shown (PRESETS loads the track's sounds there, as everywhere), **OCT+** makes the piece and **OCT−** goes
 back to ECOSYSTEM (the piece stays; **UNDO**, GLO + G4, brings back what was there before); every section button works
@@ -3396,7 +3300,7 @@ LOCKED**), as the macros do with LFO; the keys play the effects (momentary: held
 macros and OCT− is ALL OFF, with both hands free. Press **FX** again to unlock (latched effects you left on stay on). Held with keys or knobs, FX
 works as before and closes when let go.
 
-**FX LATCH** (MENU > CONTROL > FX LATCH, **OFF by default**; ON by default from 0.6.44 to 0.6.63): ON, a key pressed
+**FX LATCH** (MENU › SYSTEM › CONTROLS › FX LATCH, **OFF by default**; ON by default from 0.6.44 to 0.6.63): ON, a key pressed
 with FX toggles its effect on and off, the knob macros keep their values, **FX + OCT−** turns everything off (FX ALL
 OFF). Latched effects are not recorded into the lane.
 
@@ -3481,7 +3385,7 @@ This is the chapter to read carefully. JIANT keeps several kinds of data in diff
 
 SAVE is a chain of five pages in three groups, as every section: **SELECT** walks TOOLS → PART SLOTS → PROJECTS →
 USER → PRESETS, a **SAVE** tap jumps to the next group (round). At power-on SAVE opens **PROJECTS**. (The song's pages,
-JAM · TAKE · ARRANGE, are HOME's since V10.7.63; until 0.9.1 SELECT zoomed LIBRARY ↔ PROJECT ↔ SOUND.)
+ARRANGE, are HOME's since V10.7.63; until 0.9.1 SELECT zoomed LIBRARY ↔ PROJECT ↔ SOUND.)
 
 | Group | Pages | What the screen shows | Knobs |
 | --- | --- | --- | --- |
@@ -3697,56 +3601,17 @@ track's own settings. GLO's ENV tab, after SETUP (MIXER → SETUP → ENV → PA
 
 ### The MENU (hold HOME)
 
-**SELECT** walks every row (0.9.2), all four tabs in one chain (DISPLAY → CONTROL → AUDIO → SYSTEM; it stops at the
-first and the last), **ALGORITHM** jumps to the next / previous tab (its first row), **any knob** or **OCT+ / OCT−**
-changes the value; PRESETS does nothing here. HOME closes it (settings are saved then). The screen shows the tab's rows,
-the selected row's four as cards (ROWS 1–4, ROWS 5–8, ROWS 9–12) with their knob's number; the tabs on top,
-the footer **MENU · DISPLAY · SCOPE  2/37**. The header says MENU · DISPLAY.
+The MENU has five tabs: **SCREEN**, **AUDIO**, **MIDI**, **USB** and **SYSTEM**. **ALGORITHM** changes tabs; **PRESETS** walks their rows; **SELECT** moves through pages; the knobs and **OCT−/OCT+** change values. **HOME** closes the MENU and saves settings. Actions such as **LEARN CLEAR** and **CALIBRATION** are confirmed with **OCT+**.
 
-| Tab | Row | Values |
-| --- | --- | --- |
-| DISPLAY | COLOR | GREY, GREEN, AMBER, ICE, VIOLET, ROSE, PAPER, HI-CON, NIGHT, MONO, **JIANT** (default) |
-| DISPLAY | SCOPE | **OFF** (default), ON — (0.9.7) an engine's EDIT pages: OFF the creature on the whole panel, centred, the page's name and the sound's name small in its corners; ON the creature on the left, the SCOPE card and the chips as before. Settings saved before 0.9.7 load as OFF |
-| DISPLAY | LARGE | OFF, ON (big labels and values) |
-| DISPLAY | ANIM | ON, OFF (values snap; the power-on signature appears whole) |
-| DISPLAY | LEDS | OFF, DIM LO, **DIM HI** (default), INV — (0.7.3) the idle glow's LEDs take turns frame to frame, so the glow no longer hums through the speaker once the music stops |
-| DISPLAY | SCREEN OFF | **NEVER** (default), 5 MIN, 15 MIN, 30 MIN, 60 MIN |
-| DISPLAY | SAVER | OFF, 1 MIN, **3 MIN** (default), 5 MIN, 10 MIN — (V10.8.56) the screen saver: a VISUAL figure after that long with no panel input; see [VISUAL and SAVER](#visual-and-saver-v10856v10867) |
-| DISPLAY | HELP | ON, OFF — (V10.7.60) a knob's meaning in the header where it is not obvious, and JAM's and TAKE's help line |
-| DISPLAY | PRESETS | **SCROLL** (the PRESETS knob walks the sounds), MENU (the list opens as you turn) — (V10.7.81) |
-| DISPLAY | PANEL | **AUTO** (default), A, B — (V10.8.63) how the screen is set up; see [PANEL](#panel-the-late-2026-screens-v10863) |
-| CONTROL | HOLD | 0.3 s, **0.4 s** (default), 0.5 s, 0.6 s — how long until a held button opens its layer |
-| CONTROL | KNOB ACCEL | **ON** (default), OFF |
-| CONTROL | FX LATCH | **OFF** (default since 0.6.64), ON |
-| CONTROL | BPM LOCK | OFF, ON — DICE ALL keeps the tempo (the tempo is GLO + SELECT, GLO's F4 TAP or GLOBAL's BPM) |
-| CONTROL | SCALE LEDS | OFF, ON — the keys of the scale glow, the root brighter |
-| CONTROL | MIDI OUT | **KEYS**, CLOCK, ALL, OFF — what goes out over USB MIDI (and Bluetooth; see [14](#14-midi-and-usb)) |
-| CONTROL | MIDI MAP | **FACTORY** (the standard CC map), CUSTOM ADD (the map and your learned CCs), CUSTOM (your learned CCs alone) — see [MIDI LEARN](#midi-learn-0912) |
-| CONTROL | LEARN | **OFF**, SEL TRACK, FIXED TRK, CLEAR ALL — arms MIDI LEARN when the MENU closes; not saved |
-| CONTROL | VELOCITY | OFF, SOFT, **NORMAL** (default), HARD — the keys play as hard as you strike them (F3..C5; the top row C#5..G5 has no sensor and follows your recent dynamics). The curve: SOFT louder for less, HARD needs more. OFF: every key 100, exactly as before. See [Key velocity and aftertouch](#key-velocity-and-aftertouch-v106z7) |
-| CONTROL | VEL MIN | 1, 10, **20** (default), 30, 40, 50, 64, 80 — the softest strike's velocity (the range is scaled, no step) |
-| CONTROL | AFTERTOUCH | OFF, LOW, **MID** (default), HIGH — pressing a held key harder: the matrix's **AT** source (new sounds route it to the filter, CUT +20), recorded, and sent as channel aftertouch with MIDI OUT ALL |
-| CONTROL | VEL LEARN | **ON** (default), OFF, RESET — each key learns your soft, normal and hard strikes as you play (kept in the settings); RESET puts the factory calibration back, then learns again |
-| AUDIO | SPEAKER EQ | FLAT, LOWCUT, BASS+ (an EQ on the master for the small speaker; also reaches the outputs and USB) |
-| AUDIO | USB LEVEL | MASTER (USB follows the MASTER knob), FIXED (USB at full level), −6 / −12 / −18 / −24 dB (USB fixed and attenuated: for a phone or a computer whose input clips at the full level) |
-| AUDIO | CLICK | OFF, REC (while a track is armed and playing), ON |
-| AUDIO | CLICK LEVEL | LOW, MID, HIGH |
-| AUDIO | COUNT-IN | OFF, 1 BAR, 2 BARS |
-| AUDIO | TRACKS | **4** (default), 6 |
-| AUDIO | LOAD | ECO, LITE, **FULL** (default) — the same as GLO › SYSTEM KNOB 2 |
-| AUDIO | OCT BEND | OFF, 1, **2** (default), 3, 4, 5, 7, 12 ST — (V10.6z4) the expression keys: OCT+ held on a note bends up this far, OCT− a vibrato; OFF: OCT is the octave even with a note held (see Useful combinations) |
-| SYSTEM | USB | AUDIO (stereo USB audio and MIDI, the default; was CONSOLE until V10.6d, when the serial console left), STEREO (audio + MIDI only, class 0; was OFF: helps macOS 13–15 see the USB audio input), STEMS (0.7.1: an 8-channel audio input, see "Stems" below), IN+OUT (0.7.5: stereo audio both ways, see "USB audio in" below), STEMS+IN (0.8.0: the stems with the audio output too, see "Stems with a voice" below) |
-| SYSTEM | RESTORE LAST | **OFF** (default: no autosave, power-on at zero), ON (the last session back at power-on) |
-| SYSTEM | CPU CORES | 1 CORE, **2 CORES** (default) — from the next start; (V10.6z2) the second core only starts on the stock power settings (not after a SAFE START) |
-| SYSTEM | CPU CLOCK | **360 MHZ** (default), 320 MHZ — from the next start |
-| SYSTEM | BLUETOOTH | **OFF**, ON (Bluetooth MIDI: ADV, then CONN), AIR (listens only: PROX and SWARM) — OCT+ on the row opens the PROX page (FAR / NEAR); see [Bluetooth](#bluetooth-midi-and-prox-v1013v1020) |
-| SYSTEM | CALIBRATION | OCT+ opens HARDWARE CALIBRATION (teach each button and knob) |
-| SYSTEM | ABOUT | OCT+ opens: version, QR code, **LAST CRASH** (kept across power-off) and credits (scroll with SELECT, OCT− back). V10.8.45 removed the CPU clock and rails lines and the hex lines of a crash since power-on; V10.8.49 the AUDIO LOAD lines (the header's number shows the load) |
+| Tab | Main settings |
+| --- | --- |
+| **SCREEN** | COLOR, SKIN, STYLE, LARGE, SCOPE, ANIM, SCREEN OFF, LEDS and SCALE LEDS. |
+| **AUDIO** | LOW CUT, TRACKS, LOAD, BPM LOCK, CLICK, CLICK LEVEL and COUNT-IN. |
+| **MIDI** | MIDI OUT, LEARN and LEARN CLEAR. |
+| **USB** | SERIAL and USB AUDIO. |
+| **SYSTEM** | HOLD TIME, KNOB SPEEDUP, FX LATCH, CALIBRATION, RESTORE LAST, CPU CORES and CPU CLOCK. |
 
-INIT SYSTEM is no longer in the MENU: **SAVE › TOOLS › CLEAR PROJECT** does it. If you hear clicks, watch the header's
-load number and look at ABOUT's **LAST CRASH**: a photo of that screen helps when you report a problem.
-
----
+**MIDI LEARN** is not a global track assignment: it is fixed to the track selected when you learn the CC. To map a knob, turn on **MENU › MIDI › LEARN**, turn the parameter knob, then move the external MIDI control. Up to ten assignments are stored. **MENU › MIDI › LEARN CLEAR** erases them. V10.9.26 has no **MIDI MAP**, **SEL TRACK** or **FIXED TRK** options.
 
 ## 14. MIDI and USB
 
@@ -3755,7 +3620,7 @@ load number and look at ABOUT's **LAST CRASH**: a photo of that screen helps whe
 - **USB** is class-compliant MIDI and audio: the master output reaches the computer as a USB audio input.
 - **MIDI IN** over USB and the **TRS** jack. **ROUTE** decides which track each channel plays (see
   [13](#13-system-tracks-load-and-the-menu)). Incoming notes on an armed track are recorded like the keys.
-- **MIDI OUT** (over USB; MENU > CONTROL > **MIDI OUT**, 0.6.72), each track on its channel (T1 = channel 1 … T6 =
+- **MIDI OUT** (over USB; MENU › MIDI › **MIDI OUT**, 0.6.72), each track on its channel (T1 = channel 1 … T6 =
   channel 6):
   - **KEYS** (the default): the keys send their notes, as before.
   - **CLOCK**: and the clock (24 a beat) with **START / STOP**, while the tempo is the FM-1's own (CLOCK INT): a drum
@@ -3816,7 +3681,7 @@ SCENE on loads and plays without it. The song rows' scenes (ARRANGE KNOB 4, SCEN
   **JIANT FM-1**); keep the app in the foreground, phones cut Bluetooth for apps in the background.
   (V10.8.92–V10.8.94: **JIANT BIO**; from V10.8.95 JIANT FM-1 again: pair it again after either change.)
 - **MIDI in**: what the app sends plays the FM-1 exactly as USB-MIDI does (notes, CC, program change, bend, clock with
-  CLOCK USB +BT, MIDI LEARN and MAP). **MIDI out**: what MENU › CONTROL › MIDI OUT lets out (KEYS / CLOCK / ALL) goes to the app too.
+  CLOCK USB +BT, MIDI LEARN and MAP). **MIDI out**: what MENU › MIDI › MIDI OUT lets out (KEYS / CLOCK / ALL) goes to the app too.
   No SysEx (the editor and updates stay on USB).
 - **PROX**: a modulation source from **how close the connected phone is** (its Bluetooth signal, filtered). It follows
   the phone, not a hand. On the BLUETOOTH row (CONN) press **OCT+**: the PROX page. Phone away (a metre or so): **OCT−**
@@ -3852,29 +3717,17 @@ does: notes, CC, program change, bend, the clock and start / stop (CLOCK USB +BT
 - Input only: nothing is sent to the keyboard. Its code lives in the Bluetooth area of the flash (a broken install
   says USB HOST: INSTALL AGAIN). From Melodee (Kerem Kilic; the USB host enumeration by recursivefieldinstruments).
 
-### MIDI LEARN (0.9.12)
+### MIDI LEARN
 
-Any knob of a track's sound to any CC of your controller, on the device (from Felucca 1.5's MIDI LEARN):
+Assign an external MIDI CC to a sound knob from the FM-1:
 
-1. **MENU › CONTROL › LEARN**: **SEL TRACK** (the CC follows whichever track is selected when it comes) or **FIXED
-   TRK** (the CC stays on the track it was learned on). Hold HOME, ALGORITHM to the CONTROL tab, SELECT to LEARN, then
-   HOME to close the menu: learning starts.
-2. **Turn a knob** on any page that edits a track's parameter (HOME, EDIT, ENV, LFO, FX, the MIXER, GLO's levels):
-   the screen says **LEARN T2 CUT: SEND A CC** (or its CC if it already has one).
-3. **Move the controller's knob** (send the CC): **CC21 > T2 CUT**. From then on that CC sets T2's CUT as the knob
-   does (0–127 over its range, recorded as automation like a knob), on **any channel** and over **USB or the TRS jack**.
-4. Turn the next knob, send the next CC … **LEARN OFF** when you are done (with LEARN on, knobs keep picking).
+1. Open **MENU › MIDI** and turn **LEARN** on.
+2. Turn the parameter knob you want to control. The display waits for a CC.
+3. Move the external MIDI control. The FM-1 learns that CC for the selected parameter and track.
+4. Repeat for other parameters. Up to **10 assignments** are stored in settings.
+5. To clear learned assignments, use **MENU › MIDI › LEARN CLEAR**.
 
-- One CC sets one parameter; a parameter has one CC: learning it again replaces the old one. **Ten** at most
-  (**LEARN FULL**: clear one by learning its CC to another knob, or everything with LEARN **CLEAR ALL**).
-- **Never learned** (**CC7 RESERVED**, and they keep doing their own): CC0 / 32 (bank select), CC1 (mod wheel), CC6 /
-  38 / 96–101 (data entry, RPN), CC11 (expression), CC64 (sustain) and CC120–127 (channel modes). The standard map's CCs (CC5 7 10 16–23 71–75 91 93 94 102–105)
-  can be learned: with MIDI MAP on CUSTOM ADD, a learned CC wins over the map's meaning of that number.
-- **Kept with the settings** (not in a project; a settings backup carries it); **MENU › CONTROL › LEARN CLEAR ALL** (when the MENU closes) forgets
-  them all. ROUTE still decides which channels are heard (CH1-6 ignores channels 7–16).
-- **MENU › CONTROL › MIDI MAP** decides what the CCs do: **FACTORY** the standard map alone, **CUSTOM ADD** the map and
-  your learned CCs (learning with FACTORY switches to it), **CUSTOM** your learned CCs alone. Learned CCs work over
-  USB, the TRS jack and Bluetooth.
+Learning is fixed to the track selected when the CC is learned. CCs reserved for system controls cannot be assigned. This works over USB, TRS and Bluetooth MIDI; there are no **SEL TRACK** or **FIXED TRK** options.
 
 ### Stems (0.7.1)
 
