@@ -335,7 +335,16 @@ jobs:
           npx playwright install chromium
           node tools/render_cheatsheets.mjs controls sound
           mkdir -p build/pages/docs/guide && cp docs/guide/*.html build/pages/docs/guide/
-          # (0.9.12) the interactive manual (web/manual: the panel, every command, the map, what's new) at manual/
+          # The interactive navigation map follows the public firmware, not the older main tree.
+          if [ ! -d /tmp/stable/firmware/src ]; then
+            echo "Public firmware checkout is required for the manual"
+            exit 1
+          fi
+          JIANT_FW=/tmp/stable python3 tools/gen_manual.py --nav-only
+          python3 tools/render_manual_shots.py /tmp/stable
+          (cd /tmp/stable && NODE_PATH="$GITHUB_WORKSPACE/node_modules" python3 tools/gen_nav_map.py)
+          cp /tmp/stable/docs/navigation-map{,.es}.{svg,png} build/pages/docs/
+          # The interactive manual (panel, commands, map and version history) at manual/
           python3 web/make_site.py manual build/pages
       - name: the beta emulator's pin (web/SPLIT_BETA.json, when it is web/PREVIEW's commit)
         id: betaemu
