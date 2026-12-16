@@ -1,0 +1,82 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# Publish the manuals without rebuilding the firmware, Android app and emulator.
+# Start from the last published Pages artifact (or its verified live replacement).
+name: Publish manuals
+on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/manual-pages.yml
+      - web/manual/**
+      - docs/MANUAL*.md
+      - tools/gen_manual.py
+      - tools/gen_manual_html.py
+      - tools/render_manual_shots.*
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+  pages: write
+  id-token: write
+# The first run replaces the redundant full build for the same manual revision.
+concurrency:
+  group: ${{ github.event_name == 'push' && contains(github.event.head_commit.message, '[manual-quick]') && 'pages-manual-quick' || 'pages' }}
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install --timeout 30 --retries 2 Pillow==12.3.0 numpy==2.3.5 fonttools==4.61.1 markdown
+      - name: Download the last published site
+        id: site
+        continue-on-error: true
+        uses: actions/download-artifact@v4
+        with:
+          name: github-pages
+          run-id: 49687592957
+          github-token: ${{ github.token }}
+          path: build/released
+      - name: Restore the published site
+        run: |
+          [ "${{ steps.site.outcome }}" = success ] || rm -rf build/released
+          python3 tools/fetch_live_site.py restore --artifact build/released/artifact.tar
+          mkdir -p build/pages
+          tar -xf build/released/artifact.tar -C build/pages
+      - name: Prepare the public firmware's UI
+        run: |
+          S=$(tr -d ' \n' < web/STABLE)
+          git worktree add --detach /tmp/stable "$S"
+          (cd /tmp/stable && python3 -c 'import sys; sys.path.insert(0,"tools"); import build; build.generate()')
+          JIANT_FW=/tmp/stable python3 tools/gen_manual.py --nav-only
+          python3 tools/render_manual_shots.py /tmp/stable
+      - name: Publish the manuals and navigation maps
+        run: |
+          npm install --no-save playwright@1.58.0
+          npx playwright install chromium
+          (cd /tmp/stable && NODE_PATH="$GITHUB_WORKSPACE/node_modules" python3 tools/gen_nav_map.py)
+          python3 tools/gen_manual_html.py
+          mkdir -p build/pages/docs/guide
+          cp docs/guide/*.html build/pages/docs/guide/
+          cp /tmp/stable/docs/navigation-map{,.es}.{svg,png} build/pages/docs/
+          python3 web/make_site.py manual build/pages
+      - name: Refresh the site manifest
+        run: python3 tools/fetch_live_site.py manifest build/pages
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: build/pages
+          retention-days: 90
+  deploy:
+    needs: build
+    runs-on: ubuntu-24.04
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
