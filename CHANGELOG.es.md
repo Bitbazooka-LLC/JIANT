@@ -6,7 +6,8 @@ Firmware personalizado para el M-VAVE FM-1, de Juan Jiant. Primero la versión m
 
 | Versión | Fecha | Estado |
 | --- | --- | --- |
-| **V10.9.25** | 2026-12-14 | **Pública** |
+| **V10.9.26** | 2026-12-15 | **Pública** (republicación; sin cambios de controles) |
+| **V10.9.25** | 2026-12-14 | **Pública** (ahora clásica) |
 | V10.9.21 … V10.9.24 | 2026-12-14 | Beta |
 | **V10.9.20** | 2026-12-14 | **Pública** (ahora clásica) |
 | V10.9.08 … V10.9.19 | 2026-12-11 … 12-14 | Beta |
@@ -72,6 +73,12 @@ Antes de instalar, revisá los apartados **Compatibilidad**.
 > al final.
 
 ---
+
+## V10.9.26 — republicación de la versión pública (2026-12-15)
+
+- Se publica la revisión **V10.9.26** del instalador y el emulador.
+- Conserva las funciones de V10.9.25; no cambia los controles del firmware.
+- En ARRANGE, evitá celdas que apunten a partes inexistentes o vacías: pueden detener la canción en el compás anterior.
 
 ## V10.9.25 — la página visual fluida, ARRANGE como grilla de partes, REC en ARRANGE, OCTAVE (2026-12-14)
 
