@@ -6,7 +6,8 @@ Custom firmware for the M-VAVE FM-1 by Juan Jiant. Newest version first.
 
 | Version | Date | Status |
 | --- | --- | --- |
-| **V10.9.25** | 2026-12-14 | **Public** |
+| **V10.9.26** | 2026-12-15 | **Public** (republished; no control changes) |
+| **V10.9.25** | 2026-12-14 | **Public** (now classic) |
 | V10.9.21 … V10.9.24 | 2026-12-14 | Beta |
 | **V10.9.20** | 2026-12-14 | **Public** (now classic) |
 | V10.9.08 … V10.9.19 | 2026-12-11 … 12-14 | Beta |
@@ -71,6 +72,12 @@ The sections marked **Compatibility notes** are the ones to check before you ins
 > 31 October 2026 are much older builds with the same names; they are covered under "Older versions" at the end.
 
 ---
+
+## V10.9.26 — public build republished (2026-12-15)
+
+- Publishes **V10.9.26** for the installer and emulator.
+- Carries the V10.9.25 features; firmware controls are unchanged.
+- In ARRANGE, avoid cells that point to missing or empty sections: playback may stop at the previous bar.
 
 ## V10.9.25 — the visual page smooth, ARRANGE a grid of parts, REC on ARRANGE, OCTAVE (2026-12-14)
 
