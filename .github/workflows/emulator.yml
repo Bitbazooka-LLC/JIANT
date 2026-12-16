@@ -349,7 +349,7 @@ jobs:
           fi
           JIANT_FW=/tmp/stable python3 tools/gen_manual.py --nav-only
           python3 tools/render_manual_shots.py /tmp/stable
-          (cd /tmp/stable && NODE_PATH="$GITHUB_WORKSPACE/node_modules" python3 tools/gen_nav_map.py)
+          JIANT_FW=/tmp/stable NODE_PATH="$GITHUB_WORKSPACE/node_modules" python3 tools/gen_manual.py --map
           cp /tmp/stable/docs/navigation-map{,.es}.{svg,png} build/pages/docs/
           # The interactive manual (panel, commands, map and version history) at manual/
           python3 web/make_site.py manual build/pages

@@ -530,22 +530,16 @@ files.
 
 ### Your first song (5 minutes)
 
-1. Hold **HOME** and turn **SELECT** (or on HOME tap **HOME** to its last tab, GENE). The **GENERATOR** opens on
-   **EXPLORE** (no genre, every rule broken): press **OCT+** as it is, or pick RANDOM or one of the genres with KNOB 1
-   first. A whole song idea appears: engines, sounds, parts, scale, tempo and effects. Press **PLAY**.
-2. Not your thing? Press **OCT+** again: a new seed, a new piece. Too busy? Turn **SELECT** one detent right for
-   GENERATOR 2 and lower **DRUMS** or **ARP**, then OCT+: the same piece with that changed. **OCT−** goes back to
-   ECOSYSTEM. To go back to what was there before: hold **GLO** and press **G4** (UNDO).
-3. Like it? **Stop** (PLAY), then press **SAVE** and turn **SELECT** to **PART SLOTS** (the page before PROJECTS, where
-   SAVE opens). Turn **KNOB 4** to the right so its card says **OCT+**, then press **OCT+**. Type a name with the keys
-   (or keep the one offered) and press **OCT+** again. The screen says **SAVED**.
-4. Make a variation (change some steps, mute a track) and save it into section **B**: on PART SLOTS turn **KNOB 1** to
-   **B**, then KNOB 4 and OCT+ as before.
-5. Hold **SAVE** and press **G5**: **ARRANGE** (the song's rows; HOME's SONG tab). Press **OCT+** to add a row, set its
-   section with **KNOB 2** and its length with **KNOB 3** (bars). Add a row for A, one for B. Press **PLAY**: the song
-   plays the rows in order.
+1. Hold **HOME** and turn **SELECT** to open GENERATOR. Choose a genre with **KNOB 1** or leave EXPLORE, then press **OCT+**. Press **PLAY** to listen.
+2. Turn **SELECT** through GENERATOR 1–4 to adjust the piece. **OCT+** generates again; **OCT−** returns to HOME. **GLO + G4** undoes the last large change.
+3. Stop playback. Press **SAVE** and turn **SELECT** to **PART SLOTS**. Pick A with **KNOB 1**, turn **KNOB 4** right to SAVE and press **OCT+**. Confirm the name or overwrite if asked.
+4. Change the music, then save it into B the same way. Repeat for C or D if needed.
+5. Hold **SAVE** and press **G5** to open **ARRANGE**. **KNOB 1** selects the bar; **KNOB 2** selects SONG, T1–T6 or SCENE. On a track lane, **KNOB 3** selects A–D and **KNOB 4** the variation. **OCT+** copies the preceding bar.
+6. Press **PLAY** on ARRANGE to hear the song. To record part changes, start playback and press **REC**, then play **F3–B3**. Press REC again or stop to end recording.
+7. Stop playback. To save the project, open **SAVE › PROJECTS**, pick a destination with **KNOB 1**, select SAVE with **KNOB 4** and confirm with **OCT+**.
 
-That's the whole loop: **make music → save it into a section → chain sections in ARRANGE**.
+See [ARRANGE](#7-arrange-songs-sections-and-scenes) for the grid and [Saving and loading](#12-saving-and-loading) for the save controls.
+
 
 ---
 
@@ -863,9 +857,7 @@ knobs, their pictures and every function are the same, only the way between them
    0.4 s by default: the keys and knobs change function while you hold it, a map shows what each key does; a key or a
    knob opens it at once; let go and you are back). Held + SELECT: **HOME** the generator, **EDIT** the sound dice, **GLO** the tempo, the other sections walk their chain (V10.7.66: LFO's and FX's dice went). (Held + PRESETS no longer walks pages: rule 3; V10.7:
    EDIT held + PRESETS jumps engine to engine.)
-6. **The screen says where you are.** On top, the tabs are the section's **groups**, the one you are on lit and a dot
-   for each of its pages. At the foot: **SECTION · GROUP · page** and **n/N**, the page's place in the chain:
-   **FX · DELAY · DLY 2  7/21**. The same with every palette.
+6. **The screen shows the context.** Navigation pages show the group and position n/N. On visual pages the picture and four knobs take priority; information can appear when you turn a knob.
 
 - Each section remembers the page it was left on (EDIT one for the synths and one each for FM6 and DRUM); at power-on
   SEQ opens on STEP, ENV on ENV, LFO on LFO, SAVE on PROJECTS, the others on their first page.
@@ -877,8 +869,7 @@ knobs, their pictures and every function are the same, only the way between them
   picked, so SAVE, OCT+, OCT+ still stores the sound (or the section).
 - **EDIT is always EDIT**: clearing a step went to the SEQ layer (**SEQ + G5**, CLR STEP; on AUTO LIST it deletes the
   record; TIME turned to REST clears a note too) and renaming to the SAVE layer (**SAVE + C5**, NAME).
-- **The MENU** (hold HOME): SELECT walks every row (DISPLAY → CONTROL → AUDIO → SYSTEM), ALGORITHM jumps tabs, a knob
-  changes the value, HOME closes it.
+- **The MENU** (hold HOME): SCREEN · AUDIO · MIDI · USB · SYSTEM. SELECT walks rows, ALGORITHM changes tabs and a knob changes the value. HOME closes it and saves.
 - Some pages only appear when they apply: FM6's operator pages on an FM6 track, DRUM-X's pages on a DRUM track, MORE on ANALOG, PHASE, MATH and WHEEL, WORDS and LYRIC STEP on VOICE, SWARM's pages on an EXT track playing SWARM, and with **LOAD ECO** the SLICER and CHORUS pages are hidden; the chain skips them.
 
 ### The sections and their chains
@@ -888,7 +879,7 @@ it was in 0.9.1, with its knobs and its picture (the ones 0.8.5's lenses drew).
 
 | Section | Groups (the button) · pages (SELECT) | Pages |
 | --- | --- | --- |
-| **HOME** | **ECOSYSTEM**: ECOSYSTEM · LIFE · MACROS (V10.8.64) — **BEING**: BEING · VISUAL (V10.8.56) — **SONG**: ARRANGE — **GENERATOR**: GENERATOR 1 · GENERATOR 2 · GENERATOR 3 · GENERATOR 4 | 12 |
+| **HOME** | **ECOSYSTEM**: ECOSYSTEM · LIFE · MACROS (V10.8.64) — **BEING**: BEING · VISUAL (V10.8.56) — **SONG**: ARRANGE — **GENERATOR**: GENERATOR 1 · GENERATOR 2 · GENERATOR 3 · GENERATOR 4 | 10 |
 | **EDIT** (a synth) | **SOUND**: the engine's two pages, shown by their own names (WAVES · SHAPE, FORMULA · MOTION …, see [4](#4-engines); ANALOG has one, OSC) · **LEVEL** (V10.8.44) — **TONE**: FILTER · WORDS (VOICE) · SWARM · SWARM 2 (EXT with SOURCE SWARM) — **FOCUS**: FOCUS (not on EXT) — **PLAY**: MORE (ANALOG, PHASE, MATH, WHEEL) · PLAY | 5 to 7 |
 | **EDIT** (FM6) | **SOUND**: ALGO · PATCH · LEVEL — **TONE**: FILTER — **OPERATOR**: OPERATOR · OP ENV · OPERATOR 2 — **PLAY**: PLAY | 8 |
 | **EDIT** (DRUM) | **KIT**: KIT · KIT 2 · LEVEL — **SOUND**: SOUND · SOUND 2 · SOUND 3 · SOUND 4 — **TONE**: CROSS MOD · FILTER | 9 |

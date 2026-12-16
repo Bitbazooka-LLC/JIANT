@@ -27,6 +27,42 @@ FW = Path(os.environ.get('JIANT_FW', R)).resolve()       # (V10) the firmware tr
 sys.path.insert(0, str(FW / 'tools'))
 import gen_nav_map as nav  # noqa: E402
 
+# The public firmware's map generator retains some descriptions from older versions.
+# Use the same current wording in the interactive and downloadable maps.
+def refresh_map_text(languages):
+    for code, lang in languages.items():
+        es = code == 'es'
+        for i, (key, title, body) in enumerate(lang['rules']):
+            if key == 'PRESETS':
+                lang['rules'][i] = (key, title, (
+                    'Sonidos en general; en SEQ mueve el paso y en GENERATOR 1 KNOB 1 elige el género.'
+                    if es else 'Sounds generally; on SEQ it moves the step, and on GENERATOR 1 KNOB 1 picks the genre.'))
+            if key == 'SCREEN':
+                lang['rules'][i] = (key, title, (
+                    'Las páginas de navegación muestran la ubicación; las visuales priorizan el dibujo y las perillas.'
+                    if es else 'Navigation pages show the location; visual pages prioritize the picture and knobs.'))
+        for i, (key, body) in enumerate(lang['layers']):
+            if key == 'HOME':
+                lang['layers'][i] = (key, (
+                    'MENU: SCREEN · AUDIO · MIDI · USB · SYSTEM (SELECT las filas, ALGORITHM las pestañas)'
+                    if es else 'MENU: SCREEN · AUDIO · MIDI · USB · SYSTEM (SELECT the rows, ALGORITHM the tabs)'))
+            if key == 'FX':
+                lang['layers'][i] = (key, (
+                    'punch-in: F3–A3 REPEAT · B3 GLITCH · C4 TAPE STOP · D4/E4 OCT−/+ · F4 ½ TEMPO · G4/A4 DEC−/+ · B4/C5 STUTTER · D5 ATK+ · E5 ARP · F5 RANDOM'
+                    if es else 'punch-in: F3–A3 REPEAT · B3 GLITCH · C4 TAPE STOP · D4/E4 OCT−/+ · F4 ½ TEMPO · G4/A4 DEC−/+ · B4/C5 STUTTER · D5 ATK+ · E5 ARP · F5 RANDOM'))
+        lang['notes'].update({
+            'SEQ': ('PRESETS mueve el cursor; en STEP los 64 pasos se recorren por compás.' if es else
+                    'PRESETS moves the cursor; on STEP it walks the 64 steps across bars.'),
+            'HOME': ('GENERATOR 1–4: OCT+ arma la pieza, OCT− vuelve.' if es else
+                     'GENERATOR 1–4: OCT+ makes the piece, OCT− goes back.'),
+            'GLO': ('MIXER KNOB 4: BPM.' if es else 'MIXER KNOB 4: BPM.'),
+            'LFO': ('KNOB 1: el slot en MOD, el paso en MOD SEQ.' if es else
+                    'KNOB 1: the slot on MOD, the step on MOD SEQ.')
+        })
+
+refresh_map_text(nav.L)
+
+
 OUT = R / 'web/manual'
 SHOTS = OUT / 'shots'
 
@@ -131,6 +167,9 @@ def wanted(navjs):
 
 
 def main(argv):
+    if '--map' in argv:
+        nav.main()
+        return
     navjs = build()
     if '--nav-only' in argv:
         (OUT / 'nav.js').write_text(navjs, encoding='utf-8')

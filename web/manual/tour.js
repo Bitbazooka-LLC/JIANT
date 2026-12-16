@@ -72,7 +72,7 @@ const CHAPTERS = [
     { id: "lane", do: "KNOB 4", shot: 'euclid' },
     { id: "modes", do: "SELECT", shot: 'euclid_modes' },
     { id: "vary", do: "OCT+", shot: 'euclid' },
-    { id: "mutate", do: "SELECT", shot: 'euclid_modes' },
+    { id: "mutate", do: "KNOB 4", shot: 'euclid_modes' },
     { id: "melodic", do: "SCL", shot: 'scl' } ] },
   { id: "mix", steps: [
     { id: "glo", do: "GLO", shot: 'mixer' },
@@ -90,13 +90,13 @@ const CHAPTERS = [
     { id: "scale", do: "SCL", shot: 'scl' },
     { id: "arp", do: "ARP", shot: 'key_arp' } ] },
   { id: "song", steps: [
-    { id: "idea", shot: 'save_timeline' },
+    { id: "idea", shot: 'save_arrange' },
     { id: "sections", do: "SAVE", shot: 'save_project' },
-    { id: "storea", do: "OCT+", shot: 'name_typing' },
+    { id: "storea", do: "OCT+", shot: 'save_project' },
     { id: "storeb", do: "KNOB 1", shot: 'save_project' },
-    { id: "arrange", do: "SELECT", shot: 'save_arrange' },
-    { id: "timeline", do: "SAVE", shot: 'save_timeline' },
-    { id: "live", do: "SAVE+F3", layer: "SAVE", shot: 'layer_song' },
+    { id: "arrange", do: "HOME", shot: 'save_arrange' },
+    { id: "timeline", do: "KNOB 2", shot: 'save_arrange' },
+    { id: "live", do: "REC", shot: 'save_arrange' },
     { id: "projects", shot: 'save_library' } ] },
   { id: "connect", steps: [
     { id: "menu", do: "HOME", shot: 'menu' },

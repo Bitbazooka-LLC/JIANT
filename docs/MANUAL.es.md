@@ -550,23 +550,16 @@ Guardá tus archivos WAV.
 
 ### Tu primer tema (5 minutos)
 
-1. Mantené **HOME** y girá **SELECT** (o en HOME tocá **HOME** hasta su última pestaña, GENE). Se abre el **GENERATOR**
-   en **EXPLORE** (ningún género, todas las reglas rotas): apretá **OCT+** así como está, o elegí antes RANDOM o un
-   género con KNOB 1. Aparece una idea de tema entera: motores, sonidos, partes, escala, tempo y efectos. Apretá
-   **PLAY**.
-2. ¿No te convence? Apretá **OCT+** otra vez: otra semilla, otra pieza. ¿Demasiado cargado? Girá **SELECT** un paso a
-   la derecha hasta GENERATOR 2 y bajá **DRUMS** o **ARP**, y OCT+: la misma pieza con eso cambiado. **OCT−** vuelve a
-   ECOSYSTEM. Para volver a lo que había antes: mantené **GLO** y apretá **G4** (UNDO).
-3. ¿Te gusta? **Pará** (PLAY), apretá **SAVE** y girá **SELECT** hasta **PART SLOTS** (la página anterior a PROJECTS,
-   donde abre SAVE). Girá **KNOB 4** a la derecha para que su tarjeta diga **OCT+**, y apretá **OCT+**. Escribí un
-   nombre con las teclas (o dejá el que te ofrece) y apretá **OCT+** otra vez. La pantalla dice **SAVED**.
-4. Hacé una variación (cambiá algunos pasos, muteá una pista) y guardala en la sección **B**: en PART SLOTS girá
-   **KNOB 1** hasta **B**, y KNOB 4 y OCT+ como antes.
-5. Mantené **SAVE** y apretá **G5**: **ARRANGE** (las filas del tema; la pestaña SONG de HOME). Apretá **OCT+** para
-   agregar una fila, elegí su sección con **KNOB 2** y su largo con **KNOB 3** (compases). Agregá una fila para A y
-   otra para B. Apretá **PLAY**: el tema toca las filas en orden.
+1. Mantené **HOME** y girá **SELECT** para abrir GENERATOR. Elegí un género con **KNOB 1** o dejá EXPLORE y apretá **OCT+**. Apretá **PLAY** para escuchar.
+2. Girá **SELECT** por GENERATOR 1–4 para ajustar la pieza. **OCT+** genera otra vez; **OCT−** vuelve a HOME. **GLO + G4** deshace el último cambio grande.
+3. Pará la reproducción. Tocá **SAVE** y girá **SELECT** hasta **PART SLOTS**. Elegí A con **KNOB 1**, girá **KNOB 4** a la derecha hasta SAVE y apretá **OCT+**. Confirmá el nombre o la sobrescritura si te lo pide.
+4. Cambiá la música y guardala en B del mismo modo. Repetí para C o D si hace falta.
+5. Mantené **SAVE** y tocá **G5** para abrir **ARRANGE**. **KNOB 1** elige el compás; **KNOB 2** elige SONG, T1–T6 o SCENE. En un carril de pista, **KNOB 3** elige A–D y **KNOB 4** la variación. **OCT+** copia el compás anterior.
+6. Tocá **PLAY** en ARRANGE para escuchar. Para grabar cambios de parte, iniciá la reproducción, tocá **REC** y después **F3–B3**. REC otra vez o parar termina la grabación.
+7. Pará la reproducción. Para guardar el proyecto, abrí **SAVE › PROJECTS**, elegí destino con **KNOB 1**, SAVE con **KNOB 4** y confirmá con **OCT+**.
 
-Ese es todo el ciclo: **hacer música → guardarla en una sección → encadenar secciones en ARRANGE**.
+Ver [ARRANGE](#7-arrange-canciones-secciones-y-escenas) para la grilla y [Guardar y cargar](#12-guardar-y-cargar) para los controles de guardado.
+
 
 ---
 
@@ -893,9 +886,7 @@ páginas, sus perillas, sus dibujos y todas las funciones son las mismas, solo c
    HOLD, 0,4 s por defecto: las teclas y perillas cambian de función mientras lo mantenés, un mapa muestra qué hace
    cada tecla; una tecla o una perilla la abre al instante; soltá y volvés). Mantenido + SELECT: **HOME** el generador, **EDIT** el dado de sonido, **GLO** el tempo, las demás secciones recorren su cadena (V10.7.66: los dados de LFO y de FX se fueron). (Mantenido + PRESETS ya
    no recorre páginas: regla 3; V10.7: EDIT mantenido + PRESETS salta de motor en motor.)
-6. **La pantalla dice dónde estás.** Arriba, las pestañas son los **grupos** de la sección, el actual encendido y un
-   puntito por cada una de sus páginas. Abajo: **SECCIÓN · GRUPO · página** y **n/N**, el lugar de la página en la
-   cadena: **FX · DELAY · DLY 2  7/21**. Igual con todas las paletas.
+6. **La pantalla muestra el contexto.** Las páginas de navegación indican el grupo y la posición n/N. En las páginas visuales, el dibujo y las cuatro perillas ocupan la pantalla; la información puede aparecer al mover una perilla.
 
 - Cada sección recuerda la página donde la dejaste (EDIT una para los sintes y una para FM6 y otra para DRUM); al
   encender SEQ abre en STEP, ENV en ENV, LFO en LFO, SAVE en PROJECTS, las demás en su primera página.
@@ -907,8 +898,7 @@ páginas, sus perillas, sus dibujos y todas las funciones son las mismas, solo c
   así SAVE, OCT+, OCT+ sigue guardando el sonido (o la sección).
 - **EDIT es siempre EDIT**: borrar un paso pasó a la capa SEQ (**SEQ + G5**, CLR STEP; en AUTO LIST borra el
   registro; llevar TIME a REST también borra la nota) y renombrar a la capa SAVE (**SAVE + C5**, NAME).
-- **El MENU** (mantené HOME): SELECT recorre todas las filas (DISPLAY → CONTROL → AUDIO → SYSTEM), ALGORITHM salta de
-  pestaña, una perilla cambia el valor, HOME lo cierra.
+- **El MENU** (mantené HOME): SCREEN · AUDIO · MIDI · USB · SYSTEM. SELECT recorre las filas, ALGORITHM cambia de pestaña y una perilla cambia el valor. HOME lo cierra y guarda.
 - Algunas páginas solo aparecen cuando corresponden: las páginas de operadores de FM6 en una pista FM6, las de DRUM-X
   en una pista DRUM, MORE en ANALOG, PHASE, MATH y WHEEL, WORDS y LYRIC STEP en VOICE, las páginas de SWARM en una pista EXT con SWARM, y con **LOAD ECO** se ocultan las páginas SLICER y CHORUS; la cadena
   las saltea.
@@ -920,7 +910,7 @@ la misma de la 0.9.1, con sus perillas y su dibujo (los que dibujaban las lentes
 
 | Sección | Grupos (el botón) · páginas (SELECT) | Páginas |
 | --- | --- | --- |
-| **HOME** | **ECOSYSTEM**: ECOSYSTEM · LIFE · MACROS (V10.8.64) — **BEING**: BEING · VISUAL (V10.8.56) — **SONG**: ARRANGE — **GENERATOR**: GENERATOR 1 · GENERATOR 2 · GENERATOR 3 · GENERATOR 4 | 12 |
+| **HOME** | **ECOSYSTEM**: ECOSYSTEM · LIFE · MACROS (V10.8.64) — **BEING**: BEING · VISUAL (V10.8.56) — **SONG**: ARRANGE — **GENERATOR**: GENERATOR 1 · GENERATOR 2 · GENERATOR 3 · GENERATOR 4 | 10 |
 | **EDIT** (un sinte) | **SOUND**: las dos páginas del motor, con su propio nombre (WAVES · SHAPE, FORMULA · MOTION …, ver [4](#4-motores); ANALOG tiene una, OSC) · **LEVEL** (V10.8.44) — **TONE**: FILTER · WORDS (VOICE) · SWARM · SWARM 2 (EXT con SOURCE SWARM) — **FOCUS**: FOCUS (no en EXT) — **PLAY**: MORE (ANALOG, PHASE, MATH, WHEEL) · PLAY | 5 a 7 |
 | **EDIT** (FM6) | **SOUND**: ALGO · PATCH · LEVEL — **TONE**: FILTER — **OPERATOR**: OPERATOR · OP ENV · OPERATOR 2 — **PLAY**: PLAY | 8 |
 | **EDIT** (DRUM) | **KIT**: KIT · KIT 2 · LEVEL — **SOUND**: SOUND · SOUND 2 · SOUND 3 · SOUND 4 — **TONE**: CROSS MOD · FILTER | 9 |
