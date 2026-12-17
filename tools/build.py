@@ -414,9 +414,7 @@ def late_fns():
     # REC arming is UI-only; keep its undo checkpoint out of the pinned DSP gaps. (WAVE, 1.7: param_format, a stored
     # U7 / U8 shown SINE: its gap overflowed; wv_span, mod.c's
     # range of WAVE's POS for a user table's grid: new, past the recorded sound)
-    # The crash-only flag writer can live after the pinned audio runs. This leaves room
-    # for small compiler changes in the UI before the first pinned core-stop routine.
-    names = {"fault_flags", "rec_tap", "ly_keyname", "ag", "text_w", "gls_prep",
+    names = {"rec_tap", "ly_keyname", "ag", "text_w", "gls_prep",
              # Only the overflowing UI gaps move: keep all audio addresses pinned without wasting large holes.
              "fm1_irq_on", "large_kind", "draw_confirm", "vx_analog", "toast_clear", "draw_text_box", "as_mix",
              "ed_bk_r32", "set_engine", "step_lanes", "song_copy_section", "palette_from_stored",
