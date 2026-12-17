@@ -1130,6 +1130,25 @@
   html:root[data-skin="ear"] .balls i { border-radius: 0; background: #fff !important; } html:root[data-skin="ear"] .balls i:nth-child(even) { background: #4a4a4a !important; }
   html:root[data-skin="ear"] .hb.sel { border-radius: 0; } html:root[data-skin="ear"] .hb.rec i { color: #fff; background: none; }
   html:root[data-skin="byte"] .hb.sel { border-radius: 2px; }
+  /* Project support on the Studio home page */
+  .support-banner { display: flex; align-items: center; justify-content: space-between; gap: 16px 24px;
+    margin: 0 0 20px; padding: 18px 22px; position: relative; overflow: hidden;
+    border: 1px solid rgba(185,162,255,.5); border-radius: 18px; text-decoration: none;
+    background: linear-gradient(110deg, #1a1328, #14101d 58%, #211322); color: #f2ecdc; }
+  .support-banner::before { content: ""; position: absolute; inset: 0 0 auto; height: 3px;
+    background: linear-gradient(90deg, #3b6cff, #9d6bff, #ff4a7a, #ff8a1f, #ffe14d); }
+  .support-banner:hover { border-color: #b9a2ff; }
+  .support-banner:focus-visible { outline: 3px solid #ffe14d; outline-offset: 3px; }
+  .support-banner h2 { margin: 0 0 3px; font: 800 clamp(20px, 3vw, 28px)/1.15 var(--display);
+    color: #f2ecdc; text-transform: none; letter-spacing: 0; }
+  .support-banner p { margin: 0; color: #d1c8df; font-size: 15px; }
+  .support-banner .support-cta { display: inline-flex; align-items: center; gap: 8px; flex: none;
+    min-height: 44px; padding: 9px 18px; border-radius: 999px; background: #ffe14d;
+    color: #141210; font-weight: 700; }
+  #v-home .support-banner + .hero { margin-top: 0; }
+  @media (max-width: 560px) {
+    .support-banner { align-items: flex-start; flex-direction: column; gap: 12px; padding: 16px; }
+  }
 </style>
 </head>
 <body>
@@ -1188,6 +1207,11 @@
 <main>
   <!-- ======================================================================================= home -->
   <section class="view" id="v-home">
+    <a class="support-banner" href="https://jiantsound.gumroad.com/l/irnjjm" target="_blank" rel="noopener noreferrer">
+      <div><h2>Donate to the project</h2><p>Support development of JIANT Studio and the JIANT ecosystem.</p></div>
+      <span class="support-cta">Support on Gumroad <span aria-hidden="true">↗</span></span>
+      <span class="sr">Opens in a new tab</span>
+    </a>
     <div class="hero" id="hero">
       <canvas id="herocv" aria-hidden="true"></canvas><div class="ovp" aria-hidden="true"><i></i><i></i><i></i></div><div class="heroveil" aria-hidden="true"></div>
       <div class="herotxt">
