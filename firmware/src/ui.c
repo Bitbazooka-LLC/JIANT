@@ -626,6 +626,12 @@ static uint32_t large_kind(void)
  * mock-up's (LZ_*), under its level tabs; a layer's map over it: the usual layout */
 /* (V10.9.08, the owner: "visual primero"; V10.9.11 his mock-ups) an EDIT/ENV/LFO/SCL/GLO lens page: the panel 32..182
  * under the names, the knob last turned under it; a knob turning (ui.hot_t): the poster (ui_draw.c draw_vis, ui.vis) */
+#ifndef VIS_ON_HOOK
+#define VIS_ON_HOOK 0
+#endif
+/* Compile out the full-screen parameter overlay on the device. The host tests
+ * can still enable it with VIS_ON_HOOK. */
+#define UI_VISUAL_ACTIVE (VIS_ON_HOOK && ui.vis)
 #define VF_GY 80u   /* (the owner: "las visuales lo mas grandes posibles": the top line 24, the foot 66) */
 #define VF_GH 160u
 static uint32_t card_y(void) { return lz_on() ? LZ_CARD_Y : Y_LABEL; }
@@ -646,11 +652,11 @@ static __attribute__((noinline)) int vis_full(void)
 }
 static uint32_t graph_y(void)
 {
-    return ui.vis ? (vis_full() ? VF_GY : VB_Y) : large_kind() == LK_TALL ? (lz_on() ? LZ_LG_Y_GRAPH : LG_Y_GRAPH) : lz_on() ? LZ_GRAPH_Y : Y_GRAPH;
+    return UI_VISUAL_ACTIVE ? (vis_full() ? VF_GY : VB_Y) : large_kind() == LK_TALL ? (lz_on() ? LZ_LG_Y_GRAPH : LG_Y_GRAPH) : lz_on() ? LZ_GRAPH_Y : Y_GRAPH;
 }
 static uint32_t graph_h(void)
 {
-    return ui.vis ? (vis_full() ? VF_GH : VB_H) : large_kind() == LK_TALL ? LG_H_GRAPH : lz_on() ? LZ_GRAPH_H : H_GRAPH;
+    return UI_VISUAL_ACTIVE ? (vis_full() ? VF_GH : VB_H) : large_kind() == LK_TALL ? LG_H_GRAPH : lz_on() ? LZ_GRAPH_H : H_GRAPH;
 }
 static int face_has(const aafont_t *f, const char *s)   /* every glyph of s in a sparse face (L; V, the figures') */
 {
@@ -816,9 +822,6 @@ static uint32_t lz_fam(void)                            /* which lens */
         return LZ_EDIT + pd_cur();
     return save_on() ? LZ_SAVE : fx_on() ? LZ_FX : LZ_SEQ;
 }
-#ifndef VIS_ON_HOOK
-#define VIS_ON_HOOK 0                           /* Keep the classic page layout and parameter cards by default. */
-#endif
 static int vis_on(void) { return VIS_ON_HOOK && !ui.confirm && !ui.layer && !ui.menu && !name_on() && large_kind() != LK_TALL && cur_page()->graph != GR_SWARM &&
                                  cur_page()->fam != FAM_SEQ && cur_page()->fam != FAM_ARP; }   /* (the owner: "la parte de
                                  * secuenciadores se vuelve imposible de usar": SEQ and ARP as before) */

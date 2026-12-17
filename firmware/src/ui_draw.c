@@ -644,7 +644,7 @@ static void draw_column(uint32_t c, const char *label, const char *val, const ch
 {
     card_bip = (uint8_t)(ratio >= 0 && ratio == ratio_last.r && ratio_last.bip);   /* (its ratio from RATIO: bipolar?) */
     ratio_last.bip = 0;
-    if (ui.vis && c < 4u) {                             /* (V10.9.11) the visual page: its words, drawn by draw_vis */
+    if (UI_VISUAL_ACTIVE && c < 4u) {                             /* (V10.9.11) the visual page: its words, drawn by draw_vis */
         str_cpy(vz_l(c), label, 12);
         str_cpy(vz_v(c), val, 12);
         str_cpy(vz_u(c), unit, 6);
@@ -2701,7 +2701,7 @@ static void ui_draw_body(uint32_t counting)
         page_entered();
     }
     cursor_fix();
-    if (ui.vis) {                                       /* (V10.9.11) the visual page: its own, whole */
+    if (UI_VISUAL_ACTIVE) {                            /* (V10.9.11) the visual page: its own, whole */
         lcd_sync();                                     /* (the blit still reading cv_px) */
         draw_columns();                                 /* (the words first, in cv_px's tail: the bands, 240 x 120, leave
                                                          * it alone) */

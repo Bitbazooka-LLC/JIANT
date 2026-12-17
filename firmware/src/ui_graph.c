@@ -121,7 +121,7 @@ static void graph_adsr(const track_t *t, uint16_t c)
         int32_t cx[4] = {a, a + d, a + d + sl / 2, n - 1}, q, px = -99;
         for (q = 0; q < 4; q++) {
             int32_t x = x0 + cx[q], y = bot - lv[cx[q] < n ? cx[q] : n - 1] * H / 1000 - 14;
-            if (ui.vis && x < px + 13)                  /* (the visual page: never one tag on another) */
+            if (UI_VISUAL_ACTIVE && x < px + 13)                  /* (the visual page: never one tag on another) */
                 x = px + 13;
             px = x;
             const char *u = "";
@@ -130,7 +130,7 @@ static void graph_adsr(const track_t *t, uint16_t c)
             cv_text_on(x - 1, y + 1 - AF_X_CAP_Y, &AF_X, L4[q], 0x0000u, T_TEXT);
             param_format(track_desc(t, pg->id[q]), t->p[pg->id[q]], vb, &u);
             str_cat(vb, u, sizeof vb - str_len(vb));
-            if (graph_ht >= 100 && !ui.vis && (q < 3 || x + 8 + text_w(&AF_X, vb) < 236))   /* (MENU > LARGE's strip, the visual page: the tags only) */
+            if (graph_ht >= 100 && !UI_VISUAL_ACTIVE && (q < 3 || x + 8 + text_w(&AF_X, vb) < 236))   /* (MENU > LARGE's strip, the visual page: the tags only) */
                 cv_text(x + 8, y + 1 - AF_X_CAP_Y, &AF_X, vb, T_MID);
         }
     }
@@ -1802,7 +1802,7 @@ static void track_strip(uint32_t c, uint32_t sel, uint32_t st, uint32_t mute, ui
 #define T6_X(c) (3 + 39 * (int32_t)(c))
 static uint32_t track_columns_y(void)
 {
-    return ui.vis ? graph_y() : lz_on() ? graph_y() + 9u : Y_GRAPH;
+    return UI_VISUAL_ACTIVE ? graph_y() : lz_on() ? graph_y() + 9u : Y_GRAPH;
 }
 /* a track's number in its colour: the selected one full, the others half into the card, a muted one dim */
 static uint16_t trk_num_col(uint32_t c, uint32_t sel)
@@ -2091,7 +2091,7 @@ static void graph_body(const page_t *pg, const track_t *t, uint16_t c)
     if (drift_on())
         graph_drift();
     cv_oy_set(GOY);                                     /* graphs on a 100 px scale */
-    graph_ht = ui.vis ? (int32_t)graph_h() - 24 : 100;   /* (V10.9.16: the band's, 124) */                   /* (visual-ui: the whole screen, 240 tall; V10.9.09: the visual page's, 150 tall: the same pictures taller) */
+    graph_ht = UI_VISUAL_ACTIVE ? (int32_t)graph_h() - 24 : 100;   /* (V10.9.16: the band's, 124) */                   /* (visual-ui: the whole screen, 240 tall; V10.9.09: the visual page's, 150 tall: the same pictures taller) */
     if (strip_kind() != SK_NONE && (ui.home || pg->graph != GR_CLAY)) { /* Clay also draws its key card in LARGE. */
         uint32_t k = strip_kind();
         cv_oy_set(k == SK_ADSR || k == SK_LFO ? 3 : 0);
@@ -2262,14 +2262,14 @@ static void draw_graph(void)
     uint16_t c = ACC, surf;
     uint32_t sig;
     if (!ui.home && pg->graph == GR_TRK) {
-        if (ui.vis)
+        if (UI_VISUAL_ACTIVE)
             draw_tracks_visual();
         else
             draw_tracks();
         return;
     }
     sig = graph_signature();
-    if (ui.vis)                                      /* (visual-ui: the words over it too) */
+    if (UI_VISUAL_ACTIVE)                                      /* (visual-ui: the words over it too) */
         sig = sig * 31u + vis_sig();
     if (!ui.force && sig == ui.graph_sig)
         return;
@@ -2287,7 +2287,7 @@ static void draw_graph(void)
         gr_ms = fm1_ms;
     }
     ui.graph_sig = sig;
-    if (ui.vis) {                                    /* (visual-ui) the whole screen, in two bands, the words over it */
+    if (UI_VISUAL_ACTIVE) {                                    /* (visual-ui) the whole screen, in two bands, the words over it */
         uint32_t s;
         uint32_t gy = graph_y();
         dc_frame(ui.force);                             /* (V10.9.25: the bands sent by their changed cells, as the panel:

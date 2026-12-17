@@ -2466,7 +2466,7 @@ static void vx_wander(const track_t *t, int32_t *x, int32_t *y, int32_t *w, int3
 static int vx_draw(const track_t *t, int32_t x, int32_t y, int32_t w, int32_t h, int32_t en_home)
 {
     const engine_t *e = trk_engp(t);
-    if (VX_WANDER_ON && en_home < 0 && !vx_small && e != &ENG_ADD && e != &ENG_WAVE && (!ui.vis || e == &ENG_LOFI))   /* (visual-ui, the owner:
+    if (VX_WANDER_ON && en_home < 0 && !vx_small && e != &ENG_ADD && e != &ENG_WAVE && (!UI_VISUAL_ACTIVE || e == &ENG_LOFI))   /* (visual-ui, the owner:
                                                          * "podrian dejar de moverse en el espacio, con excepcion de la oruga") */   /* (ADD's crown, WAVE's relief: pictures, not beings;
                                                          * LARGE's strip: too small to wander) */
         vx_wander(t, &x, &y, &w, &h);
@@ -2516,7 +2516,7 @@ static void vx_kit_page(const track_t *t, int32_t lane)
 {
     char b[16];
     uint32_t l;
-    if (ui.vis)                                         /* (visual-ui, the owner: "tiene un espacio enorme de la animacion
+    if (UI_VISUAL_ACTIVE)                                         /* (visual-ui, the owner: "tiene un espacio enorme de la animacion
                                                          * abajo sin utilizar, hay que bajarla y agrandarla": the kit lower,
                                                          * 1.3 x, as wide as the screen holds) */
         vx_kit(t, 120 * 16, (int32_t)graph_h() * 11 / 24 * 16, (int32_t)graph_h() * 23 / 8, -1, lane);   /* (whole in the picture under the four; V10.9.20, the owner: "la bateria ahora esta muy chica": as large as it holds) */
@@ -2526,9 +2526,9 @@ static void vx_kit_page(const track_t *t, int32_t lane)
     str_cpy(b, drum_lane_abbr(t, l), sizeof b);
     str_cat(b, " \xB7 ", sizeof b - str_len(b));
     str_cat(b, drum_lane_name(t, l), sizeof b - str_len(b));
-    if (!ui.vis)                                        /* (V10.9.21, the owner: "que no quede nada por detras de los
+    if (!UI_VISUAL_ACTIVE)                                        /* (V10.9.21, the owner: "que no quede nada por detras de los
                                                          * parametros": on the visual page KIT is the title's, the sound's
                                                          * name at the foot, right) */
         cv_text(8, 6 - AF_X_CAP_Y, &AF_X, "KIT", T_THEME);
-    cv_text_r(232, (ui.vis ? (int32_t)graph_h() - 10 : 6) - AF_X_CAP_Y, &AF_X, b, lane < 0 ? T_TEXT : T_THEME, T_SURF);
+    cv_text_r(232, (UI_VISUAL_ACTIVE ? (int32_t)graph_h() - 10 : 6) - AF_X_CAP_Y, &AF_X, b, lane < 0 ? T_TEXT : T_THEME, T_SURF);
 }
