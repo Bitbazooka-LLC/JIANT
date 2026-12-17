@@ -210,6 +210,7 @@ const TEXT = {
     smpResetAsk: "¿Volver el slot %n a su sonido de fábrica? Se pierde lo que tiene.", smpSaveAsk: "Se guardan en la flash los samples que están en RAM; la música se detiene un momento. ¿Seguir?", smpSavedOk: "Guardado en la flash.",
     smpUp: "Subiendo «%s»… %p %", smpUpDone: "«%s» en el slot %n. Está en RAM: Guardar lo conserva.", smpCut: " Se cortó al lugar libre.", smpErr: "No se pudo: %s", smpBusy: "Esperá a que termine lo anterior.", smpGet: "Trayendo el slot %n… %p %",
     instTitleFm: "JIANT FM", instTitleByte: "JIANT BYTE",
+    instChannel: "Versión de instalación", instClassic: "Beta clásica",
     instSafe: "Mientras el instalador escribe, el editor, la pantalla y el emulador de esta página (y de otras pestañas) sueltan la FM-1 y esperan. No desenchufes ni apagues la FM-1 hasta que termine.",
     edTarget: "Destino: ", edEmuNote: "Editando el emulador: el editor habla con la FM-1 del navegador (pestaña Emulador). Prendelo ahí primero.",
     scrTitle: "La pantalla, en grande", scrStart: "Mostrar", scrStop: "Detener", scrFull: "Pantalla completa", scrExitFull: "Salir",
@@ -450,6 +451,7 @@ const TEXT = {
     smpResetAsk: "Bring slot %n's factory sound back? What it holds is lost.", smpSaveAsk: "The samples in RAM are saved into the flash; the music stops for a moment. Go on?", smpSavedOk: "Saved to flash.",
     smpUp: "Uploading “%s”… %p %", smpUpDone: "“%s” in slot %n. It is in RAM: Save keeps it.", smpCut: " Cut to the room left.", smpErr: "Could not: %s", smpBusy: "Wait for the last thing to finish.", smpGet: "Fetching slot %n… %p %",
     instTitleFm: "JIANT FM", instTitleByte: "JIANT BYTE",
+    instChannel: "Install version", instClassic: "Classic beta",
     instSafe: "While the installer writes, the editor, the screen and the emulator on this page (and in other tabs) let the FM-1 go and wait. Do not unplug or switch off the FM-1 until it has finished.",
     edTarget: "Target: ", edEmuNote: "Editing the emulator: the editor talks to the FM-1 in the browser (Emulator tab). Switch it on there first.",
     scrTitle: "The screen, big", scrStart: "Show", scrStop: "Stop", scrFull: "Full screen", scrExitFull: "Exit",
@@ -756,11 +758,20 @@ function setTarget(target) {
 }
 
 /* ------------------------------------------------------------------------- the tools in frames, in our look */
+let classicInstall = false;
 const frames = {
   install: { el: $("f-install"), fw: null, tool: "installer" },
   editor: { el: $("f-editor"), fw: null, tool: "editor" },
   emu: { el: $("f-emu"), fw: null, tool: "emu" },
 };
+document.querySelectorAll("#fm-install-channel [data-classic]").forEach((b) => b.addEventListener("click", () => {
+  const next = b.dataset.classic === "1";
+  if (classicInstall === next) return;
+  classicInstall = next;
+  frames.install.fw = null;
+  if (state.view === "install" && state.fw === "fm") loadFrame("install");
+  render();
+}));
 const VIEW_FRAME = { install: "install", editor: "editor", emu: "emu" };
 function showFrames() {
   const k = VIEW_FRAME[state.view];
@@ -775,6 +786,10 @@ function loadFrame(k) {
   const f = frames[k];
   if (f.fw === state.fw && f.el.src) return;
   f.fw = state.fw;
+  if (k === "install" && state.fw === "fm" && classicInstall) {
+    f.el.src = new URL("classic/webapp/installer/", location.href).href;
+    return;
+  }
   const q = k === "editor" && state.target === "emu" ? "?emu=1" : MOCK && k === "editor" ? "?mock=1" : "";
   if (state.fw === "ear") {                                       // JIANT EAR's pages: until they are published, say so
     const url = toolUrl("ear", f.tool, q), fw = state.fw;
@@ -3588,6 +3603,9 @@ function render() {
   $("findres").textContent = state.found;
   $("step1").classList.toggle("now", !d); $("step3").classList.toggle("now", !!d);
   // install
+  $("fm-install-channel").hidden = state.fw !== "fm";
+  document.querySelectorAll("#fm-install-channel [data-classic]").forEach((b) =>
+    b.setAttribute("aria-pressed", String((b.dataset.classic === "1") === classicInstall)));
   $("insttitle").textContent = t({ fm: "instTitleFm", byte: "instTitleByte", ear: "instTitleEar" }[state.fw]);
   // editor
   $("edtitle").textContent = FWN[state.fw];

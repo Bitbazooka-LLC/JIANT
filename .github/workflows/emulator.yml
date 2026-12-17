@@ -22,11 +22,11 @@ permissions:
   pages: write
   id-token: write
 concurrency:
-  group: ${{ github.event_name == 'push' && (contains(github.event.head_commit.message, '[private-preview]') || contains(github.event.head_commit.message, '[public-release]')) && 'pages-full-idle' || 'pages' }}
+  group: ${{ github.event_name == 'push' && (contains(github.event.head_commit.message, '[private-preview]') || contains(github.event.head_commit.message, '[public-release]') || contains(github.event.head_commit.message, '[studio-classic]')) && 'pages-full-idle' || 'pages' }}
   cancel-in-progress: false            # a deploy takes ~19 min and main moves faster: queue (only the newest waits) instead of cancelling, so one always lands
 jobs:
   build:
-    if: github.event_name != 'push' || !(contains(github.event.head_commit.message, '[private-preview]') || contains(github.event.head_commit.message, '[public-release]'))
+    if: github.event_name != 'push' || !(contains(github.event.head_commit.message, '[private-preview]') || contains(github.event.head_commit.message, '[public-release]') || contains(github.event.head_commit.message, '[studio-classic]'))
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
@@ -322,7 +322,8 @@ jobs:
           if [ -d web/studio/ear ]; then cp -r web/studio/ear build/pages/studio/ear; fi
           # (videos) the presentation videos: Studio's home and the front page play them from here
           if [ -d web/studio/video ]; then cp -r web/studio/video build/pages/studio/video; fi
-          if [ -d web/studio/lib ]; then cp -r web/studio/lib build/pages/studio/lib; fi   # (the sample library: Samples tab)
+          if [ -d web/studio/lib ]; then cp -r web/studio/lib build/pages/studio/lib; fi
+          python3 tools/publish_studio_classic.py build/pages   # (the sample library: Samples tab)
           # (studio) FM-1 Rescue's builder and base firmware for Studio's Rescue tab; its own page at rescue/
           mkdir -p build/pages/studio/rescue/base build/pages/rescue
           cp rescue/builder.js build/pages/studio/rescue/ && cp rescue/base/*.uf2 build/pages/studio/rescue/base/
