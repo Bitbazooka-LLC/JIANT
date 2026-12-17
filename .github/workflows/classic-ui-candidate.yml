@@ -53,14 +53,12 @@ jobs:
             cc -O1 -w -Wno-implicit-function-declaration -Ibuild/gen -Ifirmware/src "tests/${suite}_test.c" -lm -o "/tmp/$suite"
             timeout 120 "/tmp/$suite"
           done
-          FELUCCA_REPIN=keep python3 tools/build.py
+          python3 tools/build.py
       - name: Stage firmware
         run: |
           mkdir -p stage/build
           cp build/felucca.fwsc build/bt.bin build/felucca.bin stage/build/
           if [ -f build/c2.bin ]; then cp build/c2.bin stage/build/; fi
-          mkdir -p stage/source
-          cp tools/audio_layout.txt stage/source/audio_layout.txt
           sha256sum stage/build/*
       - uses: actions/upload-artifact@v4
         with:
