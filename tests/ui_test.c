@@ -11731,8 +11731,7 @@ static int test_large(void)
     frame();
     ok = ui.home && large_kind() == LK_TALL && card_y() == LZ_CARD_Y && card_h() == LG_CARD_H && graph_y() == LZ_LG_Y_GRAPH &&
          strip_kind() == SK_SCOPE;
-    ok &= lg_px(CARD_X(0), LZ_CARD_Y + 40) == T_BG && lg_px(30, LZ_CARD_Y + 40) == T_BG;   /* (V10.8.94, JIANT BIO:
-                                                         * no card line, no fill; V10.7.23 had its line) */
+    ok &= lg_px(CARD_X(0), LZ_CARD_Y + 40) != T_BG && lg_px(30, LZ_CARD_Y + 40) == T_BG;   /* Outline, no fill. */
     ok &= lg_px(30, LZ_LG_Y_GRAPH - 2) == T_BG;                   /* (a gap over the strip) */
     ok &= lg_px(30, LZ_LG_Y_GRAPH + 1) == T_BG;                   /* (the strip: no panel box, the picture on the background) */
     for (c = 0; c < 4u; c++)                                      /* each column's K pill, over its knob */
@@ -11868,13 +11867,13 @@ static int test_skin(void)
         ok &= settings_import(&q, (int)sizeof q) == 1 && !memcmp(&p, &q, sizeof p);
         bad += check("SKIN retired: a saved AIR, BOTTOM, HUD or unknown byte reads as COLORS (0), the record rewritten so", ok);
     }
-    /* the knobs' cards (V10.9.12): no line round them, their words on the background, in the knob's colour */
+    /* Classic parameter cards keep a colored outline and an unfilled interior. */
     ui_power_on(); frame();                                       /* HOME (ECO) */
-    ok = card_y() == LZ_CARD_Y && graph_y() == LZ_GRAPH_Y && lg_px(CARD_X(0) + COL_W / 2, LZ_CARD_Y) == T_BG &&
-         lg_px(CARD_X(0), LZ_CARD_Y + LZ_CARD_H / 2) == T_BG && lg_px(CARD_X(0) + COL_W - 1, LZ_CARD_Y + LZ_CARD_H / 2) == T_BG &&
+    ok = card_y() == LZ_CARD_Y && graph_y() == LZ_GRAPH_Y && lg_px(CARD_X(0) + COL_W / 2, LZ_CARD_Y) != T_BG &&
+         lg_px(CARD_X(0), LZ_CARD_Y + LZ_CARD_H / 2) != T_BG && lg_px(CARD_X(0) + COL_W - 1, LZ_CARD_Y + LZ_CARD_H / 2) != T_BG &&
          card_ink0(0) > 40u && lg_px(LT_X(0) + LT_W / 2, LT_Y + 1) == T_THEME;
     turn(EN_K1, 1); frame();
-    ok &= lg_px(CARD_X(0) + COL_W / 2, LZ_CARD_Y) == T_BG && lg_px(CARD_X(0) + 1, LZ_CARD_Y + LZ_CARD_H / 2) == T_BG;
+    ok &= lg_px(CARD_X(0) + COL_W / 2, LZ_CARD_Y) != T_BG && lg_px(CARD_X(0) + 2, LZ_CARD_Y + LZ_CARD_H / 2) == T_BG;
     frames(2000);
     {
         uint32_t i0 = card_ink0(0), k, same = 1;
@@ -11884,7 +11883,28 @@ static int test_skin(void)
         for (k = 0; k < COL_W * LZ_CARD_H; k++) same &= px0[k] == lg_px(CARD_X(0) + (int32_t)(k % COL_W), LZ_CARD_Y + (int32_t)(k / COL_W));
         ok &= i0 > 40u && !same;
     }
-    bad += check("cards: no line round them (V10.9.12), their words in the knob's colour, it follows the palette", ok);
+    bad += check("cards: colored outlines and unfilled interiors, following the palette", ok);
+    {   /* Standard pages keep their cards and tabs while a knob is turned. */
+        uint16_t before[4][COL_W * CARD_H];
+        uint32_t c, k, y, h, top;
+        ui_power_on(); go_title("EDIT 1"); frame(); frames(600);
+        h = card_h(); top = card_y();
+        ok = !ui.vis && h <= CARD_H;
+        for (c = 0; c < 4u; c++)
+            ok &= lg_px(CARD_X(c) + COL_W / 2, (int32_t)top) != T_BG &&
+                  lg_px(CARD_X(c), (int32_t)(top + h / 2)) != T_BG;
+        turn(EN_K2, 1); frame(); frames(2000);
+        for (c = 0; c < 4u; c++)
+            for (k = 0; k < COL_W * h; k++)
+                before[c][k] = lg_px(CARD_X(c) + (int32_t)(k % COL_W), (int32_t)(top + k / COL_W));
+        ui.force = 1; frame();
+        for (c = 0; c < 4u; c++)
+            for (k = 0; k < COL_W * h; k++) {
+                y = top + k / COL_W;
+                ok &= before[c][k] == lg_px(CARD_X(c) + (int32_t)(k % COL_W), (int32_t)y);
+            }
+        bad += check("classic cards: standard page, knob turn and full redraw agree", ok);
+    }
     {   /* NAME's cards and NOTICE's: the same, a line */
         ui_power_on(); frame();
         name_open(NK_USER_SAVE, 6); ui.force = 1; frame();
@@ -11917,7 +11937,7 @@ static int test_skin(void)
             ui.force = 1; frame();
             if (!lz_on() || ui.home) continue;
             npg++;
-            okp &= card_y() == LZ_CARD_Y && lg_px(CARD_X(0) + COL_W / 2, LZ_CARD_Y) == T_BG &&
+            okp &= card_y() == LZ_CARD_Y && lg_px(CARD_X(0) + COL_W / 2, LZ_CARD_Y) != T_BG &&
                    lg_px(CARD_X(0) + 2, LZ_CARD_Y + LZ_CARD_H / 2) == T_BG;
             if (!okp) { printf("  %s\n", PAGES[i].title); break; }
         }
@@ -11933,7 +11953,7 @@ static int test_skin(void)
         hold(B_HOME); frame();                                    /* the menu */
         ok &= ui.menu == 1u && card_ink0(0) + card_ink0(1) > 40u;
         press(B_HOME);
-        bad += check("COLORS: every page of the lenses, HOME's three levels and the menu drawn, the cards with no line (V10.9.12)", ok && npg > 40u);
+        bad += check("COLORS: every page of the lenses, HOME's three levels and the menu drawn, the cards outlined", ok && npg > 40u);
     }
     ui_power_on(); frame();
     return bad;

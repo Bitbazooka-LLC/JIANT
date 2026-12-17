@@ -471,7 +471,7 @@ static void draw_column_tall(uint32_t c, const char *label, const char *val, con
     char k[3] = {'K', (char)('1' + c), 0};
     uint32_t ic = mot ? ICON_X_MOTION : icon, isz = 16u;
     cv_begin(COL_W, LG_CARD_H, T_BG);
-    /* (V10.8.94, JIANT BIO: no box, no line; the gauge a pill with its ball) */
+    card_line(0, 0, COL_W, LG_CARD_H, 4, label[0] || val[0] ? vc : T_LINE, 1 + !!hot);
     {   /* the knob: "K1" .. "K4" on a pill */
         uint16_t fill = hot ? T_ACCENT : label[0] || val[0] ? T_KEY : T_DIM;
         mw = ink_w(&AF_M, k) + 10;
@@ -721,7 +721,7 @@ static void draw_column(uint32_t c, const char *label, const char *val, const ch
     key[n + 13] = 0;
     uw = unit[0] ? text_w(&AF_S, unit) + 3 : 0;
     lb = label;
-    if (kid < 0 && kind != LK_TALL && curve == DJF_NOCURVE && 0 /* (visual-ui: V off, the flash) */ && face_has(&AF_V, val) &&
+    if (kid < 0 && kind != LK_TALL && curve == DJF_NOCURVE && face_has(&AF_V, val) &&
         text_w(&AF_V, val) <= room) {                   /* (V10.9.07) a number in V (bold, 18 px capitals); its unit after
                                                          * it where it fits, else in the name where that fits ("RATE\xB7HZ"),
                                                          * else M */
@@ -747,7 +747,8 @@ static void draw_column(uint32_t c, const char *label, const char *val, const ch
     if (strip) {                                        /* rolling: the value strip only */
         cv_begin(COL_W, ROLL_H, cb);
         cv_oy = -ry;
-        (void)oc;                                       /* (PRUEBA8, the owner: "sacaria los cuadrados": no line) */
+        cv_rect(0, ry, lw, ROLL_H, oc);                  /* Preserve the outline during a value-only redraw. */
+        cv_rect(COL_W - lw, ry, lw, ROLL_H, oc);
     } else {
         char ov[16];                                    /* the value drawn before (in the cache key) */
         const char *k = ui.col[c];
@@ -768,8 +769,7 @@ static void draw_column(uint32_t c, const char *label, const char *val, const ch
             return;
         }
         cv_begin(COL_W, (uint32_t)ch, T_BG);
-        (void)lw;                                       /* (PRUEBA8, the owner: "sacaria los cuadrados ... dejaria los numeros y
-                                                         * letras bulky con sus colores": no card line) */
+        card_line(0, 0, COL_W, ch, 4, oc, lw);            /* Classic outlined parameter cards. */
     }
     if (label[0] || val[0]) {
         cv_scroll = (uint8_t)strip;                     /* (0.9.0) rolling: the label again where it reaches into the value's

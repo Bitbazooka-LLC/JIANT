@@ -817,7 +817,7 @@ static uint32_t lz_fam(void)                            /* which lens */
     return save_on() ? LZ_SAVE : fx_on() ? LZ_FX : LZ_SEQ;
 }
 #ifndef VIS_ON_HOOK
-#define VIS_ON_HOOK 1                           /* (tests/ui_test.c: its older checks on the lens's layout, ut_vis) */
+#define VIS_ON_HOOK 0                           /* Keep the classic page layout and parameter cards by default. */
 #endif
 static int vis_on(void) { return VIS_ON_HOOK && !ui.confirm && !ui.layer && !ui.menu && !name_on() && large_kind() != LK_TALL && cur_page()->graph != GR_SWARM &&
                                  cur_page()->fam != FAM_SEQ && cur_page()->fam != FAM_ARP; }   /* (the owner: "la parte de
