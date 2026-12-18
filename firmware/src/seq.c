@@ -845,31 +845,23 @@ static uint8_t mut_n[NTRK];                     /* (V10.6z3) each track's EUCLID
 static volatile uint8_t cin_left, cin_total;    /* the count-in's beats still to come (0: none), of how many */
 static volatile uint32_t cin_pos;               /* samples into its beat playing */
 static uint8_t cin_flush;                       /* the count-in ended in this block: record what was kept */
-#define FR_MAX 56u                              /* (V10.9.29) a free take's notes (fr_*, below): the count-in's room */
-static union {                                  /* (V10.9.29: a count-in or a free take, never both: one room, the RAM) */
-    struct {
-        uint8_t note[NTRK][4], vel[NTRK][4], n[NTRK], up[NTRK];   /* kept notes; cin_up bit k: let go */
-        uint8_t oct[NTRK][4];                   /* (0.8.5) .. a kit's octave: its hits a step (bits 0-3), TOUCH (4-5) */
-    } c;
-    uint32_t fr[FR_MAX];                        /* a free take: sample >> 6 (18 bits) << 14 | velocity >> 3 (4; 0: let go)
-                                                 * << 10 | track (3) << 7 | note */
-} cinu;
-#define cin_note cinu.c.note
-#define cin_vel cinu.c.vel
-#define cin_n cinu.c.n
-#define cin_up cinu.c.up
-#define cin_oct cinu.c.oct
-#define fr_ev cinu.fr
+static uint8_t cin_note[NTRK][4], cin_vel[NTRK][4], cin_n[NTRK], cin_up[NTRK];   /* kept notes; cin_up bit k: let go */
+static uint8_t cin_oct[NTRK][4];                /* (0.8.5) .. a kit's octave: its hits a step (bits 0-3), TOUCH (4-5) */
+#define FR_MAX 160u                             /* (V10.9.29) a free take's notes (fr_*, below) */
+static uint32_t fr_ev[FR_MAX] __attribute__((section(".eu_keep.fr")));   /* sample >> 6 (18 bits) << 14 | velocity >> 3
+                                                 * (4; 0: let go) << 10 | track (3) << 7 | note. (RAMTEXT's room above the
+                                                 * RAM code, as EUCLID's keep: .bss and the pool as they were; fr_n says
+                                                 * what of it holds a take) */
 static int seq_counting(void) { return cin_left != 0u; }
 /* (V10.9.29, a user: "Free-Tempo Live Looping (Auto-Tempo from First Loop)") MENU > COUNT-IN FREE: PLAY from stop with a
  * track armed starts a free take (cin_left CIN_FREE: no click, nothing plays, the keys sound as in a count-in); the notes
- * played into armed tracks are kept as played (fr_ev: sample, track, note, velocity; 56 at most); PLAY again closes the loop (fr_close):
+ * played into armed tracks are kept as played (fr_ev: sample, track, note, velocity; 160 at most); PLAY again closes the loop (fr_close):
  * its length makes the tempo (the selected track's LEN at it: halved / doubled to 70..180 BPM), the notes go onto the
  * steps as REC would have put them there (REC Q, holds, ties, chords, a kit's lanes), and the sequencer starts at step 1
  * still recording (overdub). STOP (or the track disarmed) drops the take */
 #define CIN_FREE 0xFFu
 static uint32_t fr_pos;                         /* samples since the take began */
-static uint8_t fr_n;                            /* fr_ev (cinu.fr): its notes, in time */
+static uint8_t fr_n;                            /* fr_ev: its notes, in time */
 static uint8_t fr_res;                          /* the UI's message: 1 closed (song.g[G_BPM] the tempo), 2 dropped, 3 full */
 static int seq_free(void) { return cin_left == CIN_FREE; }
 static __attribute__((noinline)) void cin_cancel(void)   /* (seq_stop's: out of line, its copies in the segments small) */
@@ -1264,7 +1256,7 @@ static __attribute__((noinline)) void cin_off(track_t *t, uint32_t note)
     uint32_t i = trk_index(t), k;
     if (cin_left == CIN_FREE && i < NTRK && fr_n < FR_MAX && fr_pos < (1u << 24))   /* (V10.9.29: a free take's) */
         fr_ev[fr_n++] = (fr_pos >> 6) << 14 | i << 7 | (note & 127u);
-    for (k = 0; cin_left != CIN_FREE && k < cin_n[i]; k++)   /* (the free take's room: not the count-in's) */
+    for (k = 0; k < cin_n[i]; k++)
         if (cin_note[i][k] == note)
             cin_up[i] |= (uint8_t)(1u << k);
 }
