@@ -55,6 +55,18 @@ try:
             page.wait_for_function("""() => document.querySelector('#f-emu').src.includes('/studio/classic/emu/')""")
             page.locator("#f-emu").scroll_into_view_if_needed()
             emu = page.frame_locator("#f-emu")
+            try:
+                emu.locator("#edition-info").wait_for(state="attached", timeout=12000)
+            except Exception:
+                print("Classic frame diagnostics", {
+                    "frames": [f.url for f in page.frames],
+                    "iframe": page.locator("#f-emu").evaluate("""e => ({
+                      src:e.src, ready:e.contentDocument?.readyState,
+                      title:e.contentDocument?.title, body:e.contentDocument?.body?.innerText?.slice(0,350)
+                    })"""),
+                    "errors": errors[:8]
+                }, flush=True)
+                raise
             assert "V10.9.28" in (emu.locator("#edition-info").text_content() or "")
             emu.locator("#go").click()
             emu.locator("#start").wait_for(state="hidden", timeout=45000)
