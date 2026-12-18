@@ -53,6 +53,7 @@ try:
             page.locator("#emuvclassic").wait_for(state="visible")
             page.locator("#emuvclassic").click()
             page.wait_for_function("""() => document.querySelector('#f-emu').src.includes('/studio/classic/emu/')""")
+            page.locator("#f-emu").scroll_into_view_if_needed()
             emu = page.frame_locator("#f-emu")
             assert "V10.9.28" in (emu.locator("#edition-info").text_content() or "")
             emu.locator("#go").click()
