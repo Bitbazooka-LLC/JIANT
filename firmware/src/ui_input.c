@@ -1481,6 +1481,20 @@ static void ar_rec_key(uint32_t p)
     ar_r0 = (uint16_t)b;
     ar_part = (int8_t)p;
 }
+static void fr_poll(void)                               /* (V10.9.29, each frame) COUNT-IN FREE's take: what came of it */
+{
+    static uint8_t was;
+    uint32_t r = fr_res, f = (uint32_t)seq_free();
+    char m[8];
+    if (f && !was) ui_message("FREE REC: PLAY CLOSES LOOP");
+    was = (uint8_t)f;
+    if (!r) return;
+    fr_res = 0;
+    if (r == 2u) { ui_message("FREE LOOP DROPPED"); return; }
+    fmt_int(m, song.g[G_BPM]);
+    ui_say("LOOP SET: BPM ", m);
+    ui.force = 1;
+}
 static void ar_rec_poll(void)                           /* (each frame) STOP ends it */
 {
     if (ar_rec == 1u && song.playing) ar_rec = 2;
@@ -3198,7 +3212,9 @@ static void ui_input_frame(void)
         case B_PLAY:
             if (layer_play() || tl_play())              /* (GLO held: RESTART; V10.6o TIMELINE: the row loops) */
                 break;
-            if (song.playing || chain_busy() || seq_counting())   /* (a count-in: PLAY stops it) */
+            if (seq_free())                             /* (V10.9.29) COUNT-IN FREE: PLAY closes the loop */
+                transport_req = 1;
+            else if (song.playing || chain_busy() || seq_counting())   /* (a count-in: PLAY stops it) */
                 transport_req = 2;
             else if (!song.rec && ((!ui.home && cur_page()->graph == GR_SONG && !SONG_PARTS(cur_page()) &&
                                     !SONG_CLIPS(cur_page()) && !SONG_TAKE(cur_page())) || (live.mode && chain_config.count)))   /* (V10.8.17, BYTE's: no rows,
@@ -3344,6 +3360,7 @@ static void ui_input_frame(void)
             go_home();
     }
     if (ar_rec) ar_rec_poll();                          /* (V10.9.23) REC on ARRANGE */
+    fr_poll();                                          /* (V10.9.29) COUNT-IN FREE */
     song.grid = (uint8_t)keys_mode();                 /* (seq.c: the keys are the grid's) */
     seq_fill = (uint8_t)((fm1_in.buttons >> panel.btn[B_FX]) & 1u);   /* (0.6.42) FILL steps: FX held */
     lock_keys();                                        /* (a grid key on a hit let go: the hit goes) */
