@@ -872,6 +872,15 @@ static uint32_t fr_pos;                         /* samples since the take began 
 static uint8_t fr_n;                            /* fr_ev (cinu.fr): its notes, in time */
 static uint8_t fr_res;                          /* the UI's message: 1 closed (song.g[G_BPM] the tempo), 2 dropped, 3 full */
 static int seq_free(void) { return cin_left == CIN_FREE; }
+static __attribute__((noinline)) void cin_cancel(void)   /* (seq_stop's: out of line, its copies in the segments small) */
+{
+    if (cin_left == CIN_FREE)
+        fr_res = 2;
+    fr_n = 0;
+    cin_left = 0;
+    cin_flush = 0;
+    memset(cin_n, 0, sizeof cin_n);
+}
 static uint32_t click_beat_len(void) { return 4u * div_samples(2); }   /* DIV 2: 1/16 */
 static int click_wanted(void)                  /* CLICK REC: while a track is armed (not in a song: no recording) */
 {
@@ -1249,6 +1258,16 @@ static __attribute__((noinline)) void cin_keep(track_t *t, uint32_t note, uint32
     cin_up[i] &= (uint8_t)~(1u << k);
 }
 
+/* (a key up during a count-in: a kept note's; a free take's) out of line: input_off's copies in the segments small */
+static __attribute__((noinline)) void cin_off(track_t *t, uint32_t note)
+{
+    uint32_t i = trk_index(t), k;
+    if (cin_left == CIN_FREE && i < NTRK && fr_n < FR_MAX && fr_pos < (1u << 24))   /* (V10.9.29: a free take's) */
+        fr_ev[fr_n++] = (fr_pos >> 6) << 14 | i << 7 | (note & 127u);
+    for (k = 0; cin_left != CIN_FREE && k < cin_n[i]; k++)   /* (the free take's room: not the count-in's) */
+        if (cin_note[i][k] == note)
+            cin_up[i] |= (uint8_t)(1u << k);
+}
 static uint8_t in_norec;                            /* (0.6.84) input_on plays without recording (key_next) */
 static void input_on(track_t *t, uint32_t note, uint32_t vel)
 {
@@ -1274,14 +1293,8 @@ static void input_off(track_t *t, uint32_t note)
 {
     if (midi_note_held(t, note))
         return;
-    if (cin_left) {                                 /* a kept note let go before step 1: recorded, then let go */
-        uint32_t i = trk_index(t), k;
-        if (cin_left == CIN_FREE && i < NTRK && fr_n < FR_MAX && fr_pos < (1u << 24))   /* (V10.9.29: a free take's) */
-            fr_ev[fr_n++] = (fr_pos >> 6) << 14 | i << 7 | (note & 127u);
-        for (k = 0; cin_left != CIN_FREE && k < cin_n[i]; k++)   /* (the free take's room: not the count-in's) */
-            if (cin_note[i][k] == note)
-                cin_up[i] |= (uint8_t)(1u << k);
-    }
+    if (cin_left)                                   /* a kept note let go before step 1: recorded, then let go */
+        cin_off(t, note);
     rec_release(t, note);
     arp_remove(t, note);                            /* both: the note may have started in the */
     trk_note_off(t, note);                          /* other mode (ARP switched while held) */
@@ -2899,12 +2912,7 @@ static void seq_stop(void)
     if (song.playing && mo_clock_on())             /* (0.6.72) MIDI OUT CLOCK / ALL: STOP */
         mo_send(0xFCu, 0, 0);
     song.playing = 0;
-    if (cin_left == CIN_FREE)                      /* (V10.9.29) a free take: dropped */
-        fr_res = 2;
-    fr_n = 0;
-    cin_left = 0;                                  /* (a count-in: cancelled, nothing recorded) */
-    cin_flush = 0;
-    memset(cin_n, 0, sizeof cin_n);
+    cin_cancel();                                  /* (a count-in: cancelled, nothing recorded; a free take: dropped) */
     if (song.g[G_CLOCK])                           /* external clock: the arp stops with the transport, */
         for (i = 0; i < NPART; i++)                /* its sounding note too (HOLD keeps the latched chord) */
             if (trk[i].arp_note)
