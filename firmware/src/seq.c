@@ -873,11 +873,6 @@ static uint8_t fr_n;                            /* fr_ev (cinu.fr): its notes, i
 static uint8_t fr_res;                          /* the UI's message: 1 closed (song.g[G_BPM] the tempo), 2 dropped, 3 full */
 static __attribute__((noinline)) void fr_put(uint32_t ti, uint32_t note, uint32_t vel)   /* vel 0: let go */
 {
-    if (ti & 0x80u) {                               /* (input_off's: its track, the checks here) */
-        ti &= 0x7Fu;
-        if (ti >= NTRK || !((song.rec >> ti) & 1u) || drum_track(&trk[ti]))
-            return;
-    }
     if (fr_n >= FR_MAX || fr_pos >= (1u << 24)) {
         if (vel && fr_n >= FR_MAX && !fr_res) fr_res = 3;
         return;
@@ -1287,10 +1282,9 @@ static void input_off(track_t *t, uint32_t note)
         return;
     if (cin_left) {                                 /* a kept note let go before step 1: recorded, then let go */
         uint32_t i = trk_index(t), k;
-        if (cin_left == CIN_FREE)                   /* (V10.9.29) a free take's (fr_put: armed, not a kit) */
-            fr_put(i | 0x80u, note, 0);
-        else
-        for (k = 0; k < cin_n[i]; k++)
+        if (cin_left == CIN_FREE && i < NTRK && fr_n < FR_MAX && fr_pos < (1u << 24))   /* (V10.9.29: a free take's) */
+            fr_ev[fr_n++] = (fr_pos >> 6) << 14 | i << 7 | (note & 127u);
+        for (k = 0; cin_left != CIN_FREE && k < cin_n[i]; k++)   /* (the free take's room: not the count-in's) */
             if (cin_note[i][k] == note)
                 cin_up[i] |= (uint8_t)(1u << k);
     }
