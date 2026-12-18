@@ -56,6 +56,11 @@ jobs:
             timeout 120 "/tmp/$suite"
           done
           FELUCCA_REPIN=keep python3 tools/build.py
+      - name: Segments' contents (on a failed link)
+        if: failure()
+        run: |
+          ls build/*.map 2>/dev/null || true
+          for m in build/*.map; do echo "== $m"; grep -E "^ \.(btapp|c2)\.(text|rodata)" -A1 "$m" | grep -E "0x" | awk '{print $1, $2, $3, $4}' | head -400; done
       - name: Stage firmware
         run: |
           mkdir -p stage/build
