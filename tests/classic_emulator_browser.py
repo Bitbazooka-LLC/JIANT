@@ -10,10 +10,21 @@ with sync_playwright() as p:
     browser = p.chromium.launch(args=["--autoplay-policy=no-user-gesture-required"])
     page = browser.new_page(viewport={"width": 1100, "height": 900})
     errors = []
-    page.on("pageerror", lambda e: errors.append(str(e)))
+    messages = []
+    page.on("pageerror", lambda e: errors.append(str(e)[:400]))
+    page.on("console", lambda m: messages.append(m.text[:400]) if m.type in ("warning", "error") else None)
     page.goto(html.as_uri())
     page.locator("#go").click()
-    page.locator("#start").wait_for(state="hidden", timeout=45000)
+    try:
+        page.locator("#start").wait_for(state="hidden", timeout=15000)
+    except Exception:
+        print("Boot diagnostics", {
+            "status": page.locator("#status").text_content(),
+            "button": page.locator("#go").text_content(),
+            "environment": page.evaluate("({secure: isSecureContext, audio: typeof AudioContext, api: !!window.jiantEmu})"),
+            "errors": errors, "console": messages[-8:]
+        }, flush=True)
+        raise
     page.wait_for_function("""() => {
       const c = document.querySelector('#screen'), d = c.getContext('2d').getImageData(0,0,240,240).data;
       for (let i=0;i<d.length;i+=4) if (d[i] || d[i+1] || d[i+2]) return true;
