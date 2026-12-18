@@ -71,6 +71,7 @@ def studio_emulator(directory):
         j = once(j, '  state.fw = fw;', '  if (changed && state.emuVer === "classic") state.emuVer = "";\n  state.fw = fw;')
         j = once(j, '  const ev = emuV();', '''  const ev = emuV();
   if (k === "emu" && state.fw === "fm" && ev === "classic") {
+    f.el.loading = "eager";
     f.el.src = new URL("classic/emu/", location.href).href;
     return;
   }''')

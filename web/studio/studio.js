@@ -804,6 +804,7 @@ function loadFrame(k) {
   }
   const ev = emuV();
   if (k === "emu" && state.fw === "fm" && ev === "classic") {
+    f.el.loading = "eager";
     f.el.src = new URL("classic/emu/", location.href).href;
     return;
   }
