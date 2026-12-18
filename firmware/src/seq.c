@@ -858,8 +858,9 @@ static int seq_counting(void) { return cin_left != 0u; }
 #define FR_MAX 160u
 static uint32_t fr_pos;                         /* samples since the take began */
 static uint16_t fr_n;
-static uint32_t fr_ev[FR_MAX];                  /* sample >> 3 (21 bits) << 11 | track (3) << 8 | on (1) << 7 | note */
-static uint8_t fr_vel[FR_MAX];
+static uint32_t fr_ev[FR_MAX] __attribute__((section(".pool")));   /* sample >> 3 (21 bits) << 11 | track (3) << 8 | on
+                                                         * (1) << 7 | note (.pool: .bss as it was) */
+static uint8_t fr_vel[FR_MAX] __attribute__((section(".pool")));
 static uint8_t fr_res;                          /* the UI's message: 1 closed (song.g[G_BPM] the tempo), 2 dropped */
 static int seq_free(void) { return cin_left == CIN_FREE; }
 static uint32_t click_beat_len(void) { return 4u * div_samples(2); }   /* DIV 2: 1/16 */
