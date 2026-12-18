@@ -2,7 +2,7 @@
 /* Copyright (C) 2026 Juan Ignacio Antonucci (Juan Jiant) */
 /* (V10.9.29) MENU > COUNT-IN FREE (src/seq.c fr_*), through the real audio path (tests/click_test.c's harness):
  *   PLAY from stop with a track armed starts a free take: no click, nothing plays, the keys sound;
- *   PLAY again closes the loop: its length the tempo (a bar of 16 steps played at 100 BPM: 100), the notes on their
+ *   PLAY again closes the loop: its length (from its first note: V10.9.29b) the tempo (a bar of 16 steps played at 100 BPM: 100), the notes on their
  *   steps (held over steps: tied), the sequencer from step 1 at once, still recording;
  *   a slow take (a bar at 50 BPM) doubles LEN (32 steps at 100 BPM), a fast one (a bar at 300) halves it (8 at 150);
  *   STOP drops the take (nothing recorded, the tempo kept); nothing played: dropped too */
@@ -45,6 +45,7 @@ int main(void)
     run(4);
     b0 = nb; clicked = 0;
     ok = seq_free() && seq_counting() && !song.playing;
+    at_sample((uint64_t)nb * CTL + 2u * FS);          /* (V10.9.29b) two seconds before the first note: not in the take */
     take(100, 1);
     ok &= !song.playing && !clicked && trk[0].step[0].time == ST_REST;
     check("FREE: PLAY starts a take: no click, nothing plays or records while it lasts", ok);
@@ -64,7 +65,7 @@ int main(void)
     check("still armed: the loop plays from step 1 and overdubs", ok);
 
     fresh(); grid_track(); song.g[G_BPM] = 120; cin_bars = 3; song.rec = 1u; transport_req = 1;
-    run(4); take(50, 1); transport_req = 1; run(1);
+    run(4); at_sample((uint64_t)nb * CTL + 3u * FS); take(50, 1); transport_req = 1; run(1);
     ok = song.g[G_BPM] == 100 && trk[0].p[P_SLEN] == 32 && trk[0].step[0].note[0] == 60u && trk[0].step[8].note[0] == 64u &&
          trk[0].step[16].note[0] == 67u && trk[0].step[24].note[0] == 72u;
     check("a slow take (a bar at 50 BPM): LEN 32 at 100 BPM, the notes in their places", ok);

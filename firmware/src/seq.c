@@ -856,7 +856,7 @@ static int seq_counting(void) { return cin_left != 0u; }
 /* (V10.9.29, a user: "Free-Tempo Live Looping (Auto-Tempo from First Loop)") MENU > COUNT-IN FREE: PLAY from stop with a
  * track armed starts a free take (cin_left CIN_FREE: no click, nothing plays, the keys sound as in a count-in); the notes
  * played into armed tracks are kept as played (fr_ev: sample, track, note, velocity; 160 at most); PLAY again closes the loop (fr_close):
- * its length makes the tempo (the selected track's LEN at it: halved / doubled to 70..180 BPM), the notes go onto the
+ * its length (from its first note) makes the tempo (the selected track's LEN at it: halved / doubled to 70..180 BPM), the notes go onto the
  * steps as REC would have put them there (REC Q, holds, ties, chords, a kit's lanes), and the sequencer starts at step 1
  * still recording (overdub). STOP (or the track disarmed) drops the take */
 #define CIN_FREE 0xFFu
@@ -1229,6 +1229,9 @@ static __attribute__((noinline)) void cin_keep(track_t *t, uint32_t note, uint32
 {
     uint32_t i = trk_index(t), k;
     if (cin_left == CIN_FREE) {                     /* (V10.9.29) a free take: kept as played */
+        if (i < NTRK && ((song.rec >> i) & 1u) && !t->p[P_AMODE] && !fr_n)
+            fr_pos = 0;                             /* (V10.9.29b, the owner: the take from its first note, not from
+                                                     * PLAY: no empty bars before it) */
         if (i < NTRK && ((song.rec >> i) & 1u) && !t->p[P_AMODE] && fr_n < FR_MAX && fr_pos < (1u << 24))
             fr_ev[fr_n++] = (fr_pos >> 6) << 14 | ((vel >> 3) + 1u > 15u ? 15u : (vel >> 3) + 1u) << 10 | i << 7 | (note & 127u);
         else if (fr_n >= FR_MAX && !fr_res)
@@ -1254,7 +1257,8 @@ static __attribute__((noinline)) void cin_keep(track_t *t, uint32_t note, uint32
 static __attribute__((noinline)) void cin_off(track_t *t, uint32_t note)
 {
     uint32_t i = trk_index(t), k;
-    if (cin_left == CIN_FREE && i < NTRK && fr_n < FR_MAX && fr_pos < (1u << 24))   /* (V10.9.29: a free take's) */
+    if (cin_left == CIN_FREE && fr_n && i < NTRK && fr_n < FR_MAX && fr_pos < (1u << 24))   /* (V10.9.29: a free take's;
+                                                     * nothing before its first note) */
         fr_ev[fr_n++] = (fr_pos >> 6) << 14 | i << 7 | (note & 127u);
     for (k = 0; k < cin_n[i]; k++)
         if (cin_note[i][k] == note)
