@@ -81,7 +81,7 @@ const TEXT = {
     rsSafe: "Solo se escribe la zona del firmware (0x4000–0x92FFF), sector por sector, cada uno releído y comparado; la cabecera de arranque y tus datos no se tocan. Sin firmware dentro, la placa queda como un FM-1 Transporter común. Basado en FM-1 Transporter (Hügelton Instruments), MvaveFM1Unbricker (Quixotic7), jl-uboot-tool (kagaimiq) y la guía de GoodPerson42. Usalo con la batería cargada y bajo tu responsabilidad: todavía no se probó en un FM-1 real.",
     rdLiked: "¿Qué te gustó? (opcional)", rdDisliked: "¿Qué no te gustó? (opcional)", rdNext: "Siguiente", rdpDrums: "Batería", rdpBass: "Bajo", rdpChords: "Acordes", rdpLead: "Lead", rdpArp: "Arp", rdpSound: "Sonido/mezcla",
     rdStarting: "Prendiendo…", rdEmuOn: "Prendiendo el emulador…",
-    emuVerClassic: "Beta clásica", emuVer: "Versión", emuVerRec: "Recomendada", emuVerBetaS: "Beta", emuVerOther: "Otra versión", emuVerPinned: "La de este sitio (recomendada)", emuVerPublic: "pública", emuVerBeta: "Beta (lo último, para probar)", emuVerConfirm: "Cambiar de versión reinicia el emulador (cada versión guarda su propia memoria). ¿Seguir?",
+    emuVer: "Versión", emuVerRec: "Recomendada", emuVerBetaS: "Beta", emuVerOther: "Otra versión", emuVerPinned: "La de este sitio (recomendada)", emuVerPublic: "pública", emuVerBeta: "Beta (lo último, para probar)", emuVerConfirm: "Cambiar de versión reinicia el emulador (cada versión guarda su propia memoria). ¿Seguir?",
     gPlay: "Tocar", gMake: "Crear", gLearn: "Aprender", gDevice: "Equipo",
     heroEnter: "Entrar", heroInstall: "Instalar en mi FM-1", whisperFm: "BIO Synthetic System", whisperEar: "Todo lo que escucha, lo vuelve a imprimir", earSoon: "JIANT EAR: esta página se publica muy pronto.", leadEar: "Samples: grabá el mundo por USB, cortalo en golpes y volvé a imprimirlo en capas de color. Instalalo, manejá sus 16 samples y grabá, todo desde acá.", earPitch: "Samples como tintas: grabá por USB, cortá loops en kits con CHOP, subí tus WAV. DRUM-S, SAMPLER, GRAIN y EXT.", whisperByte: "El tiempo, hecho sonido", newsE: "Nuevo · otros aparatos", newsT: "JIANT FM en el M-VAVE SMK-37, la Akai MPC Sample y la MPC Live", newsP: "Preview gratis: el SMK-37 Pro / Elite con sus 37 teclas, pads, faders y ruedas (instalador por USB, y la vuelta al firmware oficial cuando quieras), la MPC Sample con motores de samples (SAMPLE, GRAIN) desde la microSD, y la MPC Live / One / Key / X / Force como app a pantalla completa desde un pendrive (MPC OS 3.10.1+, modo desarrollador). Todavía en prueba en aparatos reales: contanos cómo te va.", newsSmk: "Instalar en el SMK-37", newsMpc: "Descargar para la MPC Sample", newsLive: "Descargar para MPC Live", newsMore: "Ver otros aparatos",
     pathFm1E: "Tengo un FM-1", pathFm1: "Conectarlo y usarlo", pathFm1T: "Instalar JIANT, editar los sonidos, guardar proyectos, grabar y mirar su pantalla.",
@@ -210,7 +210,6 @@ const TEXT = {
     smpResetAsk: "¿Volver el slot %n a su sonido de fábrica? Se pierde lo que tiene.", smpSaveAsk: "Se guardan en la flash los samples que están en RAM; la música se detiene un momento. ¿Seguir?", smpSavedOk: "Guardado en la flash.",
     smpUp: "Subiendo «%s»… %p %", smpUpDone: "«%s» en el slot %n. Está en RAM: Guardar lo conserva.", smpCut: " Se cortó al lugar libre.", smpErr: "No se pudo: %s", smpBusy: "Esperá a que termine lo anterior.", smpGet: "Trayendo el slot %n… %p %",
     instTitleFm: "JIANT FM", instTitleByte: "JIANT BYTE",
-    instChannel: "Versión de instalación", instClassic: "Beta clásica",
     instSafe: "Mientras el instalador escribe, el editor, la pantalla y el emulador de esta página (y de otras pestañas) sueltan la FM-1 y esperan. No desenchufes ni apagues la FM-1 hasta que termine.",
     edTarget: "Destino: ", edEmuNote: "Editando el emulador: el editor habla con la FM-1 del navegador (pestaña Emulador). Prendelo ahí primero.",
     scrTitle: "La pantalla, en grande", scrStart: "Mostrar", scrStop: "Detener", scrFull: "Pantalla completa", scrExitFull: "Salir",
@@ -322,7 +321,7 @@ const TEXT = {
     rsSafe: "Only the firmware area (0x4000–0x92FFF) is written, sector by sector, each read back and compared; the boot head and your data are not touched. Without a firmware inside, the board is a plain FM-1 Transporter. Built on FM-1 Transporter (Hügelton Instruments), MvaveFM1Unbricker (Quixotic7), jl-uboot-tool (kagaimiq) and GoodPerson42's guide. Use it with a charged battery and at your own risk: it has not been tried on a real FM-1 yet.",
     rdLiked: "What did you like? (optional)", rdDisliked: "What didn't you like? (optional)", rdNext: "Next", rdpDrums: "Drums", rdpBass: "Bass", rdpChords: "Chords", rdpLead: "Lead", rdpArp: "Arp", rdpSound: "Sound/mix",
     rdStarting: "Starting…", rdEmuOn: "Switching the emulator on…",
-    emuVerClassic: "Classic beta", emuVer: "Version", emuVerRec: "Recommended", emuVerBetaS: "Beta", emuVerOther: "Other version", emuVerPinned: "This site's (recommended)", emuVerPublic: "public", emuVerBeta: "Beta (the latest, to try)", emuVerConfirm: "Changing the version restarts the emulator (each version keeps its own memory). Go on?",
+    emuVer: "Version", emuVerRec: "Recommended", emuVerBetaS: "Beta", emuVerOther: "Other version", emuVerPinned: "This site's (recommended)", emuVerPublic: "public", emuVerBeta: "Beta (the latest, to try)", emuVerConfirm: "Changing the version restarts the emulator (each version keeps its own memory). Go on?",
     gPlay: "Play", gMake: "Make", gLearn: "Learn", gDevice: "Device",
     heroEnter: "Enter", heroInstall: "Install on my FM-1", whisperFm: "BIO Synthetic System", whisperEar: "Everything it hears, it prints again", earSoon: "JIANT EAR: this page is published very soon.", leadEar: "Samples: record the world over USB, cut it into hits and print it again in layers of colour. Install it, manage its 16 samples and record, all from here.", earPitch: "Samples as inks: record over USB, chop loops into kits, upload your WAVs. DRUM-S, SAMPLER, GRAIN and EXT.", whisperByte: "Time, made into sound", newsE: "New · other devices", newsT: "JIANT FM on the M-VAVE SMK-37, the Akai MPC Sample and the MPC Live", newsP: "A free preview: the SMK-37 Pro / Elite with its 37 keys, pads, faders and wheels (a USB installer, and the way back to the official firmware whenever you like), the MPC Sample with sample engines (SAMPLE, GRAIN) from the microSD card, and the MPC Live / One / Key / X / Force as a full-screen app from a USB stick (MPC OS 3.10.1+, developer mode). Still being tried on real devices: tell us how it goes.", newsSmk: "Install on the SMK-37", newsMpc: "Download for the MPC Sample", newsLive: "Download for MPC Live", newsMore: "See other devices",
     pathFm1E: "I have an FM-1", pathFm1: "Connect it and use it", pathFm1T: "Install JIANT, edit the sounds, keep projects, record and watch its screen.",
@@ -451,7 +450,6 @@ const TEXT = {
     smpResetAsk: "Bring slot %n's factory sound back? What it holds is lost.", smpSaveAsk: "The samples in RAM are saved into the flash; the music stops for a moment. Go on?", smpSavedOk: "Saved to flash.",
     smpUp: "Uploading “%s”… %p %", smpUpDone: "“%s” in slot %n. It is in RAM: Save keeps it.", smpCut: " Cut to the room left.", smpErr: "Could not: %s", smpBusy: "Wait for the last thing to finish.", smpGet: "Fetching slot %n… %p %",
     instTitleFm: "JIANT FM", instTitleByte: "JIANT BYTE",
-    instChannel: "Install version", instClassic: "Classic beta",
     instSafe: "While the installer writes, the editor, the screen and the emulator on this page (and in other tabs) let the FM-1 go and wait. Do not unplug or switch off the FM-1 until it has finished.",
     edTarget: "Target: ", edEmuNote: "Editing the emulator: the editor talks to the FM-1 in the browser (Emulator tab). Switch it on there first.",
     scrTitle: "The screen, big", scrStart: "Show", scrStop: "Stop", scrFull: "Full screen", scrExitFull: "Exit",
@@ -738,7 +736,6 @@ document.addEventListener("click", (e) => {
 function setFw(fw) {
   if (fw !== "fm" && fw !== "byte" && fw !== "ear") return;
   const changed = fw !== state.fw;
-  if (changed && state.emuVer === "classic") state.emuVer = "";
   state.fw = fw;
   try { localStorage.setItem("jiant.studio.fw", fw); } catch (_) {}
   document.documentElement.dataset.skin = fw;
@@ -759,20 +756,11 @@ function setTarget(target) {
 }
 
 /* ------------------------------------------------------------------------- the tools in frames, in our look */
-let classicInstall = false;
 const frames = {
   install: { el: $("f-install"), fw: null, tool: "installer" },
   editor: { el: $("f-editor"), fw: null, tool: "editor" },
   emu: { el: $("f-emu"), fw: null, tool: "emu" },
 };
-document.querySelectorAll("#fm-install-channel [data-classic]").forEach((b) => b.addEventListener("click", () => {
-  const next = b.dataset.classic === "1";
-  if (classicInstall === next) return;
-  classicInstall = next;
-  frames.install.fw = null;
-  if (state.view === "install" && state.fw === "fm") loadFrame("install");
-  render();
-}));
 const VIEW_FRAME = { install: "install", editor: "editor", emu: "emu" };
 function showFrames() {
   const k = VIEW_FRAME[state.view];
@@ -787,10 +775,6 @@ function loadFrame(k) {
   const f = frames[k];
   if (f.fw === state.fw && f.el.src) return;
   f.fw = state.fw;
-  if (k === "install" && state.fw === "fm" && classicInstall) {
-    f.el.src = new URL("classic/webapp/installer/", location.href).href;
-    return;
-  }
   const q = k === "editor" && state.target === "emu" ? "?emu=1" : MOCK && k === "editor" ? "?mock=1" : "";
   if (state.fw === "ear") {                                       // JIANT EAR's pages: until they are published, say so
     const url = toolUrl("ear", f.tool, q), fw = state.fw;
@@ -803,11 +787,6 @@ function loadFrame(k) {
     return;
   }
   const ev = emuV();
-  if (k === "emu" && state.fw === "fm" && ev === "classic") {
-    f.el.loading = "eager";
-    f.el.src = new URL("classic/emu/", location.href).href;
-    return;
-  }
   f.el.src = k === "emu" && ev ? (ev === "beta" ? `${TOOLS[state.fw].base}${BETA_PATH[state.fw]}` : `${TOOLS[state.fw].base}emu-v/${ev}/`) : toolUrl(state.fw, f.tool, q);   // another version: its own page (emu-v)
 }
 for (const [k, f] of Object.entries(frames)) f.el.addEventListener("load", () => { dress(f.el); if (k === "editor") editorLoaded(); });
@@ -3537,8 +3516,7 @@ async function emuVersions() {
   let list = null; try { const r = await fetch(`${TOOLS[state.fw].base}emu-v/index.json`, { cache: "no-cache" }); if (r.ok) list = (await r.json()).filter((v) => v.ok); } catch (_) {}
   let beta = false; try { const r = await fetch(`${TOOLS[state.fw].base}${BETA_PATH[state.fw]}index.html`, { cache: "no-cache" }); beta = r.ok; } catch (_) {}   // (a firmware's beta emulator beside the public one)
   list = Array.isArray(list) ? list : [];
-  $("emuverbox").hidden = !list.length && !beta && state.fw !== "fm";
-  $("emuvclassic").hidden = state.fw !== "fm";
+  $("emuverbox").hidden = !list.length && !beta;
   const o = (v, txt) => { const e = document.createElement("option"); e.value = v; e.textContent = txt; return e; };
   $("emuvbeta").hidden = !beta;                                   // the pills: the recommended one, the beta; any other in the last one's list
   sel.replaceChildren(o("", t("emuVerOther")), ...list.map((v) => o(v.sha7, v.version + (v.public ? ` · ${t("emuVerPublic")}` : ""))));
@@ -3546,7 +3524,7 @@ async function emuVersions() {
   emuVerShow();
 }
 function emuVerShow() {
-  const v = emuV(), other = v && v !== "beta" && v !== "classic";
+  const v = emuV(), other = v && v !== "beta";
   document.querySelectorAll("#emuverbox [data-ver]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.ver === v)));
   $("emuver").value = other ? v : ""; $("emuver").classList.toggle("on", other);
 }
@@ -3610,9 +3588,6 @@ function render() {
   $("findres").textContent = state.found;
   $("step1").classList.toggle("now", !d); $("step3").classList.toggle("now", !!d);
   // install
-  $("fm-install-channel").hidden = state.fw !== "fm";
-  document.querySelectorAll("#fm-install-channel [data-classic]").forEach((b) =>
-    b.setAttribute("aria-pressed", String((b.dataset.classic === "1") === classicInstall)));
   $("insttitle").textContent = t({ fm: "instTitleFm", byte: "instTitleByte", ear: "instTitleEar" }[state.fw]);
   // editor
   $("edtitle").textContent = FWN[state.fw];

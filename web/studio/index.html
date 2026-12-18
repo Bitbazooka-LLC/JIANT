@@ -1304,10 +1304,6 @@
     <div class="viewhead"><div><p class="eyebrow" data-t="vInstall"></p><h1 id="insttitle"></h1></div>
       <span class="seg" role="group" aria-label="Firmware"><button data-fw="fm" aria-pressed="true">JIANT FM</button><button data-fw="byte" aria-pressed="false">JIANT BYTE</button><button data-fw="ear" aria-pressed="false">JIANT EAR</button></span></div>
     <p class="note safe" data-t="instSafe"></p>
-    <span class="seg" id="fm-install-channel" role="group" data-t-label="instChannel" hidden>
-      <button type="button" data-classic="0" data-t="emuVerRec" aria-pressed="true"></button>
-      <button type="button" data-classic="1" data-t="instClassic" aria-pressed="false"></button>
-    </span>
     <div class="framebox"><iframe id="f-install" title="Installer" loading="lazy"></iframe></div>
   </section>
 
@@ -1693,7 +1689,7 @@
 
   <!-- ======================================================================================= emulator -->
   <section class="view" id="v-emu" hidden>
-    <div class="viewhead"><div><p class="eyebrow" data-t="vEmu"></p><h1 id="emutitle"></h1><div class="vpills" id="emuverbox" role="group" data-t-label="emuVer" hidden><button type="button" data-ver="" data-t="emuVerRec"></button><button type="button" data-ver="beta" id="emuvbeta" data-t="emuVerBetaS"></button><button type="button" data-ver="classic" id="emuvclassic" data-t="emuVerClassic" hidden></button><label class="vmore"><select id="emuver" data-t-label="emuVer"></select></label></div></div><div class="emuctl"><details class="emuopt" id="emuopt"><summary data-t="emuOpts"></summary><div class="emuctl"><label class="field" style="min-width:240px"><span data-t="emuMidi"></span><select id="emumidi"></select></label></div></details><button class="btn" id="emufull" type="button" data-t="scrFull"></button></div></div>
+    <div class="viewhead"><div><p class="eyebrow" data-t="vEmu"></p><h1 id="emutitle"></h1><div class="vpills" id="emuverbox" role="group" data-t-label="emuVer" hidden><button type="button" data-ver="" data-t="emuVerRec"></button><button type="button" data-ver="beta" id="emuvbeta" data-t="emuVerBetaS"></button><label class="vmore"><select id="emuver" data-t-label="emuVer"></select></label></div></div><div class="emuctl"><details class="emuopt" id="emuopt"><summary data-t="emuOpts"></summary><div class="emuctl"><label class="field" style="min-width:240px"><span data-t="emuMidi"></span><select id="emumidi"></select></label></div></details><button class="btn" id="emufull" type="button" data-t="scrFull"></button></div></div>
     <div class="emubar" id="emubar">
       <button class="hb rec" id="ebrec" type="button"><i>●</i><b data-t="ebRec"></b><small id="ebrect">00:00</small></button>
       <label class="hb sel"><span data-t="ebSong"></span><select id="ebsong" aria-label="song"><option value="0">1</option><option value="1">2</option><option value="2">3</option><option value="3">4</option><option value="4">5</option><option value="5">6</option><option value="live" data-t="stLive"></option></select></label>
