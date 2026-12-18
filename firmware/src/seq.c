@@ -871,14 +871,6 @@ static int seq_counting(void) { return cin_left != 0u; }
 static uint32_t fr_pos;                         /* samples since the take began */
 static uint8_t fr_n;                            /* fr_ev (cinu.fr): its notes, in time */
 static uint8_t fr_res;                          /* the UI's message: 1 closed (song.g[G_BPM] the tempo), 2 dropped, 3 full */
-static __attribute__((noinline)) void fr_put(uint32_t ti, uint32_t note, uint32_t vel)   /* vel 0: let go */
-{
-    if (fr_n >= FR_MAX || fr_pos >= (1u << 24)) {
-        if (vel && fr_n >= FR_MAX && !fr_res) fr_res = 3;
-        return;
-    }
-    fr_ev[fr_n++] = (fr_pos >> 6) << 14 | (vel ? (vel >> 3) + 1u > 15u ? 15u : (vel >> 3) + 1u : 0u) << 10 | ti << 7 | (note & 127u);
-}
 static int seq_free(void) { return cin_left == CIN_FREE; }
 static uint32_t click_beat_len(void) { return 4u * div_samples(2); }   /* DIV 2: 1/16 */
 static int click_wanted(void)                  /* CLICK REC: while a track is armed (not in a song: no recording) */
@@ -1236,8 +1228,10 @@ static __attribute__((noinline)) void cin_keep(track_t *t, uint32_t note, uint32
 {
     uint32_t i = trk_index(t), k;
     if (cin_left == CIN_FREE) {                     /* (V10.9.29) a free take: kept as played */
-        if (i < NTRK && ((song.rec >> i) & 1u) && !t->p[P_AMODE])
-            fr_put(i, note, vel ? vel : 1u);
+        if (i < NTRK && ((song.rec >> i) & 1u) && !t->p[P_AMODE] && fr_n < FR_MAX && fr_pos < (1u << 24))
+            fr_ev[fr_n++] = (fr_pos >> 6) << 14 | ((vel >> 3) + 1u > 15u ? 15u : (vel >> 3) + 1u) << 10 | i << 7 | (note & 127u);
+        else if (fr_n >= FR_MAX && !fr_res)
+            fr_res = 3;                             /* (full: the UI says so) */
         return;
     }
     if (cin_left != 1u || cin_pos < click_beat_len() / 2u || !((song.rec >> i) & 1u) || t->p[P_AMODE])
