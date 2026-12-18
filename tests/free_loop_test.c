@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
 /* Copyright (C) 2026 Juan Ignacio Antonucci (Juan Jiant) */
 /* (V10.9.29) MENU > COUNT-IN FREE (src/seq.c fr_*), through the real audio path (tests/click_test.c's harness):
+/* (V10.9.29c: a project opens in LOOP: tests/song_generator_test.c and song_draft_test.c say so) */
  *   PLAY from stop with a track armed starts a free take: no click, nothing plays, the keys sound;
  *   PLAY again closes the loop: its length (from its first note: V10.9.29b) the tempo (a bar of 16 steps played at 100 BPM: 100), the notes on their
  *   steps (held over steps: tied), the sequencer from step 1 at once, still recording;
