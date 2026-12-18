@@ -49,6 +49,12 @@ jobs:
           node studio-shell/web/emu/midi_test.mjs build/emu/felucca.wasm
           node studio-shell/web/emu/stems_test.mjs build/emu/felucca.wasm
           python3 tools/package_classic_emulator.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: JIANT-FM-classic-preview-build
+          path: build/JIANT-FM-V10.9.28-emulador.html
+          if-no-files-found: error
+          retention-days: 7
       - name: Test the portable emulator in Chromium
         run: |
           pip install playwright==1.58.0
