@@ -871,8 +871,13 @@ static int seq_counting(void) { return cin_left != 0u; }
 static uint32_t fr_pos;                         /* samples since the take began */
 static uint8_t fr_n;                            /* fr_ev (cinu.fr): its notes, in time */
 static uint8_t fr_res;                          /* the UI's message: 1 closed (song.g[G_BPM] the tempo), 2 dropped, 3 full */
-static void fr_put(uint32_t ti, uint32_t note, uint32_t vel)   /* vel 0: let go */
+static __attribute__((noinline)) void fr_put(uint32_t ti, uint32_t note, uint32_t vel)   /* vel 0: let go */
 {
+    if (ti & 0x80u) {                               /* (input_off's: its track, the checks here) */
+        ti &= 0x7Fu;
+        if (ti >= NTRK || !((song.rec >> ti) & 1u) || drum_track(&trk[ti]))
+            return;
+    }
     if (fr_n >= FR_MAX || fr_pos >= (1u << 24)) {
         if (vel && fr_n >= FR_MAX && !fr_res) fr_res = 3;
         return;
@@ -1282,10 +1287,9 @@ static void input_off(track_t *t, uint32_t note)
         return;
     if (cin_left) {                                 /* a kept note let go before step 1: recorded, then let go */
         uint32_t i = trk_index(t), k;
-        if (cin_left == CIN_FREE) {                 /* (V10.9.29) a free take's: a kit's hits need none */
-            if (i < NTRK && ((song.rec >> i) & 1u) && !drum_track(t))
-                fr_put(i, note, 0);
-        } else
+        if (cin_left == CIN_FREE)                   /* (V10.9.29) a free take's (fr_put: armed, not a kit) */
+            fr_put(i | 0x80u, note, 0);
+        else
         for (k = 0; k < cin_n[i]; k++)
             if (cin_note[i][k] == note)
                 cin_up[i] |= (uint8_t)(1u << k);
@@ -3699,7 +3703,7 @@ static __attribute__((noinline)) void fr_track(track_t *t, uint32_t ti, uint32_t
         t->seq_idx = (uint16_t)i;
         rec_hold(t, i, len);
         for (; e < fr_n; e++) {
-            uint32_t v = fr_ev[e], pos = (uint32_t)((uint64_t)((v >> 14) << 6) * total / (L ? L : 1u));
+            uint32_t v = fr_ev[e], pos = (uint32_t)(umul64((v >> 14) << 6, total) / (L ? L : 1u));
             if (pos >= st + sl && i + 1u < len)
                 break;
             if (((v >> 7) & 7u) != ti)
@@ -3739,7 +3743,7 @@ static __attribute__((noinline)) void fr_close(void)
         return;
     }
     len = r->p[P_SLEN] > 0 ? (uint32_t)r->p[P_SLEN] : 1u;
-    mb = (uint64_t)song.g[G_BPM] * 1000u * len * div_samples((uint32_t)r->p[P_SDIV]) / L;   /* (milli-BPM) */
+    mb = umul64((uint32_t)song.g[G_BPM] * 1000u * len, div_samples((uint32_t)r->p[P_SDIV])) / L;   /* (milli-BPM) */
     while (mb < 70000u && len * 2u <= NSTEP) {
         memcpy(&r->step[len], &r->step[0], len * sizeof r->step[0]);   /* (the loop's steps again: as it played) */
         len *= 2u;
