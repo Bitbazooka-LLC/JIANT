@@ -188,9 +188,10 @@ static uint16_t jam_tl, jam_r0;
 
 static void song_mode_restore(void)
 {
-    if ((chain_config.rsv[2] & 0xFEu) == SONG_MODE_TAG)
-        live.mode = (uint8_t)((chain_config.rsv[2] & 1u) && chain_config.count);   /* (V10.8.17, BYTE's: an empty song
-                                                         * saved in SONG mode plays its loop) */
+    /* (V10.9.29c, the owner: "LOOP por defecto") a project opens in LOOP, whatever it was saved in: PLAY loops the part,
+     * SONG only when picked (SAVE + D5, PARTS' KNOB 4). The mode is still saved (chain_config.rsv[2]: older firmware
+     * reads it as before) */
+    live.mode = 0;
 }
 
 static void chain_start(void);                   /* song_play.c (end of seq.c) */

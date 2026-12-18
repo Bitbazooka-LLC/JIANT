@@ -113,8 +113,8 @@ int main(void)
  assert(!song_save_as(song_cur,"DRAFT BOOT"));
  song_draft=0;trk[0].step[0].note[0]=12;ui_prefs|=PREF_RESTORE_ON;
  song_index_load();song_index_boot();
- assert(autosave_boot(1)&&trk[0].step[0].note[0]==65&&live.mode&&chain_config.count==4);
- puts("save: in-place draft SONG restores its music and arrangement after reboot");
+ assert(autosave_boot(1)&&trk[0].step[0].note[0]==65&&!live.mode&&chain_config.count==4);   /* (V10.9.29c: opens in LOOP) */
+ puts("save: in-place draft SONG restores its music and arrangement after reboot (in LOOP)");
  song_fixture();assert(!song_draft_begin());draft_music(65);
  assert(!chain_prepare());events_block(CTL);song_poll();
  events_block(chain_bar());song_poll();assert(chain.running&&live.cur==1);

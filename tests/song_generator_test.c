@@ -101,7 +101,8 @@ int main(void)
     /* Draft arrangements intentionally do not overwrite the saved boot index. */
     song_draft=0;song_poll();
     live.mode=0;song_index_boot();
-    bad += check("committed SONG mode survives boot", live.mode==1);
+    live.mode=1;song_index_boot();   /* (V10.9.29c, the owner: LOOP by default) a song opens in LOOP, its rows kept */
+    bad += check("a committed song opens in LOOP at boot, its rows kept", live.mode==0 && chain_config.count>0);
     live.mode=0;song_poll();live.mode=1;song_index_boot();
     bad += check("committed LOOP mode survives boot", live.mode==0);
     chain_config_t old = chain_config;
