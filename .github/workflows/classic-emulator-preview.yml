@@ -1,0 +1,78 @@
+# SPDX-License-Identifier: GPL-3.0-only
+name: JIANT FM classic UI emulator preview
+on:
+  push:
+    branches: [preview/classic-ui-emulator-10928]
+permissions:
+  contents: read
+jobs:
+  emulator:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: pip install Pillow==12.3.0 numpy==2.3.5 fonttools==4.61.1
+      - uses: actions/checkout@v4
+        with:
+          ref: 23f4a2a23865738982441562cb291fce4de6ed92
+          path: studio-shell
+          persist-credentials: false
+      - uses: mymindstorm/setup-emsdk@v14
+        with:
+          version: 6.0.11
+      - name: Compile the exact classic UI firmware to WebAssembly
+        run: |
+          set -euo pipefail
+          python3 -c "import sys;sys.path.insert(0,'tools');import build;build.generate()"
+          for api in additive transfer pm wt notes; do
+            cp "studio-shell/web/emu/${api}-api.h" "web/emu/${api}-api.h"
+            cat "web/emu/${api}-api.h" >> web/emu/felucca_web.c
+          done
+          sh web/emu/build.sh
+          cp studio-shell/web/emu/index-additive.html build/emu/index.html
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path('build/emu/index.html')
+          p.write_text(p.read_text().replace('@VERSION@','V10.9.28').replace('@PREVIEW@',' (beta clásica)'))
+          PY
+          for f in worklet.js devices.html transfer.js transfer-ui.js pm.js pm-fm.js pm-ui.js stems.js emu-bar.js; do
+            cp "studio-shell/web/emu/$f" "build/emu/$f"
+          done
+          cp studio-shell/web/fm1backup.js build/emu/fm1backup.js
+      - name: Check the WebAssembly engine
+        run: |
+          set -euo pipefail
+          node studio-shell/web/emu/additive-boot-test.mjs build/emu/felucca.wasm
+          node studio-shell/web/emu/wavetable-test.mjs build/emu/felucca.wasm
+          node studio-shell/web/emu/midi_test.mjs build/emu/felucca.wasm
+          node studio-shell/web/emu/stems_test.mjs build/emu/felucca.wasm
+          python3 tools/package_classic_emulator.py
+      - name: Test the portable emulator in Chromium
+        run: |
+          pip install playwright==1.58.0
+          python3 -m playwright install --with-deps chromium
+          python3 tests/classic_emulator_browser.py
+      - name: Package full emulator
+        run: |
+          cp -r LICENSE LICENSES LICENSING.md build/emu/
+          cat > build/emu/README.txt <<'EOF'
+          JIANT FM V10.9.28 - Beta clasica
+          Para abrir el emulador completo, desde esta carpeta ejecuta
+          python3 -m http.server 8000
+          y entra a http://localhost:8000/
+          Pulsa Switch on. El HTML independiente tambien se puede abrir
+          con un navegador compatible con AudioWorklet.
+          EOF
+          cd build/emu
+          zip -qr ../JIANT-FM-V10.9.28-emulador-completo.zip .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: JIANT-FM-classic-emulator-V10.9.28
+          path: |
+            build/JIANT-FM-V10.9.28-emulador.html
+            build/JIANT-FM-V10.9.28-emulador-completo.zip
+            build/classic-ui-screen.png
+          if-no-files-found: error
+          retention-days: 90
