@@ -5,6 +5,7 @@
  *   PLAY again closes the loop: its length (from its first note: V10.9.29b) the tempo (a bar of 16 steps played at 100 BPM: 100), the notes on their
  *   steps (held over steps: tied), the sequencer from step 1 at once, still recording;
  *   a slow take (a bar at 50 BPM) doubles LEN (32 steps at 100 BPM), a fast one (a bar at 300) halves it (8 at 150);
+ *   (the take counted from its first note, the wait after PLAY not in it)
  *   STOP drops the take (nothing recorded, the tempo kept); nothing played: dropped too */
 #define CLICK_TEST_NO_MAIN 1
 #include "click_test.c"
