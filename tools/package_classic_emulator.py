@@ -33,8 +33,8 @@ once('<script type="module">', '''<script id="jiant-wasm" type="application/octe
 <script type="module">
 const embedded = (id) => Uint8Array.from(atob(document.getElementById(id).textContent.trim()), c => c.charCodeAt(0));
 async function loadEmbeddedWorklet(ac) {
-  const url = URL.createObjectURL(new Blob([embedded("jiant-worklet")], { type: "text/javascript" }));
-  try { await ac.audioWorklet.addModule(url); } finally { URL.revokeObjectURL(url); }
+  const source = document.getElementById("jiant-worklet").textContent.trim();
+  await ac.audioWorklet.addModule("data:text/javascript;base64," + source);
 }
 ''')
 once('const STORE = "jiant-emu-additive-flash-v1";', 'const STORE = "jiant-emu-classic-10928-flash-v1";')
