@@ -1491,6 +1491,7 @@ static void fr_poll(void)                               /* (V10.9.29, each frame
     if (!r) return;
     fr_res = 0;
     if (r == 2u) { ui_message("FREE LOOP DROPPED"); return; }
+    if (r == 3u) { ui_message("FREE TAKE FULL: PLAY TO CLOSE"); return; }
     fmt_int(m, song.g[G_BPM]);
     ui_say("LOOP SET: BPM ", m);
     ui.force = 1;

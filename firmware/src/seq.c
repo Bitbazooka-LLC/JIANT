@@ -845,23 +845,40 @@ static uint8_t mut_n[NTRK];                     /* (V10.6z3) each track's EUCLID
 static volatile uint8_t cin_left, cin_total;    /* the count-in's beats still to come (0: none), of how many */
 static volatile uint32_t cin_pos;               /* samples into its beat playing */
 static uint8_t cin_flush;                       /* the count-in ended in this block: record what was kept */
-static uint8_t cin_note[NTRK][4], cin_vel[NTRK][4], cin_n[NTRK], cin_up[NTRK];   /* kept notes; cin_up bit k: let go */
-static uint8_t cin_oct[NTRK][4];                /* (0.8.5) .. a kit's octave: its hits a step (bits 0-3), TOUCH (4-5) */
+#define FR_MAX 56u                              /* (V10.9.29) a free take's notes (fr_*, below): the count-in's room */
+static union {                                  /* (V10.9.29: a count-in or a free take, never both: one room, the RAM) */
+    struct {
+        uint8_t note[NTRK][4], vel[NTRK][4], n[NTRK], up[NTRK];   /* kept notes; cin_up bit k: let go */
+        uint8_t oct[NTRK][4];                   /* (0.8.5) .. a kit's octave: its hits a step (bits 0-3), TOUCH (4-5) */
+    } c;
+    uint32_t fr[FR_MAX];                        /* a free take: sample >> 6 (18 bits) << 14 | velocity >> 3 (4; 0: let go)
+                                                 * << 10 | track (3) << 7 | note */
+} cinu;
+#define cin_note cinu.c.note
+#define cin_vel cinu.c.vel
+#define cin_n cinu.c.n
+#define cin_up cinu.c.up
+#define cin_oct cinu.c.oct
+#define fr_ev cinu.fr
 static int seq_counting(void) { return cin_left != 0u; }
 /* (V10.9.29, a user: "Free-Tempo Live Looping (Auto-Tempo from First Loop)") MENU > COUNT-IN FREE: PLAY from stop with a
  * track armed starts a free take (cin_left CIN_FREE: no click, nothing plays, the keys sound as in a count-in); the notes
- * played into armed tracks are kept as played (fr_ev: sample, track, note; fr_vel); PLAY again closes the loop (fr_close):
+ * played into armed tracks are kept as played (fr_ev: sample, track, note, velocity; 56 at most); PLAY again closes the loop (fr_close):
  * its length makes the tempo (the selected track's LEN at it: halved / doubled to 70..180 BPM), the notes go onto the
  * steps as REC would have put them there (REC Q, holds, ties, chords, a kit's lanes), and the sequencer starts at step 1
  * still recording (overdub). STOP (or the track disarmed) drops the take */
 #define CIN_FREE 0xFFu
-#define FR_MAX 160u
 static uint32_t fr_pos;                         /* samples since the take began */
-static uint16_t fr_n;
-static uint32_t fr_ev[FR_MAX] __attribute__((section(".pool")));   /* sample >> 3 (21 bits) << 11 | track (3) << 8 | on
-                                                         * (1) << 7 | note (.pool: .bss as it was) */
-static uint8_t fr_vel[FR_MAX] __attribute__((section(".pool")));
-static uint8_t fr_res;                          /* the UI's message: 1 closed (song.g[G_BPM] the tempo), 2 dropped */
+static uint8_t fr_n;                            /* fr_ev (cinu.fr): its notes, in time */
+static uint8_t fr_res;                          /* the UI's message: 1 closed (song.g[G_BPM] the tempo), 2 dropped, 3 full */
+static void fr_put(uint32_t ti, uint32_t note, uint32_t vel)   /* vel 0: let go */
+{
+    if (fr_n >= FR_MAX || fr_pos >= (1u << 24)) {
+        if (vel && fr_n >= FR_MAX && !fr_res) fr_res = 3;
+        return;
+    }
+    fr_ev[fr_n++] = (fr_pos >> 6) << 14 | (vel ? (vel >> 3) + 1u > 15u ? 15u : (vel >> 3) + 1u : 0u) << 10 | ti << 7 | (note & 127u);
+}
 static int seq_free(void) { return cin_left == CIN_FREE; }
 static uint32_t click_beat_len(void) { return 4u * div_samples(2); }   /* DIV 2: 1/16 */
 static int click_wanted(void)                  /* CLICK REC: while a track is armed (not in a song: no recording) */
@@ -1219,10 +1236,8 @@ static __attribute__((noinline)) void cin_keep(track_t *t, uint32_t note, uint32
 {
     uint32_t i = trk_index(t), k;
     if (cin_left == CIN_FREE) {                     /* (V10.9.29) a free take: kept as played */
-        if (i < NTRK && ((song.rec >> i) & 1u) && !t->p[P_AMODE] && fr_n < FR_MAX && fr_pos < (1u << 24)) {
-            fr_ev[fr_n] = (fr_pos >> 3) << 11 | i << 8 | 1u << 7 | (note & 127u);
-            fr_vel[fr_n++] = (uint8_t)(vel ? vel : 1u);
-        }
+        if (i < NTRK && ((song.rec >> i) & 1u) && !t->p[P_AMODE])
+            fr_put(i, note, vel ? vel : 1u);
         return;
     }
     if (cin_left != 1u || cin_pos < click_beat_len() / 2u || !((song.rec >> i) & 1u) || t->p[P_AMODE])
@@ -1267,8 +1282,10 @@ static void input_off(track_t *t, uint32_t note)
         return;
     if (cin_left) {                                 /* a kept note let go before step 1: recorded, then let go */
         uint32_t i = trk_index(t), k;
-        if (cin_left == CIN_FREE && i < NTRK && fr_n < FR_MAX && fr_pos < (1u << 24))   /* (V10.9.29: a free take's) */
-            fr_ev[fr_n++] = (fr_pos >> 3) << 11 | i << 8 | (note & 127u);
+        if (cin_left == CIN_FREE) {                 /* (V10.9.29) a free take's: a kit's hits need none */
+            if (i < NTRK && ((song.rec >> i) & 1u) && !drum_track(t))
+                fr_put(i, note, 0);
+        } else
         for (k = 0; k < cin_n[i]; k++)
             if (cin_note[i][k] == note)
                 cin_up[i] |= (uint8_t)(1u << k);
@@ -3682,14 +3699,14 @@ static __attribute__((noinline)) void fr_track(track_t *t, uint32_t ti, uint32_t
         t->seq_idx = (uint16_t)i;
         rec_hold(t, i, len);
         for (; e < fr_n; e++) {
-            uint32_t v = fr_ev[e], pos = (uint32_t)((uint64_t)((v >> 11) << 3) * total / (L ? L : 1u));
+            uint32_t v = fr_ev[e], pos = (uint32_t)((uint64_t)((v >> 14) << 6) * total / (L ? L : 1u));
             if (pos >= st + sl && i + 1u < len)
                 break;
-            if (((v >> 8) & 7u) != ti)
+            if (((v >> 7) & 7u) != ti)
                 continue;
             t->seq_pos = pos - st + (uint32_t)REC_LAT;
-            if ((v >> 7) & 1u)
-                rec_note(t, v & 127u, fr_vel[e]);
+            if ((v >> 10) & 15u)
+                rec_note(t, v & 127u, (((v >> 10) & 15u) * 127u + 7u) / 15u);
             else
                 rec_release(t, v & 127u);
         }
