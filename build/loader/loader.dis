@@ -1,0 +1,3181 @@
+
+build/loader/loader.elf:	file format ELF32-pi32v2
+
+Disassembly of section .text:
+_start:
+ 1c0a800:    04 88             	goto 16 <_start+0x12 : 1c0a812 >
+ 1c0a802:    46 45             	if (r6 == 0) goto -246 <firmware/loader/loader.c+0x1C0A70E : 1c0a70e >
+ 1c0a804:    4c 55             	r4 = b[r4+-11] (u)
+ 1c0a806:    43 43             	if (r3 == 0) goto -250 <firmware/loader/loader.c+0x1C0A70E : 1c0a70e >
+ 1c0a808:    41 2d             	r1 = 13
+ 1c0a80a:    4c 4f             	r4 = b[r4+15] (u)
+ 1c0a80c:    41 44             	if (r1 == 0) goto -248 <firmware/loader/loader.c+0x1C0A716 : 1c0a716 >
+ 1c0a80e:    45 52             	if (r5 == 0) goto -220 <firmware/loader/loader.c+0x1C0A734 : 1c0a734 >
+ 1c0a810:    2d 31             	r13 = [sp+196]
+ 1c0a812:    60 00             	cli
+ 1c0a814:    ee ff 00 00 c7 01 	sp = 29818880
+ 1c0a81a:    ed ff 00 20 c7 01 	ssp = 29827072
+ 1c0a820:    80 ea 66 0c       	call 6348 <ldr_cstart : 1c0c0f0 >
+ 1c0a824:    f7 9f             	goto -2 <_start+0x24 : 1c0a824 >
+
+
+fm1__p33_xfer:
+ 1c0a826:    c1 ff 08 3e 01 00 	r1 = 81416 <firmware/loader/loader.c+0x13E08 : 13e08 >
+ 1c0a82c:    90 61             	[r1+4] = r0
+ 1c0a82e:    00 ef 10 10       	[r1+0] |= 0x10
+ 1c0a832:    10 60             	r0 = [r1+0] 
+ 1c0a834:    c0 ff 60 79 fe ff 	r0 = 4294867296 <_sstack_top+0xFE375960 : fffe7960 >
+ 1c0a83a:    12 60             	r2 = [r1+0] 
+ 1c0a83c:    52 e8 07 08       	if ((r2 & 2) == 0) goto 14 <fm1__p33_xfer+0x28 : 1c0a84e >
+ 1c0a840:    c0 21             	r0 += 1
+ 1c0a842:    f0 5b             	if (r0 != 0) goto -10 <fm1__p33_xfer+0x14 : 1c0a83a >
+ 1c0a844:    c0 ff 60 cd c0 01 	r0 = 29412704 <fm1_p33_timeouts : 1c0cd60 >
+ 1c0a84a:    c0 eb 01 00       	[r0+0] += 1
+ 1c0a84e:    10 61             	r0 = [r1+4] 
+ 1c0a850:    80 00             	rts
+
+
+fm1__p33_op:
+ 1c0a852:    76 04             	[--sp] = {rets, r6-r4}
+ 1c0a854:    c5 ff 08 3e 01 00 	r5 = 81416 <firmware/loader/loader.c+0x13E08 : 13e08 >
+ 1c0a85a:    23 d6             	r3 = r2  #
+ 1c0a85c:    56 60             		 r6 = [r5+0] 
+ 1c0a85e:    14 16             	r4 = r1
+ 1c0a860:    24 ea 00 ec       	if ((r4 & 0x8000) == 0) {
+ 1c0a864:    71 e1 80 6f       		r1 = r6 & 0xFFFFFEFF
+ 1c0a868:    d1 60             		[r5+0] = r1
+ 1c0a86a:    51 60             		r1 = [r5+0] 
+ 1c0a86c:    31 20             		r1 |= 1
+                               	} else {
+ 1c0a86e:    41 e0 01 01       		r1 = 257 <firmware/loader/loader.c+0x100 : 100 >
+ 1c0a872:    61 19             		r1 |= r6
+                               	}
+ 1c0a874:    b1 f1 08 44       	r1 = uextra(r4, p:8, l:2)  #
+ 1c0a878:    d1 60             		 [r5+0] = r1
+ 1c0a87a:    a1 e1 ec 02       	r1 <= insert(r0, p:5, l:27)
+ 1c0a87e:    10 17             	r0 = r1.b0 (u)
+ 1c0a880:    bf ea d1 ff       	call -94 <fm1__p33_xfer : 1c0a826 >
+ 1c0a884:    40 17             	r0 = r4.b0 (u)
+ 1c0a886:    bf ea ce ff       	call -100 <fm1__p33_xfer : 1c0a826 >
+ 1c0a88a:    30 16             	r0 = r3
+ 1c0a88c:    bf ea cb ff       	call -106 <fm1__p33_xfer : 1c0a826 >
+ 1c0a890:    40 e0 fe fe       	r0 = -258 <_sstack_top+0xFFFFFFFFFE38DEFE : fffffffffffffefe >
+ 1c0a894:    64 e8 02 50       	[r5+0] &= r0
+ 1c0a898:    56 04             	{pc, r6-r4} = [sp++]
+
+
+sie_wr:
+ 1c0a89a:    60 e0 8c 2b       	r2 = 0x11800
+ 1c0a89e:    23 60             	r3 = [r2+0] 
+ 1c0a8a0:    53 e8 1e 10       	if ((r3 & 4) == 0) goto 60 <sie_wr+0x46 : 1c0a8e0 >
+ 1c0a8a4:    00 a8             	r0 = r0 << 8
+ 1c0a8a6:    c3 ff 00 ff ff 00 	r3 = 16776960 <firmware/loader/loader.c+0xFFFF00 : ffff00 >
+ 1c0a8ac:    b0 19             	r0 &= r3
+ 1c0a8ae:    11 17             	r1 = r1.b0 (u)
+ 1c0a8b0:    10 19             	r0 |= r1
+ 1c0a8b2:    a0 61             	[r2+4] = r0
+ 1c0a8b4:    20 00             	csync
+ 1c0a8b6:    41 e0 e0 b1       	r1 = -20000 <_sstack_top+0xFFFFFFFFFE3891E0 : ffffffffffffb1e0 >
+ 1c0a8ba:    c0 ff 30 f7 c0 01 	r0 = 29423408 <sx_collect : 1c0f730 >
+ 1c0a8c0:    23 61             	r3 = [r2+4] 
+ 1c0a8c2:    bb 17             	r3 = r3.l (s)
+ 1c0a8c4:    83 fd 0d 00       	ifs (r3 < 0) goto 26 <sie_wr+0x48 : 1c0a8e2 >
+ 1c0a8c8:    c1 21             	r1 += 1
+ 1c0a8ca:    f1 5a             	if (r1 != 0) goto -12 <sie_wr+0x26 : 1c0a8c0 >
+ 1c0a8cc:    d0 ec 04 1f       	r1 = [r0+244]
+ 1c0a8d0:    c1 21             	r1 += 1
+ 1c0a8d2:    d0 ec 05 1f       	[r0+244] = r1
+ 1c0a8d6:    31 e9 33 40       	if (r1 >= 51) {
+ 1c0a8da:    41 20             		r1 = 0
+ 1c0a8dc:    52 ee 00 1d       		b[r0+208] = r1
+                               	}
+ 1c0a8e0:    80 00             	rts
+ 1c0a8e2:    41 20             	r1 = 0
+ 1c0a8e4:    d0 ec 05 1f       	[r0+244] = r1
+ 1c0a8e8:    80 00             	rts
+
+
+usb_start:
+ 1c0a8ea:    76 04             	[--sp] = {rets, r6-r4}
+ 1c0a8ec:    c4 ff 30 f7 c0 01 	r4 = 29423408 <sx_collect : 1c0f730 >
+ 1c0a8f2:    40 20             	r0 = 0
+ 1c0a8f4:    d0 ec 45 0f       	[r4+244] = r0
+ 1c0a8f8:    60 e0 8c 5b       	r5 = 0x11800
+ 1c0a8fc:    d0 60             	[r5+0] = r0
+ 1c0a8fe:    60 f0 a2 0a       	r0 = 0x51000  #
+ 1c0a902:    d0 61             		 [r5+4] = r0
+ 1c0a904:    40 ea 0c 00       	[r0+0] = 0xC
+ 1c0a908:    41 39             	r1 = 25
+ 1c0a90a:    32 e1 04 50       	r2 = r5 + -4092
+ 1c0a90e:    23 60             	r3 = [r2+0] 
+ 1c0a910:    26 60             	r6 = [r2+0] 
+ 1c0a912:    ee 1e             	r6 = r6 - r3
+ 1c0a914:    e6 a6             	r6 = r6 >> 6
+ 1c0a916:    a6 f9 fb ef       	if (r6 < 375) goto -10 <usb_start+0x26 : 1c0a910 >
+ 1c0a91a:    01 ea f8 ff       	if (--r1 != 0) goto -16 <usb_start+0x24 : 1c0a90e >
+ 1c0a91e:    31 e1 0c 28       	r1 = r2 + -2036
+ 1c0a922:    c0 ef 03 10       	[r1+0] &= 0xFFFFFFFC
+ 1c0a926:    c1 ff 64 cd c0 01 	r1 = 29412708 <ep0buf : 1c0cd64 >
+ 1c0a92c:    43 f0 08 46       	r3 = 17928  # <firmware/loader/loader.c+0x4608 : 4608 >
+ 1c0a930:    d1 66             		 [r5+24] = r1
+ 1c0a932:    42 20             	r2 = 0
+ 1c0a934:    d8 ec 2b 13       	[r2+r3<<2] = r1
+ 1c0a938:    c2 28             	r2 += 8
+ 1c0a93a:    82 f8 fb 31       	if (r2 != 24) goto -10 <usb_start+0x4A : 1c0a934 >
+ 1c0a93e:    d1 6f             	[r5+60] = r1
+ 1c0a940:    00 ef c0 0e       	[r0+0] |= 0x600
+ 1c0a944:    c0 ef 00 0e       	[r0+0] &= 0xFFFFF7FF
+ 1c0a948:    00 ef 80 0d       	[r0+0] |= 0x1000
+ 1c0a94c:    41 e0 ca bf       	r1 = -16438 <_sstack_top+0xFFFFFFFFFE389FCA : ffffffffffffbfca >
+ 1c0a950:    64 e8 02 51       	[r5+0] &= r1
+ 1c0a954:    41 20             	r1 = 0
+ 1c0a956:    d1 61             	[r5+4] = r1
+ 1c0a958:    00 ef 01 50       	[r5+0] |= 0x1
+ 1c0a95c:    c0 ef f0 00       	[r0+0] &= 0xFFFFFF0F
+ 1c0a960:    00 ef 40 00       	[r0+0] |= 0x40
+ 1c0a964:    00 ef 3c 50       	[r5+0] |= 0x3C
+ 1c0a968:    40 21             	r0 = 1
+ 1c0a96a:    59 20             	r1 = 96
+ 1c0a96c:    46 21             	r6 = 1
+ 1c0a96e:    bf ea 94 ff       	call -216 <sie_wr : 1c0a89a >
+ 1c0a972:    40 2b             	r0 = 11
+ 1c0a974:    41 27             	r1 = 7
+ 1c0a976:    bf ea 90 ff       	call -224 <sie_wr : 1c0a89a >
+ 1c0a97a:    40 27             	r0 = 7
+ 1c0a97c:    41 21             	r1 = 1
+ 1c0a97e:    bf ea 8c ff       	call -232 <sie_wr : 1c0a89a >
+ 1c0a982:    40 28             	r0 = 8
+ 1c0a984:    41 20             	r1 = 0
+ 1c0a986:    bf ea 88 ff       	call -240 <sie_wr : 1c0a89a >
+ 1c0a98a:    40 29             	r0 = 9
+ 1c0a98c:    41 20             	r1 = 0
+ 1c0a98e:    bf ea 84 ff       	call -248 <sie_wr : 1c0a89a >
+ 1c0a992:    40 2a             	r0 = 10
+ 1c0a994:    41 20             	r1 = 0
+ 1c0a996:    bf ea 80 ff       	call -256 <sie_wr : 1c0a89a >
+ 1c0a99a:    c0 ef 78 58       	[r5+0] &= 0xFF07FFFF
+ 1c0a99e:    d0 ec 44 0f       	r0 = [r4+244]
+ 1c0a9a2:    30 e9 03 00       	if (r0 >= 3) {
+ 1c0a9a6:    46 20             		r6 = 0
+                               	}
+ 1c0a9a8:    52 ee 40 6d       	b[r4+208] = r6
+ 1c0a9ac:    56 04             	{pc, r6-r4} = [sp++]
+
+
+sie_rd:
+ 1c0a9ae:    74 04             	[--sp] = {rets, r4}
+ 1c0a9b0:    60 e0 8c 2b       	r2 = 0x11800
+ 1c0a9b4:    01 d6             	r1 = r0  #
+ 1c0a9b6:    23 60             		 r3 = [r2+0] 
+ 1c0a9b8:    40 20             	r0 = 0
+ 1c0a9ba:    53 e8 22 10       	if ((r3 & 4) == 0) goto 68 <sie_rd+0x54 : 1c0aa02 >
+ 1c0a9be:    11 a8             	r1 = r1 << 8
+ 1c0a9c0:    c3 ff 00 bf ff 00 	r3 = 16760576 <firmware/loader/loader.c+0xFFBF00 : ffbf00 >
+ 1c0a9c6:    b1 19             	r1 &= r3
+ 1c0a9c8:    31 2e             	r1 |= 16384
+ 1c0a9ca:    a1 61             	[r2+4] = r1
+ 1c0a9cc:    20 00             	csync
+ 1c0a9ce:    43 e0 e0 b1       	r3 = -20000 <_sstack_top+0xFFFFFFFFFE3891E0 : ffffffffffffb1e0 >
+ 1c0a9d2:    c1 ff 30 f7 c0 01 	r1 = 29423408 <sx_collect : 1c0f730 >
+ 1c0a9d8:    24 61             	r4 = [r2+4] 
+ 1c0a9da:    cc 17             	r4 = r4.l (s)
+ 1c0a9dc:    84 fd 0d 00       	ifs (r4 < 0) goto 26 <sie_rd+0x4C : 1c0a9fa >
+ 1c0a9e0:    c3 21             	r3 += 1
+ 1c0a9e2:    f3 5a             	if (r3 != 0) goto -12 <sie_rd+0x2A : 1c0a9d8 >
+ 1c0a9e4:    d0 ec 14 2f       	r2 = [r1+244]
+ 1c0a9e8:    c2 21             	r2 += 1
+ 1c0a9ea:    d0 ec 15 2f       	[r1+244] = r2
+ 1c0a9ee:    32 e9 33 40       	if (r2 >= 51) {
+ 1c0a9f2:    52 ee 10 0d       		b[r1+208] = r0
+ 1c0a9f6:    54 04             		{pc, r4} = [sp++]
+                               	}
+ 1c0a9f8:    54 04             	{pc, r4} = [sp++]
+ 1c0a9fa:    d0 ec 15 0f       	[r1+244] = r0
+ 1c0a9fe:    20 61             	r0 = [r2+4] 
+ 1c0aa00:    00 17             	r0 = r0.b0 (u)
+ 1c0aa02:    54 04             	{pc, r4} = [sp++]
+
+
+e0_chunk:
+ 1c0aa04:    76 04             	[--sp] = {rets, r6-r4}
+ 1c0aa06:    c4 ff 30 f7 c0 01 	r4 = 29423408 <sx_collect : 1c0f730 >
+ 1c0aa0c:    50 ed 4c 0d       	r0 = h[r4+220] (u)
+ 1c0aa10:    01 16             	r1 = r0
+ 1c0aa12:    30 e9 40 00       	if (r0 >= 64) {
+ 1c0aa16:    51 20             		r1 = 64
+                               	}
+ 1c0aa18:    c2 ff 64 cd c0 01 	r2 = 29412708 <ep0buf : 1c0cd64 >
+ 1c0aa1e:    01 4a             	if (r1 == 0) goto 20 <e0_chunk+0x30 : 1c0aa34 >
+ 1c0aa20:    d0 ec 48 3d       	r3 = [r4+216]
+ 1c0aa24:    45 20             	r5 = 0
+ 1c0aa26:    d8 ee 30 65       	r6 = b[r3+r5] (u)
+ 1c0aa2a:    d8 ee 51 62       	b[r5+r2] = r6
+ 1c0aa2e:    c5 21             	r5 += 1
+ 1c0aa30:    81 e9 f9 51       	if (r5 < r1) goto -14 <e0_chunk+0x22 : 1c0aa26 >
+ 1c0aa34:    20 00             	csync
+ 1c0aa36:    c3 ff 08 18 01 00 	r3 = 71688 <firmware/loader/loader.c+0x11808 : 11808 >
+ 1c0aa3c:    b2 64             	[r3+16] = r2
+ 1c0aa3e:    02 f1 d8 40       	r2 = r4 + 216  #
+ 1c0aa42:    b1 60             		 [r3+0] = r1
+ 1c0aa44:    68 e8 00 21       	[r2+0] += r1
+ 1c0aa48:    2b 62             	r3 = h[r2+4] (u)
+ 1c0aa4a:    39 1e             	r1 = r3 - r1
+ 1c0aa4c:    91 d7             	r1 = r1.l (u)  #
+ 1c0aa4e:    a9 62             		 h[r2+4] = r1
+ 1c0aa50:    45 20             	r5 = 0
+ 1c0aa52:    81 4b             	if (r1 != 0) goto 22 <e0_chunk+0x66 : 1c0aa6a >
+ 1c0aa54:    42 21             	r2 = 1
+ 1c0aa56:    43 21             	r3 = 1
+ 1c0aa58:    30 e9 40 00       	if (r0 >= 64) {
+ 1c0aa5c:    43 20             		r3 = 0
+                               	}
+ 1c0aa5e:    50 ee 45 5d       	r5 = b[r4+213] (u)
+ 1c0aa62:    05 41             	if (r5 == 0) goto 2 <e0_chunk+0x62 : 1c0aa66 >
+ 1c0aa64:    42 20             	r2 = 0
+ 1c0aa66:    90 e1 30 52       	r5 = r3 | r2
+ 1c0aa6a:    80 f9 04 80       	if (r0 < 64) goto 8 <e0_chunk+0x72 : 1c0aa76 >
+ 1c0aa6e:    81 43             	if (r1 != 0) goto 6 <e0_chunk+0x72 : 1c0aa76 >
+ 1c0aa70:    40 20             	r0 = 0
+ 1c0aa72:    52 ee 45 0d       	b[r4+213] = r0
+ 1c0aa76:    40 2e             	r0 = 14
+ 1c0aa78:    41 20             	r1 = 0
+ 1c0aa7a:    bf ea 0e ff       	call -484 <sie_wr : 1c0a89a >
+ 1c0aa7e:    41 2a             	r1 = 10
+ 1c0aa80:    85 41             	if (r5 != 0) goto 2 <e0_chunk+0x80 : 1c0aa84 >
+ 1c0aa82:    41 22             	r1 = 2
+ 1c0aa84:    40 31             	r0 = 17
+ 1c0aa86:    bf ea 08 ff       	call -496 <sie_wr : 1c0a89a >
+ 1c0aa8a:    05 43             	if (r5 == 0) goto 6 <e0_chunk+0x8E : 1c0aa92 >
+ 1c0aa8c:    40 20             	r0 = 0
+ 1c0aa8e:    52 ee 44 0d       	b[r4+212] = r0
+ 1c0aa92:    56 04             	{pc, r6-r4} = [sp++]
+
+
+e0_send:
+ 1c0aa94:    75 04             	[--sp] = {rets, r5, r4}
+ 1c0aa96:    c3 ff 04 f8 c0 01 	r3 = 29423620 <usb+0x4 : 1c0f804 >
+ 1c0aa9c:    35 f4 10 42       	r4 = umin(r1, r2)  #
+ 1c0aaa0:    b0 61             		 [r3+4] = r0
+ 1c0aaa2:    bc 64             	h[r3+8] = r4
+ 1c0aaa4:    40 21             	r0 = 1
+ 1c0aaa6:    45 21             	r5 = 1
+ 1c0aaa8:    92 ec 00 01       	if (r2 <= r1) {
+ 1c0aaac:    45 20             		r5 = 0
+                               	}
+ 1c0aaae:    41 21             	r1 = 1
+ 1c0aab0:    34 ea 3f 00       	if ((r4 & 0x3F) != 0) {
+ 1c0aab4:    41 20             		r1 = 0
+                               	}
+ 1c0aab6:    d1 19             	r1 &= r5
+ 1c0aab8:    b9 41             	b[r3+1] = r1
+ 1c0aaba:    b8 40             	b[r3+0] = r0
+ 1c0aabc:    40 2e             	r0 = 14
+ 1c0aabe:    41 20             	r1 = 0
+ 1c0aac0:    bf ea eb fe       	call -554 <sie_wr : 1c0a89a >
+ 1c0aac4:    40 31             	r0 = 17
+ 1c0aac6:    51 20             	r1 = 64
+ 1c0aac8:    bf ea e7 fe       	call -562 <sie_wr : 1c0a89a >
+ 1c0aacc:    35 04             	{rets, r5, r4} = [sp++]
+ 1c0aace:    ff ea 99 ff       	goto -206 <e0_chunk : 1c0aa04 >
+
+
+midi_enqueue:
+ 1c0aad2:    c0 ff 30 f7 c0 01 	r0 = 29423408 <sx_collect : 1c0f730 >
+ 1c0aad8:    01 69             	r1 = [r0+36] 
+ 1c0aada:    09 42             	r1 = b[r0+2] (u)
+ 1c0aadc:    81 4b             	if (r1 != 0) goto 22 <midi_enqueue+0x22 : 1c0aaf4 >
+ 1c0aade:    01 69             	r1 = [r0+36] 
+ 1c0aae0:    02 6a             	r2 = [r0+40] 
+ 1c0aae2:    91 1e             	r1 = r1 - r2
+ 1c0aae4:    31 e9 40 80       	if (r1 >= 64) {
+ 1c0aae8:    41 21             		r1 = 1
+ 1c0aaea:    89 42             		b[r0+2] = r1
+ 1c0aaec:    80 00             		rts
+                               	}
+ 1c0aaee:    01 6b             	r1 = [r0+44] 
+ 1c0aaf0:    c9 eb 01 00       	[r0+36] += 1
+ 1c0aaf4:    80 00             	rts
+
+
+ldr_poll:
+ 1c0aaf6:    7f 04             	[--sp] = {rets, r15-r4}
+ 1c0aaf8:    e2 9d             	sp += -12
+ 1c0aafa:    c0 ff 04 08 01 00 	r0 = 67588 <firmware/loader/loader.c+0x10804 : 10804 >
+ 1c0ab00:    04 60             	r4 = [r0+0] 
+ 1c0ab02:    40 21             	r0 = 1
+ 1c0ab04:    61 20             	r1 = 128
+ 1c0ab06:    52 20             	r2 = 64
+ 1c0ab08:    bf ea a3 fe       	call -698 <fm1__p33_op : 1c0a852 >
+ 1c0ab0c:    c8 ff 30 f7 c0 01 	r8 = 29423408 <sx_collect : 1c0f730 >
+ 1c0ab12:    d0 ec 84 00       	r0 = [r8+4]
+ 1c0ab16:    40 1e             	r0 = r4 - r0
+ 1c0ab18:    80 a5             	r0 = r0 >> 5
+ 1c0ab1a:    03 ff 77 01 58 03 	if (r0 < 375) goto 1712 <ldr_poll+0x6DA : 1c0b1d0 >
+ 1c0ab20:    d0 ec 85 40       	[r8+4] = r4
+ 1c0ab24:    50 ee 80 0d       	r0 = b[r8+208] (u)
+ 1c0ab28:    00 ff 00 00 51 03 	if (r0 == 0) goto 1698 <ldr_poll+0x6DA : 1c0b1d0 >
+ 1c0ab2e:    60 e0 8c ab       	r10 = 0x11800
+ 1c0ab32:    d0 ec a0 00       	r0 = [r10+0]
+ 1c0ab36:    50 e8 0b 6a       	if ((r0 & 8192) != 0) goto 22 <ldr_poll+0x5A : 1c0ab50 >
+ 1c0ab3a:    81 16             	r1 = r8
+ 1c0ab3c:    d0 ec 1a 0f       	r0 = [++r1=248]
+ 1c0ab40:    c0 21             	r0 += 1
+ 1c0ab42:    90 60             	[r1+0] = r0
+ 1c0ab44:    11 62             	r1 = [r1+8] 
+ 1c0ab46:    10 ec 00 01       	if (r0 > r1) {
+ 1c0ab4a:    d1 ec 81 00       		[r8+256] = r0
+                               	}
+ 1c0ab4e:    04 88             	goto 16 <ldr_poll+0x6A : 1c0ab60 >
+ 1c0ab50:    00 ef 80 ad       	[r10+0] |= 0x1000
+ 1c0ab54:    00 e1 f0 80       	r0 = r8 + 240
+ 1c0ab58:    c0 eb 01 00       	[r0+0] += 1
+ 1c0ab5c:    42 ea 00 00       	[r0+8] = 0x0
+ 1c0ab60:    50 ee 81 0d       	r0 = b[r8+209] (u)
+ 1c0ab64:    10 53             	if (r0 == 0) goto 102 <ldr_poll+0xD6 : 1c0abcc >
+ 1c0ab66:    d0 ec 88 00       	r0 = [r8+8]
+ 1c0ab6a:    c0 21             	r0 += 1
+ 1c0ab6c:    d0 ec 89 00       	[r8+8] = r0
+ 1c0ab70:    80 f9 2c 28       	if (r0 < 20) goto 88 <ldr_poll+0xD6 : 1c0abcc >
+ 1c0ab74:    45 20             	r5 = 0
+ 1c0ab76:    d0 ec 89 50       	[r8+8] = r5
+ 1c0ab7a:    40 2c             	r0 = 12
+ 1c0ab7c:    bf ea 17 ff       	call -466 <sie_rd : 1c0a9ae >
+ 1c0ab80:    04 16             	r4 = r0
+ 1c0ab82:    40 2d             	r0 = 13
+ 1c0ab84:    bf ea 13 ff       	call -474 <sie_rd : 1c0a9ae >
+ 1c0ab88:    00 a8             	r0 = r0 << 8
+ 1c0ab8a:    51 ed 8c 10       	r1 = h[r8+268] (u)
+ 1c0ab8e:    60 e1 e0 0e       	r0 = r0 & 0x700
+ 1c0ab92:    40 19             	r0 |= r4
+ 1c0ab94:    82 17             	r2 = r0.l (u)
+ 1c0ab96:    82 e8 14 10       	if (r1 != r2) goto 40 <ldr_poll+0xCC : 1c0abc2 >
+ 1c0ab9a:    51 ed 8e 00       	r0 = h[r8+270] (u)
+ 1c0ab9e:    c0 21             	r0 += 1
+ 1c0aba0:    81 17             	r1 = r0.l (u)
+ 1c0aba2:    51 ed 8f 00       	h[r8+270] = r0
+ 1c0aba6:    81 f9 11 14       	if (r1 < 10) goto 34 <ldr_poll+0xD6 : 1c0abcc >
+ 1c0abaa:    40 e0 11 01       	r0 = 273 <firmware/loader/loader.c+0x110 : 110 >
+ 1c0abae:    d8 ee 80 00       	r0 = b[r8+r0] (u)
+ 1c0abb2:    80 4c             	if (r0 != 0) goto 24 <ldr_poll+0xD6 : 1c0abcc >
+ 1c0abb4:    40 21             	r0 = 1
+ 1c0abb6:    01 e1 08 81       	r1 = r8 + 264
+ 1c0abba:    98 49             	b[r1+9] = r0
+ 1c0abbc:    c0 eb 01 10       	[r1+0] += 1
+ 1c0abc0:    04 85             	goto 10 <ldr_poll+0xD6 : 1c0abcc >
+ 1c0abc2:    81 16             	r1 = r8
+ 1c0abc4:    59 ed 1d 00       	h[++r1=268] = r0
+ 1c0abc8:    9d 61             	h[r1+2] = r5
+ 1c0abca:    9d 45             	b[r1+5] = r5
+ 1c0abcc:    40 26             	r0 = 6
+ 1c0abce:    bf ea ee fe       	call -548 <sie_rd : 1c0a9ae >
+ 1c0abd2:    06 16             	r6 = r0
+ 1c0abd4:    40 22             	r0 = 2
+ 1c0abd6:    bf ea ea fe       	call -556 <sie_rd : 1c0a9ae >
+ 1c0abda:    05 16             	r5 = r0
+ 1c0abdc:    40 23             	r0 = 3
+ 1c0abde:    bf ea e6 fe       	call -564 <sie_rd : 1c0a9ae >
+ 1c0abe2:    40 24             	r0 = 4
+ 1c0abe4:    bf ea e3 fe       	call -570 <sie_rd : 1c0a9ae >
+ 1c0abe8:    09 16             	r9 = r0
+ 1c0abea:    40 25             	r0 = 5
+ 1c0abec:    bf ea df fe       	call -578 <sie_rd : 1c0a9ae >
+ 1c0abf0:    56 e8 09 00       	if ((r6 & 1) == 0) goto 18 <ldr_poll+0x110 : 1c0ac06 >
+ 1c0abf4:    00 e1 fc 80       	r0 = r8 + 252
+ 1c0abf8:    c0 eb 01 00       	[r0+0] += 1
+ 1c0abfc:    40 e0 11 01       	r0 = 273 <firmware/loader/loader.c+0x110 : 110 >
+ 1c0ac00:    41 21             	r1 = 1
+ 1c0ac02:    d8 ee 81 10       	b[r8+r0] = r1
+ 1c0ac06:    36 ea 02 80       	if ((r6 & 0x2) != 0) {
+ 1c0ac0a:    40 e0 11 01       		r0 = 273 <firmware/loader/loader.c+0x110 : 110 >
+ 1c0ac0e:    41 20             		r1 = 0
+ 1c0ac10:    d8 ee 81 10       		b[r8+r0] = r1
+                               	}
+ 1c0ac14:    c4 ff 64 cd c0 01 	r4 = 29412708 <ep0buf : 1c0cd64 >
+ 1c0ac1a:    56 e8 2f 10       	if ((r6 & 4) == 0) goto 94 <ldr_poll+0x186 : 1c0ac7c >
+ 1c0ac1e:    06 e1 d0 80       	r6 = r8 + 208
+ 1c0ac22:    c4 eb 01 60       	[r6+16] += 1
+ 1c0ac26:    80 14             	r1_r0 = 0
+ 1c0ac28:    47 20             	r7 = 0
+ 1c0ac2a:    bf ea 36 fe       	call -916 <sie_wr : 1c0a89a >
+ 1c0ac2e:    40 f0 11 01       	r0 = 273  # <firmware/loader/loader.c+0x110 : 110 >
+ 1c0ac32:    ef 41             		 b[r6+1] = r7
+ 1c0ac34:    d8 ee 81 70       	b[r8+r0] = r7
+ 1c0ac38:    d0 ec 8c 00       	r0 = [r8+12]
+ 1c0ac3c:    d0 ec 81 01       	[r8+16] = r0
+ 1c0ac40:    40 e0 2b 01       	r0 = 299 <firmware/loader/loader.c+0x12A : 12a >
+ 1c0ac44:    d8 ee 81 70       	b[r8+r0] = r7
+ 1c0ac48:    d0 ec 84 01       	r0 = [r8+20]
+ 1c0ac4c:    d0 ec 89 01       	[r8+24] = r0
+ 1c0ac50:    52 ee 80 70       	b[r8+0] = r7
+ 1c0ac54:    40 f0 2c 01       	r0 = 300  # <firmware/loader/loader.c+0x12C : 12c >
+ 1c0ac58:    ef 44             		 b[r6+4] = r7
+ 1c0ac5a:    ef 43             	b[r6+3] = r7
+ 1c0ac5c:    d8 ee 81 70       	b[r8+r0] = r7
+ 1c0ac60:    d0 ec a9 41       	[r10+24] = r4
+ 1c0ac64:    40 2b             	r0 = 11
+ 1c0ac66:    41 27             	r1 = 7
+ 1c0ac68:    bf ea 17 fe       	call -978 <sie_wr : 1c0a89a >
+ 1c0ac6c:    40 27             	r0 = 7
+ 1c0ac6e:    41 21             	r1 = 1
+ 1c0ac70:    bf ea 13 fe       	call -986 <sie_wr : 1c0a89a >
+ 1c0ac74:    40 29             	r0 = 9
+ 1c0ac76:    41 20             	r1 = 0
+ 1c0ac78:    bf ea 0f fe       	call -994 <sie_wr : 1c0a89a >
+ 1c0ac7c:    c7 ff a8 cd c0 01 	r7 = 29412776 <ep1tx : 1c0cda8 >
+ 1c0ac82:    60 ff 01 50 15 01 	if ((r5 & 0x1) == 0) goto 554 <ldr_poll+0x3BC : 1c0aeb2 >
+ 1c0ac88:    50 ee 83 0d       	r0 = b[r8+211] (u)
+ 1c0ac8c:    00 48             	if (r0 == 0) goto 16 <ldr_poll+0x1A8 : 1c0ac9e >
+ 1c0ac8e:    50 ee 82 1d       	r1 = b[r8+210] (u)
+ 1c0ac92:    40 20             	r0 = 0
+ 1c0ac94:    45 20             	r5 = 0
+ 1c0ac96:    bf ea 00 fe       	call -1024 <sie_wr : 1c0a89a >
+ 1c0ac9a:    52 ee 83 5d       	b[r8+211] = r5
+ 1c0ac9e:    40 2e             	r0 = 14
+ 1c0aca0:    41 20             	r1 = 0
+ 1c0aca2:    46 20             	r6 = 0
+ 1c0aca4:    bf ea f9 fd       	call -1038 <sie_wr : 1c0a89a >
+ 1c0aca8:    40 31             	r0 = 17
+ 1c0acaa:    bf ea 80 fe       	call -768 <sie_rd : 1c0a9ae >
+ 1c0acae:    05 16             	r5 = r0
+ 1c0acb0:    55 e8 0a 12       	if ((r5 & 4) != 0) goto 20 <ldr_poll+0x1D2 : 1c0acc8 >
+ 1c0acb4:    55 e8 0f 22       	if ((r5 & 16) != 0) goto 30 <ldr_poll+0x1E0 : 1c0acd6 >
+ 1c0acb8:    50 ee 84 0d       	r0 = b[r8+212] (u)
+ 1c0acbc:    00 53             	if (r0 == 0) goto 38 <ldr_poll+0x1EE : 1c0ace4 >
+ 1c0acbe:    55 e8 f8 0a       	if ((r5 & 2) != 0) goto 496 <ldr_poll+0x3BC : 1c0aeb2 >
+ 1c0acc2:    bf ea 9f fe       	call -706 <e0_chunk : 1c0aa04 >
+ 1c0acc6:    74 95             	goto 490 <ldr_poll+0x3BC : 1c0aeb2 >
+ 1c0acc8:    40 31             	r0 = 17
+ 1c0acca:    41 20             	r1 = 0
+ 1c0accc:    bf ea e5 fd       	call -1078 <sie_wr : 1c0a89a >
+ 1c0acd0:    52 ee 84 6d       	b[r8+212] = r6
+ 1c0acd4:    74 8e             	goto 476 <ldr_poll+0x3BC : 1c0aeb2 >
+ 1c0acd6:    40 31             	r0 = 17
+ 1c0acd8:    61 20             	r1 = 128
+ 1c0acda:    bf ea de fd       	call -1092 <sie_wr : 1c0a89a >
+ 1c0acde:    40 20             	r0 = 0
+ 1c0ace0:    52 ee 84 0d       	b[r8+212] = r0
+ 1c0ace4:    55 e8 e5 00       	if ((r5 & 1) == 0) goto 458 <ldr_poll+0x3BC : 1c0aeb2 >
+ 1c0ace8:    22 00             	ssync
+ 1c0acea:    40 20             	r0 = 0
+ 1c0acec:    41 e0 12 01       	r1 = 274 <firmware/loader/loader.c+0x112 : 112 >
+ 1c0acf0:    d8 ee 00 24       	r2 = b[r0+r4] (u)
+ 1c0acf4:    b4 e0 00 38       	r3 = r0 + r8
+ 1c0acf8:    c0 21             	r0 += 1
+ 1c0acfa:    d8 ee 31 21       	b[r3+r1] = r2
+ 1c0acfe:    80 f8 f7 11       	if (r0 != 8) goto -18 <ldr_poll+0x1FA : 1c0acf0 >
+ 1c0ad02:    00 e1 e4 80       	r0 = r8 + 228
+ 1c0ad06:    c0 eb 01 00       	[r0+0] += 1
+ 1c0ad0a:    00 e1 10 81       	r0 = r8 + 272
+ 1c0ad0e:    0a 49             	r2 = b[r0+9] (u)
+ 1c0ad10:    09 48             	r1 = b[r0+8] (u)
+ 1c0ad12:    a1 f1 60 24       	r1 <= insert(r2, p:8, l:24)  #
+ 1c0ad16:    0b 42             		 r3 = b[r0+2] (u)
+ 1c0ad18:    0d 43             	r5 = b[r0+3] (u)
+ 1c0ad1a:    a5 f1 60 34       	r5 <= insert(r3, p:8, l:24)  #
+ 1c0ad1e:    0c 45             		 r4 = b[r0+5] (u)
+ 1c0ad20:    d3 d7             	r3 = r5.l (u)  #
+ 1c0ad22:    0a 44             		 r2 = b[r0+4] (u)
+ 1c0ad24:    c5 ff 05 80 00 00 	r5 = 32773 <firmware/loader/loader.c+0x8004 : 8004 >
+ 1c0ad2a:    c0 ff 68 cc c0 01 	r0 = 29412456 <ep0_service.zero2 : 1c0cc68 >
+ 1c0ad30:    05 ee 0d 30       	ifs (r3 > r5) goto 26 <ldr_poll+0x258 : 1c0ad4e >
+ 1c0ad34:    a3 fe 1d 14       	ifs (r3 <= 266) goto 58 <ldr_poll+0x27C : 1c0ad72 >
+ 1c0ad38:    a2 e1 20 44       	r2 <= insert(r4, p:8, l:8)
+ 1c0ad3c:    23 f8 5a 16       	if (r3 == 267) goto 180 <ldr_poll+0x2FE : 1c0adf4 >
+ 1c0ad40:    00 ff 01 32 59 00 	if (r3 == 513) goto 178 <ldr_poll+0x302 : 1c0adf8 >
+ 1c0ad46:    20 ff 00 3c 0e 00 	if (r3 == 32768) goto 28 <ldr_poll+0x272 : 1c0ad68 >
+ 1c0ad4c:    44 8a             	goto 276 <ldr_poll+0x36C : 1c0ae62 >
+ 1c0ad4e:    2b ff 01 3c 43 00 	ifs (r3 < 33024) goto 134 <ldr_poll+0x2E4 : 1c0adda >
+ 1c0ad54:    20 ff 01 3c 07 00 	if (r3 == 33024) goto 14 <ldr_poll+0x272 : 1c0ad68 >
+ 1c0ad5a:    02 e1 05 51       	r2 = r5 + 261
+ 1c0ad5e:    02 e8 44 30       	if (r3 == r2) goto 136 <ldr_poll+0x2F4 : 1c0adea >
+ 1c0ad62:    21 ff 02 3c 7d 00 	if (r3 != 33280) goto 250 <ldr_poll+0x36C : 1c0ae62 >
+ 1c0ad68:    92 17             	r2 = r1.l (u)
+ 1c0ad6a:    41 22             	r1 = 2
+ 1c0ad6c:    bf ea 92 fe       	call -732 <e0_send : 1c0aa94 >
+ 1c0ad70:    54 80             	goto 320 <ldr_poll+0x3BC : 1c0aeb2 >
+ 1c0ad72:    03 f8 59 0a       	if (r3 == 5) goto 178 <ldr_poll+0x332 : 1c0ae28 >
+ 1c0ad76:    83 f8 74 12       	if (r3 != 9) goto 232 <ldr_poll+0x36C : 1c0ae62 >
+ 1c0ad7a:    02 fc 72 02       	if (r2 > 1) goto 228 <ldr_poll+0x36C : 1c0ae62 >
+ 1c0ad7e:    52 ee 81 2d       	b[r8+209] = r2
+ 1c0ad82:    82 f8 75 02       	if (r2 != 1) goto 234 <ldr_poll+0x37A : 1c0ae70 >
+ 1c0ad86:    d0 ec ad 71       	[r10+28] = r7
+ 1c0ad8a:    c0 ff e8 cd c0 01 	r0 = 29412840 <ep1rx : 1c0cde8 >
+ 1c0ad90:    d0 ec a1 02       	[r10+32] = r0
+ 1c0ad94:    40 2e             	r0 = 14
+ 1c0ad96:    41 21             	r1 = 1
+ 1c0ad98:    bf ea 7f fd       	call -1282 <sie_wr : 1c0a89a >
+ 1c0ad9c:    40 30             	r0 = 16
+ 1c0ad9e:    79 3f             	r1 = 255
+ 1c0ada0:    bf ea 7b fd       	call -1290 <sie_wr : 1c0a89a >
+ 1c0ada4:    40 31             	r0 = 17
+ 1c0ada6:    51 28             	r1 = 72
+ 1c0ada8:    bf ea 77 fd       	call -1298 <sie_wr : 1c0a89a >
+ 1c0adac:    40 32             	r0 = 18
+ 1c0adae:    41 20             	r1 = 0
+ 1c0adb0:    bf ea 73 fd       	call -1306 <sie_wr : 1c0a89a >
+ 1c0adb4:    40 33             	r0 = 19
+ 1c0adb6:    79 3f             	r1 = 255
+ 1c0adb8:    bf ea 6f fd       	call -1314 <sie_wr : 1c0a89a >
+ 1c0adbc:    40 34             	r0 = 20
+ 1c0adbe:    61 30             	r1 = 144
+ 1c0adc0:    bf ea 6b fd       	call -1322 <sie_wr : 1c0a89a >
+ 1c0adc4:    40 35             	r0 = 21
+ 1c0adc6:    41 20             	r1 = 0
+ 1c0adc8:    bf ea 67 fd       	call -1330 <sie_wr : 1c0a89a >
+ 1c0adcc:    40 29             	r0 = 9
+ 1c0adce:    41 22             	r1 = 2
+ 1c0add0:    bf ea 63 fd       	call -1338 <sie_wr : 1c0a89a >
+ 1c0add4:    c0 ef 80 a9       	[r10+0] &= 0xFFEFFFFF
+ 1c0add8:    34 84             	goto 200 <ldr_poll+0x3AC : 1c0aea2 >
+ 1c0adda:    58 81             	r0 = r5 + 1
+ 1c0addc:    00 e8 2c 30       	if (r3 == r0) goto 88 <ldr_poll+0x342 : 1c0ae38 >
+ 1c0ade0:    c0 22             	r0 += 2
+ 1c0ade2:    80 e8 3e 30       	if (r3 != r0) goto 124 <ldr_poll+0x36C : 1c0ae62 >
+ 1c0ade6:    00 e1 d1 80       	r0 = r8 + 209
+ 1c0adea:    92 17             	r2 = r1.l (u)
+ 1c0adec:    41 21             	r1 = 1
+ 1c0adee:    bf ea 51 fe       	call -862 <e0_send : 1c0aa94 >
+ 1c0adf2:    24 9f             	goto 190 <ldr_poll+0x3BC : 1c0aeb2 >
+ 1c0adf4:    92 56             	if (r2 != 0) goto 108 <ldr_poll+0x36C : 1c0ae62 >
+ 1c0adf6:    24 95             	goto 170 <ldr_poll+0x3AC : 1c0aea2 >
+ 1c0adf8:    92 54             	if (r2 != 0) goto 104 <ldr_poll+0x36C : 1c0ae62 >
+ 1c0adfa:    40 e0 16 01       	r0 = 278 <firmware/loader/loader.c+0x116 : 116 >
+ 1c0adfe:    d8 ee 80 00       	r0 = b[r8+r0] (u)
+ 1c0ae02:    71 e1 f0 00       	r1 = r0 & 0xFFFFFF0F
+ 1c0ae06:    01 fc 2c 02       	if (r1 > 1) goto 88 <ldr_poll+0x36C : 1c0ae62 >
+ 1c0ae0a:    21 4b             	if (r1 == 0) goto 150 <ldr_poll+0x3AC : 1c0aea2 >
+ 1c0ae0c:    40 2e             	r0 = 14
+ 1c0ae0e:    bf ea 44 fd       	call -1400 <sie_wr : 1c0a89a >
+ 1c0ae12:    40 e0 16 01       	r0 = 278 <firmware/loader/loader.c+0x116 : 116 >
+ 1c0ae16:    d8 ee 82 00       	r0 = b[r8+r0] (s)
+ 1c0ae1a:    30 ee ff 6f       	ifs (r0 > -1) {
+ 1c0ae1e:    40 34             		r0 = 20
+ 1c0ae20:    61 20             		r1 = 128
+                               	} else {
+ 1c0ae22:    40 31             		r0 = 17
+ 1c0ae24:    51 20             		r1 = 64
+                               	}
+ 1c0ae26:    14 86             	goto 76 <ldr_poll+0x37E : 1c0ae74 >
+ 1c0ae28:    70 e1 80 20       	r0 = r2 & 0xFFFFFF7F
+ 1c0ae2c:    52 ee 82 0d       	b[r8+210] = r0
+ 1c0ae30:    40 21             	r0 = 1
+ 1c0ae32:    52 ee 83 0d       	b[r8+211] = r0
+ 1c0ae36:    14 95             	goto 106 <ldr_poll+0x3AC : 1c0aea2 >
+ 1c0ae38:    04 f8 1f 02       	if (r4 == 1) goto 62 <ldr_poll+0x384 : 1c0ae7a >
+ 1c0ae3c:    04 f8 07 06       	if (r4 == 3) goto 14 <ldr_poll+0x358 : 1c0ae4e >
+ 1c0ae40:    84 f8 0f 04       	if (r4 != 2) goto 30 <ldr_poll+0x36C : 1c0ae62 >
+ 1c0ae44:    5b 25             	r3 = 101
+ 1c0ae46:    c0 ff 7c cc c0 01 	r0 = 29412476 <CFG_DESC_PLAIN : 1c0cc7c >
+ 1c0ae4c:    14 84             	goto 72 <ldr_poll+0x3A0 : 1c0ae96 >
+ 1c0ae4e:    02 5a             	if (r2 == 0) goto 52 <ldr_poll+0x38E : 1c0ae84 >
+ 1c0ae50:    02 f8 1d 0a       	if (r2 == 5) goto 58 <ldr_poll+0x398 : 1c0ae8e >
+ 1c0ae54:    82 f8 05 02       	if (r2 != 1) goto 10 <ldr_poll+0x36C : 1c0ae62 >
+ 1c0ae58:    43 36             	r3 = 22
+ 1c0ae5a:    c0 ff e5 cc c0 01 	r0 = 29412581 <STR0+0x3 : 1c0cce4 >
+ 1c0ae60:    04 9a             	goto 52 <ldr_poll+0x3A0 : 1c0ae96 >
+ 1c0ae62:    40 2e             	r0 = 14
+ 1c0ae64:    41 20             	r1 = 0
+ 1c0ae66:    bf ea 18 fd       	call -1488 <sie_wr : 1c0a89a >
+ 1c0ae6a:    40 31             	r0 = 17
+ 1c0ae6c:    59 20             	r1 = 96
+ 1c0ae6e:    04 9f             	goto 62 <ldr_poll+0x3B8 : 1c0aeae >
+ 1c0ae70:    40 29             	r0 = 9
+ 1c0ae72:    41 20             	r1 = 0
+ 1c0ae74:    bf ea 11 fd       	call -1502 <sie_wr : 1c0a89a >
+ 1c0ae78:    04 94             	goto 40 <ldr_poll+0x3AC : 1c0aea2 >
+ 1c0ae7a:    43 32             	r3 = 18
+ 1c0ae7c:    c0 ff 6a cc c0 01 	r0 = 29412458 <DEV_DESC_PLAIN : 1c0cc6a >
+ 1c0ae82:    04 89             	goto 18 <ldr_poll+0x3A0 : 1c0ae96 >
+ 1c0ae84:    43 24             	r3 = 4
+ 1c0ae86:    c0 ff e1 cc c0 01 	r0 = 29412577 <CFG_DESC_PLAIN+0x64 : 1c0cce0 >
+ 1c0ae8c:    04 84             	goto 8 <ldr_poll+0x3A0 : 1c0ae96 >
+ 1c0ae8e:    43 38             	r3 = 24
+ 1c0ae90:    c0 ff fb cc c0 01 	r0 = 29412603 <STR1+0x15 : 1c0ccfa >
+ 1c0ae96:    92 17             	r2 = r1.l (u)
+ 1c0ae98:    02 44             	if (r2 == 0) goto 8 <ldr_poll+0x3AC : 1c0aea2 >
+ 1c0ae9a:    b1 17             	r1 = r3.l (u)
+ 1c0ae9c:    bf ea fa fd       	call -1036 <e0_send : 1c0aa94 >
+ 1c0aea0:    04 88             	goto 16 <ldr_poll+0x3BC : 1c0aeb2 >
+ 1c0aea2:    40 2e             	r0 = 14
+ 1c0aea4:    41 20             	r1 = 0
+ 1c0aea6:    bf ea f8 fc       	call -1552 <sie_wr : 1c0a89a >
+ 1c0aeaa:    40 31             	r0 = 17
+ 1c0aeac:    51 28             	r1 = 72
+ 1c0aeae:    bf ea f4 fc       	call -1560 <sie_wr : 1c0a89a >
+ 1c0aeb2:    59 e8 06 0a       	if ((r9 & 2) != 0) goto 12 <ldr_poll+0x3CC : 1c0aec2 >
+ 1c0aeb6:    40 e0 2c 01       	r0 = 300 <firmware/loader/loader.c+0x12C : 12c >
+ 1c0aeba:    d8 ee 80 00       	r0 = b[r8+r0] (u)
+ 1c0aebe:    80 46             	if (r0 != 0) goto 12 <ldr_poll+0x3D6 : 1c0aecc >
+ 1c0aec0:    94 8f             	goto 606 <ldr_poll+0x62A : 1c0b120 >
+ 1c0aec2:    40 e0 2c 01       	r0 = 300 <firmware/loader/loader.c+0x12C : 12c >
+ 1c0aec6:    41 21             	r1 = 1
+ 1c0aec8:    d8 ee 81 10       	b[r8+r0] = r1
+ 1c0aecc:    40 2e             	r0 = 14
+ 1c0aece:    41 21             	r1 = 1
+ 1c0aed0:    bf ea e3 fc       	call -1594 <sie_wr : 1c0a89a >
+ 1c0aed4:    40 34             	r0 = 20
+ 1c0aed6:    bf ea 6a fd       	call -1324 <sie_rd : 1c0a9ae >
+ 1c0aeda:    04 16             	r4 = r0
+ 1c0aedc:    40 35             	r0 = 21
+ 1c0aede:    bf ea 66 fd       	call -1332 <sie_rd : 1c0a9ae >
+ 1c0aee2:    54 e8 06 02       	if ((r4 & 1) != 0) goto 12 <ldr_poll+0x3FC : 1c0aef2 >
+ 1c0aee6:    40 e0 2c 01       	r0 = 300 <firmware/loader/loader.c+0x12C : 12c >
+ 1c0aeea:    41 20             	r1 = 0
+ 1c0aeec:    d8 ee 81 10       	b[r8+r0] = r1
+ 1c0aef0:    84 97             	goto 558 <ldr_poll+0x62A : 1c0b120 >
+ 1c0aef2:    00 a8             	r0 = r0 << 8
+ 1c0aef4:    40 d9             	r0 |= r4  #
+ 1c0aef6:    84 21             		 [sp+4] = r4
+ 1c0aef8:    80 20             	[sp] = r0
+ 1c0aefa:    40 36             	r0 = 22
+ 1c0aefc:    bf ea 57 fd       	call -1362 <sie_rd : 1c0a9ae >
+ 1c0af00:    05 16             	r5 = r0
+ 1c0af02:    40 37             	r0 = 23
+ 1c0af04:    bf ea 53 fd       	call -1370 <sie_rd : 1c0a9ae >
+ 1c0af08:    00 a8             	r0 = r0 << 8
+ 1c0af0a:    90 e1 00 15       	r1 = r0 | r5
+ 1c0af0e:    31 e9 40 00       	if (r1 >= 64) {
+ 1c0af12:    51 20             		r1 = 64
+                               	}
+ 1c0af14:    22 00             	ssync
+ 1c0af16:    81 f9 e7 08       	if (r1 < 4) goto 462 <ldr_poll+0x5F2 : 1c0b0e8 >
+ 1c0af1a:    c6 d4             	r14 = 0  #
+ 1c0af1c:    81 22             		 [sp+8] = r1
+ 1c0af1e:    40 23             	r0 = 3
+ 1c0af20:    4c e0 2b 01       	r12 = 299 <firmware/loader/loader.c+0x12A : 12a >
+ 1c0af24:    4a e0 2a 01       	r10 = 298 <firmware/loader/loader.c+0x12A : 12a >
+ 1c0af28:    43 e0 1a 01       	r3 = 282 <firmware/loader/loader.c+0x11A : 11a >
+ 1c0af2c:    cd ff 13 cd c0 01 	r13 = 29412627 <STR_PROD+0x17 : 1c0cd12 >
+ 1c0af32:    c1 14             	r9 = 0
+ 1c0af34:    04 98             	goto 48 <ldr_poll+0x470 : 1c0af66 >
+ 1c0af36:    82 f8 09 1e       	if (r2 != 15) goto 18 <ldr_poll+0x456 : 1c0af4c >
+ 1c0af3a:    30 e1 08 4f       	r0 = r4 + -248
+ 1c0af3e:    00 fc cc 08       	if (r0 > 4) goto 408 <ldr_poll+0x5E4 : 1c0b0da >
+ 1c0af42:    00 f8 ca 02       	if (r0 == 1) goto 404 <ldr_poll+0x5E4 : 1c0b0da >
+ 1c0af46:    bf ea c4 fd       	call -1144 <midi_enqueue : 1c0aad2 >
+ 1c0af4a:    64 87             	goto 398 <ldr_poll+0x5E4 : 1c0b0da >
+ 1c0af4c:    11 b0             	r1 = r1 << 16
+ 1c0af4e:    51 e8 c4 ba       	if ((r1 & 8388608) != 0) goto 392 <ldr_poll+0x5E4 : 1c0b0da >
+ 1c0af52:    c1 a4             	r1 = r4 >> 4
+ 1c0af54:    82 e8 c1 10       	if (r1 != r2) goto 386 <ldr_poll+0x5E4 : 1c0b0da >
+ 1c0af58:    41 e1 01 20       	r1 = r2 | 0x1
+ 1c0af5c:    01 f8 f3 1b       	if (r1 == 13) goto -26 <ldr_poll+0x450 : 1c0af46 >
+ 1c0af60:    80 fd bb 00       	ifs (r0 < 0) goto 374 <ldr_poll+0x5E4 : 1c0b0da >
+ 1c0af64:    f7 90             	goto -32 <ldr_poll+0x450 : 1c0af46 >
+ 1c0af66:    c1 ff e8 cd c0 01 	r1 = 29412840 <ep1rx : 1c0cde8 >
+ 1c0af6c:    14 16             	r4 = r1
+ 1c0af6e:    d8 ee 90 64       	r6 = b[r9+r4] (u)
+ 1c0af72:    41 e1 01 90       	r1 = r9 | 0x1
+ 1c0af76:    d8 ee 10 24       	r2 = b[r1+r4] (u)
+ 1c0af7a:    41 e1 02 90       	r1 = r9 | 0x2
+ 1c0af7e:    d8 ee 10 14       	r1 = b[r1+r4] (u)
+ 1c0af82:    d8 ee 00 44       	r4 = b[r0+r4] (u)
+ 1c0af86:    60 16             	r0 = r6
+ 1c0af88:    a0 e1 20 24       	r0 <= insert(r2, p:8, l:8)
+ 1c0af8c:    a0 e1 20 18       	r0 <= insert(r1, p:16, l:8)
+ 1c0af90:    a0 e1 20 4c       	r0 <= insert(r4, p:24, l:8)
+ 1c0af94:    74 e1 f3 60       	r4 = r6 & 0xFFFFFF0C
+ 1c0af98:    72 e1 f0 60       	r2 = r6 & 0xFFFFFF0F
+ 1c0af9c:    84 f8 8f 08       	if (r4 != 4) goto 286 <ldr_poll+0x5C8 : 1c0b0be >
+ 1c0afa0:    41 23             	r1 = 3
+ 1c0afa2:    02 f8 06 08       	if (r2 == 4) goto 12 <ldr_poll+0x4BC : 1c0afb2 >
+ 1c0afa6:    02 f8 04 0e       	if (r2 == 7) goto 8 <ldr_poll+0x4BC : 1c0afb2 >
+ 1c0afaa:    41 22             	r1 = 2
+ 1c0afac:    b2 e8 06 00       	if (r2 != 6) {
+ 1c0afb0:    41 21             		r1 = 1
+                               	}
+ 1c0afb2:    42 20             	r2 = 0
+ 1c0afb4:    c2 21             	r2 += 1
+ 1c0afb6:    24 a3             	r4 = r2 << 3
+ 1c0afb8:    c8 e1 02 b4       	r11 = r0 >> r4
+ 1c0afbc:    bf e1 20 b0       	r15 = uextra(r11, p:0, l:8)
+ 1c0afc0:    1f f9 7a f0       	if (r15 >= 248) goto 244 <ldr_poll+0x5C2 : 1c0b0b8 >
+ 1c0afc4:    5b e8 17 3a       	if ((r11 & 128) != 0) goto 46 <ldr_poll+0x500 : 1c0aff6 >
+ 1c0afc8:    d8 ee 80 4c       	r4 = b[r8+r12] (u)
+ 1c0afcc:    34 55             	if (r4 == 0) goto 234 <ldr_poll+0x5C2 : 1c0b0b8 >
+ 1c0afce:    50 ee 80 40       	r4 = b[r8+0] (u)
+ 1c0afd2:    14 4b             	if (r4 == 0) goto 86 <ldr_poll+0x534 : 1c0b02a >
+ 1c0afd4:    1f f8 29 e0       	if (r15 == 240) goto 82 <ldr_poll+0x534 : 1c0b02a >
+ 1c0afd8:    1f f8 27 ee       	if (r15 == 247) goto 78 <ldr_poll+0x534 : 1c0b02a >
+ 1c0afdc:    d0 ec 8c 41       	r4 = [r8+28]
+ 1c0afe0:    44 fc 21 fe       	if (r4 > 639) goto 66 <ldr_poll+0x530 : 1c0b026 >
+ 1c0afe4:    4d 81             	r5 = r4 + 1
+ 1c0afe6:    d0 ec 8d 51       	[r8+28] = r5
+ 1c0afea:    c5 ff 2c ce c0 01 	r5 = 29412908 <sx_frame : 1c0ce2c >
+ 1c0aff0:    d8 ee 41 b5       	b[r4+r5] = r11
+ 1c0aff4:    04 9a             	goto 52 <ldr_poll+0x534 : 1c0b02a >
+ 1c0aff6:    1f f8 07 e0       	if (r15 == 240) goto 14 <ldr_poll+0x512 : 1c0b008 >
+ 1c0affa:    1f f8 e5 ef       	if (r15 == 247) goto -54 <ldr_poll+0x4D2 : 1c0afc8 >
+ 1c0affe:    d8 ee 81 ec       	b[r8+r12] = r14
+ 1c0b002:    52 ee 80 e0       	b[r8+0] = r14
+ 1c0b006:    24 98             	goto 176 <ldr_poll+0x5C2 : 1c0b0b8 >
+ 1c0b008:    46 21             	r6 = 1
+ 1c0b00a:    d8 ee 81 6c       	b[r8+r12] = r6
+ 1c0b00e:    44 20             	r4 = 0
+ 1c0b010:    d8 ee 81 4a       	b[r8+r10] = r4
+ 1c0b014:    50 ee 81 50       	r5 = b[r8+1] (u)
+ 1c0b018:    05 41             	if (r5 == 0) goto 2 <ldr_poll+0x526 : 1c0b01c >
+ 1c0b01a:    46 20             	r6 = 0
+ 1c0b01c:    52 ee 80 60       	b[r8+0] = r6
+ 1c0b020:    d0 ec 8d 41       	[r8+28] = r4
+ 1c0b024:    e7 91             	goto -94 <ldr_poll+0x4D2 : 1c0afc8 >
+ 1c0b026:    52 ee 80 e0       	b[r8+0] = r14
+ 1c0b02a:    d8 ee 80 4a       	r4 = b[r8+r10] (u)
+ 1c0b02e:    b4 ec 0f c0       	if (r4 <= 15) {
+ 1c0b032:    4d 81             		r5 = r4 + 1
+ 1c0b034:    d8 ee 81 5a       		b[r8+r10] = r5
+ 1c0b038:    84 18             		r4 += r8
+ 1c0b03a:    d8 ee 41 b3       		b[r4+r3] = r11
+                               	}
+ 1c0b03e:    9f f8 3b ee       	if (r15 != 247) goto 118 <ldr_poll+0x5C2 : 1c0b0b8 >
+ 1c0b042:    d8 ee 80 6a       	r6 = b[r8+r10] (u)
+ 1c0b046:    86 f8 13 0c       	if (r6 != 6) goto 38 <ldr_poll+0x57A : 1c0b070 >
+ 1c0b04a:    44 20             	r4 = 0
+ 1c0b04c:    d8 ee 40 7d       	r7 = b[r4+r13] (u)
+ 1c0b050:    b4 e0 40 58       	r5 = r4 + r8
+ 1c0b054:    d8 ee 50 53       	r5 = b[r5+r3] (u)
+ 1c0b058:    c4 21             	r4 += 1
+ 1c0b05a:    04 fc 02 0a       	if (r4 > 5) goto 4 <ldr_poll+0x56C : 1c0b062 >
+ 1c0b05e:    07 e8 f5 51       	if (r5 == r7) goto -22 <ldr_poll+0x556 : 1c0b04c >
+ 1c0b062:    87 e8 05 50       	if (r5 != r7) goto 10 <ldr_poll+0x57A : 1c0b070 >
+ 1c0b066:    3c 93             	r4 = r3 + 19
+ 1c0b068:    45 21             	r5 = 1
+ 1c0b06a:    d8 ee 81 54       	b[r8+r4] = r5
+ 1c0b06e:    14 80             	goto 64 <ldr_poll+0x5BA : 1c0b0b0 >
+ 1c0b070:    04 e1 1b 81       	r4 = r8 + 283
+ 1c0b074:    86 f8 11 0c       	if (r6 != 6) goto 34 <ldr_poll+0x5A4 : 1c0b09a >
+ 1c0b078:    4d 40             	r5 = b[r4+0] (u)
+ 1c0b07a:    85 f8 0e 44       	if (r5 != 34) goto 28 <ldr_poll+0x5A4 : 1c0b09a >
+ 1c0b07e:    4d 41             	r5 = b[r4+1] (u)
+ 1c0b080:    85 f8 0b 48       	if (r5 != 36) goto 22 <ldr_poll+0x5A4 : 1c0b09a >
+ 1c0b084:    4d 42             	r5 = b[r4+2] (u)
+ 1c0b086:    85 f8 08 6a       	if (r5 != 53) goto 16 <ldr_poll+0x5A4 : 1c0b09a >
+ 1c0b08a:    4c 43             	r4 = b[r4+3] (u)
+ 1c0b08c:    84 f8 05 fe       	if (r4 != 127) goto 10 <ldr_poll+0x5A4 : 1c0b09a >
+ 1c0b090:    44 21             	r4 = 1
+ 1c0b092:    3d 94             	r5 = r3 + 20
+ 1c0b094:    d8 ee 81 45       	b[r8+r5] = r4
+ 1c0b098:    04 8b             	goto 22 <ldr_poll+0x5BA : 1c0b0b0 >
+ 1c0b09a:    50 ee 80 40       	r4 = b[r8+0] (u)
+ 1c0b09e:    04 48             	if (r4 == 0) goto 16 <ldr_poll+0x5BA : 1c0b0b0 >
+ 1c0b0a0:    d0 ec 8c 41       	r4 = [r8+28]
+ 1c0b0a4:    04 45             	if (r4 == 0) goto 10 <ldr_poll+0x5BA : 1c0b0b0 >
+ 1c0b0a6:    d0 ec 81 42       	[r8+32] = r4
+ 1c0b0aa:    44 21             	r4 = 1
+ 1c0b0ac:    52 ee 81 40       	b[r8+1] = r4
+ 1c0b0b0:    52 ee 80 e0       	b[r8+0] = r14
+ 1c0b0b4:    d8 ee 81 ec       	b[r8+r12] = r14
+ 1c0b0b8:    81 e9 7c 21       	if (r2 < r1) goto -264 <ldr_poll+0x4BE : 1c0afb4 >
+ 1c0b0bc:    04 8e             	goto 28 <ldr_poll+0x5E4 : 1c0b0da >
+ 1c0b0be:    84 a8             	r4 = r0 >> 8
+ 1c0b0c0:    44 17             	r4 = r4.b0 (u)
+ 1c0b0c2:    35 e1 80 4f       	r5 = r4 + -128
+ 1c0b0c6:    b5 ec 77 40       	if (r5 <= 119) {
+ 1c0b0ca:    d8 ee 81 ec       		b[r8+r12] = r14
+ 1c0b0ce:    52 ee 80 e0       		b[r8+0] = r14
+                               	}
+ 1c0b0d2:    b5 e1 11 60       	r5 = sextra(r6, p:0, l:4)
+ 1c0b0d6:    f5 fe 2e ff       	ifs (r5 <= -1) goto -420 <ldr_poll+0x440 : 1c0af36 >
+ 1c0b0da:    09 f1 04 90       	r9 = r9 + 4  #
+ 1c0b0de:    01 22             		 r1 = [sp+8]
+ 1c0b0e0:    40 e1 03 90       	r0 = r9 | 0x3
+ 1c0b0e4:    81 e9 3f 01       	if (r0 < r1) goto -386 <ldr_poll+0x470 : 1c0af66 >
+ 1c0b0e8:    40 e0 2c 01       	r0 = 300 <firmware/loader/loader.c+0x12C : 12c >
+ 1c0b0ec:    41 20             	r1 = 0
+ 1c0b0ee:    d8 ee 81 10       	b[r8+r0] = r1
+ 1c0b0f2:    00 e1 e8 80       	r0 = r8 + 232
+ 1c0b0f6:    c0 eb 01 00       	[r0+0] += 1
+ 1c0b0fa:    00 21             	r0 = [sp+4]
+ 1c0b0fc:    60 e1 8b 00       	r0 = r0 & 0x8B
+ 1c0b100:    41 e1 10 00       	r1 = r0 | 0x10
+ 1c0b104:    40 34             	r0 = 20
+ 1c0b106:    bf ea c8 fb       	call -2160 <sie_wr : 1c0a89a >
+ 1c0b10a:    00 20             	r0 = [sp]
+ 1c0b10c:    80 a9             	r0 = r0 >> 9
+ 1c0b10e:    01 a1             	r1 = r0 << 1
+ 1c0b110:    40 35             	r0 = 21
+ 1c0b112:    bf ea c2 fb       	call -2172 <sie_wr : 1c0a89a >
+ 1c0b116:    60 e0 8c ab       	r10 = 0x11800
+ 1c0b11a:    c7 ff a8 cd c0 01 	r7 = 29412776 <ep1tx : 1c0cda8 >
+ 1c0b120:    50 ee 81 0d       	r0 = b[r8+209] (u)
+ 1c0b124:    20 55             	if (r0 == 0) goto 170 <ldr_poll+0x6DA : 1c0b1d0 >
+ 1c0b126:    d0 ec 8c 00       	r0 = [r8+12]
+ 1c0b12a:    d0 ec 80 11       	r1 = [r8+16]
+ 1c0b12e:    81 e8 06 00       	if (r0 != r1) goto 12 <ldr_poll+0x648 : 1c0b13e >
+ 1c0b132:    d0 ec 84 01       	r0 = [r8+20]
+ 1c0b136:    d0 ec 88 11       	r1 = [r8+24]
+ 1c0b13a:    01 e8 49 00       	if (r0 == r1) goto 146 <ldr_poll+0x6DA : 1c0b1d0 >
+ 1c0b13e:    40 2e             	r0 = 14
+ 1c0b140:    41 21             	r1 = 1
+ 1c0b142:    bf ea aa fb       	call -2220 <sie_wr : 1c0a89a >
+ 1c0b146:    40 31             	r0 = 17
+ 1c0b148:    bf ea 31 fc       	call -1950 <sie_rd : 1c0a9ae >
+ 1c0b14c:    50 e8 40 02       	if ((r0 & 1) != 0) goto 128 <ldr_poll+0x6DA : 1c0b1d0 >
+ 1c0b150:    30 ea 80 80       	if ((r0 & 0x80) != 0) {
+ 1c0b154:    71 e1 80 00       		r1 = r0 & 0xFFFFFF7F
+ 1c0b158:    40 31             		r0 = 17
+ 1c0b15a:    bf ea 9e fb       		call -2244
+                               	} <sie_wr : 1c0a89a >
+ 1c0b15e:    d0 ec 88 11       	r1 = [r8+24]
+ 1c0b162:    d0 ec 84 21       	r2 = [r8+20]
+ 1c0b166:    40 20             	r0 = 0
+ 1c0b168:    02 e8 1d 10       	if (r1 == r2) goto 58 <ldr_poll+0x6B0 : 1c0b1a6 >
+ 1c0b16c:    c1 ff 60 f8 c0 01 	r1 = 29423712 <sx_out_q : 1c0f860 >
+ 1c0b172:    d0 ec 88 21       	r2 = [r8+24]
+ 1c0b176:    62 e1 3f 20       	r2 = r2 & 0x3F
+ 1c0b17a:    d8 ec 1a 22       	r2 = [r1+r2<<2]
+ 1c0b17e:    73 16             	r3 = r7
+ 1c0b180:    dc ee 31 20       	b[++r3=r0] = r2
+ 1c0b184:    a4 a8             	r4 = r2 >> 8
+ 1c0b186:    bc 41             	b[r3+1] = r4
+ 1c0b188:    a4 b0             	r4 = r2 >> 16
+ 1c0b18a:    bc 42             	b[r3+2] = r4
+ 1c0b18c:    a2 b8             	r2 = r2 >> 24
+ 1c0b18e:    ba 43             	b[r3+3] = r2
+ 1c0b190:    c6 eb 01 80       	[r8+24] += 1
+ 1c0b194:    d0 ec 88 21       	r2 = [r8+24]
+ 1c0b198:    d0 ec 84 31       	r3 = [r8+20]
+ 1c0b19c:    c0 24             	r0 += 4
+ 1c0b19e:    00 fc 02 7e       	if (r0 > 63) goto 4 <ldr_poll+0x6B0 : 1c0b1a6 >
+ 1c0b1a2:    83 e8 e6 21       	if (r2 != r3) goto -52 <ldr_poll+0x67C : 1c0b172 >
+ 1c0b1a6:    50 ee 83 10       	r1 = b[r8+3] (u)
+ 1c0b1aa:    01 54             	if (r1 == 0) goto 40 <ldr_poll+0x6DE : 1c0b1d4 >
+ 1c0b1ac:    00 51             	if (r0 == 0) goto 34 <ldr_poll+0x6DA : 1c0b1d0 >
+ 1c0b1ae:    20 00             	csync
+ 1c0b1b0:    d0 ec ad 71       	[r10+28] = r7
+ 1c0b1b4:    d0 ec ad 00       	[r10+12] = r0
+ 1c0b1b8:    40 31             	r0 = 17
+ 1c0b1ba:    bf ea f8 fb       	call -2064 <sie_rd : 1c0a9ae >
+ 1c0b1be:    41 e1 01 00       	r1 = r0 | 0x1
+ 1c0b1c2:    40 31             	r0 = 17
+ 1c0b1c4:    bf ea 69 fb       	call -2350 <sie_wr : 1c0a89a >
+ 1c0b1c8:    00 e1 ec 80       	r0 = r8 + 236
+ 1c0b1cc:    c0 eb 01 00       	[r0+0] += 1
+ 1c0b1d0:    02 83             	sp += 12
+ 1c0b1d2:    5f 04             	{pc, r15-r4} = [sp++]
+ 1c0b1d4:    41 20             	r1 = 0
+ 1c0b1d6:    d0 ec 88 21       	r2 = [r8+24]
+ 1c0b1da:    d0 ec 84 31       	r3 = [r8+20]
+ 1c0b1de:    83 e8 e5 21       	if (r2 != r3) goto -54 <ldr_poll+0x6B6 : 1c0b1ac >
+ 1c0b1e2:    d0 ec 80 21       	r2 = [r8+16]
+ 1c0b1e6:    d0 ec 8c 30       	r3 = [r8+12]
+ 1c0b1ea:    00 fc df 7f       	if (r0 > 63) goto -66 <ldr_poll+0x6B6 : 1c0b1ac >
+ 1c0b1ee:    03 e8 dd 21       	if (r2 == r3) goto -70 <ldr_poll+0x6B6 : 1c0b1ac >
+ 1c0b1f2:    d0 ec 80 21       	r2 = [r8+16]
+ 1c0b1f6:    d0 ec 80 21       	r2 = [r8+16]
+ 1c0b1fa:    72 16             	r2 = r7
+ 1c0b1fc:    dc ee 21 10       	b[++r2=r0] = r1
+ 1c0b200:    a9 41             	b[r2+1] = r1
+ 1c0b202:    a9 42             	b[r2+2] = r1
+ 1c0b204:    a9 43             	b[r2+3] = r1
+ 1c0b206:    c4 eb 01 80       	[r8+16] += 1
+ 1c0b20a:    50 ee 83 20       	r2 = b[r8+3] (u)
+ 1c0b20e:    c0 24             	r0 += 4
+ 1c0b210:    72 42             	if (r2 == 0) goto -60 <ldr_poll+0x6E0 : 1c0b1d6 >
+ 1c0b212:    e7 8d             	goto -102 <ldr_poll+0x6B8 : 1c0b1ae >
+
+
+ota_take:
+ 1c0b214:    77 04             	[--sp] = {rets, r7-r4}
+ 1c0b216:    c3 ff 30 f7 c0 01 	r3 = 29423408 <sx_collect : 1c0f730 >
+ 1c0b21c:    38 41             	r0 = b[r3+1] (u)
+ 1c0b21e:    20 45             	if (r0 == 0) goto 138 <ota_take+0x96 : 1c0b2aa >
+ 1c0b220:    30 68             	r0 = [r3+32] 
+ 1c0b222:    44 20             	r4 = 0
+ 1c0b224:    c5 ff 2c ce c0 01 	r5 = 29412908 <sx_frame : 1c0ce2c >
+ 1c0b22a:    c2 ff ac d0 c0 01 	r2 = 29413548 <ota_dec : 1c0d0ac >
+ 1c0b230:    46 20             	r6 = 0
+ 1c0b232:    41 20             	r1 = 0
+ 1c0b234:    04 8f             	goto 30 <ota_take+0x40 : 1c0b254 >
+ 1c0b236:    57 07             	r7 = b[r5++=1] (u)
+ 1c0b238:    f8 3f             	r0 += -1
+ 1c0b23a:    bf 27             	r7 &= 4294967167
+ 1c0b23c:    67 1a             	r7 <<= r6
+ 1c0b23e:    c6 27             	r6 += 7
+ 1c0b240:    74 19             	r4 |= r7
+ 1c0b242:    86 f9 07 10       	if (r6 < 8) goto 14 <ota_take+0x40 : 1c0b254 >
+ 1c0b246:    b1 ec 7f 02       	if (r1 <= 639) {
+ 1c0b24a:    d8 ee 11 42       		b[r1+r2] = r4
+                               	}
+ 1c0b24e:    fe 38             	r6 += -8
+ 1c0b250:    c4 a8             	r4 = r4 >> 8
+ 1c0b252:    c1 21             	r1 += 1
+ 1c0b254:    f0 50             	if (r0 != 0) goto -32 <ota_take+0x22 : 1c0b236 >
+ 1c0b256:    40 20             	r0 = 0
+ 1c0b258:    34 e1 f9 1f       	r4 = r1 + -7
+ 1c0b25c:    b8 41             	b[r3+1] = r0
+ 1c0b25e:    44 fc 23 f2       	if (r4 > 633) goto 70 <ota_take+0x94 : 1c0b2a8 >
+ 1c0b262:    2b 40             	r3 = b[r2+0] (u)
+ 1c0b264:    93 41             	if (r3 != 0) goto 66 <ota_take+0x94 : 1c0b2a8 >
+ 1c0b266:    2b 41             	r3 = b[r2+1] (u)
+ 1c0b268:    83 f8 1e b2       	if (r3 != 89) goto 60 <ota_take+0x94 : 1c0b2a8 >
+ 1c0b26c:    2b 44             	r3 = b[r2+4] (u)
+ 1c0b26e:    2c 43             	r4 = b[r2+3] (u)
+ 1c0b270:    a4 f1 20 34       	r4 <= insert(r3, p:8, l:8)  #
+ 1c0b274:    2d 45             		 r5 = b[r2+5] (u)
+ 1c0b276:    a4 e1 20 58       	r4 <= insert(r5, p:16, l:8)
+ 1c0b27a:    4b 87             	r3 = r4 + 7
+ 1c0b27c:    81 e8 14 30       	if (r3 != r1) goto 40 <ota_take+0x94 : 1c0b2a8 >
+ 1c0b280:    78 3f             	r0 = 255
+ 1c0b282:    81 f9 0b 10       	if (r1 < 8) goto 22 <ota_take+0x88 : 1c0b29c >
+ 1c0b286:    40 20             	r0 = 0
+ 1c0b288:    43 27             	r3 = 7
+ 1c0b28a:    b4 1c             	r4 = r3 + r2
+ 1c0b28c:    4c 5f             	r4 = b[r4+-1] (u)
+ 1c0b28e:    c3 21             	r3 += 1
+ 1c0b290:    40 18             	r0 += r4
+ 1c0b292:    83 e8 fa 11       	if (r1 != r3) goto -12 <ota_take+0x76 : 1c0b28a >
+ 1c0b296:    7b 3f             	r3 = 255
+ 1c0b298:    90 e1 33 00       	r0 = r3 & ~r0
+ 1c0b29c:    12 18             	r2 += r1
+ 1c0b29e:    2a 5f             	r2 = b[r2+-1] (u)
+ 1c0b2a0:    90 e8 00 02       	if (r0 != r2) {
+ 1c0b2a4:    41 20             		r1 = 0
+                               	}
+ 1c0b2a6:    10 16             	r0 = r1
+ 1c0b2a8:    57 04             	{pc, r7-r4} = [sp++]
+ 1c0b2aa:    40 20             	r0 = 0
+ 1c0b2ac:    57 04             	{pc, r7-r4} = [sp++]
+
+
+ota_send_msg:
+ 1c0b2ae:    7f 04             	[--sp] = {rets, r15-r4}
+ 1c0b2b0:    c4 ff 30 f7 c0 01 	r4 = 29423408 <sx_collect : 1c0f730 >
+ 1c0b2b6:    43 20             	r3 = 0
+ 1c0b2b8:    45 16             	r5 = r4
+ 1c0b2ba:    5a ee 54 37       	b[++r5=116] = r3
+ 1c0b2be:    56 39             	r6 = 89
+ 1c0b2c0:    de 41             	b[r5+1] = r6
+ 1c0b2c2:    d8 42             	b[r5+2] = r0
+ 1c0b2c4:    da 43             	b[r5+3] = r2
+ 1c0b2c6:    db 44             	b[r5+4] = r3
+ 1c0b2c8:    db 45             	b[r5+5] = r3
+ 1c0b2ca:    02 54             	if (r2 == 0) goto 40 <ota_send_msg+0x46 : 1c0b2f4 >
+ 1c0b2cc:    00 e1 7a 40       	r0 = r4 + 122
+ 1c0b2d0:    25 16             	r5 = r2
+ 1c0b2d2:    1e 40             	r6 = b[r1+0] (u)
+ 1c0b2d4:    86 07             	b[r0++=1] = r6
+ 1c0b2d6:    16 07             	r6 = b[r1++=1] (u)
+ 1c0b2d8:    63 18             	r3 += r6
+ 1c0b2da:    05 ea fa ff       	if (--r5 != 0) goto -12 <ota_send_msg+0x24 : 1c0b2d2 >
+ 1c0b2de:    20 1d             	r0 = r2 + r4
+ 1c0b2e0:    b9 19             	r1 = ~r3
+ 1c0b2e2:    52 ee 0a 17       	b[r0+122] = r1
+ 1c0b2e6:    78 30             	r0 = 240
+ 1c0b2e8:    29 87             	r1 = r2 + 7
+ 1c0b2ea:    52 ee 4c 09       	b[r4+156] = r0
+ 1c0b2ee:    81 4a             	if (r1 != 0) goto 20 <ota_send_msg+0x56 : 1c0b304 >
+ 1c0b2f0:    40 20             	r0 = 0
+ 1c0b2f2:    14 86             	goto 76 <ota_send_msg+0x92 : 1c0b340 >
+ 1c0b2f4:    20 1d             	r0 = r2 + r4
+ 1c0b2f6:    79 3f             	r1 = 255
+ 1c0b2f8:    52 ee 0a 17       	b[r0+122] = r1
+ 1c0b2fc:    78 30             	r0 = 240
+ 1c0b2fe:    52 ee 4c 09       	b[r4+156] = r0
+ 1c0b302:    41 27             	r1 = 7
+ 1c0b304:    02 e1 74 40       	r2 = r4 + 116
+ 1c0b308:    40 20             	r0 = 0
+ 1c0b30a:    45 20             	r5 = 0
+ 1c0b30c:    43 20             	r3 = 0
+ 1c0b30e:    26 07             	r6 = b[r2++=1] (u)
+ 1c0b310:    56 1a             	r6 <<= r5
+ 1c0b312:    63 19             	r3 |= r6
+ 1c0b314:    c5 28             	r5 += 8
+ 1c0b316:    f9 3f             	r1 += -1
+ 1c0b318:    85 f9 0a 0e       	if (r5 < 7) goto 20 <ota_send_msg+0x82 : 1c0b330 >
+ 1c0b31c:    06 1d             	r6 = r0 + r4
+ 1c0b31e:    67 e1 7f 30       	r7 = r3 & 0x7F
+ 1c0b322:    52 ee 6d 79       	b[r6+157] = r7
+ 1c0b326:    fd 39             	r5 += -7
+ 1c0b328:    b3 a7             	r3 = r3 >> 7
+ 1c0b32a:    c0 21             	r0 += 1
+ 1c0b32c:    05 fc f6 0d       	if (r5 > 6) goto -20 <ota_send_msg+0x6E : 1c0b31c >
+ 1c0b330:    f1 4e             	if (r1 != 0) goto -36 <ota_send_msg+0x60 : 1c0b30e >
+ 1c0b332:    05 46             	if (r5 == 0) goto 12 <ota_send_msg+0x92 : 1c0b340 >
+ 1c0b334:    01 1d             	r1 = r0 + r4
+ 1c0b336:    62 e1 7f 30       	r2 = r3 & 0x7F
+ 1c0b33a:    52 ee 1d 29       	b[r1+157] = r2
+ 1c0b33e:    c0 21             	r0 += 1
+ 1c0b340:    01 1d             	r1 = r0 + r4
+ 1c0b342:    7a 37             	r2 = 247
+ 1c0b344:    52 ee 1d 29       	b[r1+157] = r2
+ 1c0b348:    c9 ff 04 08 01 00 	r9 = 67588 <firmware/loader/loader.c+0x10804 : 10804 >
+ 1c0b34e:    d0 ec 90 10       	r1 = [r9+0]
+ 1c0b352:    50 ec 44 23       	r3_r2 = d[r4+52]
+ 1c0b356:    91 de             	r1 = r1 - r2  #
+ 1c0b358:    c1 6d             		 [r4+52] = r1
+ 1c0b35a:    31 d8             	r1 += r3  #
+ 1c0b35c:    42 6f             		 r2 = [r4+60] 
+ 1c0b35e:    4c e0 c0 5d       	r12 = 24000 <firmware/loader/loader.c+0x5DC0 : 5dc0 >
+ 1c0b362:    f4 e1 10 3c       	r3 = r1 / r12 (u)
+ 1c0b366:    ae 1c             	r6 = r2 + r3
+ 1c0b368:    f0 f1 30 2c       	r2 = r3 * r12  #
+ 1c0b36c:    c6 6f             		 [r4+60] = r6
+ 1c0b36e:    91 1e             	r1 = r1 - r2
+ 1c0b370:    c1 6e             	[r4+56] = r1
+ 1c0b372:    41 21             	r1 = 1
+ 1c0b374:    0a f1 02 00       	r10 = r0 + 2  #
+ 1c0b378:    c9 43             		 b[r4+3] = r1
+ 1c0b37a:    40 20             	r0 = 0
+ 1c0b37c:    0a f8 5b 00       	if (r10 == 0) goto 182 <ota_send_msg+0x188 : 1c0b436 >
+ 1c0b380:    45 20             	r5 = 0
+ 1c0b382:    b4 e0 a2 05       	r0 = r10 - r5
+ 1c0b386:    47 23             	r7 = 3
+ 1c0b388:    b0 ec 02 00       	if (r0 <= 2) {
+ 1c0b38c:    07 16             		r7 = r0
+                               	}
+ 1c0b38e:    79 84             	r1 = r7 + 4
+ 1c0b390:    4d e0 04 00       	r13 = 4 <firmware/loader/loader.c+0x4 : 4 >
+ 1c0b394:    b7 e8 03 00       	if (r7 != 3) {
+ 1c0b398:    1d 16             		r13 = r1
+                               	}
+ 1c0b39a:    5a 83             	r2 = r5 + 3
+ 1c0b39c:    12 e9 00 0a       	if (r2 >= r10) {
+ 1c0b3a0:    1d 16             		r13 = r1
+                               	}
+ 1c0b3a2:    51 1d             	r1 = r5 + r4
+ 1c0b3a4:    50 ee 1c b9       	r11 = b[r1+156] (u)
+ 1c0b3a8:    8e 14             	r15_r14 = 0
+ 1c0b3aa:    37 e9 02 40       	if (r7 >= 2) {
+ 1c0b3ae:    50 ee 1d 29       		r2 = b[r1+157] (u)
+ 1c0b3b2:    c0 e1 20 f1       		r15 = r2 << 16
+                               	}
+ 1c0b3b6:    30 e9 03 40       	if (r0 >= 3) {
+ 1c0b3ba:    50 ee 1e 09       		r0 = b[r1+158] (u)
+ 1c0b3be:    c0 e1 08 e1       		r14 = r0 << 24
+                               	}
+ 1c0b3c2:    40 65             	r0 = [r4+20] 
+ 1c0b3c4:    41 66             	r1 = [r4+24] 
+ 1c0b3c6:    08 1e             	r0 = r0 - r1
+ 1c0b3c8:    80 f9 1f 80       	if (r0 < 64) goto 62 <ota_send_msg+0x15C : 1c0b40a >
+ 1c0b3cc:    50 ee 41 1d       	r1 = b[r4+209] (u)
+ 1c0b3d0:    10 3f             	r0 = -1
+ 1c0b3d2:    11 51             	if (r1 == 0) goto 98 <ota_send_msg+0x188 : 1c0b436 >
+ 1c0b3d4:    d0 ec 90 10       	r1 = [r9+0]
+ 1c0b3d8:    50 ec 44 23       	r3_r2 = d[r4+52]
+ 1c0b3dc:    91 de             	r1 = r1 - r2  #
+ 1c0b3de:    c1 6d             		 [r4+52] = r1
+ 1c0b3e0:    d0 ec 4c 83       	r8 = [r4+60]
+ 1c0b3e4:    31 18             	r1 += r3
+ 1c0b3e6:    f4 e1 10 2c       	r2 = r1 / r12 (u)
+ 1c0b3ea:    b4 e0 80 32       	r3 = r8 + r2
+ 1c0b3ee:    c2 db             	r2 *= r12  #
+ 1c0b3f0:    c3 6f             		 [r4+60] = r3
+ 1c0b3f2:    91 1e             	r1 = r1 - r2
+ 1c0b3f4:    b2 df             	r2 = r3 - r6  #
+ 1c0b3f6:    c1 6e             		 [r4+56] = r1
+ 1c0b3f8:    12 fc 1d 90       	if (r2 > 200) goto 58 <ota_send_msg+0x188 : 1c0b436 >
+ 1c0b3fc:    bf ea 7b fb       	call -2314 <ldr_poll : 1c0aaf6 >
+ 1c0b400:    40 65             	r0 = [r4+20] 
+ 1c0b402:    41 66             	r1 = [r4+24] 
+ 1c0b404:    08 1e             	r0 = r0 - r1
+ 1c0b406:    00 fc e1 7f       	if (r0 > 63) goto -62 <ota_send_msg+0x11E : 1c0b3cc >
+ 1c0b40a:    c0 e1 b8 00       	r0 = r11 << 8
+ 1c0b40e:    90 f1 00 0d       	r0 = r0 | r13  #
+ 1c0b412:    41 65             		 r1 = [r4+20] 
+ 1c0b414:    90 e1 00 0f       	r0 = r0 | r15
+ 1c0b418:    90 e1 00 0e       	r0 = r0 | r14
+ 1c0b41c:    61 e1 3f 10       	r1 = r1 & 0x3F
+ 1c0b420:    c2 ff 60 f8 c0 01 	r2 = 29423712 <sx_out_q : 1c0f860 >
+ 1c0b426:    d8 ec 2b 01       	[r2+r1<<2] = r0
+ 1c0b42a:    c5 eb 01 40       	[r4+20] += 1
+ 1c0b42e:    75 18             	r5 += r7
+ 1c0b430:    8a e9 a7 51       	if (r5 < r10) goto -178 <ota_send_msg+0xD4 : 1c0b382 >
+ 1c0b434:    40 20             	r0 = 0
+ 1c0b436:    41 20             	r1 = 0
+ 1c0b438:    c9 43             	b[r4+3] = r1
+ 1c0b43a:    5f 04             	{pc, r15-r4} = [sp++]
+
+
+ota_reply_identity:
+ 1c0b43c:    10 04             	[--sp] = rets
+ 1c0b43e:    e2 99             	sp += -28
+ 1c0b440:    40 20             	r0 = 0
+ 1c0b442:    c1 ff 29 cd c0 01 	r1 = 29412649 <fm1_enter_uboot.k+0xF : 1c0cd28 >
+ 1c0b448:    42 20             	r2 = 0
+ 1c0b44a:    b0 ec 0b 00       	if (r0 <= 11) {
+ 1c0b44e:    d8 ee 00 21       		r2 = b[r0+r1] (u)
+                               	}
+ 1c0b452:    8b 81             	r3 = sp + 1
+ 1c0b454:    d8 ee 31 20       	b[r3+r0] = r2
+ 1c0b458:    c0 21             	r0 += 1
+ 1c0b45a:    80 f8 f5 37       	if (r0 != 27) goto -22 <ota_reply_identity+0xC : 1c0b448 >
+ 1c0b45e:    89 81             	r1 = sp + 1
+ 1c0b460:    40 31             	r0 = 17
+ 1c0b462:    42 3b             	r2 = 27
+ 1c0b464:    bf ea 23 ff       	call -442 <ota_send_msg : 1c0b2ae >
+ 1c0b468:    02 87             	sp += 28
+ 1c0b46a:    00 04             	pc = [sp++]
+
+
+ota_read:
+ 1c0b46c:    7f 04             	[--sp] = {rets, r15-r4}
+ 1c0b46e:    e2 9e             	sp += -8
+ 1c0b470:    2d 16             	r13 = r2
+ 1c0b472:    1a 16             	r10 = r1
+ 1c0b474:    09 16             	r9 = r0
+ 1c0b476:    c3 14             	r11 = 0
+ 1c0b478:    de e9 00 b0       	b[sp] = r11
+ 1c0b47c:    de e9 01 00       	b[sp+1] = r0
+ 1c0b480:    80 a8             	r0 = r0 >> 8
+ 1c0b482:    de e9 02 00       	b[sp+2] = r0
+ 1c0b486:    c0 e1 90 09       	r0 = r9 >> 16
+ 1c0b48a:    de e9 03 00       	b[sp+3] = r0
+ 1c0b48e:    c0 e1 98 09       	r0 = r9 >> 24
+ 1c0b492:    de e9 04 00       	b[sp+4] = r0
+ 1c0b496:    de e9 05 20       	b[sp+5] = r2
+ 1c0b49a:    a0 a8             	r0 = r2 >> 8
+ 1c0b49c:    de e9 06 00       	b[sp+6] = r0
+ 1c0b4a0:    de e9 07 b0       	b[sp+7] = r11
+ 1c0b4a4:    0c e1 08 20       	r12 = r2 + 8
+ 1c0b4a8:    0e e1 0f 20       	r14 = r2 + 15
+ 1c0b4ac:    cf ff 04 08 01 00 	r15 = 67588 <firmware/loader/loader.c+0x10804 : 10804 >
+ 1c0b4b2:    c4 ff 30 f7 c0 01 	r4 = 29423408 <sx_collect : 1c0f730 >
+ 1c0b4b8:    45 e0 c0 5d       	r5 = 24000 <firmware/loader/loader.c+0x5DC0 : 5dc0 >
+ 1c0b4bc:    c7 ff ac d0 c0 01 	r7 = 29413548 <ota_dec : 1c0d0ac >
+ 1c0b4c2:    89 80             	r1 = sp + 0
+ 1c0b4c4:    48 30             	r0 = 48
+ 1c0b4c6:    42 28             	r2 = 8
+ 1c0b4c8:    bf ea f1 fe       	call -542 <ota_send_msg : 1c0b2ae >
+ 1c0b4cc:    48 e0 ff ff       	r8 = -1 <_sstack_top+0xFFFFFFFFFE38DFFE : fffffffffffffffe >
+ 1c0b4d0:    b0 42             	if (r0 != 0) goto 196 <ota_read+0x12A : 1c0b596 >
+ 1c0b4d2:    d0 ec f0 00       	r0 = [r15+0]
+ 1c0b4d6:    41 6d             	r1 = [r4+52] 
+ 1c0b4d8:    09 de             	r1 = r0 - r1  #
+ 1c0b4da:    42 6e             		 r2 = [r4+56] 
+ 1c0b4dc:    21 d8             	r1 += r2  #
+ 1c0b4de:    c0 6d             		 [r4+52] = r0
+ 1c0b4e0:    f4 f1 10 25       	r2 = r1 / r5 (u)  #
+ 1c0b4e4:    43 6f             		 r3 = [r4+60] 
+ 1c0b4e6:    b6 1c             	r6 = r3 + r2
+ 1c0b4e8:    52 db             	r2 *= r5  #
+ 1c0b4ea:    c6 6f             		 [r4+60] = r6
+ 1c0b4ec:    92 1e             	r2 = r1 - r2
+ 1c0b4ee:    61 d6             	r1 = r6  #
+ 1c0b4f0:    c2 6e             		 [r4+56] = r2
+ 1c0b4f2:    14 93             	goto 102 <ota_read+0xEE : 1c0b55a >
+ 1c0b4f4:    bf ea ff fa       	call -2562 <ldr_poll : 1c0aaf6 >
+ 1c0b4f8:    bf ea 8c fe       	call -744 <ota_take : 1c0b214 >
+ 1c0b4fc:    10 4b             	if (r0 == 0) goto 86 <ota_read+0xE8 : 1c0b554 >
+ 1c0b4fe:    80 f8 06 0e       	if (r0 != 7) goto 12 <ota_read+0xA2 : 1c0b50e >
+ 1c0b502:    79 42             	r1 = b[r7+2] (u)
+ 1c0b504:    81 f8 04 22       	if (r1 != 17) goto 8 <ota_read+0xA4 : 1c0b510 >
+ 1c0b508:    bf ea 98 ff       	call -208 <ota_reply_identity : 1c0b43c >
+ 1c0b50c:    14 83             	goto 70 <ota_read+0xE8 : 1c0b554 >
+ 1c0b50e:    79 42             	r1 = b[r7+2] (u)
+ 1c0b510:    8e e8 20 00       	if (r0 != r14) goto 64 <ota_read+0xE8 : 1c0b554 >
+ 1c0b514:    81 f8 1e 60       	if (r1 != 48) goto 60 <ota_read+0xE8 : 1c0b554 >
+ 1c0b518:    78 44             	r0 = b[r7+4] (u)
+ 1c0b51a:    79 43             	r1 = b[r7+3] (u)
+ 1c0b51c:    a1 f1 20 04       	r1 <= insert(r0, p:8, l:8)  #
+ 1c0b520:    7a 45             		 r2 = b[r7+5] (u)
+ 1c0b522:    a1 e1 20 28       	r1 <= insert(r2, p:16, l:8)
+ 1c0b526:    8c e8 15 10       	if (r1 != r12) goto 42 <ota_read+0xE8 : 1c0b554 >
+ 1c0b52a:    78 48             	r0 = b[r7+8] (u)
+ 1c0b52c:    79 47             	r1 = b[r7+7] (u)
+ 1c0b52e:    a1 f1 20 04       	r1 <= insert(r0, p:8, l:8)  #
+ 1c0b532:    7a 49             		 r2 = b[r7+9] (u)
+ 1c0b534:    a1 f1 20 28       	r1 <= insert(r2, p:16, l:8)  #
+ 1c0b538:    7b 4a             		 r3 = b[r7+10] (u)
+ 1c0b53a:    a1 e1 20 3c       	r1 <= insert(r3, p:24, l:8)
+ 1c0b53e:    89 e8 09 10       	if (r1 != r9) goto 18 <ota_read+0xE8 : 1c0b554 >
+ 1c0b542:    78 4c             	r0 = b[r7+12] (u)
+ 1c0b544:    79 4b             	r1 = b[r7+11] (u)
+ 1c0b546:    a1 f1 20 04       	r1 <= insert(r0, p:8, l:8)  #
+ 1c0b54a:    7a 4d             		 r2 = b[r7+13] (u)
+ 1c0b54c:    a1 e1 20 28       	r1 <= insert(r2, p:16, l:8)
+ 1c0b550:    0d e8 18 10       	if (r1 == r13) goto 48 <ota_read+0x118 : 1c0b584 >
+ 1c0b554:    41 6f             	r1 = [r4+60] 
+ 1c0b556:    42 6e             	r2 = [r4+56] 
+ 1c0b558:    40 6d             	r0 = [r4+52] 
+ 1c0b55a:    d0 ec f0 30       	r3 = [r15+0]
+ 1c0b55e:    30 de             	r0 = r3 - r0  #
+ 1c0b560:    c3 6d             		 [r4+52] = r3
+ 1c0b562:    20 18             	r0 += r2
+ 1c0b564:    f4 e1 00 25       	r2 = r0 / r5 (u)
+ 1c0b568:    21 18             	r1 += r2
+ 1c0b56a:    52 db             	r2 *= r5  #
+ 1c0b56c:    c1 6f             		 [r4+60] = r1
+ 1c0b56e:    80 1e             	r0 = r0 - r2
+ 1c0b570:    91 df             	r1 = r1 - r6  #
+ 1c0b572:    c0 6e             		 [r4+56] = r0
+ 1c0b574:    91 a3             	r1 = r1 >> 3
+ 1c0b576:    c1 fc bd e1       	if (r1 <= 624) goto -134 <ota_read+0x88 : 1c0b4f4 >
+ 1c0b57a:    0b e1 01 b0       	r11 = r11 + 1
+ 1c0b57e:    8b f9 a0 07       	if (r11 < 3) goto -192 <ota_read+0x56 : 1c0b4c2 >
+ 1c0b582:    04 89             	goto 18 <ota_read+0x12A : 1c0b596 >
+ 1c0b584:    c0 14             	r8 = 0
+ 1c0b586:    0d f8 06 00       	if (r13 == 0) goto 12 <ota_read+0x12A : 1c0b596 >
+ 1c0b58a:    78 8e             	r0 = r7 + 14
+ 1c0b58c:    01 07             	r1 = b[r0++=1] (u)
+ 1c0b58e:    d2 ee a1 10       	b[r10++=1] = r1
+ 1c0b592:    0d ea fb ff       	if (--r13 != 0) goto -10 <ota_read+0x120 : 1c0b58c >
+ 1c0b596:    80 16             	r0 = r8
+ 1c0b598:    02 82             	sp += 8
+ 1c0b59a:    5f 04             	{pc, r15-r4} = [sp++]
+
+
+ota_jl_enc:
+ 1c0b59c:    74 04             	[--sp] = {rets, r4}
+ 1c0b59e:    01 50             	if (r1 == 0) goto 32 <ota_jl_enc+0x24 : 1c0b5c0 >
+ 1c0b5a0:    c3 ff ff ff 00 00 	r3 = 65535 <firmware/loader/loader.c+0xFFFE : fffe >
+ 1c0b5a6:    42 e0 21 10       	r2 = 4129 <firmware/loader/loader.c+0x1020 : 1020 >
+ 1c0b5aa:    0c 40             	r4 = b[r0+0] (u)
+ 1c0b5ac:    3c 19             	r4 ^= r3
+ 1c0b5ae:    b4 f1 85 37       	r4 = sextra(r3, p:15, l:1)  #
+ 1c0b5b2:    84 07             		 b[r0++=1] = r4
+ 1c0b5b4:    a4 19             	r4 &= r2
+ 1c0b5b6:    33 a1             	r3 = r3 << 1
+ 1c0b5b8:    b3 17             	r3 = r3.l (u)
+ 1c0b5ba:    4b 19             	r3 ^= r4
+ 1c0b5bc:    01 ea f5 ff       	if (--r1 != 0) goto -22 <ota_jl_enc+0xE : 1c0b5aa >
+ 1c0b5c0:    54 04             	{pc, r4} = [sp++]
+
+
+ota_crc16:
+ 1c0b5c2:    77 04             	[--sp] = {rets, r7-r4}
+ 1c0b5c4:    01 53             	if (r1 == 0) goto 38 <ota_crc16+0x2A : 1c0b5ec >
+ 1c0b5c6:    43 e0 21 10       	r3 = 4129 <firmware/loader/loader.c+0x1020 : 1020 >
+ 1c0b5ca:    04 07             	r4 = b[r0++=1] (u)
+ 1c0b5cc:    44 a8             	r4 = r4 << 8
+ 1c0b5ce:    4a 19             	r2 ^= r4
+ 1c0b5d0:    f9 3f             	r1 += -1
+ 1c0b5d2:    44 28             	r4 = 8
+ 1c0b5d4:    25 a1             	r5 = r2 << 1
+ 1c0b5d6:    90 e1 51 63       	r6 = r5 ^ r3
+ 1c0b5da:    af 17             	r7 = r2.l (s)
+ 1c0b5dc:    62 16             	r2 = r6
+ 1c0b5de:    37 ed 00 00       	ifs (r7 >= 0) {
+ 1c0b5e2:    52 16             		r2 = r5
+                               	}
+ 1c0b5e4:    04 ea f6 ff       	if (--r4 != 0) goto -20 <ota_crc16+0x12 : 1c0b5d4 >
+ 1c0b5e8:    a2 17             	r2 = r2.l (u)
+ 1c0b5ea:    f1 4f             	if (r1 != 0) goto -34 <ota_crc16+0x8 : 1c0b5ca >
+ 1c0b5ec:    20 16             	r0 = r2
+ 1c0b5ee:    57 04             	{pc, r7-r4} = [sp++]
+
+
+ldr_check_bt:
+ 1c0b5f0:    7e 04             	[--sp] = {rets, r14-r4}
+ 1c0b5f2:    3c 16             	r12 = r3
+ 1c0b5f4:    28 16             	r8 = r2
+ 1c0b5f6:    17 16             	r7 = r1
+ 1c0b5f8:    09 16             	r9 = r0
+ 1c0b5fa:    d4 e9 30 b0       	r11 = [sp+48]
+ 1c0b5fe:    45 20             	r5 = 0
+ 1c0b600:    ce ff 2c d7 c0 01 	r14 = 29415212 <ldr_session.sec : 1c0d72c >
+ 1c0b606:    c2 14             	r10 = 0
+ 1c0b608:    17 5f             	if (r7 == 0) goto 126 <ldr_check_bt+0x98 : 1c0b688 >
+ 1c0b60a:    4d e0 ff 0f       	r13 = 4095 <firmware/loader/loader.c+0xFFE : ffe >
+ 1c0b60e:    44 20             	r4 = 0
+ 1c0b610:    b4 e0 40 09       	r0 = r4 + r9
+ 1c0b614:    76 1f             	r6 = r7 - r4
+ 1c0b616:    36 e9 00 02       	if (r6 >= 512) {
+ 1c0b61a:    46 e0 00 02       		r6 = 512
+                               	} <firmware/loader/loader.c+0x200 : 200 >
+ 1c0b61e:    e1 16             	r1 = r14
+ 1c0b620:    62 16             	r2 = r6
+ 1c0b622:    bf ea 23 ff       	call -442 <ota_read : 1c0b46c >
+ 1c0b626:    a0 5d             	if (r0 != 0) goto 186 <ldr_check_bt+0xF2 : 1c0b6e2 >
+ 1c0b628:    04 4d             	if (r4 == 0) goto 26 <ldr_check_bt+0x54 : 1c0b644 >
+ 1c0b62a:    e0 16             	r0 = r14
+ 1c0b62c:    61 16             	r1 = r6
+ 1c0b62e:    a2 16             	r2 = r10
+ 1c0b630:    bf ea c7 ff       	call -114 <ota_crc16 : 1c0b5c2 >
+ 1c0b634:    0a 16             	r10 = r0
+ 1c0b636:    d4 fa 1b 00       	if ((r4 & r13) == 0) goto 54 <ldr_check_bt+0x80 : 1c0b670 >
+ 1c0b63a:    c0 ac             	r0 = r4 >> 12
+ 1c0b63c:    00 a1             	r0 = r0 << 1
+ 1c0b63e:    d8 ed c0 20       	r2 = h[r12+r0] (u)
+ 1c0b642:    04 97             	goto 46 <ldr_check_bt+0x82 : 1c0b672 >
+ 1c0b644:    50 ee e1 00       	r0 = b[r14+1] (u)
+ 1c0b648:    50 ee e0 10       	r1 = b[r14+0] (u)
+ 1c0b64c:    50 ee e2 20       	r2 = b[r14+2] (u)
+ 1c0b650:    50 ee e3 30       	r3 = b[r14+3] (u)
+ 1c0b654:    a1 e1 20 04       	r1 <= insert(r0, p:8, l:8)
+ 1c0b658:    a1 e1 20 28       	r1 <= insert(r2, p:16, l:8)
+ 1c0b65c:    a1 e1 20 3c       	r1 <= insert(r3, p:24, l:8)
+ 1c0b660:    8b e8 41 10       	if (r1 != r11) goto 130 <ldr_check_bt+0xF6 : 1c0b6e6 >
+ 1c0b664:    e0 16             	r0 = r14
+ 1c0b666:    61 16             	r1 = r6
+ 1c0b668:    a2 16             	r2 = r10
+ 1c0b66a:    bf ea aa ff       	call -172 <ota_crc16 : 1c0b5c2 >
+ 1c0b66e:    0a 16             	r10 = r0
+ 1c0b670:    42 20             	r2 = 0
+ 1c0b672:    e0 16             	r0 = r14
+ 1c0b674:    61 16             	r1 = r6
+ 1c0b676:    bf ea a4 ff       	call -184 <ota_crc16 : 1c0b5c2 >
+ 1c0b67a:    c1 ac             	r1 = r4 >> 12
+ 1c0b67c:    11 a1             	r1 = r1 << 1
+ 1c0b67e:    64 18             	r4 += r6
+ 1c0b680:    d8 ed c1 01       	h[r12+r1] = r0
+ 1c0b684:    87 e9 c4 41       	if (r4 < r7) goto -120 <ldr_check_bt+0x20 : 1c0b610 >
+ 1c0b688:    04 2d             	r4 = [sp+52]
+ 1c0b68a:    78 3f             	r0 = 255
+ 1c0b68c:    d8 ee 51 0e       	b[r5+r14] = r0
+ 1c0b690:    c5 21             	r5 += 1
+ 1c0b692:    01 ff 00 52 fa ff 	if (r5 != 512) goto -12 <ldr_check_bt+0x9C : 1c0b68c >
+ 1c0b698:    04 e9 17 70       	if (r7 >= r4) goto 46 <ldr_check_bt+0xDA : 1c0b6ca >
+ 1c0b69c:    49 e0 ff 01       	r9 = 511 <firmware/loader/loader.c+0x1FE : 1fe >
+ 1c0b6a0:    4d e0 ff 0f       	r13 = 4095 <firmware/loader/loader.c+0xFFE : ffe >
+ 1c0b6a4:    90 e1 72 09       	r0 = r7 & r9
+ 1c0b6a8:    a6 e0 00 0f       	r6 = 0x200 - r0
+ 1c0b6ac:    f5 ac             	r5 = r7 >> 12
+ 1c0b6ae:    17 ea 80 1d       	if ((r7 & r13) != 0) {
+ 1c0b6b2:    d8 ed c8 25       		r2 = h[r12+r5<<1] (u)
+                               	} else {
+ 1c0b6b6:    42 20             		r2 = 0
+                               	}
+ 1c0b6b8:    e0 16             	r0 = r14
+ 1c0b6ba:    61 16             	r1 = r6
+ 1c0b6bc:    bf ea 81 ff       	call -254 <ota_crc16 : 1c0b5c2 >
+ 1c0b6c0:    67 18             	r7 += r6
+ 1c0b6c2:    d8 ed c9 05       	h[r12+r5<<1] = r0
+ 1c0b6c6:    84 e9 ed 71       	if (r7 < r4) goto -38 <ldr_check_bt+0xB4 : 1c0b6a4 >
+ 1c0b6ca:    c0 ff 4a 42 54 31 	r0 = 827605578 <_sstack_top+0x2F8D224A : 3154424a >
+ 1c0b6d0:    11 30             	r1 = -16
+ 1c0b6d2:    9b e8 00 00       	if (r11 != r0) {
+ 1c0b6d6:    11 2e             		r1 = -18
+                               	}
+ 1c0b6d8:    40 20             	r0 = 0
+ 1c0b6da:    9a e8 00 08       	if (r10 != r8) {
+ 1c0b6de:    10 16             		r0 = r1
+                               	}
+ 1c0b6e0:    5e 04             	{pc, r14-r4} = [sp++]
+ 1c0b6e2:    10 39             	r0 = -7
+ 1c0b6e4:    5e 04             	{pc, r14-r4} = [sp++]
+ 1c0b6e6:    c1 ff 4a 42 54 31 	r1 = 827605578 <_sstack_top+0x2F8D224A : 3154424a >
+ 1c0b6ec:    10 31             	r0 = -15
+ 1c0b6ee:    01 e8 f7 b1       	if (r11 == r1) goto -18 <ldr_check_bt+0xF0 : 1c0b6e0 >
+ 1c0b6f2:    10 2f             	r0 = -17
+ 1c0b6f4:    5e 04             	{pc, r14-r4} = [sp++]
+
+
+ldr_sector:
+ 1c0b6f6:    7c 04             	[--sp] = {rets, r12-r4}
+ 1c0b6f8:    e2 9e             	sp += -8
+ 1c0b6fa:    39 16             	r9 = r3
+ 1c0b6fc:    27 16             	r7 = r2
+ 1c0b6fe:    1c 16             	r12 = r1
+ 1c0b700:    08 16             	r8 = r0
+ 1c0b702:    40 20             	r0 = 0
+ 1c0b704:    ca ff 2c d7 c0 01 	r10 = 29415212 <ldr_session.sec : 1c0d72c >
+ 1c0b70a:    7d 3f             	r5 = 255
+ 1c0b70c:    0b 16             	r11 = r0
+ 1c0b70e:    44 20             	r4 = 0
+ 1c0b710:    40 20             	r0 = 0
+ 1c0b712:    07 e9 12 40       	if (r4 >= r7) goto 36 <ldr_sector+0x44 : 1c0b73a >
+ 1c0b716:    71 1f             	r1 = r7 - r4
+ 1c0b718:    46 e0 00 02       	r6 = 512 <firmware/loader/loader.c+0x200 : 200 >
+ 1c0b71c:    41 fc 02 00       	if (r1 > 512) goto 4 <ldr_sector+0x2E : 1c0b724 >
+ 1c0b720:    16 16             	r6 = r1
+ 1c0b722:    01 4b             	if (r1 == 0) goto 22 <ldr_sector+0x44 : 1c0b73a >
+ 1c0b724:    b4 e0 40 0c       	r0 = r4 + r12
+ 1c0b728:    b4 e0 40 1a       	r1 = r4 + r10
+ 1c0b72c:    62 16             	r2 = r6
+ 1c0b72e:    bf ea 9d fe       	call -710 <ota_read : 1c0b46c >
+ 1c0b732:    80 5e             	if (r0 != 0) goto 60 <ldr_sector+0x7A : 1c0b770 >
+ 1c0b734:    60 16             	r0 = r6
+ 1c0b736:    36 fc 08 fe       	if (r6 > 511) goto 16 <ldr_sector+0x54 : 1c0b74a >
+ 1c0b73a:    b4 e0 40 1a       	r1 = r4 + r10
+ 1c0b73e:    d8 ee 11 50       	b[r1+r0] = r5
+ 1c0b742:    c0 21             	r0 += 1
+ 1c0b744:    01 ff 00 02 fa ff 	if (r0 != 512) goto -12 <ldr_sector+0x48 : 1c0b73e >
+ 1c0b74a:    04 e1 00 42       	r4 = r4 + 512
+ 1c0b74e:    23 ff 80 4d de ff 	if (r4 < 4096) goto -68 <ldr_sector+0x1A : 1c0b710 >
+ 1c0b754:    41 e0 00 10       	r1 = 4096 <firmware/loader/loader.c+0x1000 : 1000 >
+ 1c0b758:    42 20             	r2 = 0
+ 1c0b75a:    a0 16             	r0 = r10
+ 1c0b75c:    bf ea 31 ff       	call -414 <ota_crc16 : 1c0b5c2 >
+ 1c0b760:    09 e8 0a 00       	if (r0 == r9) goto 20 <ldr_sector+0x82 : 1c0b778 >
+ 1c0b764:    00 e1 01 b0       	r0 = r11 + 1
+ 1c0b768:    8b f8 d0 05       	if (r11 != 2) goto -96 <ldr_sector+0x16 : 1c0b70c >
+ 1c0b76c:    16 33             	r6 = -13
+ 1c0b76e:    04 81             	goto 2 <ldr_sector+0x7C : 1c0b772 >
+ 1c0b770:    16 39             	r6 = -7
+ 1c0b772:    60 16             	r0 = r6
+ 1c0b774:    02 82             	sp += 8
+ 1c0b776:    5c 04             	{pc, r12-r4} = [sp++]
+ 1c0b778:    c7 ff 2c e7 c0 01 	r7 = 29419308 <ldr_session.cur : 1c0e72c >
+ 1c0b77e:    42 e0 00 10       	r2 = 4096 <firmware/loader/loader.c+0x1000 : 1000 >
+ 1c0b782:    80 16             	r0 = r8
+ 1c0b784:    71 16             	r1 = r7
+ 1c0b786:    80 ea 9b 09       	call 4918 <fl_read_ram : 1c0cac0 >
+ 1c0b78a:    16 38             	r6 = -8
+ 1c0b78c:    f0 52             	if (r0 != 0) goto -28 <ldr_sector+0x7C : 1c0b772 >
+ 1c0b78e:    40 20             	r0 = 0
+ 1c0b790:    20 ff 80 0d 35 00 	if (r0 == 4096) goto 106 <ldr_sector+0x10A : 1c0b800 >
+ 1c0b796:    d8 ee 00 17       	r1 = b[r0+r7] (u)
+ 1c0b79a:    d8 ee 00 2a       	r2 = b[r0+r10] (u)
+ 1c0b79e:    c0 21             	r0 += 1
+ 1c0b7a0:    01 e8 f6 21       	if (r2 == r1) goto -20 <ldr_sector+0x9A : 1c0b790 >
+ 1c0b7a4:    44 20             	r4 = 0
+ 1c0b7a6:    89 80             	r1 = sp + 0
+ 1c0b7a8:    80 16             	r0 = r8
+ 1c0b7aa:    80 ea 16 06       	call 3116 <fl_erase4k_ram : 1c0c3da >
+ 1c0b7ae:    90 4c             	if (r0 != 0) goto 88 <ldr_sector+0x112 : 1c0b808 >
+ 1c0b7b0:    45 20             	r5 = 0
+ 1c0b7b2:    b4 e0 80 05       	r0 = r8 + r5
+ 1c0b7b6:    b4 e0 50 1a       	r1 = r5 + r10
+ 1c0b7ba:    8b 84             	r3 = sp + 4
+ 1c0b7bc:    42 e0 00 01       	r2 = 256 <firmware/loader/loader.c+0x100 : 100 >
+ 1c0b7c0:    80 ea b3 07       	call 3942 <fl_prog_ram : 1c0c72a >
+ 1c0b7c4:    80 5f             	if (r0 != 0) goto 62 <ldr_sector+0x10E : 1c0b804 >
+ 1c0b7c6:    05 e1 00 51       	r5 = r5 + 256
+ 1c0b7ca:    09 ff ff 5f f1 ff 	if (r5 <= 4095) goto -30 <ldr_sector+0xBC : 1c0b7b2 >
+ 1c0b7d0:    42 e0 00 10       	r2 = 4096 <firmware/loader/loader.c+0x1000 : 1000 >
+ 1c0b7d4:    80 16             	r0 = r8
+ 1c0b7d6:    71 16             	r1 = r7
+ 1c0b7d8:    80 ea 72 09       	call 4836 <fl_read_ram : 1c0cac0 >
+ 1c0b7dc:    e0 4a             	if (r0 != 0) goto -108 <ldr_sector+0x7C : 1c0b772 >
+ 1c0b7de:    40 20             	r0 = 0
+ 1c0b7e0:    20 ff 80 0d 0a 00 	if (r0 == 4096) goto 20 <ldr_sector+0x104 : 1c0b7fa >
+ 1c0b7e6:    d8 ee 00 17       	r1 = b[r0+r7] (u)
+ 1c0b7ea:    d8 ee 00 2a       	r2 = b[r0+r10] (u)
+ 1c0b7ee:    c0 21             	r0 += 1
+ 1c0b7f0:    01 e8 f6 21       	if (r2 == r1) goto -20 <ldr_sector+0xEA : 1c0b7e0 >
+ 1c0b7f4:    c4 21             	r4 += 1
+ 1c0b7f6:    84 f9 d6 05       	if (r4 < 2) goto -84 <ldr_sector+0xB0 : 1c0b7a6 >
+ 1c0b7fa:    16 35             	r6 = -11
+ 1c0b7fc:    04 f8 b9 05       	if (r4 == 2) goto -142 <ldr_sector+0x7C : 1c0b772 >
+ 1c0b800:    46 20             	r6 = 0
+ 1c0b802:    d7 97             	goto -146 <ldr_sector+0x7C : 1c0b772 >
+ 1c0b804:    16 36             	r6 = -10
+ 1c0b806:    d7 95             	goto -150 <ldr_sector+0x7C : 1c0b772 >
+ 1c0b808:    16 37             	r6 = -9
+ 1c0b80a:    d7 93             	goto -154 <ldr_sector+0x7C : 1c0b772 >
+
+
+ldr_main:
+ 1c0b80c:    c2 82             	sp += -248
+ 1c0b80e:    40 20             	r0 = 0
+ 1c0b810:    61 20             	r1 = 128
+ 1c0b812:    42 20             	r2 = 0
+ 1c0b814:    c3 14             	r11 = 0
+ 1c0b816:    bf ea 1c f8       	call -4040 <fm1__p33_op : 1c0a852 >
+ 1c0b81a:    40 22             	r0 = 2
+ 1c0b81c:    41 37             	r1 = 23
+ 1c0b81e:    6a 3f             	r2 = 191
+ 1c0b820:    bf ea 17 f8       	call -4050 <fm1__p33_op : 1c0a852 >
+ 1c0b824:    40 20             	r0 = 0
+ 1c0b826:    61 20             	r1 = 128
+ 1c0b828:    52 2d             	r2 = 77
+ 1c0b82a:    bf ea 12 f8       	call -4060 <fm1__p33_op : 1c0a852 >
+ 1c0b82e:    40 21             	r0 = 1
+ 1c0b830:    61 20             	r1 = 128
+ 1c0b832:    42 30             	r2 = 16
+ 1c0b834:    bf ea 0d f8       	call -4070 <fm1__p33_op : 1c0a852 >
+ 1c0b838:    60 e0 84 9b       	r9 = 0x10800
+ 1c0b83c:    d0 ec 90 00       	r0 = [r9+0]
+ 1c0b840:    60 e1 0f 00       	r0 = r0 & 0xF
+ 1c0b844:    00 f8 0a 12       	if (r0 == 9) goto 20 <ldr_main+0x50 : 1c0b85c >
+ 1c0b848:    d0 ec 91 b0       	[r9+0] = r11
+ 1c0b84c:    42 ea ff 93       	[r9+8] = 0xFFFFFFFF
+ 1c0b850:    d0 ec 95 b0       	[r9+4] = r11
+ 1c0b854:    40 e0 09 40       	r0 = 16393 <firmware/loader/loader.c+0x4008 : 4008 >
+ 1c0b858:    d0 ec 91 00       	[r9+0] = r0
+ 1c0b85c:    bf ea 45 f8       	call -3958 <usb_start : 1c0a8ea >
+ 1c0b860:    f8 e8 b2 00       	r0 = sp + 178
+ 1c0b864:    09 90             	r1 = r0 + 16
+ 1c0b866:    48 f0 c0 5d       	r8 = 24000  # <firmware/loader/loader.c+0x5DC0 : 5dc0 >
+ 1c0b86a:    81 30             		 [sp+64] = r1
+ 1c0b86c:    4c f0 2f 01       	r12 = 303  # <firmware/loader/loader.c+0x12E : 12e >
+ 1c0b870:    80 28             		 [sp+32] = r0
+ 1c0b872:    c0 2f             	r0 += 15
+ 1c0b874:    46 f0 10 01       	r6 = 272  # <firmware/loader/loader.c+0x110 : 110 >
+ 1c0b878:    80 27             		 [sp+28] = r0
+ 1c0b87a:    f8 e8 d4 00       	r0 = sp + 212
+ 1c0b87e:    09 90             	r1 = r0 + 16
+ 1c0b880:    81 29             	[sp+36] = r1
+ 1c0b882:    80 2b             	[sp+44] = r0
+ 1c0b884:    c0 22             	r0 += 2
+ 1c0b886:    80 2a             	[sp+40] = r0
+ 1c0b888:    cf ff 30 f7 c0 01 	r15 = 29423408 <sx_collect : 1c0f730 >
+ 1c0b88e:    ca ff 2c d3 c0 01 	r10 = 29414188 <ldr_session.hdr : 1c0d32c >
+ 1c0b894:    bf ea 2f f9       	call -3490 <ldr_poll : 1c0aaf6 >
+ 1c0b898:    d0 ec 94 00       	r0 = [r9+4]
+ 1c0b89c:    d0 ec f4 13       	r1 = [r15+52]
+ 1c0b8a0:    d0 ec f8 23       	r2 = [r15+56]
+ 1c0b8a4:    d0 ec f5 03       	[r15+52] = r0
+ 1c0b8a8:    d0 ec fc 33       	r3 = [r15+60]
+ 1c0b8ac:    08 1e             	r0 = r0 - r1
+ 1c0b8ae:    21 1c             	r1 = r2 + r0
+ 1c0b8b0:    f4 e1 10 28       	r2 = r1 / r8 (u)
+ 1c0b8b4:    b0 1c             	r0 = r3 + r2
+ 1c0b8b6:    d0 ec fd 03       	[r15+60] = r0
+ 1c0b8ba:    82 1b             	r2 *= r8
+ 1c0b8bc:    91 1e             	r1 = r1 - r2
+ 1c0b8be:    d0 ec f9 13       	[r15+56] = r1
+ 1c0b8c2:    d8 ee f0 1c       	r1 = b[r15+r12] (u)
+ 1c0b8c6:    01 47             	if (r1 == 0) goto 14 <ldr_main+0xCA : 1c0b8d6 >
+ 1c0b8c8:    d8 ee f1 bc       	b[r15+r12] = r11
+ 1c0b8cc:    30 e1 0c 0e       	r0 = r0 + -500
+ 1c0b8d0:    d0 ec f1 03       	[r15+48] = r0
+ 1c0b8d4:    04 95             	goto 42 <ldr_main+0xF4 : 1c0b900 >
+ 1c0b8d6:    d8 ee f0 16       	r1 = b[r15+r6] (u)
+ 1c0b8da:    50 ee f0 2d       	r2 = b[r15+208] (u)
+ 1c0b8de:    21 19             	r1 |= r2
+ 1c0b8e0:    61 ff ff 10 0d 00 	if ((r1 & 0xFF) != 0) goto 26 <ldr_main+0xF4 : 1c0b900 >
+ 1c0b8e6:    d0 ec f0 13       	r1 = [r15+48]
+ 1c0b8ea:    09 1e             	r1 = r0 - r1
+ 1c0b8ec:    31 e9 e8 c3       	if (r1 >= 1000) {
+ 1c0b8f0:    d0 ec f1 03       		[r15+48] = r0
+ 1c0b8f4:    00 e1 04 f1       		r0 = r15 + 260
+ 1c0b8f8:    c0 eb 01 00       		[r0+0] += 1
+ 1c0b8fc:    bf ea f5 f7       		call -4118
+                               	} <usb_start : 1c0a8ea >
+ 1c0b900:    68 9d             	r0 = r6 + 29
+ 1c0b902:    d8 ee f0 00       	r0 = b[r15+r0] (u)
+ 1c0b906:    01 ff 00 00 8d 03 	if (r0 != 0) goto 1818 <ldr_main+0x81A : 1c0c026 >
+ 1c0b90c:    bf ea 82 fc       	call -1788 <ota_take : 1c0b214 >
+ 1c0b910:    c1 ff ac d0 c0 01 	r1 = 29413548 <ota_dec : 1c0d0ac >
+ 1c0b916:    19 42             	r1 = b[r1+2] (u)
+ 1c0b918:    80 f8 04 0e       	if (r0 != 7) goto 8 <ldr_main+0x118 : 1c0b924 >
+ 1c0b91c:    31 e8 11 00       	if (r1 == 17) {
+ 1c0b920:    bf ea 8c fd       		call -1256
+                               	} <ota_reply_identity : 1c0b43c >
+ 1c0b924:    68 9e             	r0 = r6 + 30
+ 1c0b926:    d8 ee f0 00       	r0 = b[r15+r0] (u)
+ 1c0b92a:    50 54             	if (r0 == 0) goto -152 <ldr_main+0x88 : 1c0b894 >
+ 1c0b92c:    68 9e             	r0 = r6 + 30
+ 1c0b92e:    d8 ee f1 b0       	b[r15+r0] = r11
+ 1c0b932:    40 20             	r0 = 0
+ 1c0b934:    42 e0 00 02       	r2 = 512 <firmware/loader/loader.c+0x200 : 200 >
+ 1c0b938:    a1 16             	r1 = r10
+ 1c0b93a:    bf ea 97 fd       	call -1234 <ota_read : 1c0b46c >
+ 1c0b93e:    d0 4a             	if (r0 != 0) goto -172 <ldr_main+0x88 : 1c0b894 >
+ 1c0b940:    01 e1 00 a2       	r1 = r10 + 512
+ 1c0b944:    40 e0 00 02       	r0 = 512 <firmware/loader/loader.c+0x200 : 200 >
+ 1c0b948:    02 16             	r2 = r0
+ 1c0b94a:    bf ea 8f fd       	call -1250 <ota_read : 1c0b46c >
+ 1c0b94e:    d0 42             	if (r0 != 0) goto -188 <ldr_main+0x88 : 1c0b894 >
+ 1c0b950:    51 20             	r1 = 64
+ 1c0b952:    a0 16             	r0 = r10
+ 1c0b954:    bf ea 22 fe       	call -956 <ota_jl_enc : 1c0b59c >
+ 1c0b958:    50 ee a9 40       	r4 = b[r10+9] (u)
+ 1c0b95c:    50 ee a8 50       	r5 = b[r10+8] (u)
+ 1c0b960:    00 e1 02 a0       	r0 = r10 + 2
+ 1c0b964:    49 3e             	r1 = 62
+ 1c0b966:    42 20             	r2 = 0
+ 1c0b968:    bf ea 2b fe       	call -938 <ota_crc16 : 1c0b5c2 >
+ 1c0b96c:    50 ee a1 20       	r2 = b[r10+1] (u)
+ 1c0b970:    50 ee a0 10       	r1 = b[r10+0] (u)
+ 1c0b974:    a5 e1 20 44       	r5 <= insert(r4, p:8, l:8)
+ 1c0b978:    33 e1 ff 5f       	r3 = r5 + -1
+ 1c0b97c:    a1 e1 20 24       	r1 <= insert(r2, p:8, l:8)
+ 1c0b980:    03 fc 88 15       	if (r3 > 10) goto -240 <ldr_main+0x88 : 1c0b894 >
+ 1c0b984:    81 e8 86 01       	if (r0 != r1) goto -244 <ldr_main+0x88 : 1c0b894 >
+ 1c0b988:    00 e1 40 a0       	r0 = r10 + 64
+ 1c0b98c:    e1 e1 50 50       	r1 = r5 * 0x50
+ 1c0b990:    42 20             	r2 = 0
+ 1c0b992:    bf ea 16 fe       	call -980 <ota_crc16 : 1c0b5c2 >
+ 1c0b996:    50 ee a3 20       	r2 = b[r10+3] (u)
+ 1c0b99a:    50 ee a2 10       	r1 = b[r10+2] (u)
+ 1c0b99e:    a1 e1 20 24       	r1 <= insert(r2, p:8, l:8)
+ 1c0b9a2:    05 f8 77 01       	if (r5 == 0) goto -274 <ldr_main+0x88 : 1c0b894 >
+ 1c0b9a6:    81 e8 75 01       	if (r0 != r1) goto -278 <ldr_main+0x88 : 1c0b894 >
+ 1c0b9aa:    07 e1 4f a0       	r7 = r10 + 79
+ 1c0b9ae:    c5 14             	r13 = 0
+ 1c0b9b0:    44 20             	r4 = 0
+ 1c0b9b2:    30 e1 f1 7f       	r0 = r7 + -15
+ 1c0b9b6:    51 30             	r1 = 80
+ 1c0b9b8:    bf ea f0 fd       	call -1056 <ota_jl_enc : 1c0b59c >
+ 1c0b9bc:    78 52             	r0 = b[r7+-14] (u)
+ 1c0b9be:    79 51             	r1 = b[r7+-15] (u)
+ 1c0b9c0:    a1 e1 60 04       	r1 <= insert(r0, p:8, l:24)
+ 1c0b9c4:    90 17             	r0 = r1.l (u)
+ 1c0b9c6:    80 55             	if (r0 != 0) goto 42 <ldr_main+0x1E6 : 1c0b9f2 >
+ 1c0b9c8:    78 5e             	r0 = b[r7+-2] (u)
+ 1c0b9ca:    7c 5d             	r4 = b[r7+-3] (u)
+ 1c0b9cc:    a4 f1 20 04       	r4 <= insert(r0, p:8, l:8)  #
+ 1c0b9d0:    79 5f             		 r1 = b[r7+-1] (u)
+ 1c0b9d2:    a4 f1 20 18       	r4 <= insert(r1, p:16, l:8)  #
+ 1c0b9d6:    78 40             		 r0 = b[r7+0] (u)
+ 1c0b9d8:    a4 f1 20 0c       	r4 <= insert(r0, p:24, l:8)  #
+ 1c0b9dc:    79 5a             		 r1 = b[r7+-6] (u)
+ 1c0b9de:    51 ee 79 df       	r13 = b[r7+-7] (u)
+ 1c0b9e2:    ad f1 20 14       	r13 <= insert(r1, p:8, l:8)  #
+ 1c0b9e6:    7a 5b             		 r2 = b[r7+-5] (u)
+ 1c0b9e8:    ad f1 20 28       	r13 <= insert(r2, p:16, l:8)  #
+ 1c0b9ec:    7b 5c             		 r3 = b[r7+-4] (u)
+ 1c0b9ee:    ad e1 20 3c       	r13 <= insert(r3, p:24, l:8)
+ 1c0b9f2:    d7 30             	r7 += 80
+ 1c0b9f4:    05 ea dd ff       	if (--r5 != 0) goto -70 <ldr_main+0x1A6 : 1c0b9b2 >
+ 1c0b9f8:    f0 e0 13 4a       	r0 = r4 - 0x93000
+ 1c0b9fc:    28 ff da 0a 49 ff 	if (r0 > 446464) goto -366 <ldr_main+0x88 : 1c0b894 >
+ 1c0ba02:    0d f8 47 01       	if (r13 == 0) goto -370 <ldr_main+0x88 : 1c0b894 >
+ 1c0ba06:    50 ee a9 10       	r1 = b[r10+9] (u)
+ 1c0ba0a:    50 ee a8 e0       	r14 = b[r10+8] (u)
+ 1c0ba0e:    ae e1 20 14       	r14 <= insert(r1, p:8, l:8)
+ 1c0ba12:    0e f8 a7 00       	if (r14 == 0) goto 334 <ldr_main+0x358 : 1c0bb64 >
+ 1c0ba16:    10 3f             	r0 = -1
+ 1c0ba18:    80 d4             	r1_r0 = 0  #
+ 1c0ba1a:    80 33             		 [sp+76] = r0
+ 1c0ba1c:    80 2c             	[sp+48] = r0
+ 1c0ba1e:    80 2f             	[sp+60] = r0
+ 1c0ba20:    80 2e             	[sp+56] = r0
+ 1c0ba22:    80 2d             	[sp+52] = r0
+ 1c0ba24:    80 32             	[sp+72] = r0
+ 1c0ba26:    80 31             	[sp+68] = r0
+ 1c0ba28:    c0 ff 36 cd c0 01 	r0 = 29412662 <ota_reply_identity.ID+0xD : 1c0cd36 >
+ 1c0ba2e:    c7 ff 3d cd c0 01 	r7 = 29412669 <ota_reply_identity.ID+0x13 : 1c0cd3c >
+ 1c0ba34:    e2 e1 50 10       	r2 = r1 * 0x50
+ 1c0ba38:    a2 18             	r2 += r10
+ 1c0ba3a:    50 ee 21 54       	r5 = b[r2+65] (u)
+ 1c0ba3e:    58 ee 20 34       	r3 = b[++r2=64] (u)
+ 1c0ba42:    a3 e1 20 54       	r3 <= insert(r5, p:8, l:8)
+ 1c0ba46:    13 f8 07 90       	if (r3 == 200) goto 14 <ldr_main+0x24C : 1c0ba58 >
+ 1c0ba4a:    93 5a             	if (r3 != 0) goto 116 <ldr_main+0x2B4 : 1c0bac0 >
+ 1c0ba4c:    2b 45             	r3 = b[r2+5] (u)
+ 1c0ba4e:    2a 44             	r2 = b[r2+4] (u)
+ 1c0ba50:    a2 e1 20 34       	r2 <= insert(r3, p:8, l:8)
+ 1c0ba54:    82 33             	[sp+76] = r2
+ 1c0ba56:    34 8a             	goto 212 <ldr_main+0x320 : 1c0bb2c >
+ 1c0ba58:    05 e1 40 20       	r5 = r2 + 64
+ 1c0ba5c:    47 20             	r7 = 0
+ 1c0ba5e:    07 f8 08 0e       	if (r7 == 7) goto 16 <ldr_main+0x266 : 1c0ba72 >
+ 1c0ba62:    d8 ee 70 c0       	r12 = b[r7+r0] (u)
+ 1c0ba66:    d0 ee 51 b0       	r11 = b[r5++=1] (u)
+ 1c0ba6a:    c7 21             	r7 += 1
+ 1c0ba6c:    0c e8 f7 b1       	if (r11 == r12) goto -18 <ldr_main+0x252 : 1c0ba5e >
+ 1c0ba70:    14 81             	goto 66 <ldr_main+0x2A8 : 1c0bab4 >
+ 1c0ba72:    50 ee 25 b0       	r11 = b[r2+5] (u)
+ 1c0ba76:    28 44             	r0 = b[r2+4] (u)
+ 1c0ba78:    a0 f1 20 b4       	r0 <= insert(r11, p:8, l:8)  #
+ 1c0ba7c:    2f 4d             		 r7 = b[r2+13] (u)
+ 1c0ba7e:    2d 4c             	r5 = b[r2+12] (u)
+ 1c0ba80:    a5 f1 20 74       	r5 <= insert(r7, p:8, l:8)  #
+ 1c0ba84:    2e 4e             		 r6 = b[r2+14] (u)
+ 1c0ba86:    a5 f1 20 68       	r5 <= insert(r6, p:16, l:8)  #
+ 1c0ba8a:    80 2d             		 [sp+52] = r0
+ 1c0ba8c:    50 ee 2f b0       	r11 = b[r2+15] (u)
+ 1c0ba90:    50 ee 29 c0       	r12 = b[r2+9] (u)
+ 1c0ba94:    a5 f1 20 bc       	r5 <= insert(r11, p:24, l:8)  #
+ 1c0ba98:    2e 48             		 r6 = b[r2+8] (u)
+ 1c0ba9a:    a6 f1 20 c4       	r6 <= insert(r12, p:8, l:8)  #
+ 1c0ba9e:    2f 4a             		 r7 = b[r2+10] (u)
+ 1c0baa0:    a6 f1 20 78       	r6 <= insert(r7, p:16, l:8)  #
+ 1c0baa4:    28 4b             		 r0 = b[r2+11] (u)
+ 1c0baa6:    a6 f1 20 0c       	r6 <= insert(r0, p:24, l:8)  #
+ 1c0baaa:    85 32             		 [sp+72] = r5
+ 1c0baac:    86 31             	[sp+68] = r6
+ 1c0baae:    c0 ff 36 cd c0 01 	r0 = 29412662 <ota_reply_identity.ID+0xD : 1c0cd36 >
+ 1c0bab4:    c3 14             	r11 = 0
+ 1c0bab6:    4c e0 2f 01       	r12 = 303 <firmware/loader/loader.c+0x12E : 12e >
+ 1c0baba:    c7 ff 3d cd c0 01 	r7 = 29412669 <ota_reply_identity.ID+0x13 : 1c0cd3c >
+ 1c0bac0:    93 f8 0c 92       	if (r3 != 201) goto 24 <ldr_main+0x2D0 : 1c0badc >
+ 1c0bac4:    03 e1 40 20       	r3 = r2 + 64
+ 1c0bac8:    45 20             	r5 = 0
+ 1c0baca:    05 f8 0a 0e       	if (r5 == 7) goto 20 <ldr_main+0x2D6 : 1c0bae2 >
+ 1c0bace:    d8 ee 50 07       	r0 = b[r5+r7] (u)
+ 1c0bad2:    36 07             	r6 = b[r3++=1] (u)
+ 1c0bad4:    c5 21             	r5 += 1
+ 1c0bad6:    00 e8 f8 61       	if (r6 == r0) goto -16 <ldr_main+0x2BE : 1c0baca >
+ 1c0bada:    14 83             	goto 70 <ldr_main+0x316 : 1c0bb22 >
+ 1c0badc:    46 e0 10 01       	r6 = 272 <firmware/loader/loader.c+0x110 : 110 >
+ 1c0bae0:    14 85             	goto 74 <ldr_main+0x320 : 1c0bb2c >
+ 1c0bae2:    50 ee 25 80       	r8 = b[r2+5] (u)
+ 1c0bae6:    28 44             	r0 = b[r2+4] (u)
+ 1c0bae8:    a0 f1 20 84       	r0 <= insert(r8, p:8, l:8)  #
+ 1c0baec:    2b 4d             		 r3 = b[r2+13] (u)
+ 1c0baee:    2e 4c             	r6 = b[r2+12] (u)
+ 1c0baf0:    a6 f1 20 34       	r6 <= insert(r3, p:8, l:8)  #
+ 1c0baf4:    2d 4e             		 r5 = b[r2+14] (u)
+ 1c0baf6:    a6 f1 20 58       	r6 <= insert(r5, p:16, l:8)  #
+ 1c0bafa:    80 2c             		 [sp+48] = r0
+ 1c0bafc:    28 4f             	r0 = b[r2+15] (u)
+ 1c0bafe:    a6 f1 20 0c       	r6 <= insert(r0, p:24, l:8)  #
+ 1c0bb02:    2b 49             		 r3 = b[r2+9] (u)
+ 1c0bb04:    50 ee 28 80       	r8 = b[r2+8] (u)
+ 1c0bb08:    a8 f1 20 34       	r8 <= insert(r3, p:8, l:8)  #
+ 1c0bb0c:    2d 4a             		 r5 = b[r2+10] (u)
+ 1c0bb0e:    a8 f1 20 58       	r8 <= insert(r5, p:16, l:8)  #
+ 1c0bb12:    2a 4b             		 r2 = b[r2+11] (u)
+ 1c0bb14:    a8 f1 20 2c       	r8 <= insert(r2, p:24, l:8)  #
+ 1c0bb18:    86 2f             		 [sp+60] = r6
+ 1c0bb1a:    d4 e9 39 80       	[sp+56] = r8
+ 1c0bb1e:    48 e0 c0 5d       	r8 = 24000 <firmware/loader/loader.c+0x5DC0 : 5dc0 >
+ 1c0bb22:    46 e0 10 01       	r6 = 272 <firmware/loader/loader.c+0x110 : 110 >
+ 1c0bb26:    c0 ff 36 cd c0 01 	r0 = 29412662 <ota_reply_identity.ID+0xD : 1c0cd36 >
+ 1c0bb2c:    c1 21             	r1 += 1
+ 1c0bb2e:    8e e8 81 11       	if (r1 != r14) goto -254 <ldr_main+0x228 : 1c0ba34 >
+ 1c0bb32:    40 21             	r0 = 1
+ 1c0bb34:    01 31             	r1 = [sp+68]
+ 1c0bb36:    81 41             	if (r1 != 0) goto 2 <ldr_main+0x32E : 1c0bb3a >
+ 1c0bb38:    10 16             	r0 = r1
+ 1c0bb3a:    80 26             	[sp+24] = r0
+ 1c0bb3c:    00 32             	r0 = [sp+72]
+ 1c0bb3e:    f0 3f             	r0 += -33
+ 1c0bb40:    01 44             	if (r1 == 0) goto 8 <ldr_main+0x33E : 1c0bb4a >
+ 1c0bb42:    80 a5             	r0 = r0 >> 5
+ 1c0bb44:    08 ff fe 08 a5 fe 	if (r0 > 2302) goto -694 <ldr_main+0x88 : 1c0b894 >
+ 1c0bb4a:    40 21             	r0 = 1
+ 1c0bb4c:    01 2e             	r1 = [sp+56]
+ 1c0bb4e:    81 41             	if (r1 != 0) goto 2 <ldr_main+0x346 : 1c0bb52 >
+ 1c0bb50:    10 16             	r0 = r1
+ 1c0bb52:    80 25             	[sp+20] = r0
+ 1c0bb54:    00 2f             	r0 = [sp+60]
+ 1c0bb56:    f0 3f             	r0 += -33
+ 1c0bb58:    01 51             	if (r1 == 0) goto 34 <ldr_main+0x370 : 1c0bb7c >
+ 1c0bb5a:    80 a5             	r0 = r0 >> 5
+ 1c0bb5c:    08 ff fe 03 99 fe 	if (r0 > 1022) goto -718 <ldr_main+0x88 : 1c0b894 >
+ 1c0bb62:    04 8c             	goto 24 <ldr_main+0x370 : 1c0bb7c >
+ 1c0bb64:    40 20             	r0 = 0
+ 1c0bb66:    80 31             	[sp+68] = r0
+ 1c0bb68:    10 3f             	r0 = -1
+ 1c0bb6a:    80 33             	[sp+76] = r0
+ 1c0bb6c:    40 20             	r0 = 0
+ 1c0bb6e:    80 25             	[sp+20] = r0
+ 1c0bb70:    80 32             	[sp+72] = r0
+ 1c0bb72:    80 2d             	[sp+52] = r0
+ 1c0bb74:    80 2e             	[sp+56] = r0
+ 1c0bb76:    80 2f             	[sp+60] = r0
+ 1c0bb78:    80 2c             	[sp+48] = r0
+ 1c0bb7a:    80 26             	[sp+24] = r0
+ 1c0bb7c:    41 f0 00 f0       	r1 = -4096  # <_sstack_top+0xFFFFFFFFFE38D000 : fffffffffffff000 >
+ 1c0bb80:    00 32             		 r0 = [sp+72]
+ 1c0bb82:    00 e1 ff 0f       	r0 = r0 + 4095
+ 1c0bb86:    90 19             	r0 &= r1
+ 1c0bb88:    80 24             	[sp+16] = r0
+ 1c0bb8a:    4d 20             	r5 = 32
+ 1c0bb8c:    f8 e8 d4 10       	r1 = sp + 212
+ 1c0bb90:    4a 20             	r2 = 32
+ 1c0bb92:    50 16             	r0 = r5
+ 1c0bb94:    80 ea 94 07       	call 3880 <fl_read_ram : 1c0cac0 >
+ 1c0bb98:    01 ff 00 00 7b fe 	if (r0 != 0) goto -778 <ldr_main+0x88 : 1c0b894 >
+ 1c0bb9e:    f8 e8 d4 00       	r0 = sp + 212
+ 1c0bba2:    49 20             	r1 = 32
+ 1c0bba4:    bf ea fa fc       	call -1548 <ota_jl_enc : 1c0b59c >
+ 1c0bba8:    41 3e             	r1 = 30
+ 1c0bbaa:    42 20             	r2 = 0
+ 1c0bbac:    00 2a             	r0 = [sp+40]
+ 1c0bbae:    bf ea 08 fd       	call -1520 <ota_crc16 : 1c0b5c2 >
+ 1c0bbb2:    01 2b             	r1 = [sp+44]
+ 1c0bbb4:    19 41             	r1 = b[r1+1] (u)
+ 1c0bbb6:    dc e9 d4 20       	r2 = b[sp+212] (u)
+ 1c0bbba:    a2 e1 20 14       	r2 <= insert(r1, p:8, l:8)
+ 1c0bbbe:    41 ff 00 02 68 fe 	if (r0 != r2) goto -816 <ldr_main+0x88 : 1c0b894 >
+ 1c0bbc4:    40 20             	r0 = 0
+ 1c0bbc6:    03 29             	r3 = [sp+36]
+ 1c0bbc8:    c7 ff 44 cd c0 01 	r7 = 29412676 <ota_reply_identity.ID+0x1B : 1c0cd44 >
+ 1c0bbce:    00 f8 12 1e       	if (r0 == 15) goto 36 <ldr_main+0x3EA : 1c0bbf6 >
+ 1c0bbd2:    d8 ee 00 17       	r1 = b[r0+r7] (u)
+ 1c0bbd6:    d8 ee 30 20       	r2 = b[r3+r0] (u)
+ 1c0bbda:    c0 21             	r0 += 1
+ 1c0bbdc:    01 e8 f7 21       	if (r2 == r1) goto -18 <ldr_main+0x3C2 : 1c0bbce >
+ 1c0bbe0:    00 2b             	r0 = [sp+44]
+ 1c0bbe2:    09 4f             	r1 = b[r0+15] (u)
+ 1c0bbe4:    08 4e             	r0 = b[r0+14] (u)
+ 1c0bbe6:    cd 20             	r5 += 32
+ 1c0bbe8:    a0 e1 20 14       	r0 <= insert(r1, p:8, l:8)
+ 1c0bbec:    08 ff ff 53 51 fe 	if (r5 > 1023) goto -862 <ldr_main+0x88 : 1c0b894 >
+ 1c0bbf2:    60 4c             	if (r0 == 0) goto -104 <ldr_main+0x380 : 1c0bb8c >
+ 1c0bbf4:    27 8f             	goto -866 <ldr_main+0x88 : 1c0b894 >
+ 1c0bbf6:    03 2b             	r3 = [sp+44]
+ 1c0bbf8:    39 45             	r1 = b[r3+5] (u)
+ 1c0bbfa:    38 44             	r0 = b[r3+4] (u)
+ 1c0bbfc:    a0 f1 20 14       	r0 <= insert(r1, p:8, l:8)  #
+ 1c0bc00:    3a 46             		 r2 = b[r3+6] (u)
+ 1c0bc02:    a0 f1 20 28       	r0 <= insert(r2, p:16, l:8)  #
+ 1c0bc06:    3b 47             		 r3 = b[r3+7] (u)
+ 1c0bc08:    a0 e1 20 3c       	r0 <= insert(r3, p:24, l:8)
+ 1c0bc0c:    f8 e8 b2 10       	r1 = sp + 178
+ 1c0bc10:    4a 22             	r2 = 34
+ 1c0bc12:    80 ea 55 07       	call 3754 <fl_read_ram : 1c0cac0 >
+ 1c0bc16:    01 ff 00 00 3c fe 	if (r0 != 0) goto -904 <ldr_main+0x88 : 1c0b894 >
+ 1c0bc1c:    f8 e8 b2 00       	r0 = sp + 178
+ 1c0bc20:    49 20             	r1 = 32
+ 1c0bc22:    42 20             	r2 = 0
+ 1c0bc24:    bf ea cd fc       	call -1638 <ota_crc16 : 1c0b5c2 >
+ 1c0bc28:    02 28             	r2 = [sp+32]
+ 1c0bc2a:    50 ee 21 12       	r1 = b[r2+33] (u)
+ 1c0bc2e:    50 ee 20 22       	r2 = b[r2+32] (u)
+ 1c0bc32:    a2 e1 20 14       	r2 <= insert(r1, p:8, l:8)
+ 1c0bc36:    41 ff 00 02 2c fe 	if (r0 != r2) goto -936 <ldr_main+0x88 : 1c0b894 >
+ 1c0bc3c:    80 14             	r1_r0 = 0
+ 1c0bc3e:    f8 e8 b2 20       	r2 = sp + 178
+ 1c0bc42:    d8 ee 20 21       	r2 = b[r2+r1] (u)
+ 1c0bc46:    c1 21             	r1 += 1
+ 1c0bc48:    20 18             	r0 += r2
+ 1c0bc4a:    81 f8 f8 21       	if (r1 != 16) goto -16 <ldr_main+0x432 : 1c0bc3e >
+ 1c0bc4e:    01 17             	r1 = r0.b0 (u)
+ 1c0bc50:    52 35             	r2 = 85
+ 1c0bc52:    31 e9 11 00       	if (r1 >= 17) {
+ 1c0bc56:    12 16             		r2 = r1
+                               	}
+ 1c0bc58:    68 2a             	r0 = 170
+ 1c0bc5a:    b1 ec df 00       	if (r1 <= 223) {
+ 1c0bc5e:    20 16             		r0 = r2
+                               	}
+ 1c0bc60:    45 20             	r5 = 0
+ 1c0bc62:    01 27             	r1 = [sp+28]
+ 1c0bc64:    42 20             	r2 = 0
+ 1c0bc66:    03 30             	r3 = [sp+64]
+ 1c0bc68:    d8 ee 30 62       	r6 = b[r3+r2] (u)
+ 1c0bc6c:    43 21             	r3 = 1
+ 1c0bc6e:    23 da             	r3 <<= r2  #
+ 1c0bc70:    1f 07             		 r7 = b[r1++=-1] (u)
+ 1c0bc72:    7e 19             	r6 ^= r7
+ 1c0bc74:    66 17             	r6 = r6.b0 (u)
+ 1c0bc76:    16 e9 00 00       	if (r6 >= r0) {
+ 1c0bc7a:    43 20             		r3 = 0
+                               	}
+ 1c0bc7c:    c2 21             	r2 += 1
+ 1c0bc7e:    35 19             	r5 |= r3
+ 1c0bc80:    82 f8 f1 21       	if (r2 != 16) goto -30 <ldr_main+0x45A : 1c0bc66 >
+ 1c0bc84:    e0 e0 80 dc       	r0 = r13 + 0x4000
+ 1c0bc88:    4a 20             	r2 = 32
+ 1c0bc8a:    c1 ff 2c d7 c0 01 	r1 = 29415212 <ldr_session.sec : 1c0d72c >
+ 1c0bc90:    bf ea ec fb       	call -2088 <ota_read : 1c0b46c >
+ 1c0bc94:    46 e0 10 01       	r6 = 272 <firmware/loader/loader.c+0x110 : 110 >
+ 1c0bc98:    01 ff 00 00 fb fd 	if (r0 != 0) goto -1034 <ldr_main+0x88 : 1c0b894 >
+ 1c0bc9e:    40 20             	r0 = 0
+ 1c0bca0:    c6 ff 2c d7 c0 01 	r6 = 29415212 <ldr_session.sec : 1c0d72c >
+ 1c0bca6:    43 e0 21 10       	r3 = 4129 <firmware/loader/loader.c+0x1020 : 1020 >
+ 1c0bcaa:    d8 ee 00 16       	r1 = b[r0+r6] (u)
+ 1c0bcae:    59 19             	r1 ^= r5
+ 1c0bcb0:    d8 ee 01 16       	b[r0+r6] = r1
+ 1c0bcb4:    b1 e1 85 57       	r1 = sextra(r5, p:15, l:1)
+ 1c0bcb8:    b1 19             	r1 &= r3
+ 1c0bcba:    52 a1             	r2 = r5 << 1
+ 1c0bcbc:    a2 17             	r2 = r2.l (u)
+ 1c0bcbe:    c0 21             	r0 += 1
+ 1c0bcc0:    90 e1 11 52       	r5 = r1 ^ r2
+ 1c0bcc4:    80 f8 f1 41       	if (r0 != 32) goto -30 <ldr_main+0x49E : 1c0bcaa >
+ 1c0bcc8:    68 82             	r0 = r6 + 2
+ 1c0bcca:    41 3e             	r1 = 30
+ 1c0bccc:    42 20             	r2 = 0
+ 1c0bcce:    bf ea 78 fc       	call -1808 <ota_crc16 : 1c0b5c2 >
+ 1c0bcd2:    69 41             	r1 = b[r6+1] (u)
+ 1c0bcd4:    46 f0 10 01       	r6 = 272  # <firmware/loader/loader.c+0x110 : 110 >
+ 1c0bcd8:    6a 40             		 r2 = b[r6+0] (u)
+ 1c0bcda:    a2 e1 20 14       	r2 <= insert(r1, p:8, l:8)
+ 1c0bcde:    41 ff 00 02 d8 fd 	if (r0 != r2) goto -1104 <ldr_main+0x88 : 1c0b894 >
+ 1c0bce4:    14 5b             	if (r4 == 0) goto 118 <ldr_main+0x550 : 1c0bd5c >
+ 1c0bce6:    47 20             	r7 = 0
+ 1c0bce8:    45 20             	r5 = 0
+ 1c0bcea:    c6 ff 2c d7 c0 01 	r6 = 29415212 <ldr_session.sec : 1c0d72c >
+ 1c0bcf0:    b4 e0 50 0d       	r0 = r5 + r13
+ 1c0bcf4:    b4 e0 42 e5       	r14 = r4 - r5
+ 1c0bcf8:    3e e9 00 02       	if (r14 >= 512) {
+ 1c0bcfc:    4e e0 00 02       		r14 = 512
+                               	} <firmware/loader/loader.c+0x200 : 200 >
+ 1c0bd00:    61 16             	r1 = r6
+ 1c0bd02:    e2 16             	r2 = r14
+ 1c0bd04:    bf ea b2 fb       	call -2204 <ota_read : 1c0b46c >
+ 1c0bd08:    46 e0 10 01       	r6 = 272 <firmware/loader/loader.c+0x110 : 110 >
+ 1c0bd0c:    01 ff 00 00 c1 fd 	if (r0 != 0) goto -1150 <ldr_main+0x88 : 1c0b894 >
+ 1c0bd12:    c6 ff 2c d7 c0 01 	r6 = 29415212 <ldr_session.sec : 1c0d72c >
+ 1c0bd18:    60 16             	r0 = r6
+ 1c0bd1a:    e1 16             	r1 = r14
+ 1c0bd1c:    72 16             	r2 = r7
+ 1c0bd1e:    bf ea 50 fc       	call -1888 <ota_crc16 : 1c0b5c2 >
+ 1c0bd22:    f1 f0 80 5c       	r1 = r5 - 0x4000  #
+ 1c0bd26:    80 23             		 [sp+12] = r0
+ 1c0bd28:    91 ac             	r1 = r1 >> 12
+ 1c0bd2a:    c7 ff 60 f9 c0 01 	r7 = 29423968 <ldr_session.sc : 1c0f960 >
+ 1c0bd30:    11 fc 0f 1c       	if (r1 > 142) goto 30 <ldr_main+0x546 : 1c0bd52 >
+ 1c0bd34:    40 f0 ff 0f       	r0 = 4095  # <firmware/loader/loader.c+0xFFE : ffe >
+ 1c0bd38:    81 22             		 [sp+8] = r1
+ 1c0bd3a:    15 ea 80 10       	if ((r5 & r0) != 0) {
+ 1c0bd3e:    d8 ed 78 21       		r2 = h[r7+r1<<1] (u)
+                               	} else {
+ 1c0bd42:    42 20             		r2 = 0
+                               	}
+ 1c0bd44:    60 16             	r0 = r6
+ 1c0bd46:    e1 16             	r1 = r14
+ 1c0bd48:    bf ea 3b fc       	call -1930 <ota_crc16 : 1c0b5c2 >
+ 1c0bd4c:    01 22             	r1 = [sp+8]
+ 1c0bd4e:    d8 ed 79 01       	h[r7+r1<<1] = r0
+ 1c0bd52:    e5 d8             	r5 += r14  #
+ 1c0bd54:    07 23             		 r7 = [sp+12]
+ 1c0bd56:    84 e9 cb 51       	if (r5 < r4) goto -106 <ldr_main+0x4E4 : 1c0bcf0 >
+ 1c0bd5a:    04 81             	goto 2 <ldr_main+0x552 : 1c0bd5e >
+ 1c0bd5c:    47 20             	r7 = 0
+ 1c0bd5e:    46 f0 10 01       	r6 = 272  # <firmware/loader/loader.c+0x110 : 110 >
+ 1c0bd62:    00 33             		 r0 = [sp+76]
+ 1c0bd64:    41 ff 00 70 95 fd 	if (r7 != r0) goto -1238 <ldr_main+0x88 : 1c0b894 >
+ 1c0bd6a:    00 26             	r0 = [sp+24]
+ 1c0bd6c:    00 50             	if (r0 == 0) goto 32 <ldr_main+0x582 : 1c0bd8e >
+ 1c0bd6e:    03 f1 50 f0       	r3 = r15 + 80  #
+ 1c0bd72:    00 24             		 r0 = [sp+16]
+ 1c0bd74:    80 21             	[sp+4] = r0
+ 1c0bd76:    c0 ff 4a 42 54 31 	r0 = 827605578 <_sstack_top+0x2F8D224A : 3154424a >
+ 1c0bd7c:    80 20             	[sp] = r0
+ 1c0bd7e:    d0 e9 44 00       	r1_r0 = d[sp+68]
+ 1c0bd82:    02 2d             	r2 = [sp+52]
+ 1c0bd84:    bf ea 34 fc       	call -1944 <ldr_check_bt : 1c0b5f0 >
+ 1c0bd88:    01 ff 00 00 83 fd 	if (r0 != 0) goto -1274 <ldr_main+0x88 : 1c0b894 >
+ 1c0bd8e:    00 25             	r0 = [sp+20]
+ 1c0bd90:    00 51             	if (r0 == 0) goto 34 <ldr_main+0x5A8 : 1c0bdb4 >
+ 1c0bd92:    60 e0 00 0c       	r0 = 0x8000
+ 1c0bd96:    03 f1 40 f0       	r3 = r15 + 64  #
+ 1c0bd9a:    80 21             		 [sp+4] = r0
+ 1c0bd9c:    c0 ff 4a 42 43 32 	r0 = 843268682 <_sstack_top+0x307C224A : 3243424a >
+ 1c0bda2:    80 20             	[sp] = r0
+ 1c0bda4:    d0 e9 38 00       	r1_r0 = d[sp+56]
+ 1c0bda8:    02 2c             	r2 = [sp+48]
+ 1c0bdaa:    bf ea 21 fc       	call -1982 <ldr_check_bt : 1c0b5f0 >
+ 1c0bdae:    01 ff 00 00 70 fd 	if (r0 != 0) goto -1312 <ldr_main+0x88 : 1c0b894 >
+ 1c0bdb4:    45 e0 00 40       	r5 = 16384 <firmware/loader/loader.c+0x4000 : 4000 >
+ 1c0bdb8:    c4 ff 60 f9 c0 01 	r4 = 29423968 <ldr_session.sc : 1c0f960 >
+ 1c0bdbe:    b4 f0 d0 15       	r1 = r13 + r5  #
+ 1c0bdc2:    43 06             		 r3 = h[r4++=2] (u)
+ 1c0bdc4:    42 e0 00 10       	r2 = 4096 <firmware/loader/loader.c+0x1000 : 1000 >
+ 1c0bdc8:    50 16             	r0 = r5
+ 1c0bdca:    bf ea 94 fc       	call -1752 <ldr_sector : 1c0b6f6 >
+ 1c0bdce:    01 ff 00 00 60 fd 	if (r0 != 0) goto -1344 <ldr_main+0x88 : 1c0b894 >
+ 1c0bdd4:    bf ea 8f f6       	call -4834 <ldr_poll : 1c0aaf6 >
+ 1c0bdd8:    15 e1 00 50       	r5 = r5 + 4096
+ 1c0bddc:    23 ff 13 5a ee ff 	if (r5 < 602112) goto -36 <ldr_main+0x5B2 : 1c0bdbe >
+ 1c0bde2:    40 21             	r0 = 1
+ 1c0bde4:    01 32             	r1 = [sp+72]
+ 1c0bde6:    81 41             	if (r1 != 0) goto 2 <ldr_main+0x5DE : 1c0bdea >
+ 1c0bde8:    00 32             	r0 = [sp+72]
+ 1c0bdea:    01 26             	r1 = [sp+24]
+ 1c0bdec:    90 19             	r0 &= r1
+ 1c0bdee:    80 f8 1d 02       	if (r0 != 1) goto 58 <ldr_main+0x620 : 1c0be2c >
+ 1c0bdf2:    44 20             	r4 = 0
+ 1c0bdf4:    05 32             	r5 = [sp+72]
+ 1c0bdf6:    52 d6             	r2 = r5  #
+ 1c0bdf8:    00 31             		 r0 = [sp+68]
+ 1c0bdfa:    01 1d             	r1 = r0 + r4
+ 1c0bdfc:    25 e9 80 0d       	if (r5 >= 4096) {
+ 1c0be00:    42 e0 00 10       		r2 = 4096
+                               	} <firmware/loader/loader.c+0x1000 : 1000 >
+ 1c0be04:    c0 ab             	r0 = r4 >> 11
+ 1c0be06:    f0 18             	r0 += r15
+ 1c0be08:    50 ed 00 35       	r3 = h[r0+80] (u)
+ 1c0be0c:    e0 e0 6a 4a       	r0 = r4 + 0xEA000
+ 1c0be10:    bf ea 71 fc       	call -1822 <ldr_sector : 1c0b6f6 >
+ 1c0be14:    01 ff 00 00 3d fd 	if (r0 != 0) goto -1414 <ldr_main+0x88 : 1c0b894 >
+ 1c0be1a:    bf ea 6c f6       	call -4904 <ldr_poll : 1c0aaf6 >
+ 1c0be1e:    14 f1 00 40       	r4 = r4 + 4096  #
+ 1c0be22:    00 32             		 r0 = [sp+72]
+ 1c0be24:    35 e1 00 50       	r5 = r5 + -4096
+ 1c0be28:    04 ec e5 01       	if (r0 > r4) goto -54 <ldr_main+0x5EA : 1c0bdf6 >
+ 1c0be2c:    00 25             	r0 = [sp+20]
+ 1c0be2e:    10 41             	if (r0 == 0) goto 66 <ldr_main+0x666 : 1c0be72 >
+ 1c0be30:    05 f1 40 f0       	r5 = r15 + 64  #
+ 1c0be34:    07 2f             		 r7 = [sp+60]
+ 1c0be36:    40 20             	r0 = 0
+ 1c0be38:    01 2e             	r1 = [sp+56]
+ 1c0be3a:    01 d8             	r1 += r0  #
+ 1c0be3c:    03 2f             		 r3 = [sp+60]
+ 1c0be3e:    42 20             	r2 = 0
+ 1c0be40:    80 ec 05 30       	if (r3 <= r0) goto 10 <ldr_main+0x642 : 1c0be4e >
+ 1c0be44:    72 16             	r2 = r7
+ 1c0be46:    27 e9 80 0d       	if (r7 >= 4096) {
+ 1c0be4a:    42 e0 00 10       		r2 = 4096
+                               	} <firmware/loader/loader.c+0x1000 : 1000 >
+ 1c0be4e:    e4 f0 48 0a       	r4 = r0 + 0xC8000  #
+ 1c0be52:    53 06             		 r3 = h[r5++=2] (u)
+ 1c0be54:    40 16             	r0 = r4
+ 1c0be56:    bf ea 4e fc       	call -1892 <ldr_sector : 1c0b6f6 >
+ 1c0be5a:    01 ff 00 00 1a fd 	if (r0 != 0) goto -1484 <ldr_main+0x88 : 1c0b894 >
+ 1c0be60:    bf ea 49 f6       	call -4974 <ldr_poll : 1c0aaf6 >
+ 1c0be64:    f0 e0 47 4a       	r0 = r4 - 0xC7000
+ 1c0be68:    37 e1 00 70       	r7 = r7 + -4096
+ 1c0be6c:    23 ff 00 0c e3 ff 	if (r0 < 32768) goto -58 <ldr_main+0x62C : 1c0be38 >
+ 1c0be72:    40 21             	r0 = 1
+ 1c0be74:    c5 ff 2c d7 c0 01 	r5 = 29415212 <ldr_session.sec : 1c0d72c >
+ 1c0be7a:    04 16             	r4 = r0
+ 1c0be7c:    60 e0 70 04       	r0 = 0xF0000000
+ 1c0be80:    42 28             	r2 = 8
+ 1c0be82:    51 16             	r1 = r5
+ 1c0be84:    bf ea f2 fa       	call -2588 <ota_read : 1c0b46c >
+ 1c0be88:    00 43             	if (r0 == 0) goto 6 <ldr_main+0x684 : 1c0be90 >
+ 1c0be8a:    48 81             	r0 = r4 + 1
+ 1c0be8c:    84 f9 f5 09       	if (r4 < 4) goto -22 <ldr_main+0x66E : 1c0be7a >
+ 1c0be90:    40 20             	r0 = 0
+ 1c0be92:    c1 ff 88 fd c7 01 	r1 = 29883784 <_sstack_top+0xDD88 : 1c7fd88 >
+ 1c0be98:    42 20             	r2 = 0
+ 1c0be9a:    d8 ee 21 01       	b[r2+r1] = r0
+ 1c0be9e:    c2 21             	r2 += 1
+ 1c0bea0:    82 f8 fb e1       	if (r2 != 112) goto -10 <ldr_main+0x68E : 1c0be9a >
+ 1c0bea4:    f8 e8 54 c0       	r12 = sp + 84
+ 1c0bea8:    0a e1 02 c0       	r10 = r12 + 2
+ 1c0beac:    60 e0 7c 5a       	r5 = 0xFC000
+ 1c0beb0:    60 e0 7b 7a       	r7 = 0xFB000
+ 1c0beb4:    4b e0 41 54       	r11 = 21569 <firmware/loader/loader.c+0x5440 : 5440 >
+ 1c0beb8:    c8 ff 2c e7 c0 01 	r8 = 29419308 <ldr_session.cur : 1c0e72c >
+ 1c0bebe:    54 16             	r4 = r5
+ 1c0bec0:    f0 e0 18 4a       	r0 = r4 - 0x98000
+ 1c0bec4:    35 e1 00 40       	r5 = r4 + -4096
+ 1c0bec8:    23 ff 92 0a 4c 00 	if (r0 < 299008) goto 152 <ldr_main+0x75A : 1c0bf66 >
+ 1c0bece:    f0 e0 6b 4a       	r0 = r4 - 0xEB000
+ 1c0bed2:    23 ff 90 0b 47 00 	if (r0 < 73728) goto 142 <ldr_main+0x75A : 1c0bf66 >
+ 1c0bed8:    30 e1 00 4f       	r0 = r4 + -256
+ 1c0bedc:    c9 94             	r1 = sp + 84
+ 1c0bede:    52 30             	r2 = 80
+ 1c0bee0:    80 ea ee 05       	call 3036 <fl_read_ram : 1c0cac0 >
+ 1c0bee4:    a0 45             	if (r0 != 0) goto 138 <ldr_main+0x764 : 1c0bf70 >
+ 1c0bee6:    50 ee c7 00       	r0 = b[r12+7] (u)
+ 1c0beea:    50 ee c6 10       	r1 = b[r12+6] (u)
+ 1c0beee:    a1 e1 20 04       	r1 <= insert(r0, p:8, l:8)
+ 1c0bef2:    8b e8 38 10       	if (r1 != r11) goto 112 <ldr_main+0x75A : 1c0bf66 >
+ 1c0bef6:    50 ee c1 00       	r0 = b[r12+1] (u)
+ 1c0befa:    dc e9 54 60       	r6 = b[sp+84] (u)
+ 1c0befe:    a6 e1 20 04       	r6 <= insert(r0, p:8, l:8)
+ 1c0bf02:    16 51             	if (r6 == 0) goto 98 <ldr_main+0x75A : 1c0bf66 >
+ 1c0bf04:    51 2e             	r1 = 78
+ 1c0bf06:    42 20             	r2 = 0
+ 1c0bf08:    a0 16             	r0 = r10
+ 1c0bf0a:    bf ea 5a fb       	call -2380 <ota_crc16 : 1c0b5c2 >
+ 1c0bf0e:    80 e8 2a 60       	if (r6 != r0) goto 84 <ldr_main+0x75A : 1c0bf66 >
+ 1c0bf12:    f0 e0 68 4a       	r0 = r4 - 0xE8000
+ 1c0bf16:    80 ac             	r0 = r0 >> 12
+ 1c0bf18:    00 fc 20 04       	if (r0 > 2) goto 64 <ldr_main+0x750 : 1c0bf5c >
+ 1c0bf1c:    42 e0 00 0f       	r2 = 3840 <firmware/loader/loader.c+0xF00 : f00 >
+ 1c0bf20:    50 16             	r0 = r5
+ 1c0bf22:    81 16             	r1 = r8
+ 1c0bf24:    80 ea cc 05       	call 2968 <fl_read_ram : 1c0cac0 >
+ 1c0bf28:    80 5e             	if (r0 != 0) goto 60 <ldr_main+0x75A : 1c0bf66 >
+ 1c0bf2a:    f8 e8 ac 10       	r1 = sp + 172
+ 1c0bf2e:    50 16             	r0 = r5
+ 1c0bf30:    80 ea 53 02       	call 1190 <fl_erase4k_ram : 1c0c3da >
+ 1c0bf34:    80 58             	if (r0 != 0) goto 48 <ldr_main+0x75A : 1c0bf66 >
+ 1c0bf36:    46 20             	r6 = 0
+ 1c0bf38:    74 16             	r4 = r7
+ 1c0bf3a:    b4 e0 60 18       	r1 = r6 + r8
+ 1c0bf3e:    f8 e8 a8 30       	r3 = sp + 168
+ 1c0bf42:    42 e0 00 01       	r2 = 256 <firmware/loader/loader.c+0x100 : 100 >
+ 1c0bf46:    40 16             	r0 = r4
+ 1c0bf48:    80 ea ef 03       	call 2014 <fl_prog_ram : 1c0c72a >
+ 1c0bf4c:    06 e1 00 61       	r6 = r6 + 256
+ 1c0bf50:    04 e1 00 41       	r4 = r4 + 256
+ 1c0bf54:    03 ff 00 6f f0 ff 	if (r6 < 3840) goto -32 <ldr_main+0x72E : 1c0bf3a >
+ 1c0bf5a:    04 85             	goto 10 <ldr_main+0x75A : 1c0bf66 >
+ 1c0bf5c:    f8 e8 a4 10       	r1 = sp + 164
+ 1c0bf60:    50 16             	r0 = r5
+ 1c0bf62:    80 ea 3a 02       	call 1140 <fl_erase4k_ram : 1c0c3da >
+ 1c0bf66:    37 e1 00 70       	r7 = r7 + -4096
+ 1c0bf6a:    28 ff 13 5a a7 ff 	if (r5 > 602112) goto -178 <ldr_main+0x6B2 : 1c0bebe >
+ 1c0bf70:    70 28             	r0 = 200
+ 1c0bf72:    c4 ff 40 e3 ee 01 	r4 = 32432960 <_sstack_top+0x27C340 : 1eee340 >
+ 1c0bf78:    35 e1 00 4f       	r5 = r4 + -256
+ 1c0bf7c:    d0 ec 94 10       	r1 = [r9+4]
+ 1c0bf80:    d0 ec 94 20       	r2 = [r9+4]
+ 1c0bf84:    2a 1e             	r2 = r2 - r1
+ 1c0bf86:    a2 a6             	r2 = r2 >> 6
+ 1c0bf88:    a2 f9 fa ef       	if (r2 < 375) goto -12 <ldr_main+0x774 : 1c0bf80 >
+ 1c0bf8c:    00 ea f6 ff       	if (--r0 != 0) goto -20 <ldr_main+0x770 : 1c0bf7c >
+ 1c0bf90:    40 e0 10 01       	r0 = 272 <firmware/loader/loader.c+0x110 : 110 >
+ 1c0bf94:    41 21             	r1 = 1
+ 1c0bf96:    d8 ee f1 10       	b[r15+r0] = r1
+ 1c0bf9a:    40 20             	r0 = 0
+ 1c0bf9c:    52 ee f0 0d       	b[r15+208] = r0
+ 1c0bfa0:    60 e0 8c 1b       	r1 = 0x11800
+ 1c0bfa4:    60 f0 a2 0a       	r0 = 0x51000  #
+ 1c0bfa8:    90 60             		 [r1+0] = r0
+ 1c0bfaa:    40 ea 0c 00       	[r0+0] = 0xC
+ 1c0bfae:    40 3e             	r0 = 30
+ 1c0bfb0:    d0 ec 94 10       	r1 = [r9+4]
+ 1c0bfb4:    d0 ec 94 20       	r2 = [r9+4]
+ 1c0bfb8:    2a 1e             	r2 = r2 - r1
+ 1c0bfba:    a2 a6             	r2 = r2 >> 6
+ 1c0bfbc:    a2 f9 fa ef       	if (r2 < 375) goto -12 <ldr_main+0x7A8 : 1c0bfb4 >
+ 1c0bfc0:    00 ea f6 ff       	if (--r0 != 0) goto -20 <ldr_main+0x7A4 : 1c0bfb0 >
+ 1c0bfc4:    60 00             	cli
+ 1c0bfc6:    50 60             	r0 = [r5+0] 
+ 1c0bfc8:    c1 ff 30 00 3f 00 	r1 = 4128816 <firmware/loader/loader.c+0x3F0030 : 3f0030 >
+ 1c0bfce:    20 ea 01 00       	if ((r0 & 0x1) == 0) {
+ 1c0bfd2:    40 ea e7 50       		[r5+0] = 0xE7
+                               	}
+ 1c0bfd6:    42 60             	r2 = [r4+0] 
+ 1c0bfd8:    90 e1 23 31       	r3 = r2 & ~r1
+ 1c0bfdc:    c3 60             	[r4+0] = r3
+ 1c0bfde:    20 00             	csync
+ 1c0bfe0:    33 e1 c4 4c       	r3 = r4 + -828
+ 1c0bfe4:    00 ef 02 30       	[r3+0] |= 0x2
+ 1c0bfe8:    c0 ef 08 30       	[r3+0] &= 0xFFFFFFF7
+ 1c0bfec:    20 00             	csync
+ 1c0bfee:    43 20             	r3 = 0
+ 1c0bff0:    a3 3d             	[sp+244] = r3
+ 1c0bff2:    23 3d             	r3 = [sp+244]
+ 1c0bff4:    13 fc 07 fe       	if (r3 > 255) goto 14 <ldr_main+0x7FA : 1c0c006 >
+ 1c0bff8:    f8 e8 f4 30       	r3 = sp + 244
+ 1c0bffc:    c0 eb 01 30       	[r3+0] += 1
+ 1c0c000:    23 3d             	r3 = [sp+244]
+ 1c0c002:    a3 f9 f9 01       	if (r3 < 256) goto -14 <ldr_main+0x7EC : 1c0bff8 >
+ 1c0c006:    d1 62             	[r5+8] = r1
+ 1c0c008:    20 00             	csync
+ 1c0c00a:    c2 60             	[r4+0] = r2
+ 1c0c00c:    50 e8 05 02       	if ((r0 & 1) != 0) goto 10 <ldr_main+0x80E : 1c0c01a >
+ 1c0c010:    50 60             	r0 = [r5+0] 
+ 1c0c012:    30 ea 01 00       	if ((r0 & 0x1) != 0) {
+ 1c0c016:    40 ea e7 50       		[r5+0] = 0xE7
+                               	}
+ 1c0c01a:    20 00             	csync
+ 1c0c01c:    60 e0 80 0b       	r0 = 0x10000
+ 1c0c020:    00 ef 10 00       	[r0+0] |= 0x10
+ 1c0c024:    f7 9f             	goto -2 <ldr_main+0x818 : 1c0c024 >
+ 1c0c026:    60 16             	r0 = r6
+ 1c0c028:    41 21             	r1 = 1
+ 1c0c02a:    d8 ee f1 10       	b[r15+r0] = r1
+ 1c0c02e:    40 20             	r0 = 0
+ 1c0c030:    52 ee f0 0d       	b[r15+208] = r0
+ 1c0c034:    60 e0 8c 1b       	r1 = 0x11800
+ 1c0c038:    60 f0 a2 0a       	r0 = 0x51000  #
+ 1c0c03c:    90 60             		 [r1+0] = r0
+ 1c0c03e:    40 ea 0c 00       	[r0+0] = 0xC
+ 1c0c042:    40 3e             	r0 = 30
+ 1c0c044:    c4 ff 40 e3 ee 01 	r4 = 32432960 <_sstack_top+0x27C340 : 1eee340 >
+ 1c0c04a:    35 e1 00 4f       	r5 = r4 + -256
+ 1c0c04e:    d0 ec 94 10       	r1 = [r9+4]
+ 1c0c052:    d0 ec 94 20       	r2 = [r9+4]
+ 1c0c056:    2a 1e             	r2 = r2 - r1
+ 1c0c058:    a2 a6             	r2 = r2 >> 6
+ 1c0c05a:    a2 f9 fa ef       	if (r2 < 375) goto -12 <ldr_main+0x846 : 1c0c052 >
+ 1c0c05e:    00 ea f6 ff       	if (--r0 != 0) goto -20 <ldr_main+0x842 : 1c0c04e >
+ 1c0c062:    60 00             	cli
+ 1c0c064:    50 60             	r0 = [r5+0] 
+ 1c0c066:    c1 ff 30 00 3f 00 	r1 = 4128816 <firmware/loader/loader.c+0x3F0030 : 3f0030 >
+ 1c0c06c:    20 ea 01 00       	if ((r0 & 0x1) == 0) {
+ 1c0c070:    40 ea e7 50       		[r5+0] = 0xE7
+                               	}
+ 1c0c074:    42 60             	r2 = [r4+0] 
+ 1c0c076:    90 e1 23 31       	r3 = r2 & ~r1
+ 1c0c07a:    c3 60             	[r4+0] = r3
+ 1c0c07c:    20 00             	csync
+ 1c0c07e:    33 e1 c4 4c       	r3 = r4 + -828
+ 1c0c082:    00 ef 02 30       	[r3+0] |= 0x2
+ 1c0c086:    c0 ef 08 30       	[r3+0] &= 0xFFFFFFF7
+ 1c0c08a:    20 00             	csync
+ 1c0c08c:    43 20             	r3 = 0
+ 1c0c08e:    83 34             	[sp+80] = r3
+ 1c0c090:    03 34             	r3 = [sp+80]
+ 1c0c092:    13 fc 06 fe       	if (r3 > 255) goto 12 <ldr_main+0x896 : 1c0c0a2 >
+ 1c0c096:    cb 90             	r3 = sp + 80
+ 1c0c098:    c0 eb 01 30       	[r3+0] += 1
+ 1c0c09c:    03 34             	r3 = [sp+80]
+ 1c0c09e:    a3 f9 fa 01       	if (r3 < 256) goto -12 <ldr_main+0x88A : 1c0c096 >
+ 1c0c0a2:    d1 62             	[r5+8] = r1
+ 1c0c0a4:    20 00             	csync
+ 1c0c0a6:    c2 60             	[r4+0] = r2
+ 1c0c0a8:    50 e8 05 02       	if ((r0 & 1) != 0) goto 10 <ldr_main+0x8AA : 1c0c0b6 >
+ 1c0c0ac:    50 60             	r0 = [r5+0] 
+ 1c0c0ae:    30 ea 01 00       	if ((r0 & 0x1) != 0) {
+ 1c0c0b2:    40 ea e7 50       		[r5+0] = 0xE7
+                               	}
+ 1c0c0b6:    20 00             	csync
+ 1c0c0b8:    50 60             	r0 = [r5+0] 
+ 1c0c0ba:    20 ea 01 00       	if ((r0 & 0x1) == 0) {
+ 1c0c0be:    40 ea e7 50       		[r5+0] = 0xE7
+                               	}
+ 1c0c0c2:    40 20             	r0 = 0
+ 1c0c0c4:    c0 62             	[r4+8] = r0
+ 1c0c0c6:    c0 63             	[r4+12] = r0
+ 1c0c0c8:    c0 64             	[r4+16] = r0
+ 1c0c0ca:    c1 ff 19 cd c0 01 	r1 = 29412633 <sysex_byte.UBOOT_KEY+0x5 : 1c0cd18 >
+ 1c0c0d0:    c2 ff 80 fd c7 01 	r2 = 29883776 <_sstack_top+0xDD80 : 1c7fd80 >
+ 1c0c0d6:    d8 ee 00 31       	r3 = b[r0+r1] (u)
+ 1c0c0da:    d8 ee 01 32       	b[r0+r2] = r3
+ 1c0c0de:    c0 21             	r0 += 1
+ 1c0c0e0:    80 f8 f9 21       	if (r0 != 16) goto -14 <ldr_main+0x8CA : 1c0c0d6 >
+ 1c0c0e4:    40 21             	r0 = 1
+ 1c0c0e6:    69 20             	r1 = 160
+ 1c0c0e8:    42 30             	r2 = 16
+ 1c0c0ea:    bf ea b2 f3       	call -6300 <fm1__p33_op : 1c0a852 >
+ 1c0c0ee:    f7 9f             	goto -2 <ldr_main+0x8E2 : 1c0c0ee >
+
+
+ldr_cstart:
+ 1c0c0f0:    40 20             	r0 = 0
+ 1c0c0f2:    c1 ff 88 fd c7 01 	r1 = 29883784 <_sstack_top+0xDD88 : 1c7fd88 >
+ 1c0c0f8:    42 20             	r2 = 0
+ 1c0c0fa:    d8 ee 21 01       	b[r2+r1] = r0
+ 1c0c0fe:    c2 21             	r2 += 1
+ 1c0c100:    82 f8 fb e1       	if (r2 != 112) goto -10 <ldr_cstart+0xA : 1c0c0fa >
+ 1c0c104:    c0 ff 80 fa c0 01 	r0 = 29424256 <_bss_end : 1c0fa80 >
+ 1c0c10a:    c1 ff 60 cd c0 01 	r1 = 29412704 <fm1_p33_timeouts : 1c0cd60 >
+ 1c0c110:    00 e9 04 10       	if (r1 >= r0) goto 8 <ldr_cstart+0x2C : 1c0c11c >
+ 1c0c114:    42 20             	r2 = 0
+ 1c0c116:    92 05             	[r1++=4] = r2
+ 1c0c118:    80 e9 fd 11       	if (r1 < r0) goto -6 <ldr_cstart+0x26 : 1c0c116 >
+ 1c0c11c:    bf ea 76 fb       	call -2324 <ldr_main : 1c0b80c >
+ 1c0c120:    f7 9f             	goto -2 <ldr_cstart+0x30 : 1c0c120 >
+
+
+fl_jedec_ram:
+ 1c0c122:    78 04             	[--sp] = {rets, r8-r4}
+ 1c0c124:    e2 9e             	sp += -8
+ 1c0c126:    c0 ff 08 e0 ee 01 	r0 = 32432136 <_sstack_top+0x27C008 : 1eee008 >
+ 1c0c12c:    01 60             	r1 = [r0+0] 
+ 1c0c12e:    51 e8 fd 71       	if ((r1 & 16384) == 0) goto -6 <fl_jedec_ram+0xA : 1c0c12c >
+ 1c0c132:    c1 ff 00 02 04 00 	r1 = 262656 <firmware/loader/loader.c+0x40200 : 40200 >
+ 1c0c138:    60 f0 8e 3b       	r3 = 0x11C00  #
+ 1c0c13c:    12 60             		 r2 = [r1+0] 
+ 1c0c13e:    a0 a8             	r0 = r2 >> 8
+ 1c0c140:    60 f1 0e 00       	r0 = r0 & 0xE  #
+ 1c0c144:    34 60             		 r4 = [r3+0] 
+ 1c0c146:    45 e1 01 00       	r5 = r0 | 0x1
+ 1c0c14a:    40 20             	r0 = 0
+ 1c0c14c:    05 f8 8d 0e       	if (r5 == 7) goto 282 <fl_jedec_ram+0x148 : 1c0c26a >
+ 1c0c150:    20 00             	csync
+ 1c0c152:    10 60             	r0 = [r1+0] 
+ 1c0c154:    80 fd fd 01       	ifs (r0 < 0) goto -6 <fl_jedec_ram+0x30 : 1c0c152 >
+ 1c0c158:    45 20             	r5 = 0
+ 1c0c15a:    95 60             	[r1+0] = r5
+ 1c0c15c:    c8 ff 1c 10 05 00 	r8 = 331804 <firmware/loader/loader.c+0x5101C : 5101c >
+ 1c0c162:    c0 ef 20 80       	[r8+0] &= 0xFFFFFFDF
+ 1c0c166:    45 f0 29 10       	r5 = 4137  # <firmware/loader/loader.c+0x1028 : 1028 >
+ 1c0c16a:    b5 60             		 [r3+0] = r5
+ 1c0c16c:    b5 60             	[r3+0] = r5
+ 1c0c16e:    20 00             	csync
+ 1c0c170:    35 e1 a4 80       	r5 = r8 + -3932
+ 1c0c174:    c2 ef 01 50       	[r5+8] &= 0xFFFFFFFE
+ 1c0c178:    c0 ef 01 50       	[r5+0] &= 0xFFFFFFFE
+ 1c0c17c:    46 2a             	r6 = 10
+ 1c0c17e:    86 20             	[sp] = r6
+ 1c0c180:    06 20             	r6 = [sp]
+ 1c0c182:    37 e1 ff 6f       	r7 = r6 + -1
+ 1c0c186:    87 20             	[sp] = r7
+ 1c0c188:    f6 5b             	if (r6 != 0) goto -10 <fl_jedec_ram+0x5E : 1c0c180 >
+ 1c0c18a:    00 ef 08 30       	[r3+0] |= 0x8
+ 1c0c18e:    c0 ef 80 3d       	[r3+0] &= 0xFFFFEFFF
+ 1c0c192:    42 ea 9f 30       	[r3+8] = 0x9F
+ 1c0c196:    20 00             	csync
+ 1c0c198:    c6 ff 80 0f 05 fd 	r6 = 4244967296 <_sstack_top+0xFB3DEF80 : fd050f80 >
+ 1c0c19e:    37 60             	r7 = [r3+0] 
+ 1c0c1a0:    ff 17             	r7 = r7.l (s)
+ 1c0c1a2:    87 fd 02 00       	ifs (r7 < 0) goto 4 <fl_jedec_ram+0x88 : 1c0c1aa >
+ 1c0c1a6:    c6 21             	r6 += 1
+ 1c0c1a8:    f6 5a             	if (r6 != 0) goto -12 <fl_jedec_ram+0x7C : 1c0c19e >
+ 1c0c1aa:    00 ef 80 3c       	[r3+0] |= 0x4000
+ 1c0c1ae:    c0 ef 08 30       	[r3+0] &= 0xFFFFFFF7
+ 1c0c1b2:    00 ef 08 30       	[r3+0] |= 0x8
+ 1c0c1b6:    00 ef 80 3d       	[r3+0] |= 0x1000
+ 1c0c1ba:    42 ea ff 30       	[r3+8] = 0xFF
+ 1c0c1be:    20 00             	csync
+ 1c0c1c0:    c6 ff 80 0f 05 fd 	r6 = 4244967296 <_sstack_top+0xFB3DEF80 : fd050f80 >
+ 1c0c1c6:    37 60             	r7 = [r3+0] 
+ 1c0c1c8:    ff 17             	r7 = r7.l (s)
+ 1c0c1ca:    87 fd 02 00       	ifs (r7 < 0) goto 4 <fl_jedec_ram+0xB0 : 1c0c1d2 >
+ 1c0c1ce:    c6 21             	r6 += 1
+ 1c0c1d0:    f6 5a             	if (r6 != 0) goto -12 <fl_jedec_ram+0xA4 : 1c0c1c6 >
+ 1c0c1d2:    00 ef 80 3c       	[r3+0] |= 0x4000
+ 1c0c1d6:    36 62             	r6 = [r3+8] 
+ 1c0c1d8:    c0 ef 08 30       	[r3+0] &= 0xFFFFFFF7
+ 1c0c1dc:    00 ef 08 30       	[r3+0] |= 0x8
+ 1c0c1e0:    00 ef 80 3d       	[r3+0] |= 0x1000
+ 1c0c1e4:    42 ea ff 30       	[r3+8] = 0xFF
+ 1c0c1e8:    20 00             	csync
+ 1c0c1ea:    66 b0             	r6 = r6 << 16
+ 1c0c1ec:    66 e1 7f 68       	r6 = r6 & 0xFF0000
+ 1c0c1f0:    c7 ff 80 0f 05 fd 	r7 = 4244967296 <_sstack_top+0xFB3DEF80 : fd050f80 >
+ 1c0c1f6:    30 60             	r0 = [r3+0] 
+ 1c0c1f8:    88 17             	r0 = r0.l (s)
+ 1c0c1fa:    80 fd 02 00       	ifs (r0 < 0) goto 4 <fl_jedec_ram+0xE0 : 1c0c202 >
+ 1c0c1fe:    c7 21             	r7 += 1
+ 1c0c200:    f7 5a             	if (r7 != 0) goto -12 <fl_jedec_ram+0xD4 : 1c0c1f6 >
+ 1c0c202:    00 ef 80 3c       	[r3+0] |= 0x4000
+ 1c0c206:    30 62             	r0 = [r3+8] 
+ 1c0c208:    c0 ef 08 30       	[r3+0] &= 0xFFFFFFF7
+ 1c0c20c:    00 ef 08 30       	[r3+0] |= 0x8
+ 1c0c210:    00 ef 80 3d       	[r3+0] |= 0x1000
+ 1c0c214:    42 ea ff 30       	[r3+8] = 0xFF
+ 1c0c218:    00 a8             	r0 = r0 << 8
+ 1c0c21a:    20 00             	csync
+ 1c0c21c:    80 17             	r0 = r0.l (u)
+ 1c0c21e:    06 19             	r6 |= r0
+ 1c0c220:    c7 ff 80 0f 05 fd 	r7 = 4244967296 <_sstack_top+0xFB3DEF80 : fd050f80 >
+ 1c0c226:    30 60             	r0 = [r3+0] 
+ 1c0c228:    88 17             	r0 = r0.l (s)
+ 1c0c22a:    80 fd 02 00       	ifs (r0 < 0) goto 4 <fl_jedec_ram+0x110 : 1c0c232 >
+ 1c0c22e:    c7 21             	r7 += 1
+ 1c0c230:    f7 5a             	if (r7 != 0) goto -12 <fl_jedec_ram+0x104 : 1c0c226 >
+ 1c0c232:    00 ef 80 3c       	[r3+0] |= 0x4000
+ 1c0c236:    30 62             	r0 = [r3+8] 
+ 1c0c238:    c0 ef 08 30       	[r3+0] &= 0xFFFFFFF7
+ 1c0c23c:    c2 ef 01 50       	[r5+8] &= 0xFFFFFFFE
+ 1c0c240:    00 ef 01 50       	[r5+0] |= 0x1
+ 1c0c244:    45 2a             	r5 = 10
+ 1c0c246:    05 d7             	r5 = r0.b0 (u)  #
+ 1c0c248:    85 21             		 [sp+4] = r5
+ 1c0c24a:    00 21             	r0 = [sp+4]
+ 1c0c24c:    37 e1 ff 0f       	r7 = r0 + -1
+ 1c0c250:    87 21             	[sp+4] = r7
+ 1c0c252:    f0 5b             	if (r0 != 0) goto -10 <fl_jedec_ram+0x128 : 1c0c24a >
+ 1c0c254:    b4 60             	[r3+0] = r4
+ 1c0c256:    00 ef 20 80       	[r8+0] |= 0x20
+ 1c0c25a:    20 00             	csync
+ 1c0c25c:    90 e1 60 05       	r0 = r6 | r5
+ 1c0c260:    13 60             	r3 = [r1+0] 
+ 1c0c262:    83 fd fd 01       	ifs (r3 < 0) goto -6 <fl_jedec_ram+0x13E : 1c0c260 >
+ 1c0c266:    92 60             	[r1+0] = r2
+ 1c0c268:    20 00             	csync
+ 1c0c26a:    02 82             	sp += 8
+ 1c0c26c:    58 04             	{pc, r8-r4} = [sp++]
+
+
+fl_status_ram:
+ 1c0c26e:    78 04             	[--sp] = {rets, r8-r4}
+ 1c0c270:    e2 9c             	sp += -16
+ 1c0c272:    c0 ff 08 e0 ee 01 	r0 = 32432136 <_sstack_top+0x27C008 : 1eee008 >
+ 1c0c278:    01 60             	r1 = [r0+0] 
+ 1c0c27a:    51 e8 fd 71       	if ((r1 & 16384) == 0) goto -6 <fl_status_ram+0xA : 1c0c278 >
+ 1c0c27e:    c1 ff 00 02 04 00 	r1 = 262656 <firmware/loader/loader.c+0x40200 : 40200 >
+ 1c0c284:    60 f0 8e 3b       	r3 = 0x11C00  #
+ 1c0c288:    12 60             		 r2 = [r1+0] 
+ 1c0c28a:    a0 a8             	r0 = r2 >> 8
+ 1c0c28c:    60 f1 0e 00       	r0 = r0 & 0xE  #
+ 1c0c290:    34 60             		 r4 = [r3+0] 
+ 1c0c292:    45 e1 01 00       	r5 = r0 | 0x1
+ 1c0c296:    10 3f             	r0 = -1
+ 1c0c298:    05 f8 9d 0e       	if (r5 == 7) goto 314 <fl_status_ram+0x168 : 1c0c3d6 >
+ 1c0c29c:    20 00             	csync
+ 1c0c29e:    10 60             	r0 = [r1+0] 
+ 1c0c2a0:    80 fd fd 01       	ifs (r0 < 0) goto -6 <fl_status_ram+0x30 : 1c0c29e >
+ 1c0c2a4:    45 20             	r5 = 0
+ 1c0c2a6:    95 60             	[r1+0] = r5
+ 1c0c2a8:    c8 ff 1c 10 05 00 	r8 = 331804 <firmware/loader/loader.c+0x5101C : 5101c >
+ 1c0c2ae:    c0 ef 20 80       	[r8+0] &= 0xFFFFFFDF
+ 1c0c2b2:    45 f0 29 10       	r5 = 4137  # <firmware/loader/loader.c+0x1028 : 1028 >
+ 1c0c2b6:    b5 60             		 [r3+0] = r5
+ 1c0c2b8:    b5 60             	[r3+0] = r5
+ 1c0c2ba:    20 00             	csync
+ 1c0c2bc:    35 e1 a4 80       	r5 = r8 + -3932
+ 1c0c2c0:    c2 ef 01 50       	[r5+8] &= 0xFFFFFFFE
+ 1c0c2c4:    c0 ef 01 50       	[r5+0] &= 0xFFFFFFFE
+ 1c0c2c8:    46 2a             	r6 = 10
+ 1c0c2ca:    86 20             	[sp] = r6
+ 1c0c2cc:    06 20             	r6 = [sp]
+ 1c0c2ce:    37 e1 ff 6f       	r7 = r6 + -1
+ 1c0c2d2:    87 20             	[sp] = r7
+ 1c0c2d4:    f6 5b             	if (r6 != 0) goto -10 <fl_status_ram+0x5E : 1c0c2cc >
+ 1c0c2d6:    00 ef 08 30       	[r3+0] |= 0x8
+ 1c0c2da:    c0 ef 80 3d       	[r3+0] &= 0xFFFFEFFF
+ 1c0c2de:    42 ea 05 30       	[r3+8] = 0x5
+ 1c0c2e2:    20 00             	csync
+ 1c0c2e4:    c6 ff 80 0f 05 fd 	r6 = 4244967296 <_sstack_top+0xFB3DEF80 : fd050f80 >
+ 1c0c2ea:    37 60             	r7 = [r3+0] 
+ 1c0c2ec:    ff 17             	r7 = r7.l (s)
+ 1c0c2ee:    87 fd 02 00       	ifs (r7 < 0) goto 4 <fl_status_ram+0x88 : 1c0c2f6 >
+ 1c0c2f2:    c6 21             	r6 += 1
+ 1c0c2f4:    f6 5a             	if (r6 != 0) goto -12 <fl_status_ram+0x7C : 1c0c2ea >
+ 1c0c2f6:    00 ef 80 3c       	[r3+0] |= 0x4000
+ 1c0c2fa:    c0 ef 08 30       	[r3+0] &= 0xFFFFFFF7
+ 1c0c2fe:    00 ef 08 30       	[r3+0] |= 0x8
+ 1c0c302:    00 ef 80 3d       	[r3+0] |= 0x1000
+ 1c0c306:    42 ea ff 30       	[r3+8] = 0xFF
+ 1c0c30a:    20 00             	csync
+ 1c0c30c:    c6 ff 80 0f 05 fd 	r6 = 4244967296 <_sstack_top+0xFB3DEF80 : fd050f80 >
+ 1c0c312:    37 60             	r7 = [r3+0] 
+ 1c0c314:    ff 17             	r7 = r7.l (s)
+ 1c0c316:    87 fd 02 00       	ifs (r7 < 0) goto 4 <fl_status_ram+0xB0 : 1c0c31e >
+ 1c0c31a:    c6 21             	r6 += 1
+ 1c0c31c:    f6 5a             	if (r6 != 0) goto -12 <fl_status_ram+0xA4 : 1c0c312 >
+ 1c0c31e:    00 ef 80 3c       	[r3+0] |= 0x4000
+ 1c0c322:    36 62             	r6 = [r3+8] 
+ 1c0c324:    c0 ef 08 30       	[r3+0] &= 0xFFFFFFF7
+ 1c0c328:    c2 ef 01 50       	[r5+8] &= 0xFFFFFFFE
+ 1c0c32c:    00 ef 01 50       	[r5+0] |= 0x1
+ 1c0c330:    47 2a             	r7 = 10
+ 1c0c332:    87 21             	[sp+4] = r7
+ 1c0c334:    07 21             	r7 = [sp+4]
+ 1c0c336:    30 e1 ff 7f       	r0 = r7 + -1
+ 1c0c33a:    80 21             	[sp+4] = r0
+ 1c0c33c:    f7 5b             	if (r7 != 0) goto -10 <fl_status_ram+0xC6 : 1c0c334 >
+ 1c0c33e:    c2 ef 01 50       	[r5+8] &= 0xFFFFFFFE
+ 1c0c342:    c0 ef 01 50       	[r5+0] &= 0xFFFFFFFE
+ 1c0c346:    40 2a             	r0 = 10
+ 1c0c348:    80 22             	[sp+8] = r0
+ 1c0c34a:    00 22             	r0 = [sp+8]
+ 1c0c34c:    37 e1 ff 0f       	r7 = r0 + -1
+ 1c0c350:    87 22             	[sp+8] = r7
+ 1c0c352:    f0 5b             	if (r0 != 0) goto -10 <fl_status_ram+0xDC : 1c0c34a >
+ 1c0c354:    00 ef 08 30       	[r3+0] |= 0x8
+ 1c0c358:    c0 ef 80 3d       	[r3+0] &= 0xFFFFEFFF
+ 1c0c35c:    42 ea 35 30       	[r3+8] = 0x35
+ 1c0c360:    20 00             	csync
+ 1c0c362:    66 17             	r6 = r6.b0 (u)
+ 1c0c364:    c7 ff 80 0f 05 fd 	r7 = 4244967296 <_sstack_top+0xFB3DEF80 : fd050f80 >
+ 1c0c36a:    30 60             	r0 = [r3+0] 
+ 1c0c36c:    88 17             	r0 = r0.l (s)
+ 1c0c36e:    80 fd 02 00       	ifs (r0 < 0) goto 4 <fl_status_ram+0x108 : 1c0c376 >
+ 1c0c372:    c7 21             	r7 += 1
+ 1c0c374:    f7 5a             	if (r7 != 0) goto -12 <fl_status_ram+0xFC : 1c0c36a >
+ 1c0c376:    00 ef 80 3c       	[r3+0] |= 0x4000
+ 1c0c37a:    c0 ef 08 30       	[r3+0] &= 0xFFFFFFF7
+ 1c0c37e:    00 ef 08 30       	[r3+0] |= 0x8
+ 1c0c382:    00 ef 80 3d       	[r3+0] |= 0x1000
+ 1c0c386:    42 ea ff 30       	[r3+8] = 0xFF
+ 1c0c38a:    20 00             	csync
+ 1c0c38c:    c7 ff 80 0f 05 fd 	r7 = 4244967296 <_sstack_top+0xFB3DEF80 : fd050f80 >
+ 1c0c392:    30 60             	r0 = [r3+0] 
+ 1c0c394:    88 17             	r0 = r0.l (s)
+ 1c0c396:    80 fd 02 00       	ifs (r0 < 0) goto 4 <fl_status_ram+0x130 : 1c0c39e >
+ 1c0c39a:    c7 21             	r7 += 1
+ 1c0c39c:    f7 5a             	if (r7 != 0) goto -12 <fl_status_ram+0x124 : 1c0c392 >
+ 1c0c39e:    00 ef 80 3c       	[r3+0] |= 0x4000
+ 1c0c3a2:    37 62             	r7 = [r3+8] 
+ 1c0c3a4:    c0 ef 08 30       	[r3+0] &= 0xFFFFFFF7
+ 1c0c3a8:    c2 ef 01 50       	[r5+8] &= 0xFFFFFFFE
+ 1c0c3ac:    00 ef 01 50       	[r5+0] |= 0x1
+ 1c0c3b0:    40 2a             	r0 = 10
+ 1c0c3b2:    80 23             	[sp+12] = r0
+ 1c0c3b4:    00 23             	r0 = [sp+12]
+ 1c0c3b6:    35 e1 ff 0f       	r5 = r0 + -1
+ 1c0c3ba:    85 23             	[sp+12] = r5
+ 1c0c3bc:    f0 5b             	if (r0 != 0) goto -10 <fl_status_ram+0x146 : 1c0c3b4 >
+ 1c0c3be:    b4 60             	[r3+0] = r4
+ 1c0c3c0:    00 ef 20 80       	[r8+0] |= 0x20
+ 1c0c3c4:    20 00             	csync
+ 1c0c3c6:    70 a8             	r0 = r7 << 8
+ 1c0c3c8:    80 17             	r0 = r0.l (u)
+ 1c0c3ca:    13 60             	r3 = [r1+0] 
+ 1c0c3cc:    83 fd fd 01       	ifs (r3 < 0) goto -6 <fl_status_ram+0x15C : 1c0c3ca >
+ 1c0c3d0:    92 60             	[r1+0] = r2
+ 1c0c3d2:    20 00             	csync
+ 1c0c3d4:    60 19             	r0 |= r6
+ 1c0c3d6:    02 84             	sp += 16
+ 1c0c3d8:    58 04             	{pc, r8-r4} = [sp++]
+
+
+fl_erase4k_ram:
+ 1c0c3da:    7f 04             	[--sp] = {rets, r15-r4}
+ 1c0c3dc:    e2 98             	sp += -32
+ 1c0c3de:    f2 e0 80 0c       	r2 = r0 - 0x4000
+ 1c0c3e2:    28 ff 13 2a 05 00 	if (r2 > 602112) goto 10 <fl_erase4k_ram+0x18 : 1c0c3f2 >
+ 1c0c3e8:    a2 e0 17 0a       	r2 = 0x97000 - r0
+ 1c0c3ec:    08 ff ff 2f 0a 00 	if (r2 > 4095) goto 20 <fl_erase4k_ram+0x2C : 1c0c406 >
+ 1c0c3f2:    f2 e0 48 0a       	r2 = r0 - 0xC8000
+ 1c0c3f6:    28 ff 00 2c 0b 00 	if (r2 > 32768) goto 22 <fl_erase4k_ram+0x38 : 1c0c412 >
+ 1c0c3fc:    a2 e0 50 0a       	r2 = 0xD0000 - r0
+ 1c0c400:    09 ff ff 2f 06 00 	if (r2 <= 4095) goto 12 <fl_erase4k_ram+0x38 : 1c0c412 >
+ 1c0c406:    43 e0 ff 0f       	r3 = 4095 <firmware/loader/loader.c+0xFFE : ffe >
+ 1c0c40a:    12 3f             	r2 = -1
+ 1c0c40c:    30 fb 8a 01       	if ((r0 & r3) != 0) goto 788 <fl_erase4k_ram+0x34A : 1c0c724 >
+ 1c0c410:    04 8f             	goto 30 <fl_erase4k_ram+0x56 : 1c0c430 >
+ 1c0c412:    43 e0 ff 0f       	r3 = 4095 <firmware/loader/loader.c+0xFFE : ffe >
+ 1c0c416:    12 3f             	r2 = -1
+ 1c0c418:    30 fb 84 01       	if ((r0 & r3) != 0) goto 776 <fl_erase4k_ram+0x34A : 1c0c724 >
+ 1c0c41c:    f3 e0 60 0a       	r3 = r0 - 0xE0000
+ 1c0c420:    28 ff e0 3b 7f 01 	if (r3 > 114688) goto 766 <fl_erase4k_ram+0x34A : 1c0c724 >
+ 1c0c426:    a3 e0 7c 0a       	r3 = 0xFC000 - r0
+ 1c0c42a:    09 ff ff 3f 7a 01 	if (r3 <= 4095) goto 756 <fl_erase4k_ram+0x34A : 1c0c724 >
+ 1c0c430:    c6 ff 08 e0 ee 01 	r6 = 32432136 <_sstack_top+0x27C008 : 1eee008 >
+ 1c0c436:    62 60             	r2 = [r6+0] 
+ 1c0c438:    52 e8 fd 71       	if ((r2 & 16384) == 0) goto -6 <fl_erase4k_ram+0x5C : 1c0c436 >
+ 1c0c43c:    ce ff 00 02 04 00 	r14 = 262656 <firmware/loader/loader.c+0x40200 : 40200 >
+ 1c0c442:    d0 ec e0 a0       	r10 = [r14+0]
+ 1c0c446:    60 e0 8e 5b       	r5 = 0x11C00
+ 1c0c44a:    d0 ec 50 90       	r9 = [r5+0]
+ 1c0c44e:    c0 e1 a8 28       	r2 = r10 >> 8
+ 1c0c452:    62 e1 0e 20       	r2 = r2 & 0xE
+ 1c0c456:    44 e1 01 20       	r4 = r2 | 0x1
+ 1c0c45a:    12 3e             	r2 = -2
+ 1c0c45c:    00 ff 07 40 61 01 	if (r4 == 7) goto 706 <fl_erase4k_ram+0x34A : 1c0c724 >
+ 1c0c462:    20 00             	csync
+ 1c0c464:    d0 ec e0 20       	r2 = [r14+0]
+ 1c0c468:    82 fd fc 01       	ifs (r2 < 0) goto -8 <fl_erase4k_ram+0x8A : 1c0c464 >
+ 1c0c46c:    42 20             	r2 = 0
+ 1c0c46e:    d0 ec e1 20       	[r14+0] = r2
+ 1c0c472:    c8 ff 1c 10 05 00 	r8 = 331804 <firmware/loader/loader.c+0x5101C : 5101c >
+ 1c0c478:    c0 ef 20 80       	[r8+0] &= 0xFFFFFFDF
+ 1c0c47c:    42 f0 29 10       	r2 = 4137  # <firmware/loader/loader.c+0x1028 : 1028 >
+ 1c0c480:    d2 60             		 [r5+0] = r2
+ 1c0c482:    d2 60             	[r5+0] = r2
+ 1c0c484:    20 00             	csync
+ 1c0c486:    3d e1 a4 80       	r13 = r8 + -3932
+ 1c0c48a:    c2 ef 01 d0       	[r13+8] &= 0xFFFFFFFE
+ 1c0c48e:    c0 ef 01 d0       	[r13+0] &= 0xFFFFFFFE
+ 1c0c492:    42 2a             	r2 = 10
+ 1c0c494:    82 20             	[sp] = r2
+ 1c0c496:    02 20             	r2 = [sp]
+ 1c0c498:    34 e1 ff 2f       	r4 = r2 + -1
+ 1c0c49c:    84 20             	[sp] = r4
+ 1c0c49e:    f2 5b             	if (r2 != 0) goto -10 <fl_erase4k_ram+0xBC : 1c0c496 >
+ 1c0c4a0:    00 ef 08 50       	[r5+0] |= 0x8
+ 1c0c4a4:    c0 ef 80 5d       	[r5+0] &= 0xFFFFEFFF
+ 1c0c4a8:    42 ea 06 50       	[r5+8] = 0x6
+ 1c0c4ac:    20 00             	csync
+ 1c0c4ae:    c2 ff 80 0f 05 fd 	r2 = 4244967296 <_sstack_top+0xFB3DEF80 : fd050f80 >
+ 1c0c4b4:    54 60             	r4 = [r5+0] 
+ 1c0c4b6:    cc 17             	r4 = r4.l (s)
+ 1c0c4b8:    84 fd 02 00       	ifs (r4 < 0) goto 4 <fl_erase4k_ram+0xE6 : 1c0c4c0 >
+ 1c0c4bc:    c2 21             	r2 += 1
+ 1c0c4be:    f2 5a             	if (r2 != 0) goto -12 <fl_erase4k_ram+0xDA : 1c0c4b4 >
+ 1c0c4c0:    00 ef 80 5c       	[r5+0] |= 0x4000
+ 1c0c4c4:    c0 ef 08 50       	[r5+0] &= 0xFFFFFFF7
+ 1c0c4c8:    c2 ef 01 d0       	[r13+8] &= 0xFFFFFFFE
+ 1c0c4cc:    00 ef 01 d0       	[r13+0] |= 0x1
+ 1c0c4d0:    42 2a             	r2 = 10
+ 1c0c4d2:    82 21             	[sp+4] = r2
+ 1c0c4d4:    02 21             	r2 = [sp+4]
+ 1c0c4d6:    34 e1 ff 2f       	r4 = r2 + -1
+ 1c0c4da:    84 21             	[sp+4] = r4
+ 1c0c4dc:    f2 5b             	if (r2 != 0) goto -10 <fl_erase4k_ram+0xFA : 1c0c4d4 >
+ 1c0c4de:    c2 ef 01 d0       	[r13+8] &= 0xFFFFFFFE
+ 1c0c4e2:    c0 ef 01 d0       	[r13+0] &= 0xFFFFFFFE
+ 1c0c4e6:    42 2a             	r2 = 10
+ 1c0c4e8:    82 22             	[sp+8] = r2
+ 1c0c4ea:    02 22             	r2 = [sp+8]
+ 1c0c4ec:    34 e1 ff 2f       	r4 = r2 + -1
+ 1c0c4f0:    84 22             	[sp+8] = r4
+ 1c0c4f2:    f2 5b             	if (r2 != 0) goto -10 <fl_erase4k_ram+0x110 : 1c0c4ea >
+ 1c0c4f4:    00 ef 08 50       	[r5+0] |= 0x8
+ 1c0c4f8:    c0 ef 80 5d       	[r5+0] &= 0xFFFFEFFF
+ 1c0c4fc:    42 ea 05 50       	[r5+8] = 0x5
+ 1c0c500:    20 00             	csync
+ 1c0c502:    c2 ff 80 0f 05 fd 	r2 = 4244967296 <_sstack_top+0xFB3DEF80 : fd050f80 >
+ 1c0c508:    54 60             	r4 = [r5+0] 
+ 1c0c50a:    cc 17             	r4 = r4.l (s)
+ 1c0c50c:    84 fd 02 00       	ifs (r4 < 0) goto 4 <fl_erase4k_ram+0x13A : 1c0c514 >
+ 1c0c510:    c2 21             	r2 += 1
+ 1c0c512:    f2 5a             	if (r2 != 0) goto -12 <fl_erase4k_ram+0x12E : 1c0c508 >
+ 1c0c514:    00 ef 80 5c       	[r5+0] |= 0x4000
+ 1c0c518:    c0 ef 08 50       	[r5+0] &= 0xFFFFFFF7
+ 1c0c51c:    00 ef 08 50       	[r5+0] |= 0x8
+ 1c0c520:    00 ef 80 5d       	[r5+0] |= 0x1000
+ 1c0c524:    42 ea ff 50       	[r5+8] = 0xFF
+ 1c0c528:    20 00             	csync
+ 1c0c52a:    c2 ff 80 0f 05 fd 	r2 = 4244967296 <_sstack_top+0xFB3DEF80 : fd050f80 >
+ 1c0c530:    54 60             	r4 = [r5+0] 
+ 1c0c532:    cc 17             	r4 = r4.l (s)
+ 1c0c534:    84 fd 02 00       	ifs (r4 < 0) goto 4 <fl_erase4k_ram+0x162 : 1c0c53c >
+ 1c0c538:    c2 21             	r2 += 1
+ 1c0c53a:    f2 5a             	if (r2 != 0) goto -12 <fl_erase4k_ram+0x156 : 1c0c530 >
+ 1c0c53c:    00 ef 80 5c       	[r5+0] |= 0x4000
+ 1c0c540:    54 62             	r4 = [r5+8] 
+ 1c0c542:    c0 ef 08 50       	[r5+0] &= 0xFFFFFFF7
+ 1c0c546:    c2 ef 01 d0       	[r13+8] &= 0xFFFFFFFE
+ 1c0c54a:    00 ef 01 d0       	[r13+0] |= 0x1
+ 1c0c54e:    42 2a             	r2 = 10
+ 1c0c550:    82 23             	[sp+12] = r2
+ 1c0c552:    02 23             	r2 = [sp+12]
+ 1c0c554:    37 e1 ff 2f       	r7 = r2 + -1
+ 1c0c558:    87 23             	[sp+12] = r7
+ 1c0c55a:    f2 5b             	if (r2 != 0) goto -10 <fl_erase4k_ram+0x178 : 1c0c552 >
+ 1c0c55c:    12 3d             	r2 = -3
+ 1c0c55e:    54 e8 d5 08       	if ((r4 & 2) == 0) goto 426 <fl_erase4k_ram+0x332 : 1c0c70c >
+ 1c0c562:    c2 ef 01 d0       	[r13+8] &= 0xFFFFFFFE
+ 1c0c566:    c0 ef 01 d0       	[r13+0] &= 0xFFFFFFFE
+ 1c0c56a:    42 2a             	r2 = 10
+ 1c0c56c:    82 24             	[sp+16] = r2
+ 1c0c56e:    02 24             	r2 = [sp+16]
+ 1c0c570:    34 e1 ff 2f       	r4 = r2 + -1
+ 1c0c574:    84 24             	[sp+16] = r4
+ 1c0c576:    f2 5b             	if (r2 != 0) goto -10 <fl_erase4k_ram+0x194 : 1c0c56e >
+ 1c0c578:    00 ef 08 50       	[r5+0] |= 0x8
+ 1c0c57c:    c0 ef 80 5d       	[r5+0] &= 0xFFFFEFFF
+ 1c0c580:    42 ea 20 50       	[r5+8] = 0x20
+ 1c0c584:    20 00             	csync
+ 1c0c586:    c2 ff 80 0f 05 fd 	r2 = 4244967296 <_sstack_top+0xFB3DEF80 : fd050f80 >
+ 1c0c58c:    54 60             	r4 = [r5+0] 
+ 1c0c58e:    cc 17             	r4 = r4.l (s)
+ 1c0c590:    84 fd 02 00       	ifs (r4 < 0) goto 4 <fl_erase4k_ram+0x1BE : 1c0c598 >
+ 1c0c594:    c2 21             	r2 += 1
+ 1c0c596:    f2 5a             	if (r2 != 0) goto -12 <fl_erase4k_ram+0x1B2 : 1c0c58c >
+ 1c0c598:    00 ef 80 5c       	[r5+0] |= 0x4000
+ 1c0c59c:    c0 ef 08 50       	[r5+0] &= 0xFFFFFFF7
+ 1c0c5a0:    00 ef 08 50       	[r5+0] |= 0x8
+ 1c0c5a4:    c0 ef 80 5d       	[r5+0] &= 0xFFFFEFFF
+ 1c0c5a8:    b2 e1 20 08       	r2 = uextra(r0, p:16, l:8)
+ 1c0c5ac:    d2 62             	[r5+8] = r2
+ 1c0c5ae:    20 00             	csync
+ 1c0c5b0:    c2 ff 80 0f 05 fd 	r2 = 4244967296 <_sstack_top+0xFB3DEF80 : fd050f80 >
+ 1c0c5b6:    54 60             	r4 = [r5+0] 
+ 1c0c5b8:    cc 17             	r4 = r4.l (s)
+ 1c0c5ba:    84 fd 02 00       	ifs (r4 < 0) goto 4 <fl_erase4k_ram+0x1E8 : 1c0c5c2 >
+ 1c0c5be:    c2 21             	r2 += 1
+ 1c0c5c0:    f2 5a             	if (r2 != 0) goto -12 <fl_erase4k_ram+0x1DC : 1c0c5b6 >
+ 1c0c5c2:    00 ef 80 5c       	[r5+0] |= 0x4000
+ 1c0c5c6:    c0 ef 08 50       	[r5+0] &= 0xFFFFFFF7
+ 1c0c5ca:    00 ef 08 50       	[r5+0] |= 0x8
+ 1c0c5ce:    c0 ef 80 5d       	[r5+0] &= 0xFFFFEFFF
+ 1c0c5d2:    b2 e1 20 04       	r2 = uextra(r0, p:8, l:8)
+ 1c0c5d6:    d2 62             	[r5+8] = r2
+ 1c0c5d8:    20 00             	csync
+ 1c0c5da:    c2 ff 80 0f 05 fd 	r2 = 4244967296 <_sstack_top+0xFB3DEF80 : fd050f80 >
+ 1c0c5e0:    54 60             	r4 = [r5+0] 
+ 1c0c5e2:    cc 17             	r4 = r4.l (s)
+ 1c0c5e4:    84 fd 02 00       	ifs (r4 < 0) goto 4 <fl_erase4k_ram+0x212 : 1c0c5ec >
+ 1c0c5e8:    c2 21             	r2 += 1
+ 1c0c5ea:    f2 5a             	if (r2 != 0) goto -12 <fl_erase4k_ram+0x206 : 1c0c5e0 >
+ 1c0c5ec:    00 ef 80 5c       	[r5+0] |= 0x4000
+ 1c0c5f0:    c0 ef 08 50       	[r5+0] &= 0xFFFFFFF7
+ 1c0c5f4:    00 ef 08 50       	[r5+0] |= 0x8
+ 1c0c5f8:    c0 ef 80 5d       	[r5+0] &= 0xFFFFEFFF
+ 1c0c5fc:    02 17             	r2 = r0.b0 (u)
+ 1c0c5fe:    d2 62             	[r5+8] = r2
+ 1c0c600:    20 00             	csync
+ 1c0c602:    c2 ff 80 0f 05 fd 	r2 = 4244967296 <_sstack_top+0xFB3DEF80 : fd050f80 >
+ 1c0c608:    54 60             	r4 = [r5+0] 
+ 1c0c60a:    cc 17             	r4 = r4.l (s)
+ 1c0c60c:    84 fd 02 00       	ifs (r4 < 0) goto 4 <fl_erase4k_ram+0x23A : 1c0c614 >
+ 1c0c610:    c2 21             	r2 += 1
+ 1c0c612:    f2 5a             	if (r2 != 0) goto -12 <fl_erase4k_ram+0x22E : 1c0c608 >
+ 1c0c614:    00 ef 80 5c       	[r5+0] |= 0x4000
+ 1c0c618:    c0 ef 08 50       	[r5+0] &= 0xFFFFFFF7
+ 1c0c61c:    c2 ef 01 d0       	[r13+8] &= 0xFFFFFFFE
+ 1c0c620:    00 ef 01 d0       	[r13+0] |= 0x1
+ 1c0c624:    42 2a             	r2 = 10
+ 1c0c626:    82 25             	[sp+20] = r2
+ 1c0c628:    02 25             	r2 = [sp+20]
+ 1c0c62a:    34 e1 ff 2f       	r4 = r2 + -1
+ 1c0c62e:    84 25             	[sp+20] = r4
+ 1c0c630:    f2 5b             	if (r2 != 0) goto -10 <fl_erase4k_ram+0x24E : 1c0c628 >
+ 1c0c632:    c2 ff 00 c0 ff 01 	r2 = 33538048 <_sstack_top+0x38A000 : 1ffc000 >
+ 1c0c638:    02 18             	r2 += r0
+ 1c0c63a:    64 60             	r4 = [r6+0] 
+ 1c0c63c:    54 e8 fd 71       	if ((r4 & 16384) == 0) goto -6 <fl_erase4k_ram+0x260 : 1c0c63a >
+ 1c0c640:    c4 ff 00 d0 ff 01 	r4 = 33542144 <_sstack_top+0x38B000 : 1ffd000 >
+ 1c0c646:    40 18             	r0 += r4
+ 1c0c648:    72 e1 1f 20       	r2 = r2 & 0xFFFFFFE0
+ 1c0c64c:    00 e9 09 20       	if (r2 >= r0) goto 18 <fl_erase4k_ram+0x288 : 1c0c662 >
+ 1c0c650:    20 00             	csync
+ 1c0c652:    32 02             	flushinv [r2]
+ 1c0c654:    20 00             	csync
+ 1c0c656:    64 60             	r4 = [r6+0] 
+ 1c0c658:    54 e8 fd 71       	if ((r4 & 16384) == 0) goto -6 <fl_erase4k_ram+0x27C : 1c0c656 >
+ 1c0c65c:    ca 20             	r2 += 32
+ 1c0c65e:    80 e9 f7 21       	if (r2 < r0) goto -18 <fl_erase4k_ram+0x276 : 1c0c650 >
+ 1c0c662:    2c e1 04 5c       	r12 = r5 + -5116
+ 1c0c666:    d0 ec c0 20       	r2 = [r12+0]
+ 1c0c66a:    4f e0 0a 00       	r15 = 10 <firmware/loader/loader.c+0xA : a >
+ 1c0c66e:    c4 ff 80 0f 05 fd 	r4 = 4244967296 <_sstack_top+0xFB3DEF80 : fd050f80 >
+ 1c0c674:    cb ff 18 1b b7 00 	r11 = 12000024 <firmware/loader/loader.c+0xB71B18 : b71b18 >
+ 1c0c67a:    d0 ec c0 00       	r0 = [r12+0]
+ 1c0c67e:    c2 ef 01 d0       	[r13+8] &= 0xFFFFFFFE
+ 1c0c682:    c0 ef 01 d0       	[r13+0] &= 0xFFFFFFFE
+ 1c0c686:    d4 e9 19 f0       	[sp+24] = r15
+ 1c0c68a:    07 26             	r7 = [sp+24]
+ 1c0c68c:    33 e1 ff 7f       	r3 = r7 + -1
+ 1c0c690:    83 26             	[sp+24] = r3
+ 1c0c692:    f7 5b             	if (r7 != 0) goto -10 <fl_erase4k_ram+0x2B0 : 1c0c68a >
+ 1c0c694:    00 ef 08 50       	[r5+0] |= 0x8
+ 1c0c698:    c0 ef 80 5d       	[r5+0] &= 0xFFFFEFFF
+ 1c0c69c:    42 ea 05 50       	[r5+8] = 0x5
+ 1c0c6a0:    20 00             	csync
+ 1c0c6a2:    80 1e             	r0 = r0 - r2
+ 1c0c6a4:    47 16             	r7 = r4
+ 1c0c6a6:    53 60             	r3 = [r5+0] 
+ 1c0c6a8:    bb 17             	r3 = r3.l (s)
+ 1c0c6aa:    83 fd 02 00       	ifs (r3 < 0) goto 4 <fl_erase4k_ram+0x2D8 : 1c0c6b2 >
+ 1c0c6ae:    c7 21             	r7 += 1
+ 1c0c6b0:    f7 5a             	if (r7 != 0) goto -12 <fl_erase4k_ram+0x2CC : 1c0c6a6 >
+ 1c0c6b2:    00 ef 80 5c       	[r5+0] |= 0x4000
+ 1c0c6b6:    c0 ef 08 50       	[r5+0] &= 0xFFFFFFF7
+ 1c0c6ba:    00 ef 08 50       	[r5+0] |= 0x8
+ 1c0c6be:    00 ef 80 5d       	[r5+0] |= 0x1000
+ 1c0c6c2:    42 ea ff 50       	[r5+8] = 0xFF
+ 1c0c6c6:    20 00             	csync
+ 1c0c6c8:    47 16             	r7 = r4
+ 1c0c6ca:    53 60             	r3 = [r5+0] 
+ 1c0c6cc:    bb 17             	r3 = r3.l (s)
+ 1c0c6ce:    83 fd 02 00       	ifs (r3 < 0) goto 4 <fl_erase4k_ram+0x2FC : 1c0c6d6 >
+ 1c0c6d2:    c7 21             	r7 += 1
+ 1c0c6d4:    f7 5a             	if (r7 != 0) goto -12 <fl_erase4k_ram+0x2F0 : 1c0c6ca >
+ 1c0c6d6:    00 ef 80 5c       	[r5+0] |= 0x4000
+ 1c0c6da:    57 62             	r7 = [r5+8] 
+ 1c0c6dc:    c0 ef 08 50       	[r5+0] &= 0xFFFFFFF7
+ 1c0c6e0:    c2 ef 01 d0       	[r13+8] &= 0xFFFFFFFE
+ 1c0c6e4:    00 ef 01 d0       	[r13+0] |= 0x1
+ 1c0c6e8:    d4 e9 1d f0       	[sp+28] = r15
+ 1c0c6ec:    03 27             	r3 = [sp+28]
+ 1c0c6ee:    36 e1 ff 3f       	r6 = r3 + -1
+ 1c0c6f2:    86 27             	[sp+28] = r6
+ 1c0c6f4:    f3 5b             	if (r3 != 0) goto -10 <fl_erase4k_ram+0x312 : 1c0c6ec >
+ 1c0c6f6:    57 e8 04 00       	if ((r7 & 1) == 0) goto 8 <fl_erase4k_ram+0x328 : 1c0c702 >
+ 1c0c6fa:    8b e9 be 01       	if (r0 < r11) goto -132 <fl_erase4k_ram+0x2A0 : 1c0c67a >
+ 1c0c6fe:    12 3c             	r2 = -4
+ 1c0c700:    04 81             	goto 2 <fl_erase4k_ram+0x32A : 1c0c704 >
+ 1c0c702:    42 20             	r2 = 0
+ 1c0c704:    43 38             	r3 = 24
+ 1c0c706:    f4 e1 00 03       	r0 = r0 / r3 (u)
+ 1c0c70a:    90 60             	[r1+0] = r0
+ 1c0c70c:    d0 ec 51 90       	[r5+0] = r9
+ 1c0c710:    00 ef 20 80       	[r8+0] |= 0x20
+ 1c0c714:    20 00             	csync
+ 1c0c716:    d0 ec e0 00       	r0 = [r14+0]
+ 1c0c71a:    80 fd fc 01       	ifs (r0 < 0) goto -8 <fl_erase4k_ram+0x33C : 1c0c716 >
+ 1c0c71e:    d0 ec e1 a0       	[r14+0] = r10
+ 1c0c722:    20 00             	csync
+ 1c0c724:    20 16             	r0 = r2
+ 1c0c726:    02 88             	sp += 32
+ 1c0c728:    5f 04             	{pc, r15-r4} = [sp++]
+
+
+fl_prog_ram:
+ 1c0c72a:    7f 04             	[--sp] = {rets, r15-r4}
+ 1c0c72c:    e2 98             	sp += -32
+ 1c0c72e:    f4 e0 80 0c       	r4 = r0 - 0x4000
+ 1c0c732:    28 ff 13 4a 04 00 	if (r4 > 602112) goto 8 <fl_prog_ram+0x16 : 1c0c740 >
+ 1c0c738:    a4 e0 17 0a       	r4 = 0x97000 - r0
+ 1c0c73c:    02 e9 0a 40       	if (r4 >= r2) goto 20 <fl_prog_ram+0x2A : 1c0c754 >
+ 1c0c740:    f4 e0 48 0a       	r4 = r0 - 0xC8000
+ 1c0c744:    28 ff 00 4c 97 01 	if (r4 > 32768) goto 814 <fl_prog_ram+0x34E : 1c0ca78 >
+ 1c0c74a:    a4 e0 50 0a       	r4 = 0xD0000 - r0
+ 1c0c74e:    43 ff 00 42 92 01 	if (r4 < r2) goto 804 <fl_prog_ram+0x34E : 1c0ca78 >
+ 1c0c754:    35 e1 ff 2f       	r5 = r2 + -1
+ 1c0c758:    14 3f             	r4 = -1
+ 1c0c75a:    08 ff ff 50 ad 01 	if (r5 > 255) goto 858 <fl_prog_ram+0x390 : 1c0caba >
+ 1c0c760:    bc e1 20 00       	r12 = uextra(r0, p:0, l:8)
+ 1c0c764:    b4 e0 c0 52       	r5 = r12 + r2
+ 1c0c768:    08 ff 00 51 a6 01 	if (r5 > 256) goto 844 <fl_prog_ram+0x390 : 1c0caba >
+ 1c0c76e:    cf ff 08 e0 ee 01 	r15 = 32432136 <_sstack_top+0x27C008 : 1eee008 >
+ 1c0c774:    d0 ec f0 40       	r4 = [r15+0]
+ 1c0c778:    54 e8 fc 71       	if ((r4 & 16384) == 0) goto -8 <fl_prog_ram+0x4A : 1c0c774 >
+ 1c0c77c:    cd ff 00 02 04 00 	r13 = 262656 <firmware/loader/loader.c+0x40200 : 40200 >
+ 1c0c782:    d0 ec d0 a0       	r10 = [r13+0]
+ 1c0c786:    60 e0 8e 7b       	r7 = 0x11C00
+ 1c0c78a:    d0 ec 70 80       	r8 = [r7+0]
+ 1c0c78e:    c0 e1 a8 48       	r4 = r10 >> 8
+ 1c0c792:    64 e1 0e 40       	r4 = r4 & 0xE
+ 1c0c796:    45 e1 01 40       	r5 = r4 | 0x1
+ 1c0c79a:    14 3e             	r4 = -2
+ 1c0c79c:    00 ff 07 50 8c 01 	if (r5 == 7) goto 792 <fl_prog_ram+0x390 : 1c0caba >
+ 1c0c7a2:    20 00             	csync
+ 1c0c7a4:    d0 ec d0 40       	r4 = [r13+0]
+ 1c0c7a8:    84 fd fc 01       	ifs (r4 < 0) goto -8 <fl_prog_ram+0x7A : 1c0c7a4 >
+ 1c0c7ac:    44 20             	r4 = 0
+ 1c0c7ae:    d0 ec d1 40       	[r13+0] = r4
+ 1c0c7b2:    c9 ff 1c 10 05 00 	r9 = 331804 <firmware/loader/loader.c+0x5101C : 5101c >
+ 1c0c7b8:    c0 ef 20 90       	[r9+0] &= 0xFFFFFFDF
+ 1c0c7bc:    44 f0 29 10       	r4 = 4137  # <firmware/loader/loader.c+0x1028 : 1028 >
+ 1c0c7c0:    f4 60             		 [r7+0] = r4
+ 1c0c7c2:    f4 60             	[r7+0] = r4
+ 1c0c7c4:    20 00             	csync
+ 1c0c7c6:    3b e1 a4 90       	r11 = r9 + -3932
+ 1c0c7ca:    c2 ef 01 b0       	[r11+8] &= 0xFFFFFFFE
+ 1c0c7ce:    c0 ef 01 b0       	[r11+0] &= 0xFFFFFFFE
+ 1c0c7d2:    44 2a             	r4 = 10
+ 1c0c7d4:    84 20             	[sp] = r4
+ 1c0c7d6:    04 20             	r4 = [sp]
+ 1c0c7d8:    35 e1 ff 4f       	r5 = r4 + -1
+ 1c0c7dc:    85 20             	[sp] = r5
+ 1c0c7de:    f4 5b             	if (r4 != 0) goto -10 <fl_prog_ram+0xAC : 1c0c7d6 >
+ 1c0c7e0:    00 ef 08 70       	[r7+0] |= 0x8
+ 1c0c7e4:    c0 ef 80 7d       	[r7+0] &= 0xFFFFEFFF
+ 1c0c7e8:    42 ea 06 70       	[r7+8] = 0x6
+ 1c0c7ec:    20 00             	csync
+ 1c0c7ee:    c4 ff 80 0f 05 fd 	r4 = 4244967296 <_sstack_top+0xFB3DEF80 : fd050f80 >
+ 1c0c7f4:    75 60             	r5 = [r7+0] 
+ 1c0c7f6:    dd 17             	r5 = r5.l (s)
+ 1c0c7f8:    85 fd 02 00       	ifs (r5 < 0) goto 4 <fl_prog_ram+0xD6 : 1c0c800 >
+ 1c0c7fc:    c4 21             	r4 += 1
+ 1c0c7fe:    f4 5a             	if (r4 != 0) goto -12 <fl_prog_ram+0xCA : 1c0c7f4 >
+ 1c0c800:    00 ef 80 7c       	[r7+0] |= 0x4000
+ 1c0c804:    c0 ef 08 70       	[r7+0] &= 0xFFFFFFF7
+ 1c0c808:    c2 ef 01 b0       	[r11+8] &= 0xFFFFFFFE
+ 1c0c80c:    00 ef 01 b0       	[r11+0] |= 0x1
+ 1c0c810:    44 2a             	r4 = 10
+ 1c0c812:    84 21             	[sp+4] = r4
+ 1c0c814:    04 21             	r4 = [sp+4]
+ 1c0c816:    35 e1 ff 4f       	r5 = r4 + -1
+ 1c0c81a:    85 21             	[sp+4] = r5
+ 1c0c81c:    f4 5b             	if (r4 != 0) goto -10 <fl_prog_ram+0xEA : 1c0c814 >
+ 1c0c81e:    c2 ef 01 b0       	[r11+8] &= 0xFFFFFFFE
+ 1c0c822:    c0 ef 01 b0       	[r11+0] &= 0xFFFFFFFE
+ 1c0c826:    44 2a             	r4 = 10
+ 1c0c828:    84 22             	[sp+8] = r4
+ 1c0c82a:    04 22             	r4 = [sp+8]
+ 1c0c82c:    35 e1 ff 4f       	r5 = r4 + -1
+ 1c0c830:    85 22             	[sp+8] = r5
+ 1c0c832:    f4 5b             	if (r4 != 0) goto -10 <fl_prog_ram+0x100 : 1c0c82a >
+ 1c0c834:    00 ef 08 70       	[r7+0] |= 0x8
+ 1c0c838:    c0 ef 80 7d       	[r7+0] &= 0xFFFFEFFF
+ 1c0c83c:    42 ea 05 70       	[r7+8] = 0x5
+ 1c0c840:    20 00             	csync
+ 1c0c842:    c4 ff 80 0f 05 fd 	r4 = 4244967296 <_sstack_top+0xFB3DEF80 : fd050f80 >
+ 1c0c848:    75 60             	r5 = [r7+0] 
+ 1c0c84a:    dd 17             	r5 = r5.l (s)
+ 1c0c84c:    85 fd 02 00       	ifs (r5 < 0) goto 4 <fl_prog_ram+0x12A : 1c0c854 >
+ 1c0c850:    c4 21             	r4 += 1
+ 1c0c852:    f4 5a             	if (r4 != 0) goto -12 <fl_prog_ram+0x11E : 1c0c848 >
+ 1c0c854:    00 ef 80 7c       	[r7+0] |= 0x4000
+ 1c0c858:    c0 ef 08 70       	[r7+0] &= 0xFFFFFFF7
+ 1c0c85c:    00 ef 08 70       	[r7+0] |= 0x8
+ 1c0c860:    00 ef 80 7d       	[r7+0] |= 0x1000
+ 1c0c864:    42 ea ff 70       	[r7+8] = 0xFF
+ 1c0c868:    20 00             	csync
+ 1c0c86a:    c4 ff 80 0f 05 fd 	r4 = 4244967296 <_sstack_top+0xFB3DEF80 : fd050f80 >
+ 1c0c870:    75 60             	r5 = [r7+0] 
+ 1c0c872:    dd 17             	r5 = r5.l (s)
+ 1c0c874:    85 fd 02 00       	ifs (r5 < 0) goto 4 <fl_prog_ram+0x152 : 1c0c87c >
+ 1c0c878:    c4 21             	r4 += 1
+ 1c0c87a:    f4 5a             	if (r4 != 0) goto -12 <fl_prog_ram+0x146 : 1c0c870 >
+ 1c0c87c:    00 ef 80 7c       	[r7+0] |= 0x4000
+ 1c0c880:    d0 ec 78 e0       	r14 = [r7+8]
+ 1c0c884:    c0 ef 08 70       	[r7+0] &= 0xFFFFFFF7
+ 1c0c888:    c2 ef 01 b0       	[r11+8] &= 0xFFFFFFFE
+ 1c0c88c:    00 ef 01 b0       	[r11+0] |= 0x1
+ 1c0c890:    44 2a             	r4 = 10
+ 1c0c892:    84 23             	[sp+12] = r4
+ 1c0c894:    04 23             	r4 = [sp+12]
+ 1c0c896:    35 e1 ff 4f       	r5 = r4 + -1
+ 1c0c89a:    85 23             	[sp+12] = r5
+ 1c0c89c:    f4 5b             	if (r4 != 0) goto -10 <fl_prog_ram+0x16A : 1c0c894 >
+ 1c0c89e:    14 3d             	r4 = -3
+ 1c0c8a0:    5e e8 ff 08       	if ((r14 & 2) == 0) goto 510 <fl_prog_ram+0x378 : 1c0caa2 >
+ 1c0c8a4:    c2 ef 01 b0       	[r11+8] &= 0xFFFFFFFE
+ 1c0c8a8:    c0 ef 01 b0       	[r11+0] &= 0xFFFFFFFE
+ 1c0c8ac:    44 2a             	r4 = 10
+ 1c0c8ae:    84 24             	[sp+16] = r4
+ 1c0c8b0:    04 24             	r4 = [sp+16]
+ 1c0c8b2:    35 e1 ff 4f       	r5 = r4 + -1
+ 1c0c8b6:    85 24             	[sp+16] = r5
+ 1c0c8b8:    f4 5b             	if (r4 != 0) goto -10 <fl_prog_ram+0x186 : 1c0c8b0 >
+ 1c0c8ba:    00 ef 08 70       	[r7+0] |= 0x8
+ 1c0c8be:    c0 ef 80 7d       	[r7+0] &= 0xFFFFEFFF
+ 1c0c8c2:    42 ea 02 70       	[r7+8] = 0x2
+ 1c0c8c6:    20 00             	csync
+ 1c0c8c8:    c4 ff 80 0f 05 fd 	r4 = 4244967296 <_sstack_top+0xFB3DEF80 : fd050f80 >
+ 1c0c8ce:    75 60             	r5 = [r7+0] 
+ 1c0c8d0:    dd 17             	r5 = r5.l (s)
+ 1c0c8d2:    85 fd 02 00       	ifs (r5 < 0) goto 4 <fl_prog_ram+0x1B0 : 1c0c8da >
+ 1c0c8d6:    c4 21             	r4 += 1
+ 1c0c8d8:    f4 5a             	if (r4 != 0) goto -12 <fl_prog_ram+0x1A4 : 1c0c8ce >
+ 1c0c8da:    00 ef 80 7c       	[r7+0] |= 0x4000
+ 1c0c8de:    c0 ef 08 70       	[r7+0] &= 0xFFFFFFF7
+ 1c0c8e2:    00 ef 08 70       	[r7+0] |= 0x8
+ 1c0c8e6:    c0 ef 80 7d       	[r7+0] &= 0xFFFFEFFF
+ 1c0c8ea:    b4 e1 20 08       	r4 = uextra(r0, p:16, l:8)
+ 1c0c8ee:    f4 62             	[r7+8] = r4
+ 1c0c8f0:    20 00             	csync
+ 1c0c8f2:    c4 ff 80 0f 05 fd 	r4 = 4244967296 <_sstack_top+0xFB3DEF80 : fd050f80 >
+ 1c0c8f8:    75 60             	r5 = [r7+0] 
+ 1c0c8fa:    dd 17             	r5 = r5.l (s)
+ 1c0c8fc:    85 fd 02 00       	ifs (r5 < 0) goto 4 <fl_prog_ram+0x1DA : 1c0c904 >
+ 1c0c900:    c4 21             	r4 += 1
+ 1c0c902:    f4 5a             	if (r4 != 0) goto -12 <fl_prog_ram+0x1CE : 1c0c8f8 >
+ 1c0c904:    00 ef 80 7c       	[r7+0] |= 0x4000
+ 1c0c908:    c0 ef 08 70       	[r7+0] &= 0xFFFFFFF7
+ 1c0c90c:    00 ef 08 70       	[r7+0] |= 0x8
+ 1c0c910:    c0 ef 80 7d       	[r7+0] &= 0xFFFFEFFF
+ 1c0c914:    b4 e1 20 04       	r4 = uextra(r0, p:8, l:8)
+ 1c0c918:    f4 62             	[r7+8] = r4
+ 1c0c91a:    20 00             	csync
+ 1c0c91c:    c4 ff 80 0f 05 fd 	r4 = 4244967296 <_sstack_top+0xFB3DEF80 : fd050f80 >
+ 1c0c922:    75 60             	r5 = [r7+0] 
+ 1c0c924:    dd 17             	r5 = r5.l (s)
+ 1c0c926:    85 fd 02 00       	ifs (r5 < 0) goto 4 <fl_prog_ram+0x204 : 1c0c92e >
+ 1c0c92a:    c4 21             	r4 += 1
+ 1c0c92c:    f4 5a             	if (r4 != 0) goto -12 <fl_prog_ram+0x1F8 : 1c0c922 >
+ 1c0c92e:    00 ef 80 7c       	[r7+0] |= 0x4000
+ 1c0c932:    c0 ef 08 70       	[r7+0] &= 0xFFFFFFF7
+ 1c0c936:    00 ef 08 70       	[r7+0] |= 0x8
+ 1c0c93a:    c0 ef 80 7d       	[r7+0] &= 0xFFFFEFFF
+ 1c0c93e:    d0 ec 79 c0       	[r7+8] = r12
+ 1c0c942:    20 00             	csync
+ 1c0c944:    c4 ff 80 0f 05 fd 	r4 = 4244967296 <_sstack_top+0xFB3DEF80 : fd050f80 >
+ 1c0c94a:    75 60             	r5 = [r7+0] 
+ 1c0c94c:    dd 17             	r5 = r5.l (s)
+ 1c0c94e:    85 fd 02 00       	ifs (r5 < 0) goto 4 <fl_prog_ram+0x22C : 1c0c956 >
+ 1c0c952:    c4 21             	r4 += 1
+ 1c0c954:    f4 5a             	if (r4 != 0) goto -12 <fl_prog_ram+0x220 : 1c0c94a >
+ 1c0c956:    00 ef 80 7c       	[r7+0] |= 0x4000
+ 1c0c95a:    c0 ef 08 70       	[r7+0] &= 0xFFFFFFF7
+ 1c0c95e:    02 5a             	if (r2 == 0) goto 52 <fl_prog_ram+0x26A : 1c0c994 >
+ 1c0c960:    44 20             	r4 = 0
+ 1c0c962:    cc ff 80 0f 05 fd 	r12 = 4244967296 <_sstack_top+0xFB3DEF80 : fd050f80 >
+ 1c0c968:    d8 ee 10 54       	r5 = b[r1+r4] (u)
+ 1c0c96c:    00 ef 08 70       	[r7+0] |= 0x8
+ 1c0c970:    c0 ef 80 7d       	[r7+0] &= 0xFFFFEFFF
+ 1c0c974:    f5 62             	[r7+8] = r5
+ 1c0c976:    20 00             	csync
+ 1c0c978:    c5 16             	r5 = r12
+ 1c0c97a:    76 60             	r6 = [r7+0] 
+ 1c0c97c:    ee 17             	r6 = r6.l (s)
+ 1c0c97e:    86 fd 02 00       	ifs (r6 < 0) goto 4 <fl_prog_ram+0x25C : 1c0c986 >
+ 1c0c982:    c5 21             	r5 += 1
+ 1c0c984:    f5 5a             	if (r5 != 0) goto -12 <fl_prog_ram+0x250 : 1c0c97a >
+ 1c0c986:    00 ef 80 7c       	[r7+0] |= 0x4000
+ 1c0c98a:    c0 ef 08 70       	[r7+0] &= 0xFFFFFFF7
+ 1c0c98e:    c4 21             	r4 += 1
+ 1c0c990:    82 e8 ea 41       	if (r4 != r2) goto -44 <fl_prog_ram+0x23E : 1c0c968 >
+ 1c0c994:    c2 ef 01 b0       	[r11+8] &= 0xFFFFFFFE
+ 1c0c998:    00 ef 01 b0       	[r11+0] |= 0x1
+ 1c0c99c:    41 2a             	r1 = 10
+ 1c0c99e:    81 25             	[sp+20] = r1
+ 1c0c9a0:    01 25             	r1 = [sp+20]
+ 1c0c9a2:    34 e1 ff 1f       	r4 = r1 + -1
+ 1c0c9a6:    84 25             	[sp+20] = r4
+ 1c0c9a8:    f1 5b             	if (r1 != 0) goto -10 <fl_prog_ram+0x276 : 1c0c9a0 >
+ 1c0c9aa:    c1 ff 00 c0 ff 01 	r1 = 33538048 <_sstack_top+0x38A000 : 1ffc000 >
+ 1c0c9b0:    01 18             	r1 += r0
+ 1c0c9b2:    d0 ec f0 00       	r0 = [r15+0]
+ 1c0c9b6:    50 e8 fc 71       	if ((r0 & 16384) == 0) goto -8 <fl_prog_ram+0x288 : 1c0c9b2 >
+ 1c0c9ba:    90 1c             	r0 = r1 + r2
+ 1c0c9bc:    71 e1 1f 10       	r1 = r1 & 0xFFFFFFE0
+ 1c0c9c0:    00 e9 0a 10       	if (r1 >= r0) goto 20 <fl_prog_ram+0x2AE : 1c0c9d8 >
+ 1c0c9c4:    20 00             	csync
+ 1c0c9c6:    31 02             	flushinv [r1]
+ 1c0c9c8:    20 00             	csync
+ 1c0c9ca:    d0 ec f0 20       	r2 = [r15+0]
+ 1c0c9ce:    52 e8 fc 71       	if ((r2 & 16384) == 0) goto -8 <fl_prog_ram+0x2A0 : 1c0c9ca >
+ 1c0c9d2:    c9 20             	r1 += 32
+ 1c0c9d4:    80 e9 f6 11       	if (r1 < r0) goto -20 <fl_prog_ram+0x29A : 1c0c9c4 >
+ 1c0c9d8:    2e e1 04 7c       	r14 = r7 + -5116
+ 1c0c9dc:    d0 ec e0 10       	r1 = [r14+0]
+ 1c0c9e0:    4f e0 0a 00       	r15 = 10 <firmware/loader/loader.c+0xA : a >
+ 1c0c9e4:    c4 ff 80 0f 05 fd 	r4 = 4244967296 <_sstack_top+0xFB3DEF80 : fd050f80 >
+ 1c0c9ea:    cc ff 98 a9 03 00 	r12 = 240024 <firmware/loader/loader.c+0x3A998 : 3a998 >
+ 1c0c9f0:    d0 ec e0 50       	r5 = [r14+0]
+ 1c0c9f4:    c2 ef 01 b0       	[r11+8] &= 0xFFFFFFFE
+ 1c0c9f8:    c0 ef 01 b0       	[r11+0] &= 0xFFFFFFFE
+ 1c0c9fc:    d4 e9 19 f0       	[sp+24] = r15
+ 1c0ca00:    06 26             	r6 = [sp+24]
+ 1c0ca02:    30 e1 ff 6f       	r0 = r6 + -1
+ 1c0ca06:    80 26             	[sp+24] = r0
+ 1c0ca08:    f6 5b             	if (r6 != 0) goto -10 <fl_prog_ram+0x2D6 : 1c0ca00 >
+ 1c0ca0a:    00 ef 08 70       	[r7+0] |= 0x8
+ 1c0ca0e:    c0 ef 80 7d       	[r7+0] &= 0xFFFFEFFF
+ 1c0ca12:    42 ea 05 70       	[r7+8] = 0x5
+ 1c0ca16:    20 00             	csync
+ 1c0ca18:    5e 1e             	r6 = r5 - r1
+ 1c0ca1a:    45 16             	r5 = r4
+ 1c0ca1c:    70 60             	r0 = [r7+0] 
+ 1c0ca1e:    88 17             	r0 = r0.l (s)
+ 1c0ca20:    80 fd 02 00       	ifs (r0 < 0) goto 4 <fl_prog_ram+0x2FE : 1c0ca28 >
+ 1c0ca24:    c5 21             	r5 += 1
+ 1c0ca26:    f5 5a             	if (r5 != 0) goto -12 <fl_prog_ram+0x2F2 : 1c0ca1c >
+ 1c0ca28:    00 ef 80 7c       	[r7+0] |= 0x4000
+ 1c0ca2c:    c0 ef 08 70       	[r7+0] &= 0xFFFFFFF7
+ 1c0ca30:    00 ef 08 70       	[r7+0] |= 0x8
+ 1c0ca34:    00 ef 80 7d       	[r7+0] |= 0x1000
+ 1c0ca38:    42 ea ff 70       	[r7+8] = 0xFF
+ 1c0ca3c:    20 00             	csync
+ 1c0ca3e:    45 16             	r5 = r4
+ 1c0ca40:    70 60             	r0 = [r7+0] 
+ 1c0ca42:    88 17             	r0 = r0.l (s)
+ 1c0ca44:    80 fd 02 00       	ifs (r0 < 0) goto 4 <fl_prog_ram+0x322 : 1c0ca4c >
+ 1c0ca48:    c5 21             	r5 += 1
+ 1c0ca4a:    f5 5a             	if (r5 != 0) goto -12 <fl_prog_ram+0x316 : 1c0ca40 >
+ 1c0ca4c:    00 ef 80 7c       	[r7+0] |= 0x4000
+ 1c0ca50:    75 62             	r5 = [r7+8] 
+ 1c0ca52:    c0 ef 08 70       	[r7+0] &= 0xFFFFFFF7
+ 1c0ca56:    c2 ef 01 b0       	[r11+8] &= 0xFFFFFFFE
+ 1c0ca5a:    00 ef 01 b0       	[r11+0] |= 0x1
+ 1c0ca5e:    d4 e9 1d f0       	[sp+28] = r15
+ 1c0ca62:    00 27             	r0 = [sp+28]
+ 1c0ca64:    32 e1 ff 0f       	r2 = r0 + -1
+ 1c0ca68:    82 27             	[sp+28] = r2
+ 1c0ca6a:    f0 5b             	if (r0 != 0) goto -10 <fl_prog_ram+0x338 : 1c0ca62 >
+ 1c0ca6c:    55 e8 14 00       	if ((r5 & 1) == 0) goto 40 <fl_prog_ram+0x36E : 1c0ca98 >
+ 1c0ca70:    8c e9 be 61       	if (r6 < r12) goto -132 <fl_prog_ram+0x2C6 : 1c0c9f0 >
+ 1c0ca74:    14 3c             	r4 = -4
+ 1c0ca76:    04 91             	goto 34 <fl_prog_ram+0x370 : 1c0ca9a >
+ 1c0ca78:    f5 e0 60 0a       	r5 = r0 - 0xE0000
+ 1c0ca7c:    14 3f             	r4 = -1
+ 1c0ca7e:    28 ff e0 5b 1b 00 	if (r5 > 114688) goto 54 <fl_prog_ram+0x390 : 1c0caba >
+ 1c0ca84:    22 fc 19 00       	if (r2 > 256) goto 50 <fl_prog_ram+0x390 : 1c0caba >
+ 1c0ca88:    a5 e0 7c 0a       	r5 = 0xFC000 - r0
+ 1c0ca8c:    36 e1 ff 2f       	r6 = r2 + -1
+ 1c0ca90:    43 ff 00 65 65 fe 	if (r6 < r5) goto -822 <fl_prog_ram+0x36 : 1c0c760 >
+ 1c0ca96:    04 91             	goto 34 <fl_prog_ram+0x390 : 1c0caba >
+ 1c0ca98:    44 20             	r4 = 0
+ 1c0ca9a:    40 38             	r0 = 24
+ 1c0ca9c:    f4 e1 60 00       	r0 = r6 / r0 (u)
+ 1c0caa0:    b0 60             	[r3+0] = r0
+ 1c0caa2:    d0 ec 71 80       	[r7+0] = r8
+ 1c0caa6:    00 ef 20 90       	[r9+0] |= 0x20
+ 1c0caaa:    20 00             	csync
+ 1c0caac:    d0 ec d0 00       	r0 = [r13+0]
+ 1c0cab0:    80 fd fc 01       	ifs (r0 < 0) goto -8 <fl_prog_ram+0x382 : 1c0caac >
+ 1c0cab4:    d0 ec d1 a0       	[r13+0] = r10
+ 1c0cab8:    20 00             	csync
+ 1c0caba:    40 16             	r0 = r4
+ 1c0cabc:    02 88             	sp += 32
+ 1c0cabe:    5f 04             	{pc, r15-r4} = [sp++]
+
+
+fl_read_ram:
+ 1c0cac0:    7b 04             	[--sp] = {rets, r11-r4}
+ 1c0cac2:    e2 9e             	sp += -8
+ 1c0cac4:    c3 ff 08 e0 ee 01 	r3 = 32432136 <_sstack_top+0x27C008 : 1eee008 >
+ 1c0caca:    34 60             	r4 = [r3+0] 
+ 1c0cacc:    54 e8 fd 71       	if ((r4 & 16384) == 0) goto -6 <fl_read_ram+0xA : 1c0caca >
+ 1c0cad0:    c4 ff 00 02 04 00 	r4 = 262656 <firmware/loader/loader.c+0x40200 : 40200 >
+ 1c0cad6:    d0 ec 40 b0       	r11 = [r4+0]
+ 1c0cada:    60 e0 8e 6b       	r6 = 0x11C00
+ 1c0cade:    d0 ec 60 a0       	r10 = [r6+0]
+ 1c0cae2:    c0 e1 b8 38       	r3 = r11 >> 8
+ 1c0cae6:    63 e1 0e 30       	r3 = r3 & 0xE
+ 1c0caea:    47 e1 01 30       	r7 = r3 | 0x1
+ 1c0caee:    13 3e             	r3 = -2
+ 1c0caf0:    07 f8 b7 0e       	if (r7 == 7) goto 366 <fl_read_ram+0x1A2 : 1c0cc62 >
+ 1c0caf4:    20 00             	csync
+ 1c0caf6:    43 60             	r3 = [r4+0] 
+ 1c0caf8:    83 fd fd 01       	ifs (r3 < 0) goto -6 <fl_read_ram+0x36 : 1c0caf6 >
+ 1c0cafc:    43 20             	r3 = 0
+ 1c0cafe:    c3 60             	[r4+0] = r3
+ 1c0cb00:    c8 ff 1c 10 05 00 	r8 = 331804 <firmware/loader/loader.c+0x5101C : 5101c >
+ 1c0cb06:    c0 ef 20 80       	[r8+0] &= 0xFFFFFFDF
+ 1c0cb0a:    43 f0 29 10       	r3 = 4137  # <firmware/loader/loader.c+0x1028 : 1028 >
+ 1c0cb0e:    e3 60             		 [r6+0] = r3
+ 1c0cb10:    e3 60             	[r6+0] = r3
+ 1c0cb12:    20 00             	csync
+ 1c0cb14:    39 e1 a4 80       	r9 = r8 + -3932
+ 1c0cb18:    c2 ef 01 90       	[r9+8] &= 0xFFFFFFFE
+ 1c0cb1c:    c0 ef 01 90       	[r9+0] &= 0xFFFFFFFE
+ 1c0cb20:    43 2a             	r3 = 10
+ 1c0cb22:    83 20             	[sp] = r3
+ 1c0cb24:    03 20             	r3 = [sp]
+ 1c0cb26:    37 e1 ff 3f       	r7 = r3 + -1
+ 1c0cb2a:    87 20             	[sp] = r7
+ 1c0cb2c:    f3 5b             	if (r3 != 0) goto -10 <fl_read_ram+0x64 : 1c0cb24 >
+ 1c0cb2e:    00 ef 08 60       	[r6+0] |= 0x8
+ 1c0cb32:    c0 ef 80 6d       	[r6+0] &= 0xFFFFEFFF
+ 1c0cb36:    42 ea 0b 60       	[r6+8] = 0xB
+ 1c0cb3a:    20 00             	csync
+ 1c0cb3c:    c3 ff 80 0f 05 fd 	r3 = 4244967296 <_sstack_top+0xFB3DEF80 : fd050f80 >
+ 1c0cb42:    67 60             	r7 = [r6+0] 
+ 1c0cb44:    ff 17             	r7 = r7.l (s)
+ 1c0cb46:    87 fd 02 00       	ifs (r7 < 0) goto 4 <fl_read_ram+0x8E : 1c0cb4e >
+ 1c0cb4a:    c3 21             	r3 += 1
+ 1c0cb4c:    f3 5a             	if (r3 != 0) goto -12 <fl_read_ram+0x82 : 1c0cb42 >
+ 1c0cb4e:    00 ef 80 6c       	[r6+0] |= 0x4000
+ 1c0cb52:    c0 ef 08 60       	[r6+0] &= 0xFFFFFFF7
+ 1c0cb56:    00 ef 08 60       	[r6+0] |= 0x8
+ 1c0cb5a:    c0 ef 80 6d       	[r6+0] &= 0xFFFFEFFF
+ 1c0cb5e:    b3 e1 20 08       	r3 = uextra(r0, p:16, l:8)
+ 1c0cb62:    e3 62             	[r6+8] = r3
+ 1c0cb64:    20 00             	csync
+ 1c0cb66:    c3 ff 80 0f 05 fd 	r3 = 4244967296 <_sstack_top+0xFB3DEF80 : fd050f80 >
+ 1c0cb6c:    67 60             	r7 = [r6+0] 
+ 1c0cb6e:    ff 17             	r7 = r7.l (s)
+ 1c0cb70:    87 fd 02 00       	ifs (r7 < 0) goto 4 <fl_read_ram+0xB8 : 1c0cb78 >
+ 1c0cb74:    c3 21             	r3 += 1
+ 1c0cb76:    f3 5a             	if (r3 != 0) goto -12 <fl_read_ram+0xAC : 1c0cb6c >
+ 1c0cb78:    00 ef 80 6c       	[r6+0] |= 0x4000
+ 1c0cb7c:    c0 ef 08 60       	[r6+0] &= 0xFFFFFFF7
+ 1c0cb80:    00 ef 08 60       	[r6+0] |= 0x8
+ 1c0cb84:    c0 ef 80 6d       	[r6+0] &= 0xFFFFEFFF
+ 1c0cb88:    b3 e1 20 04       	r3 = uextra(r0, p:8, l:8)
+ 1c0cb8c:    e3 62             	[r6+8] = r3
+ 1c0cb8e:    20 00             	csync
+ 1c0cb90:    c3 ff 80 0f 05 fd 	r3 = 4244967296 <_sstack_top+0xFB3DEF80 : fd050f80 >
+ 1c0cb96:    67 60             	r7 = [r6+0] 
+ 1c0cb98:    ff 17             	r7 = r7.l (s)
+ 1c0cb9a:    87 fd 02 00       	ifs (r7 < 0) goto 4 <fl_read_ram+0xE2 : 1c0cba2 >
+ 1c0cb9e:    c3 21             	r3 += 1
+ 1c0cba0:    f3 5a             	if (r3 != 0) goto -12 <fl_read_ram+0xD6 : 1c0cb96 >
+ 1c0cba2:    00 ef 80 6c       	[r6+0] |= 0x4000
+ 1c0cba6:    c0 ef 08 60       	[r6+0] &= 0xFFFFFFF7
+ 1c0cbaa:    00 ef 08 60       	[r6+0] |= 0x8
+ 1c0cbae:    c0 ef 80 6d       	[r6+0] &= 0xFFFFEFFF
+ 1c0cbb2:    00 17             	r0 = r0.b0 (u)
+ 1c0cbb4:    e0 62             	[r6+8] = r0
+ 1c0cbb6:    20 00             	csync
+ 1c0cbb8:    c0 ff 80 0f 05 fd 	r0 = 4244967296 <_sstack_top+0xFB3DEF80 : fd050f80 >
+ 1c0cbbe:    63 60             	r3 = [r6+0] 
+ 1c0cbc0:    bb 17             	r3 = r3.l (s)
+ 1c0cbc2:    83 fd 02 00       	ifs (r3 < 0) goto 4 <fl_read_ram+0x10A : 1c0cbca >
+ 1c0cbc6:    c0 21             	r0 += 1
+ 1c0cbc8:    f0 5a             	if (r0 != 0) goto -12 <fl_read_ram+0xFE : 1c0cbbe >
+ 1c0cbca:    00 ef 80 6c       	[r6+0] |= 0x4000
+ 1c0cbce:    c0 ef 08 60       	[r6+0] &= 0xFFFFFFF7
+ 1c0cbd2:    00 ef 08 60       	[r6+0] |= 0x8
+ 1c0cbd6:    c0 ef 80 6d       	[r6+0] &= 0xFFFFEFFF
+ 1c0cbda:    42 ea ff 60       	[r6+8] = 0xFF
+ 1c0cbde:    20 00             	csync
+ 1c0cbe0:    c0 ff 80 0f 05 fd 	r0 = 4244967296 <_sstack_top+0xFB3DEF80 : fd050f80 >
+ 1c0cbe6:    63 60             	r3 = [r6+0] 
+ 1c0cbe8:    bb 17             	r3 = r3.l (s)
+ 1c0cbea:    83 fd 02 00       	ifs (r3 < 0) goto 4 <fl_read_ram+0x132 : 1c0cbf2 >
+ 1c0cbee:    c0 21             	r0 += 1
+ 1c0cbf0:    f0 5a             	if (r0 != 0) goto -12 <fl_read_ram+0x126 : 1c0cbe6 >
+ 1c0cbf2:    00 ef 80 6c       	[r6+0] |= 0x4000
+ 1c0cbf6:    c0 ef 08 60       	[r6+0] &= 0xFFFFFFF7
+ 1c0cbfa:    02 5c             	if (r2 == 0) goto 56 <fl_read_ram+0x174 : 1c0cc34 >
+ 1c0cbfc:    40 20             	r0 = 0
+ 1c0cbfe:    c7 ff 80 0f 05 fd 	r7 = 4244967296 <_sstack_top+0xFB3DEF80 : fd050f80 >
+ 1c0cc04:    00 ef 08 60       	[r6+0] |= 0x8
+ 1c0cc08:    00 ef 80 6d       	[r6+0] |= 0x1000
+ 1c0cc0c:    42 ea ff 60       	[r6+8] = 0xFF
+ 1c0cc10:    20 00             	csync
+ 1c0cc12:    73 16             	r3 = r7
+ 1c0cc14:    65 60             	r5 = [r6+0] 
+ 1c0cc16:    dd 17             	r5 = r5.l (s)
+ 1c0cc18:    85 fd 02 00       	ifs (r5 < 0) goto 4 <fl_read_ram+0x160 : 1c0cc20 >
+ 1c0cc1c:    c3 21             	r3 += 1
+ 1c0cc1e:    f3 5a             	if (r3 != 0) goto -12 <fl_read_ram+0x154 : 1c0cc14 >
+ 1c0cc20:    00 ef 80 6c       	[r6+0] |= 0x4000
+ 1c0cc24:    63 62             	r3 = [r6+8] 
+ 1c0cc26:    c0 ef 08 60       	[r6+0] &= 0xFFFFFFF7
+ 1c0cc2a:    d8 ee 11 30       	b[r1+r0] = r3
+ 1c0cc2e:    c0 21             	r0 += 1
+ 1c0cc30:    82 e8 e8 01       	if (r0 != r2) goto -48 <fl_read_ram+0x144 : 1c0cc04 >
+ 1c0cc34:    c2 ef 01 90       	[r9+8] &= 0xFFFFFFFE
+ 1c0cc38:    00 ef 01 90       	[r9+0] |= 0x1
+ 1c0cc3c:    40 2a             	r0 = 10
+ 1c0cc3e:    80 21             	[sp+4] = r0
+ 1c0cc40:    00 21             	r0 = [sp+4]
+ 1c0cc42:    31 e1 ff 0f       	r1 = r0 + -1
+ 1c0cc46:    81 21             	[sp+4] = r1
+ 1c0cc48:    f0 5b             	if (r0 != 0) goto -10 <fl_read_ram+0x180 : 1c0cc40 >
+ 1c0cc4a:    d0 ec 61 a0       	[r6+0] = r10
+ 1c0cc4e:    00 ef 20 80       	[r8+0] |= 0x20
+ 1c0cc52:    20 00             	csync
+ 1c0cc54:    40 60             	r0 = [r4+0] 
+ 1c0cc56:    80 fd fd 01       	ifs (r0 < 0) goto -6 <fl_read_ram+0x194 : 1c0cc54 >
+ 1c0cc5a:    d0 ec 41 b0       	[r4+0] = r11
+ 1c0cc5e:    20 00             	csync
+ 1c0cc60:    43 20             	r3 = 0
+ 1c0cc62:    30 16             	r0 = r3
+ 1c0cc64:    02 82             	sp += 8
+ 1c0cc66:    5b 04             	{pc, r11-r4} = [sp++]
+
+
+ep0_service.zero2:
+ 1c0cc68:	 00 00                           ..
+
+
+DEV_DESC_PLAIN:
+ 1c0cc6a:	 12 01 10 01 00 00 00 40         .......@
+ 1c0cc72:	 09 12 02 00 00 03 01 05         ........
+ 1c0cc7a:	 00 01                           ..
+
+
+CFG_DESC_PLAIN:
+ 1c0cc7c:	 09 02 65 00 02 01 00 80         ..e.....
+ 1c0cc84:	 32 09 04 00 00 00 01 01         2.......
+ 1c0cc8c:	 00 00 09 24 01 00 01 09         ...$....
+ 1c0cc94:	 00 01 01 09 04 01 00 02         ........
+ 1c0cc9c:	 01 03 00 00 07 24 01 00         .....$..
+ 1c0cca4:	 01 41 00 06 24 02 01 01         .A..$...
+ 1c0ccac:	 00 06 24 02 02 02 00 09         ..$.....
+ 1c0ccb4:	 24 03 01 03 01 02 01 00         $.......
+ 1c0ccbc:	 09 24 03 02 04 01 01 01         .$......
+ 1c0ccc4:	 00 09 05 01 02 40 00 00         .....@..
+ 1c0cccc:	 00 00 05 25 01 01 01 09         ...%....
+ 1c0ccd4:	 05 81 02 40 00 00 00 00         ...@....
+ 1c0ccdc:	 05 25 01 01 03                  .%...
+
+
+STR0:
+ 1c0cce1:	 04 03 09 04                     ....
+
+
+STR1:
+ 1c0cce5:	 16 03 4a 00 75 00 61 00         ..J.u.a.
+ 1c0cced:	 6e 00 20 00 4a 00 69 00         n. .J.i.
+ 1c0ccf5:	 61 00 6e 00 74 00               a.n.t.
+
+
+STR_PROD:
+ 1c0ccfb:	 18 03 46 00 4d 00 2d 00         ..F.M.-.
+ 1c0cd03:	 31 00 20 00 55 00 70 00         1. .U.p.
+ 1c0cd0b:	 64 00 61 00 74 00 65 00         d.a.t.e.
+
+
+sysex_byte.UBOOT_KEY:
+ 1c0cd13:	 f0 22 24 35 7d f7               ."$5}.
+
+
+fm1_enter_uboot.k:
+ 1c0cd19:	 75 73 62 5f 75 70 64 61         usb_upda
+ 1c0cd21:	 74 65 5f 6d 6f 64 65 00         te_mode.
+
+
+ota_reply_identity.ID:
+ 1c0cd29:	 6f 74 61 2d 46 4d 2d 31         ota-FM-1
+ 1c0cd31:	 5f 39 30 30 00 62 74 2e         _900.bt.
+ 1c0cd39:	 62 69 6e 00 63 32 2e 62         bin.c2.b
+ 1c0cd41:	 69 6e 00 69 73 64 5f 63         in.isd_c
+ 1c0cd49:	 6f 6e 66 69 67 2e 69 6e         onfig.in
+ 1c0cd51:	 69 00 00                        i..
+

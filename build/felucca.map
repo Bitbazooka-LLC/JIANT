@@ -1,0 +1,4832 @@
+
+Allocating common symbols
+Common symbol       size              file
+
+scr                 0x150             build/felucca.o
+fx_gt               0x4               build/felucca.o
+bt_oq               0x20c             build/felucca.o
+scr_row             0x1e0             build/felucca.o
+mo_ch               0x6               build/felucca.o
+dnz_v               0xc               build/felucca.o
+cho_mix             0x2               build/felucca.o
+
+Memory Configuration
+
+Name             Origin             Length             Attributes
+XIP              0x0000000002000120 0x000000000008ea90 xr
+LOWBUF           0x0000000001c00000 0x0000000000008000 rw
+RAM              0x0000000001c08000 0x0000000000018000 xrw
+POOL             0x0000000001c20000 0x000000000004ba00 rw
+RAMTEXT          0x0000000001c6ba00 0x000000000000a600 xrw
+NOINIT           0x0000000001c7c000 0x0000000000003d50 rw
+BTSEG            0x00000000020e6000 0x0000000000012000 xr
+C2SEG            0x00000000020c4000 0x0000000000008000 xr
+PACKED           0x0000000002200000 0x0000000000010000 r
+*default*        0x0000000000000000 0xffffffffffffffff
+
+Linker script and memory map
+
+
+.bt             0x00000000020e6000    0x11d4c
+                0x00000000020e6000                _bt_start = .
+ *(.bt_head)
+ .bt_head       0x00000000020e6000       0x20 build/bt_seg.o
+                0x00000000020e6000                bt_head
+ *bt_seg.o(.text .text.* .rodata .rodata.*)
+ .text          0x00000000020e6020        0x0 build/bt_seg.o
+ .text.isr_ble_event
+                0x00000000020e6020       0x10 build/bt_seg.o
+                0x00000000020e6020                isr_ble_event
+ .text.isr_ble_rx
+                0x00000000020e6030       0x10 build/bt_seg.o
+                0x00000000020e6030                isr_ble_rx
+ .text.bs_rssi  0x00000000020e6040       0x40 build/bt_seg.o
+ .text.ble_hw_rand
+                0x00000000020e6080       0x38 build/bt_seg.o
+ .text.hw_scan_take
+                0x00000000020e60b8      0x18e build/bt_seg.o
+ .text.hw_rx_scan
+                0x00000000020e6246       0x80 build/bt_seg.o
+ .text.hw_init_take
+                0x00000000020e62c6       0xde build/bt_seg.o
+ .text.hw_rx_init
+                0x00000000020e63a4       0x54 build/bt_seg.o
+ .text.hw_adv_parse
+                0x00000000020e63f8      0x12e build/bt_seg.o
+ .text.hw_adv_find
+                0x00000000020e6526       0x88 build/bt_seg.o
+ .text.hw_rx_wipe
+                0x00000000020e65ae       0x38 build/bt_seg.o
+ .text.ll_params_ok
+                0x00000000020e65e6       0x30 build/bt_seg.o
+ .text.ble_chmap_set
+                0x00000000020e6616       0x3a build/bt_seg.o
+ .text.ll_conn_begin
+                0x00000000020e6650       0xda build/bt_seg.o
+ .text.hw_freq  0x00000000020e672a       0x30 build/bt_seg.o
+ .text.cb_channels
+                0x00000000020e675a       0xac build/bt_seg.o
+ .text.ble_ll_send
+                0x00000000020e6806       0xca build/bt_seg.o
+ .text.gc_send  0x00000000020e68d0       0x66 build/bt_seg.o
+ .text.ble_midi_ready
+                0x00000000020e6936       0x46 build/bt_seg.o
+ .text.ble_app_state
+                0x00000000020e697c       0x5e build/bt_seg.o
+ .text.ble_host_connected
+                0x00000000020e69da       0xa6 build/bt_seg.o
+ .text.hw_stop  0x00000000020e6a80       0x84 build/bt_seg.o
+ .text.hw_link_open
+                0x00000000020e6b04      0x156 build/bt_seg.o
+ .text.hw_adv_buffer
+                0x00000000020e6c5a       0x46 build/bt_seg.o
+ .text.hw_adv_program
+                0x00000000020e6ca0      0x1f8 build/bt_seg.o
+ .text.hw_rx_adv
+                0x00000000020e6e98      0x3d8 build/bt_seg.o
+ .text.hw_rx_adv_late
+                0x00000000020e7270       0x6e build/bt_seg.o
+ .text.ble_ccm_block
+                0x00000000020e72de       0x3e build/bt_seg.o
+ .text.ble_aes128
+                0x00000000020e731c      0x17c build/bt_seg.o
+ .text.ble_ccm_ctr
+                0x00000000020e7498       0x52 build/bt_seg.o
+ .text.ble_ccm_mic
+                0x00000000020e74ea       0xb0 build/bt_seg.o
+ .text.ble_hw_adv_stop
+                0x00000000020e759a       0x30 build/bt_seg.o
+ .text.ll_scan_start
+                0x00000000020e75ca      0x1d0 build/bt_seg.o
+ .text.ll_adv_start
+                0x00000000020e779a       0x54 build/bt_seg.o
+ .text.ll_idle  0x00000000020e77ee       0x1e build/bt_seg.o
+ .text.ll_close_by
+                0x00000000020e780c       0xc4 build/bt_seg.o
+ .text.ll_ctrl  0x00000000020e78d0       0x5c build/bt_seg.o
+ .text.ll_features
+                0x00000000020e792c       0x38 build/bt_seg.o
+ .text.ll_reject
+                0x00000000020e7964       0x38 build/bt_seg.o
+ .text.llc_update
+                0x00000000020e799c       0xfc build/bt_seg.o
+ .text.ble_ll_conn_update
+                0x00000000020e7a98       0xa0 build/bt_seg.o
+ .text.ll_version_send
+                0x00000000020e7b38       0x42 build/bt_seg.o
+ .text.ll_lengths
+                0x00000000020e7b7a       0x9a build/bt_seg.o
+ .text.ble_ll_addrs
+                0x00000000020e7c14       0x38 build/bt_seg.o
+ .text.ble_smp_ltk_of
+                0x00000000020e7c4c       0x9a build/bt_seg.o
+ .text.att_midi_in
+                0x00000000020e7ce6       0x40 build/bt_seg.o
+ .text.bm_sx_put
+                0x00000000020e7d26       0x7c build/bt_seg.o
+ .text.bm_emit  0x00000000020e7da2       0x56 build/bt_seg.o
+ .text.ble_att_midi_packet
+                0x00000000020e7df8      0x21a build/bt_seg.o
+ .text.bcen_fail
+                0x00000000020e8012       0x5c build/bt_seg.o
+ .text.gc_descs
+                0x00000000020e806e       0x40 build/bt_seg.o
+ .text.gc_req_range
+                0x00000000020e80ae       0x38 build/bt_seg.o
+ .text.att_range
+                0x00000000020e80e6       0x50 build/bt_seg.o
+ .text.att_len  0x00000000020e8136       0x5c build/bt_seg.o
+ .text.att_uuid16
+                0x00000000020e8192       0x5a build/bt_seg.o
+ .text.sig_send
+                0x00000000020e81ec       0x36 build/bt_seg.o
+ .text.sig_conn_params
+                0x00000000020e8222       0x56 build/bt_seg.o
+ .text.ble_e_le
+                0x00000000020e8278       0x3c build/bt_seg.o
+ .text.smp_c1   0x00000000020e82b4       0xee build/bt_seg.o
+ .text.hw_rx_service
+                0x00000000020e83a2     0x1b46 build/bt_seg.o
+ .text.ble_wl82_rx_irq
+                0x00000000020e9ee8      0x536 build/bt_seg.o
+                0x00000000020e9ee8                ble_wl82_rx_irq
+ .text.fm1_ble_event_tail
+                0x00000000020ea41e       0x20 build/bt_seg.o
+ .text.ble_ll_disconnect
+                0x00000000020ea43e       0x8a build/bt_seg.o
+ .text.ble_app_midi_peek
+                0x00000000020ea4c8       0x8a build/bt_seg.o
+ .text.ble_ll_hw_event_end
+                0x00000000020ea552      0x74a build/bt_seg.o
+ .text.ble_wl82_event_irq
+                0x00000000020eac9c      0x5e8 build/bt_seg.o
+                0x00000000020eac9c                ble_wl82_event_irq
+ .text.ll_adv_pdu
+                0x00000000020eb284       0x42 build/bt_seg.o
+ .text.ble_ll_set_adv_data
+                0x00000000020eb2c6       0x38 build/bt_seg.o
+ .text.fm1_ble_irqs_hold
+                0x00000000020eb2fe       0x3c build/bt_seg.o
+ .text.fm1_rfc_is187
+                0x00000000020eb33a       0x2c build/bt_seg.o
+ .text.fm1_rfc_get
+                0x00000000020eb366       0x22 build/bt_seg.o
+ .text.fm1_rfc_en_set
+                0x00000000020eb388       0x94 build/bt_seg.o
+ .text.fm1_rfc_cal_att
+                0x00000000020eb41c       0x5c build/bt_seg.o
+ .text.fm1_bbp  0x00000000020eb478       0x50 build/bt_seg.o
+ .text.fm1_rfc_phy_rst
+                0x00000000020eb4c8       0x36 build/bt_seg.o
+ .text.fm1_bbp_win_wr
+                0x00000000020eb4fe       0x2a build/bt_seg.o
+ .text.fm1_bbp_win_rd
+                0x00000000020eb528       0x28 build/bt_seg.o
+ .text.fm1_rfc_cca_for_trim
+                0x00000000020eb550       0x56 build/bt_seg.o
+ .text.fm1_rfc_loop_test
+                0x00000000020eb5a6       0x1c build/bt_seg.o
+ .text.fm1_rfc_tx_set
+                0x00000000020eb5c2       0x50 build/bt_seg.o
+ .text.fm1_rfc_vga_gain
+                0x00000000020eb612       0x84 build/bt_seg.o
+ .text.fm1_rfc_adc_peak
+                0x00000000020eb696       0x36 build/bt_seg.o
+ .text.fm1_rfc_dem
+                0x00000000020eb6cc       0xf2 build/bt_seg.o
+ .text.fm1_rfc_anl_rxdc
+                0x00000000020eb7be       0x52 build/bt_seg.o
+ .text.fm1_rfc_before_187
+                0x00000000020eb810      0x7c8 build/bt_seg.o
+ .text.fm1_rf_field
+                0x00000000020ebfd8       0x48 build/bt_seg.o
+ .text.fm1_rfc_anl_field
+                0x00000000020ec020       0x3e build/bt_seg.o
+ .text.fm1_rf_cal_bank
+                0x00000000020ec05e       0x3e build/bt_seg.o
+ .text.fm1_rfc_lut
+                0x00000000020ec09c       0x96 build/bt_seg.o
+ .text.fm1_rfspi
+                0x00000000020ec132       0x60 build/bt_seg.o
+ .text.fm1_rfc_rn_en
+                0x00000000020ec192       0x44 build/bt_seg.o
+ .text.ble_enable
+                0x00000000020ec1d6       0x8e build/bt_seg.o
+ .text.bt_seg_start
+                0x00000000020ec264     0x11ee build/bt_seg.o
+                0x00000000020ec264                bt_seg_start
+ .text.ble_ll_scan
+                0x00000000020ed452       0x7e build/bt_seg.o
+ .text.bt_seg_enable
+                0x00000000020ed4d0       0x98 build/bt_seg.o
+                0x00000000020ed4d0                bt_seg_enable
+ .text.bt_seg_status
+                0x00000000020ed568       0x34 build/bt_seg.o
+                0x00000000020ed568                bt_seg_status
+ .text.bt_seg_rxdiag
+                0x00000000020ed59c       0x14 build/bt_seg.o
+                0x00000000020ed59c                bt_seg_rxdiag
+ .text.bt_seg_rssi
+                0x00000000020ed5b0       0x60 build/bt_seg.o
+                0x00000000020ed5b0                bt_seg_rssi
+ .rodata.BS_TRIMS
+                0x00000000020ed610       0x61 build/bt_seg.o
+ *fill*         0x00000000020ed671        0x1 
+ .rodata.cst16  0x00000000020ed672       0x20 build/bt_seg.o
+ .rodata.hw_link_open.ALL
+                0x00000000020ed692        0x5 build/bt_seg.o
+ .rodata.ble_sbox
+                0x00000000020ed697      0x100 build/bt_seg.o
+ .rodata.ll_rx_ctrl.LEN
+                0x00000000020ed797       0x1a build/bt_seg.o
+ .rodata..L.str
+                0x00000000020ed7b1        0x9 build/bt_seg.o
+ .rodata.ble_smp_stk.zero
+                0x00000000020ed7ba        0x8 build/bt_seg.o
+ .rodata.ble_smp_ltk_of.K
+                0x00000000020ed7c2       0x10 build/bt_seg.o
+ .rodata.smp_own_irk.K
+                0x00000000020ed7d2       0x10 build/bt_seg.o
+ .rodata.ble_gattc_rx.conf
+                0x00000000020ed7e2        0x1 build/bt_seg.o
+ .rodata.BLE_UUID_MIDI_SVC
+                0x00000000020ed7e3       0x10 build/bt_seg.o
+ .rodata.GC_UUID_MIDI_IO
+                0x00000000020ed7f3       0x10 build/bt_seg.o
+ *fill*         0x00000000020ed803        0x1 
+ .rodata.ATT_DB
+                0x00000000020ed804       0x80 build/bt_seg.o
+ .rodata.ATT_UUID_MIDI_IO
+                0x00000000020ed884       0x10 build/bt_seg.o
+ .rodata.V_GAP  0x00000000020ed894        0x2 build/bt_seg.o
+ .rodata.V_NAME_D
+                0x00000000020ed896        0x5 build/bt_seg.o
+ .rodata.V_APP_D
+                0x00000000020ed89b        0x5 build/bt_seg.o
+ .rodata.V_APP  0x00000000020ed8a0        0x2 build/bt_seg.o
+ .rodata.V_PPCP_D
+                0x00000000020ed8a2        0x5 build/bt_seg.o
+ .rodata.V_PPCP
+                0x00000000020ed8a7        0x8 build/bt_seg.o
+ .rodata.V_GATT
+                0x00000000020ed8af        0x2 build/bt_seg.o
+ .rodata.V_SC_D
+                0x00000000020ed8b1        0x5 build/bt_seg.o
+ .rodata.V_SC   0x00000000020ed8b6        0x4 build/bt_seg.o
+ .rodata.V_MIDI_D
+                0x00000000020ed8ba       0x13 build/bt_seg.o
+ .rodata.ATT_BASE
+                0x00000000020ed8cd       0x10 build/bt_seg.o
+ .rodata.SMP_LEN
+                0x00000000020ed8dd        0xc build/bt_seg.o
+ .rodata.smp_c1.tk
+                0x00000000020ed8e9       0x10 build/bt_seg.o
+ .rodata.smp_random.tk
+                0x00000000020ed8f9       0x10 build/bt_seg.o
+ .rodata.gap_name.base
+                0x00000000020ed909        0xb build/bt_seg.o
+ .rodata.fm1_ble_irqs_hold.irq
+                0x00000000020ed914        0x2 build/bt_seg.o
+ *fill*         0x00000000020ed916        0x2 
+ .rodata.ble_rf_agc
+                0x00000000020ed918      0x200 build/bt_seg.o
+ .rodata.ble_rf_prog
+                0x00000000020edb18     0x16a3 build/bt_seg.o
+ *fill*         0x00000000020ef1bb        0x1 
+ .rodata.ble_rf_addr
+                0x00000000020ef1bc       0xac build/bt_seg.o
+ .rodata.ble_rf_fields
+                0x00000000020ef268       0xd0 build/bt_seg.o
+ .rodata.fm1_rfc_rx_tune.code
+                0x00000000020ef338        0x6 build/bt_seg.o
+ .rodata.fm1_rfc_en_tab
+                0x00000000020ef33e       0x3a build/bt_seg.o
+ .rodata.fm1_rfc_vga
+                0x00000000020ef378       0xa8 build/bt_seg.o
+ .rodata.fm1_rfc_rxdc_tune.gs
+                0x00000000020ef420        0xc build/bt_seg.o
+ *fill*         0x00000000020ef42c        0x4 
+ .rodata..Lswitch.table
+                0x00000000020ef430       0x14 build/bt_seg.o
+ *(.btapp.text)
+ .btapp.text    0x00000000020ef444     0x1f10 build/felucca.o
+                0x00000000020eff3a                bt_midi_rx
+ *(.btapp.rodata)
+ .btapp.rodata  0x00000000020f1354      0x694 build/felucca.o
+                0x00000000020f19e8                . = ALIGN (0x4)
+                0x00000000020f19e8                _c2bt_start = .
+ *(.btapp.c2.text)
+ .btapp.c2.text
+                0x00000000020f19e8     0x50ae build/felucca.o
+                0x00000000020f6a96                _c2bt_end = .
+ *(.btapp.c2.rodata)
+ .btapp.c2.rodata
+                0x00000000020f6a96     0x12b4 build/felucca.o
+                0x00000000020f7d4c                . = ALIGN (0x4)
+ *fill*         0x00000000020f7d4a        0x2 
+                0x00000000020f7d4c                _bt_end = .
+
+.c2             0x00000000020c4000        0x0
+                0x00000000020c4000                _c2_start = .
+ *(.c2_head)
+ *(.c2.text)
+ *(.c2.rodata)
+                0x00000000020c4000                . = ALIGN (0x4)
+                0x00000000020c4000                _c2_end = .
+
+.text           0x0000000002000120    0x86624
+ *(.text.crt0)
+ .text.crt0     0x0000000002000120       0x5a build/crt0.o
+                0x0000000002000120                _start
+                0x0000000002000158                fm1_c1_entry
+ *(.text)
+ .text          0x000000000200017a        0x0 build/crt0.o
+ .text          0x000000000200017a        0x0 build/fm1_vec.o
+ .text          0x000000000200017a        0x0 build/fm1_isr.o
+ .text          0x000000000200017a        0x0 build/felucca.o
+                0x000000000200017a                _lay_gap0 = .
+                0x000000000000005a                . = 0x5a
+ *(.text.fm1vec)
+ .text.fm1vec   0x000000000200017a      0x300 build/fm1_vec.o
+                0x000000000200017a                fm1_fatal_stubs
+ *(.text.fm1vec_common)
+ .text.fm1vec_common
+                0x000000000200047a       0x2c build/fm1_vec.o
+                0x000000000200047a                fm1_fatal_common
+ *(.text.isr_timer5)
+ .text.isr_timer5
+                0x00000000020004a6       0x10 build/fm1_isr.o
+                0x00000000020004a6                isr_timer5
+ *(.text.isr_alnk0)
+ .text.isr_alnk0
+                0x00000000020004b6       0x10 build/fm1_isr.o
+                0x00000000020004b6                isr_alnk0
+ *(.text.fm1_clk_320)
+ .text.fm1_clk_320
+                0x00000000020004c6       0x18 build/felucca.o
+ *(.text.fault_flags)
+ .text.fault_flags
+                0x00000000020004de       0x20 build/felucca.o
+                0x00000000020004fe                _lay_gap1 = .
+                0x00000000000003de                . = 0x3de
+ *(.text.fm1_mc_hold)
+ .text.fm1_mc_hold
+                0x00000000020004fe       0x78 build/felucca.o
+ *(.text.fm1_audio_stop)
+ .text.fm1_audio_stop
+                0x0000000002000576       0x36 build/felucca.o
+ *(.text.lcd_spin)
+ .text.lcd_spin
+                0x00000000020005ac       0x1c build/felucca.o
+ *(.text.fm1_lcd_wait)
+ .text.fm1_lcd_wait
+                0x00000000020005c8       0x30 build/felucca.o
+ *(.text.lcd_sync)
+ .text.lcd_sync
+                0x00000000020005f8       0x20 build/felucca.o
+ *(.text.lcd_cmd)
+ .text.lcd_cmd  0x0000000002000618       0x2c build/felucca.o
+ *(.text.scr_wake_now)
+ .text.scr_wake_now
+                0x0000000002000644       0x4c build/felucca.o
+ *(.text.led_lum)
+ .text.led_lum  0x0000000002000690       0x24 build/felucca.o
+ *(.text.led_lv)
+ .text.led_lv   0x00000000020006b4       0x18 build/felucca.o
+                0x00000000020006cc                _lay_gap2 = .
+                0x00000000000005ac                . = 0x5ac
+ *(.text.memset)
+ .text.memset   0x00000000020006cc        0xc build/felucca.o
+                0x00000000020006cc                memset
+ *(.text.mir_put)
+ .text.mir_put  0x00000000020006d8       0x1a build/felucca.o
+ *(.text.mir_flush_run)
+ .text.mir_flush_run
+                0x00000000020006f2       0x32 build/felucca.o
+ *(.text.fm1__p33_xfer)
+ .text.fm1__p33_xfer
+                0x0000000002000724       0x2e build/felucca.o
+ *(.text.fm1__p33_op)
+ .text.fm1__p33_op
+                0x0000000002000752       0x48 build/felucca.o
+ *(.text.fm1_wdt_feed)
+ .text.fm1_wdt_feed
+                0x000000000200079a        0xa build/felucca.o
+ *(.text.ota_idle)
+ .text.ota_idle
+                0x00000000020007a4        0x4 build/felucca.o
+ *(.text.ota_wire_send)
+ .text.ota_wire_send
+                0x00000000020007a8       0xe0 build/felucca.o
+ *(.text.mir_frame)
+ .text.mir_frame
+                0x0000000002000888       0xa6 build/felucca.o
+ *(.text.scr_tap)
+ .text.scr_tap  0x000000000200092e      0x162 build/felucca.o
+ *(.text.lcd_data)
+ .text.lcd_data
+                0x0000000002000a90       0x34 build/felucca.o
+ *(.text.lcd_window)
+ .text.lcd_window
+                0x0000000002000ac4       0x54 build/felucca.o
+ *(.text.lcd_fill)
+ .text.lcd_fill
+                0x0000000002000b18       0xac build/felucca.o
+ *(.text.lcd_blit_stride)
+ .text.lcd_blit_stride
+                0x0000000002000bc4       0x52 build/felucca.o
+ *(.text.sk_c)
+ .text.sk_c     0x0000000002000c16       0xd8 build/felucca.o
+ *(.text.sk_fill)
+ .text.sk_fill  0x0000000002000cee      0x192 build/felucca.o
+ *(.text.led_row)
+ .text.led_row  0x0000000002000e80      0x1b6 build/felucca.o
+ *(.text.sk_blit)
+ .text.sk_blit  0x0000000002001036      0x4ae build/felucca.o
+ *(.text.scr_out)
+ .text.scr_out  0x00000000020014e4      0x156 build/felucca.o
+ *(.text.scr_fill)
+ .text.scr_fill
+                0x000000000200163a       0x2c build/felucca.o
+ *(.text.str_len)
+ .text.str_len  0x0000000002001666        0xe build/felucca.o
+ *(.text.cv_begin)
+ .text.cv_begin
+                0x0000000002001674       0x60 build/felucca.o
+ *(.text.led_pf)
+ .text.led_pf   0x00000000020016d4       0x48 build/felucca.o
+ *(.text.led_blk)
+ .text.led_blk  0x000000000200171c       0x62 build/felucca.o
+ *(.text.led_draw)
+ .text.led_draw
+                0x000000000200177e       0xf4 build/felucca.o
+ *(.text.text_run)
+ .text.text_run
+                0x0000000002001872       0xcc build/felucca.o
+ *(.text.text_ink)
+ .text.text_ink
+                0x000000000200193e       0x1a build/felucca.o
+ *(.text.ink_in)
+ .text.ink_in   0x0000000002001958       0x1c build/felucca.o
+ *(.text.ramp)
+ .text.ramp     0x0000000002001974       0xe6 build/felucca.o
+ *(.text.cv_txt_note)
+ .text.cv_txt_note
+                0x0000000002001a5a       0x60 build/felucca.o
+ *(.text.cv_text_flags)
+ .text.cv_text_flags
+                0x0000000002001aba       0x4e build/felucca.o
+ *(.text.cv_text)
+ .text.cv_text  0x0000000002001b08       0x1c build/felucca.o
+ *(.text.cv_blit)
+ .text.cv_blit  0x0000000002001b24       0x3c build/felucca.o
+ *(.text.draw_text_line)
+ .text.draw_text_line
+                0x0000000002001b60       0x56 build/felucca.o
+ *(.text.str_cpy)
+ .text.str_cpy  0x0000000002001bb6       0x28 build/felucca.o
+ *(.text.hexs)
+ .text.hexs     0x0000000002001bde       0x26 build/felucca.o
+ *(.text.crash_code)
+ .text.crash_code
+                0x0000000002001c04       0x5a build/felucca.o
+ *(.text.fault_tail)
+ .text.fault_tail
+                0x0000000002001c5e      0x172 build/felucca.o
+ *(.text.fm1_fault_c)
+ .text.fm1_fault_c
+                0x0000000002001dd0      0x408 build/felucca.o
+                0x0000000002001dd0                fm1_fault_c
+ *(.rodata.n.TIME_MS_X10)
+ .rodata.n.TIME_MS_X10
+                0x00000000020021d8      0x100 build/felucca.o
+ *(.rodata.n.mx_defaults.D)
+ .rodata.n.mx_defaults.D
+                0x00000000020022d8        0xc build/felucca.o
+                0x00000000020022e4                _lay_gap3 = .
+                0x00000000000021c4                . = 0x21c4
+ *(.text.memcpy)
+ .text.memcpy   0x00000000020022e4       0x10 build/felucca.o
+                0x00000000020022e4                memcpy
+ *(.text.memcmp)
+ .text.memcmp   0x00000000020022f4       0x1a build/felucca.o
+                0x00000000020022f4                memcmp
+                0x000000000200230e                _lay_gap4 = .
+                0x00000000000021ee                . = 0x21ee
+ *(.text.ear_nx)
+ .text.ear_nx   0x000000000200230e       0x16 build/felucca.o
+ *(.text.track_desc)
+ .text.track_desc
+                0x0000000002002324       0xb4 build/felucca.o
+ *(.text.clamp)
+ .text.clamp    0x00000000020023d8        0xc build/felucca.o
+ *(.text.str_nth)
+ .text.str_nth  0x00000000020023e4        0xc build/felucca.o
+ *(.text.mo_route)
+ .text.mo_route
+                0x00000000020023f0       0x2c build/felucca.o
+                0x00000000020023f0                mo_route
+ *(.text.sie_rd)
+ .text.sie_rd   0x000000000200241c       0x5a build/felucca.o
+ *(.text.sie_wr)
+ .text.sie_wr   0x0000000002002476       0x54 build/felucca.o
+ *(.text.uh_hub_status)
+ .text.uh_hub_status
+                0x00000000020024ca       0x72 build/felucca.o
+ *(.text.uh_parse_midi)
+ .text.uh_parse_midi
+                0x000000000200253c      0x18a build/felucca.o
+ *(.text.uh_parse_uac)
+ .text.uh_parse_uac
+                0x00000000020026c6      0x282 build/felucca.o
+                0x0000000002002948                _lay_gap5 = .
+                0x0000000000002828                . = 0x2828
+ *(.text.voice_held)
+ .text.voice_held
+                0x0000000002002948       0x22 build/felucca.o
+ *(.text.voice_kill)
+ .text.voice_kill
+                0x000000000200296a       0x1c build/felucca.o
+ *(.text.trk_vmode)
+ .text.trk_vmode
+                0x0000000002002986       0x1e build/felucca.o
+ *(.text.lowest_held)
+ .text.lowest_held
+                0x00000000020029a4       0x50 build/felucca.o
+ *(.text.voice_core_drum)
+ .text.voice_core_drum
+                0x00000000020029f4       0x16 build/felucca.o
+ *(.text.shed_voice)
+ .text.shed_voice
+                0x0000000002002a0a      0x110 build/felucca.o
+ *(.text.uac_collect)
+ .text.uac_collect
+                0x0000000002002b1a       0xf2 build/felucca.o
+ *(.text.uac_render_start)
+ .text.uac_render_start
+                0x0000000002002c0c      0x23c build/felucca.o
+ *(.text.uac_in_fill)
+ .text.uac_in_fill
+                0x0000000002002e48      0x202 build/felucca.o
+ *(.text.beat_samples)
+ .text.beat_samples
+                0x000000000200304a       0x30 build/felucca.o
+ *(.text.div_samples)
+ .text.div_samples
+                0x000000000200307a       0x34 build/felucca.o
+ *(.text.pfx_rec_ok)
+ .text.pfx_rec_ok
+                0x00000000020030ae       0x2a build/felucca.o
+ *(.text.pfx_lane_at)
+ .text.pfx_lane_at
+                0x00000000020030d8       0x20 build/felucca.o
+ *(.text.pfx_lane_put)
+ .text.pfx_lane_put
+                0x00000000020030f8       0x32 build/felucca.o
+ *(.text.trk_index)
+ .text.trk_index
+                0x000000000200312a       0x12 build/felucca.o
+ *(.text.midi_out_event_at)
+ .text.midi_out_event_at
+                0x000000000200313c       0x8c build/felucca.o
+ *(.text.midi_out_event)
+ .text.midi_out_event
+                0x00000000020031c8        0x6 build/felucca.o
+ *(.text.mo_send)
+ .text.mo_send  0x00000000020031ce       0x12 build/felucca.o
+ *(.text.mono_remove)
+ .text.mono_remove
+                0x00000000020031e0       0x34 build/felucca.o
+ *(.text.trk_nvoice)
+ .text.trk_nvoice
+                0x0000000002003214       0x44 build/felucca.o
+ *(.text.mono_pick)
+ .text.mono_pick
+                0x0000000002003258       0x42 build/felucca.o
+ *(.text.load_cost_q8)
+ .text.load_cost_q8
+                0x000000000200329a       0x6c build/felucca.o
+ *(.text.load_take)
+ .text.load_take
+                0x0000000002003306       0x12 build/felucca.o
+ *(.text.load_admit)
+ .text.load_admit
+                0x0000000002003318       0xa0 build/felucca.o
+ *(.text.vh_pred)
+ .text.vh_pred  0x00000000020033b8       0x44 build/felucca.o
+ *(.text.voices_load)
+ .text.voices_load
+                0x00000000020033fc       0x36 build/felucca.o
+ *(.text.voice_cap0)
+ .text.voice_cap0
+                0x0000000002003432       0x32 build/felucca.o
+ *(.text.voice_cap)
+ .text.voice_cap
+                0x0000000002003464       0x22 build/felucca.o
+ *(.text.quiet_tail_lv)
+ .text.quiet_tail_lv
+                0x0000000002003486       0x78 build/felucca.o
+ *(.text.voice_victim)
+ .text.voice_victim
+                0x00000000020034fe       0xe0 build/felucca.o
+ *(.text.voice_room)
+ .text.voice_room
+                0x00000000020035de       0xa6 build/felucca.o
+ *(.text.trk_trans)
+ .text.trk_trans
+                0x0000000002003684       0x28 build/felucca.o
+ *(.text.glide_set)
+ .text.glide_set
+                0x00000000020036ac       0x54 build/felucca.o
+ *(.text.voice_start)
+ .text.voice_start
+                0x0000000002003700      0x13c build/felucca.o
+ *(.text.voice_begin)
+ .text.voice_begin
+                0x000000000200383c       0xfa build/felucca.o
+ *(.text.mono_play)
+ .text.mono_play
+                0x0000000002003936      0x1b6 build/felucca.o
+ *(.text.voice_off_at)
+ .text.voice_off_at
+                0x0000000002003aec       0x7c build/felucca.o
+ *(.text.trk_note_off)
+ .text.trk_note_off
+                0x0000000002003b68       0xe4 build/felucca.o
+ *(.text.seq_note_off)
+ .text.seq_note_off
+                0x0000000002003c4c       0x42 build/felucca.o
+ *(.text.pfx_hush)
+ .text.pfx_hush
+                0x0000000002003c8e       0x2c build/felucca.o
+ *(.text.drum_fx_id)
+ .text.drum_fx_id
+                0x0000000002003cba       0x1c build/felucca.o
+ *(.text.drum_chrom)
+ .text.drum_chrom
+                0x0000000002003cd6        0x8 build/felucca.o
+ *(.text.drum_gm_ix)
+ .text.drum_gm_ix
+                0x0000000002003cde       0x1c build/felucca.o
+ *(.text.drum_lane)
+ .text.drum_lane
+                0x0000000002003cfa       0x14 build/felucca.o
+ *(.text.drum_note_lane)
+ .text.drum_note_lane
+                0x0000000002003d0e       0x4c build/felucca.o
+ *(.text.dx_lane_muted)
+ .text.dx_lane_muted
+                0x0000000002003d5a       0x32 build/felucca.o
+ *(.text.drum_muted_t)
+ .text.drum_muted_t
+                0x0000000002003d8c        0xc build/felucca.o
+ *(.text.mo_plays)
+ .text.mo_plays
+                0x0000000002003d98       0x4c build/felucca.o
+ *(.text.tvel_of)
+ .text.tvel_of  0x0000000002003de4       0x12 build/felucca.o
+ *(.text.vel_note)
+ .text.vel_note
+                0x0000000002003df6       0x26 build/felucca.o
+ *(.text.voices_busy)
+ .text.voices_busy
+                0x0000000002003e1c       0x34 build/felucca.o
+ *(.text.trk_note_on)
+ .text.trk_note_on
+                0x0000000002003e50      0x8e6 build/felucca.o
+ *(.text.seq_note_on)
+ .text.seq_note_on
+                0x0000000002004736      0x100 build/felucca.o
+ *(.text.pfx_fire)
+ .text.pfx_fire
+                0x0000000002004836      0x160 build/felucca.o
+ *(.text.pfx_block)
+ .text.pfx_block
+                0x0000000002004996      0x57e build/felucca.o
+ *(.text.vpol_scan)
+ .text.vpol_scan
+                0x0000000002004f14       0x96 build/felucca.o
+ *(.text.voice_soft)
+ .text.voice_soft
+                0x0000000002004faa      0x296 build/felucca.o
+ *(.text.mo_clock_on)
+ .text.mo_clock_on
+                0x0000000002005240       0x28 build/felucca.o
+ *(.text.rec_on)
+ .text.rec_on   0x0000000002005268       0x7a build/felucca.o
+ *(.text.live_swap)
+ .text.live_swap
+                0x00000000020052e2       0x44 build/felucca.o
+ *(.text.fit_span)
+ .text.fit_span
+                0x0000000002005326       0x16 build/felucca.o
+ *(.text.track_swing)
+ .text.track_swing
+                0x000000000200533c       0x22 build/felucca.o
+ *(.text.fit_step_samples)
+ .text.fit_step_samples
+                0x000000000200535e       0x82 build/felucca.o
+ *(.text.step_samples)
+ .text.step_samples
+                0x00000000020053e0       0x4c build/felucca.o
+ *(.text.seq_src)
+ .text.seq_src  0x000000000200542c       0x2c build/felucca.o
+ *(.text.st_micro)
+ .text.st_micro
+                0x0000000002005458       0x12 build/felucca.o
+ *(.text.rec_len)
+ .text.rec_len  0x000000000200546a       0x40 build/felucca.o
+ *(.text.rec_end)
+ .text.rec_end  0x00000000020054aa      0x13a build/felucca.o
+ *(.text.rec_release)
+ .text.rec_release
+                0x00000000020055e4       0x5a build/felucca.o
+ *(.text.arp_chord_off)
+ .text.arp_chord_off
+                0x000000000200563e       0x32 build/felucca.o
+ *(.text.arp_off)
+ .text.arp_off  0x0000000002005670       0x44 build/felucca.o
+ *(.text.seq_release)
+ .text.seq_release
+                0x00000000020056b4       0x64 build/felucca.o
+ *(.text.fg_release)
+ .text.fg_release
+                0x0000000002005718       0x26 build/felucca.o
+ *(.text.fg_reset)
+ .text.fg_reset
+                0x000000000200573e       0x52 build/felucca.o
+ *(.text.mo_flush_of)
+ .text.mo_flush_of
+                0x0000000002005790       0x42 build/felucca.o
+ *(.text.motion_guard)
+ .text.motion_guard
+                0x00000000020057d2        0x8 build/felucca.o
+ *(.text.motion_restore)
+ .text.motion_restore
+                0x00000000020057da       0x98 build/felucca.o
+ *(.text.seq_stop)
+ .text.seq_stop
+                0x0000000002005872       0xfe build/felucca.o
+ *(.text.preview_owns)
+ .text.preview_owns
+                0x0000000002005970       0x4a build/felucca.o
+ *(.text.preview_end)
+ .text.preview_end
+                0x00000000020059ba       0x48 build/felucca.o
+ *(.text.step_lanes_of)
+ .text.step_lanes_of
+                0x0000000002005a02       0x50 build/felucca.o
+ *(.text.tvel)
+ .text.tvel     0x0000000002005a52        0xe build/felucca.o
+ *(.text.preview_block)
+ .text.preview_block
+                0x0000000002005a60      0x266 build/felucca.o
+ *(.text.kx_route)
+ .text.kx_route
+                0x0000000002005cc6       0x44 build/felucca.o
+ *(.text.kx_shape)
+ .text.kx_shape
+                0x0000000002005d0a       0x40 build/felucca.o
+ *(.text.kx_block)
+ .text.kx_block
+                0x0000000002005d4a      0x2aa build/felucca.o
+ *(.text.trk_all_off)
+ .text.trk_all_off
+                0x0000000002005ff4       0x3e build/felucca.o
+ *(.text.mo_koff)
+ .text.mo_koff  0x0000000002006032       0x4e build/felucca.o
+ *(.text.latch_release)
+ .text.latch_release
+                0x0000000002006080       0x40 build/felucca.o
+ *(.text.arp_silence)
+ .text.arp_silence
+                0x00000000020060c0       0x2c build/felucca.o
+ *(.text.slicer_drop)
+ .text.slicer_drop
+                0x00000000020060ec       0x16 build/felucca.o
+ *(.text.mn_get)
+ .text.mn_get   0x0000000002006102       0x24 build/felucca.o
+ *(.text.midi_mapped)
+ .text.midi_mapped
+                0x0000000002006126       0x48 build/felucca.o
+ *(.text.mn_set)
+ .text.mn_set   0x000000000200616e       0x34 build/felucca.o
+ *(.text.midi_forget_track)
+ .text.midi_forget_track
+                0x00000000020061a2       0x8a build/felucca.o
+ *(.text.midi_silence_track)
+ .text.midi_silence_track
+                0x000000000200622c       0x90 build/felucca.o
+ *(.text.panic_block)
+ .text.panic_block
+                0x00000000020062bc      0x122 build/felucca.o
+ *(.text.mo_knobs)
+ .text.mo_knobs
+                0x00000000020063de      0x102 build/felucca.o
+ *(.text.mo_block)
+ .text.mo_block
+                0x00000000020064e0      0x10a build/felucca.o
+ *(.text.click_beat_len)
+ .text.click_beat_len
+                0x00000000020065ea        0xc build/felucca.o
+ *(.text.motion_begin)
+ .text.motion_begin
+                0x00000000020065f6       0x3c build/felucca.o
+ *(.text.song_base_begin)
+ .text.song_base_begin
+                0x0000000002006632       0x9c build/felucca.o
+ *(.text.row_var)
+ .text.row_var  0x00000000020066ce       0x2c build/felucca.o
+ *(.text.row_src)
+ .text.row_src  0x00000000020066fa       0x44 build/felucca.o
+ *(.text.row_slot)
+ .text.row_slot
+                0x000000000200673e       0x32 build/felucca.o
+ *(.text.part_put_back)
+ .text.part_put_back
+                0x0000000002006770       0xb8 build/felucca.o
+ *(.text.part_win)
+ .text.part_win
+                0x0000000002006828      0x4e8 build/felucca.o
+ *(.text.chain_apply)
+ .text.chain_apply
+                0x0000000002006d10      0x1ca build/felucca.o
+ *(.text.chain_run)
+ .text.chain_run
+                0x0000000002006eda       0x36 build/felucca.o
+ *(.text.seq_start)
+ .text.seq_start
+                0x0000000002006f10      0x142 build/felucca.o
+ *(.text.cin_block)
+ .text.cin_block
+                0x0000000002007052       0x6c build/felucca.o
+ *(.text.mck_reset)
+ .text.mck_reset
+                0x00000000020070be       0x10 build/felucca.o
+ *(.text.midi_clock_transport)
+ .text.midi_clock_transport
+                0x00000000020070ce       0x7c build/felucca.o
+ *(.text.cin_begin)
+ .text.cin_begin
+                0x000000000200714a       0x32 build/felucca.o
+ *(.text.midi_channel)
+ .text.midi_channel
+                0x000000000200717c       0x24 build/felucca.o
+ *(.text.dxo_off)
+ .text.dxo_off  0x00000000020071a0       0xfa build/felucca.o
+ *(.text.drum_oct_of)
+ .text.drum_oct_of
+                0x000000000200729a       0x32 build/felucca.o
+ *(.text.drum_oct_base)
+ .text.drum_oct_base
+                0x00000000020072cc       0x12 build/felucca.o
+ *(.text.midi_local_held)
+ .text.midi_local_held
+                0x00000000020072de       0x4c build/felucca.o
+ *(.text.midi_note_held)
+ .text.midi_note_held
+                0x000000000200732a       0x68 build/felucca.o
+ *(.text.input_off)
+ .text.input_off
+                0x0000000002007392       0xd4 build/felucca.o
+ *(.text.midi_release)
+ .text.midi_release
+                0x0000000002007466       0xe4 build/felucca.o
+ *(.text.midi_expression)
+ .text.midi_expression
+                0x000000000200754a       0x40 build/felucca.o
+ *(.text.midi_route_ch14)
+ .text.midi_route_ch14
+                0x000000000200758a       0x76 build/felucca.o
+ *(.text.trk_fade_out)
+ .text.trk_fade_out
+                0x0000000002007600       0x5e build/felucca.o
+ *(.text.desc_nm)
+ .text.desc_nm  0x000000000200765e       0x26 build/felucca.o
+ *(.text.name_of)
+ .text.name_of  0x0000000002007684       0x42 build/felucca.o
+ *(.text.cin_keep)
+ .text.cin_keep
+                0x00000000020076c6       0xc8 build/felucca.o
+ *(.text.st_micro_set)
+ .text.st_micro_set
+                0x000000000200778e       0x22 build/felucca.o
+ *(.text.step_lm_raw)
+ .text.step_lm_raw
+                0x00000000020077b0       0x22 build/felucca.o
+ *(.text.step_ratchet)
+ .text.step_ratchet
+                0x00000000020077d2        0xa build/felucca.o
+ *(.text.rec_repeats)
+ .text.rec_repeats
+                0x00000000020077dc       0xaa build/felucca.o
+ *(.text.step_set_lmode)
+ .text.step_set_lmode
+                0x0000000002007886       0x38 build/felucca.o
+ *(.text.rec_drum)
+ .text.rec_drum
+                0x00000000020078be      0x15c build/felucca.o
+ *(.text.rec_note_at)
+ .text.rec_note_at
+                0x0000000002007a1a      0x3a4 build/felucca.o
+ *(.text.rec_note)
+ .text.rec_note
+                0x0000000002007dbe       0x3c build/felucca.o
+ *(.text.input_on)
+ .text.input_on
+                0x0000000002007dfa      0x106 build/felucca.o
+ *(.text.dxo_part)
+ .text.dxo_part
+                0x0000000002007f00       0x46 build/felucca.o
+ *(.text.dxo_on)
+ .text.dxo_on   0x0000000002007f46      0x24e build/felucca.o
+ *(.text.mo_key)
+ .text.mo_key   0x0000000002008194       0x26 build/felucca.o
+ *(.text.drum_oct_note)
+ .text.drum_oct_note
+                0x00000000020081ba       0x68 build/felucca.o
+ *(.text.mo_kon)
+ .text.mo_kon   0x0000000002008222       0x44 build/felucca.o
+ *(.text.key_next)
+ .text.key_next
+                0x0000000002008266      0x122 build/felucca.o
+ *(.text.key_black)
+ .text.key_black
+                0x0000000002008388       0x1c build/felucca.o
+ *(.text.key_place)
+ .text.key_place
+                0x00000000020083a4       0x2e build/felucca.o
+ *(.text.scale_mask)
+ .text.scale_mask
+                0x00000000020083d2       0x20 build/felucca.o
+ *(.text.scale_snap)
+ .text.scale_snap
+                0x00000000020083f2       0x34 build/felucca.o
+ *(.text.kb_map)
+ .text.kb_map   0x0000000002008426      0x15c build/felucca.o
+ *(.text.chord_pick)
+ .text.chord_pick
+                0x0000000002008582       0x2c build/felucca.o
+ *(.text.chord_build_mode)
+ .text.chord_build_mode
+                0x00000000020085ae      0x3a0 build/felucca.o
+ *(.text.kb_lat)
+ .text.kb_lat   0x000000000200894e       0x50 build/felucca.o
+ *(.text.midi_clock_pulse)
+ .text.midi_clock_pulse
+                0x000000000200899e      0x1f0 build/felucca.o
+ *(.text.ml_free_cc)
+ .text.ml_free_cc
+                0x0000000002008b8e       0x3c build/felucca.o
+ *(.text.ml_map)
+ .text.ml_map   0x0000000002008bca       0x18 build/felucca.o
+ *(.text.param_desc_of)
+ .text.param_desc_of
+                0x0000000002008be2       0x24 build/felucca.o
+ *(.text.motion_param)
+ .text.motion_param
+                0x0000000002008c06       0x64 build/felucca.o
+ *(.text.motion_desc)
+ .text.motion_desc
+                0x0000000002008c6a       0x1a build/felucca.o
+ *(.text.param_fit)
+ .text.param_fit
+                0x0000000002008c84       0x14 build/felucca.o
+ *(.text.motion_at)
+ .text.motion_at
+                0x0000000002008c98        0xe build/felucca.o
+ *(.text.motion_put)
+ .text.motion_put
+                0x0000000002008ca6       0xfc build/felucca.o
+ *(.text.motion_set_event)
+ .text.motion_set_event
+                0x0000000002008da2       0x10 build/felucca.o
+ *(.text.motion_capture)
+ .text.motion_capture
+                0x0000000002008db2      0x164 build/felucca.o
+ *(.text.midi_val_set)
+ .text.midi_val_set
+                0x0000000002008f16       0x3a build/felucca.o
+ *(.text.midi_cc_set)
+ .text.midi_cc_set
+                0x0000000002008f50       0x2a build/felucca.o
+ *(.text.midi_learned)
+ .text.midi_learned
+                0x0000000002008f7a       0x92 build/felucca.o
+ *(.text.split_track)
+ .text.split_track
+                0x000000000200900c       0x18 build/felucca.o
+ *(.text.midi_track)
+ .text.midi_track
+                0x0000000002009024       0x28 build/felucca.o
+ *(.text.midi_targets)
+ .text.midi_targets
+                0x000000000200904c       0x48 build/felucca.o
+ *(.text.split_cut)
+ .text.split_cut
+                0x0000000002009094       0x1e build/felucca.o
+ *(.text.midi_note_event)
+ .text.midi_note_event
+                0x00000000020090b2      0x1ce build/felucca.o
+ *(.text.midi_expression_channel)
+ .text.midi_expression_channel
+                0x0000000002009280       0x32 build/felucca.o
+ *(.text.midi_pedal_up)
+ .text.midi_pedal_up
+                0x00000000020092b2       0x24 build/felucca.o
+ *(.text.nrpn_g_ok)
+ .text.nrpn_g_ok
+                0x00000000020092d6       0x34 build/felucca.o
+ *(.text.motion_djf_set)
+ .text.motion_djf_set
+                0x000000000200930a       0x7c build/felucca.o
+ *(.text.midi_nrpn)
+ .text.midi_nrpn
+                0x0000000002009386       0x9a build/felucca.o
+ *(.text.midi_cc_map)
+ .text.midi_cc_map
+                0x0000000002009420       0x76 build/felucca.o
+ *(.text.midi_control)
+ .text.midi_control
+                0x0000000002009496      0x1ae build/felucca.o
+ *(.text.mod_midi)
+ .text.mod_midi
+                0x0000000002009644       0x36 build/felucca.o
+ *(.text.midi_event)
+ .text.midi_event
+                0x000000000200967a      0x132 build/felucca.o
+ *(.text.song_base_end)
+ .text.song_base_end
+                0x00000000020097ac       0xb2 build/felucca.o
+ *(.text.part_all)
+ .text.part_all
+                0x000000000200985e       0x86 build/felucca.o
+ *(.text.lv_neutral)
+ .text.lv_neutral
+                0x00000000020098e4       0x2c build/felucca.o
+ *(.text.rng)
+ .text.rng      0x0000000002009910       0x1c build/felucca.o
+ *(.text.fg_next)
+ .text.fg_next  0x000000000200992c       0x62 build/felucca.o
+ *(.text.live_heads)
+ .text.live_heads
+                0x000000000200998e      0x104 build/felucca.o
+ *(.text.live_q)
+ .text.live_q   0x0000000002009a92      0x2a6 build/felucca.o
+ *(.text.ev_at)
+ .text.ev_at    0x0000000002009d38       0x18 build/felucca.o
+ *(.text.trk_kit)
+ .text.trk_kit  0x0000000002009d50       0x34 build/felucca.o
+ *(.text.shift_step_pass)
+ .text.shift_step_pass
+                0x0000000002009d84       0x68 build/felucca.o
+ *(.text.shift_step)
+ .text.shift_step
+                0x0000000002009dec        0xc build/felucca.o
+ *(.text.step_lmode)
+ .text.step_lmode
+                0x0000000002009df8        0xe build/felucca.o
+ *(.text.lm_touch)
+ .text.lm_touch
+                0x0000000002009e06       0x10 build/felucca.o
+ *(.text.seq_due)
+ .text.seq_due  0x0000000002009e16      0x108 build/felucca.o
+ *(.text.rec_hold)
+ .text.rec_hold
+                0x0000000002009f1e       0x8e build/felucca.o
+ *(.text.live_next)
+ .text.live_next
+                0x0000000002009fac       0xd4 build/felucca.o
+ *(.text.live_adv)
+ .text.live_adv
+                0x000000000200a080      0x13c build/felucca.o
+ *(.text.shift_cond)
+ .text.shift_cond
+                0x000000000200a1bc       0x6a build/felucca.o
+ *(.text.shift_prepare_pass)
+ .text.shift_prepare_pass
+                0x000000000200a226      0x1aa build/felucca.o
+ *(.text.shift_ahead)
+ .text.shift_ahead
+                0x000000000200a3d0       0x44 build/felucca.o
+ *(.text.dxp_choke)
+ .text.dxp_choke
+                0x000000000200a414       0x44 build/felucca.o
+ *(.text.dxp_step)
+ .text.dxp_step
+                0x000000000200a458       0x2c build/felucca.o
+ *(.text.dxp_fire)
+ .text.dxp_fire
+                0x000000000200a484      0x34e build/felucca.o
+ *(.text.dxo_rec_hold)
+ .text.dxo_rec_hold
+                0x000000000200a7d2      0x160 build/felucca.o
+ *(.text.hc_run)
+ .text.hc_run   0x000000000200a932      0x206 build/felucca.o
+ *(.text.seq_unit)
+ .text.seq_unit
+                0x000000000200ab38       0x44 build/felucca.o
+ *(.text.fill_apply)
+ .text.fill_apply
+                0x000000000200ab7c      0x112 build/felucca.o
+ *(.text.comp_run)
+ .text.comp_run
+                0x000000000200ac8e      0x76a build/felucca.o
+ *(.text.step_chance)
+ .text.step_chance
+                0x000000000200b3f8       0x10 build/felucca.o
+ *(.text.trk_chance)
+ .text.trk_chance
+                0x000000000200b408       0x2c build/felucca.o
+ *(.text.step_rolls)
+ .text.step_rolls
+                0x000000000200b434       0x84 build/felucca.o
+ *(.text.motion_unlock)
+ .text.motion_unlock
+                0x000000000200b4b8       0xe0 build/felucca.o
+ *(.text.motion_lin)
+ .text.motion_lin
+                0x000000000200b598       0x1a build/felucca.o
+ *(.text.motion_step)
+ .text.motion_step
+                0x000000000200b5b2      0x258 build/felucca.o
+ *(.text.arp_owner)
+ .text.arp_owner
+                0x000000000200b80a       0x5c build/felucca.o
+ *(.text.step_parts)
+ .text.step_parts
+                0x000000000200b866       0x6e build/felucca.o
+ *(.text.chord_auto)
+ .text.chord_auto
+                0x000000000200b8d4       0x34 build/felucca.o
+ *(.text.cp_order)
+ .text.cp_order
+                0x000000000200b908       0x5a build/felucca.o
+ *(.text.scale_steps)
+ .text.scale_steps
+                0x000000000200b962       0x70 build/felucca.o
+ *(.text.hm_code)
+ .text.hm_code  0x000000000200b9d2       0x22 build/felucca.o
+ *(.text.hm_len)
+ .text.hm_len   0x000000000200b9f4       0x12 build/felucca.o
+ *(.text.hm_dg_at)
+ .text.hm_dg_at
+                0x000000000200ba06       0x14 build/felucca.o
+ *(.text.lm_hits)
+ .text.lm_hits  0x000000000200ba1a       0x1e build/felucca.o
+ *(.text.lm_once)
+ .text.lm_once  0x000000000200ba38       0x28 build/felucca.o
+ *(.text.cg_near)
+ .text.cg_near  0x000000000200ba60       0x7e build/felucca.o
+ *(.text.hum_rnd)
+ .text.hum_rnd  0x000000000200bade       0x18 build/felucca.o
+ *(.text.hum_pm)
+ .text.hum_pm   0x000000000200baf6       0x1a build/felucca.o
+ *(.text.glide_q8)
+ .text.glide_q8
+                0x000000000200bb10       0x1a build/felucca.o
+ *(.text.seq_step)
+ .text.seq_step
+                0x000000000200bb2a     0x1422 build/felucca.o
+ *(.text.seq_ratchet)
+ .text.seq_ratchet
+                0x000000000200cf4c       0xaa build/felucca.o
+ *(.text.seq_lane_rat)
+ .text.seq_lane_rat
+                0x000000000200cff6      0x12a build/felucca.o
+ *(.text.fg_play)
+ .text.fg_play  0x000000000200d120      0x18c build/felucca.o
+ *(.text.fugue_tick)
+ .text.fugue_tick
+                0x000000000200d2ac      0x15a build/felucca.o
+ *(.text.dxo_hit)
+ .text.dxo_hit  0x000000000200d406       0x24 build/felucca.o
+ *(.text.dxo_tick)
+ .text.dxo_tick
+                0x000000000200d42a      0x202 build/felucca.o
+ *(.text.cin_record)
+ .text.cin_record
+                0x000000000200d62c       0xc0 build/felucca.o
+ *(.text.arp_pick)
+ .text.arp_pick
+                0x000000000200d6ec      0x12c build/felucca.o
+ *(.text.arp_chord)
+ .text.arp_chord
+                0x000000000200d818       0xb0 build/felucca.o
+ *(.text.ain_follow)
+ .text.ain_follow
+                0x000000000200d8c8       0xca build/felucca.o
+ *(.text.kx_src)
+ .text.kx_src   0x000000000200d992       0x7a build/felucca.o
+ *(.text.drift_noise)
+ .text.drift_noise
+                0x000000000200da0c       0x66 build/felucca.o
+ *(.text.mod_tsrc)
+ .text.mod_tsrc
+                0x000000000200da72      0x110 build/felucca.o
+ *(.text.life_block)
+ .text.life_block
+                0x000000000200db82      0x20a build/felucca.o
+ *(.text.master_begin)
+ .text.master_begin
+                0x000000000200dd8c       0x7c build/felucca.o
+ *(.text.duck_block)
+ .text.duck_block
+                0x000000000200de08      0x122 build/felucca.o
+ *(.text.perf_avail)
+ .text.perf_avail
+                0x000000000200df2a       0x28 build/felucca.o
+ *(.text.perf_unhush)
+ .text.perf_unhush
+                0x000000000200df52       0x48 build/felucca.o
+ *(.text.mul64_sh15)
+ .text.mul64_sh15
+                0x000000000200df9a        0xa build/felucca.o
+ *(.text.rev_state_clear)
+ .text.rev_state_clear
+                0x000000000200dfa4       0x46 build/felucca.o
+ *(.text.rev_line_clear)
+ .text.rev_line_clear
+                0x000000000200dfea       0x2a build/felucca.o
+ *(.text.fx_glide)
+ .text.fx_glide
+                0x000000000200e014       0x32 build/felucca.o
+ *(.text.db_block)
+ .text.db_block
+                0x000000000200e046       0xce build/felucca.o
+ *(.text.delay_zero)
+ .text.delay_zero
+                0x000000000200e114       0x9e build/felucca.o
+ *(.text.cho_lfo)
+ .text.cho_lfo  0x000000000200e1b2       0x9a build/felucca.o
+ *(.text.room_zero)
+ .text.room_zero
+                0x000000000200e24c       0x3a build/felucca.o
+ *(.text.fx_gate)
+ .text.fx_gate  0x000000000200e286      0x162 build/felucca.o
+ *(.text.ms_tick)
+ .text.ms_tick  0x000000000200e3e8       0x62 build/felucca.o
+ *(.text.mod_voice_add)
+ .text.mod_voice_add
+                0x000000000200e44a       0x82 build/felucca.o
+ *(.text.mod_track_desc)
+ .text.mod_track_desc
+                0x000000000200e4cc       0x48 build/felucca.o
+ *(.text.lfo_wave)
+ .text.lfo_wave
+                0x000000000200e514       0xb0 build/felucca.o
+ *(.text.mul64)
+ .text.mul64    0x000000000200e5c4        0x6 build/felucca.o
+ *(.text.voice_half)
+ .text.voice_half
+                0x000000000200e5ca      0x1ba build/felucca.o
+ *(.text.voice_start_rec)
+ .text.voice_start_rec
+                0x000000000200e784      0x106 build/felucca.o
+ *(.text.ear_sides)
+ .text.ear_sides
+                0x000000000200e88a       0x6c build/felucca.o
+ *(.text.ds_punch)
+ .text.ds_punch
+                0x000000000200e8f6       0x58 build/felucca.o
+ *(.text.drum_env)
+ .text.drum_env
+                0x000000000200e94e      0x18c build/felucca.o
+ *(.text.pitch_inc)
+ .text.pitch_inc
+                0x000000000200eada       0x24 build/felucca.o
+ *(.text.soft_knee)
+ .text.soft_knee
+                0x000000000200eafe       0x5a build/felucca.o
+ *(.text.track_comb)
+ .text.track_comb
+                0x000000000200eb58      0x290 build/felucca.o
+ *(.text.kt_cut)
+ .text.kt_cut   0x000000000200ede8       0x46 build/felucca.o
+ *(.text.kt_res)
+ .text.kt_res   0x000000000200ee2e       0x7e build/felucca.o
+ *(.text.tf_sides)
+ .text.tf_sides
+                0x000000000200eeac      0x132 build/felucca.o
+ *(.text.track_filter)
+ .text.track_filter
+                0x000000000200efde      0x1ca build/felucca.o
+ *(.text.track_post)
+ .text.track_post
+                0x000000000200f1a8       0x16 build/felucca.o
+ *(.text.mod_end)
+ .text.mod_end  0x000000000200f1be       0x42 build/felucca.o
+ *(.text.autopan)
+ .text.autopan  0x000000000200f200      0x164 build/felucca.o
+ *(.text.slicer_on)
+ .text.slicer_on
+                0x000000000200f364       0x34 build/felucca.o
+ *(.text.stem_pre)
+ .text.stem_pre
+                0x000000000200f398       0x12 build/felucca.o
+ *(.text.duck_ramp)
+ .text.duck_ramp
+                0x000000000200f3aa       0x28 build/felucca.o
+ *(.text.mulq16)
+ .text.mulq16   0x000000000200f3d2        0xe build/felucca.o
+ *(.text.perf_hush_end)
+ .text.perf_hush_end
+                0x000000000200f3e0       0x34 build/felucca.o
+ *(.text.perf_mute)
+ .text.perf_mute
+                0x000000000200f414       0x6e build/felucca.o
+ *(.text.drum_mix)
+ .text.drum_mix
+                0x000000000200f482      0x11c build/felucca.o
+ *(.text.stem_post)
+ .text.stem_post
+                0x000000000200f59e       0x24 build/felucca.o
+ *(.text.uin_mix)
+ .text.uin_mix  0x000000000200f5c2       0xf2 build/felucca.o
+ *(.text.mc_lost)
+ .text.mc_lost  0x000000000200f6b4       0x58 build/felucca.o
+ *(.text.fx_trip)
+ .text.fx_trip  0x000000000200f70c       0xec build/felucca.o
+ *(.text.pfx_end)
+ .text.pfx_end  0x000000000200f7f8       0x8e build/felucca.o
+ *(.text.slicer_fx)
+ .text.slicer_fx
+                0x000000000200f886       0x20 build/felucca.o
+ *(.text.sl_pattern)
+ .text.sl_pattern
+                0x000000000200f8a6       0x1c build/felucca.o
+ *(.text.sq_bits)
+ .text.sq_bits  0x000000000200f8c2       0x38 build/felucca.o
+ *(.text.sq_fx)
+ .text.sq_fx    0x000000000200f8fa       0x2e build/felucca.o
+ *(.text.sl_pitch)
+ .text.sl_pitch
+                0x000000000200f928       0xe2 build/felucca.o
+ *(.text.sq_enter)
+ .text.sq_enter
+                0x000000000200fa0a      0x110 build/felucca.o
+ *(.text.sl_enter)
+ .text.sl_enter
+                0x000000000200fb1a      0x1f0 build/felucca.o
+ *(.text.sq_seg)
+ .text.sq_seg   0x000000000200fd0a      0x66a build/felucca.o
+ *(.text.sl_seg_tr)
+ .text.sl_seg_tr
+                0x0000000002010374      0x378 build/felucca.o
+ *(.text.slicer_bus_tr)
+ .text.slicer_bus_tr
+                0x00000000020106ec       0xc8 build/felucca.o
+ *(.text.stem_fx_block)
+ .text.stem_fx_block
+                0x00000000020107b4      0x14a build/felucca.o
+ *(.text.stem_slicer_bus)
+ .text.stem_slicer_bus
+                0x00000000020108fe       0xbc build/felucca.o
+ *(.text.djf_coef)
+ .text.djf_coef
+                0x00000000020109ba       0xac build/felucca.o
+ *(.text.mac2_64)
+ .text.mac2_64  0x0000000002010a66        0xc build/felucca.o
+ *(.text.djf_block)
+ .text.djf_block
+                0x0000000002010a72      0x4be build/felucca.o
+ *(.text.clip_block)
+ .text.clip_block
+                0x0000000002010f30       0xdc build/felucca.o
+ *(.text.perf_len)
+ .text.perf_len
+                0x000000000201100c       0x1e build/felucca.o
+ *(.text.perf_grid)
+ .text.perf_grid
+                0x000000000201102a       0x60 build/felucca.o
+ *(.text.perf_drop_slicer)
+ .text.perf_drop_slicer
+                0x000000000201108a        0x4 build/felucca.o
+ *(.text.perf_buf_start)
+ .text.perf_buf_start
+                0x000000000201108e      0x128 build/felucca.o
+ *(.text.perf_switch)
+ .text.perf_switch
+                0x00000000020111b6       0xc2 build/felucca.o
+ *(.text.pb_loop)
+ .text.pb_loop  0x0000000002011278       0xe4 build/felucca.o
+ *(.text.perf_str)
+ .text.perf_str
+                0x000000000201135c      0x192 build/felucca.o
+ *(.text.pb_ring_f)
+ .text.pb_ring_f
+                0x00000000020114ee       0x4c build/felucca.o
+ *(.text.perf_rtp)
+ .text.perf_rtp
+                0x000000000201153a      0x288 build/felucca.o
+ *(.text.perf_buf_done)
+ .text.perf_buf_done
+                0x00000000020117c2       0x32 build/felucca.o
+ *(.text.perf_buf)
+ .text.perf_buf
+                0x00000000020117f4      0x1e0 build/felucca.o
+ *(.text.master_out)
+ .text.master_out
+                0x00000000020119d4      0x2b6 build/felucca.o
+ *(.text.senc_put)
+ .text.senc_put
+                0x0000000002011c8a      0x14c build/felucca.o
+ *(.text.uac_tap8)
+ .text.uac_tap8
+                0x0000000002011dd6      0x1b4 build/felucca.o
+ *(.text.uac_tap48)
+ .text.uac_tap48
+                0x0000000002011f8a       0xd6 build/felucca.o
+ *(.text.uac_tap)
+ .text.uac_tap  0x0000000002012060       0xac build/felucca.o
+ *(.text.usb_fixed_dac)
+ .text.usb_fixed_dac
+                0x000000000201210c       0x20 build/felucca.o
+ *(.text.click_render)
+ .text.click_render
+                0x000000000201212c      0x102 build/felucca.o
+ *(.text.uac_render_end)
+ .text.uac_render_end
+                0x000000000201222e       0xac build/felucca.o
+ *(.text.load_half)
+ .text.load_half
+                0x00000000020122da      0x10a build/felucca.o
+ *(.text.shed_check)
+ .text.shed_check
+                0x00000000020123e4       0xb4 build/felucca.o
+ *(.text.fm1_alnk0_irq)
+ .text.fm1_alnk0_irq
+                0x0000000002012498      0x53c build/felucca.o
+                0x0000000002012498                fm1_alnk0_irq
+ *(.text.fm1_icfg)
+ .text.fm1_icfg
+                0x00000000020129d4        0x6 build/felucca.o
+ *(.text.fm1_irq_off)
+ .text.fm1_irq_off
+                0x00000000020129da        0x4 build/felucca.o
+ *(.text.midi_enqueue)
+ .text.midi_enqueue
+                0x00000000020129de       0x5a build/felucca.o
+ *(.text.bt_prox_map)
+ .text.bt_prox_map
+                0x0000000002012a38       0x7a build/felucca.o
+ *(.text.bt_hw_rssi)
+ .text.bt_hw_rssi
+                0x0000000002012ab2       0x22 build/felucca.o
+ *(.text.cv_rect)
+ .text.cv_rect  0x0000000002012ad4       0x64 build/felucca.o
+ *(.text.ux_mix)
+ .text.ux_mix   0x0000000002012b38       0x52 build/felucca.o
+ *(.text.heat_col)
+ .text.heat_col
+                0x0000000002012b8a       0x40 build/felucca.o
+ *(.text.cv_pset)
+ .text.cv_pset  0x0000000002012bca       0x30 build/felucca.o
+ *(.text.cv_line_t)
+ .text.cv_line_t
+                0x0000000002012bfa       0x92 build/felucca.o
+ *(.text.cv_text_on)
+ .text.cv_text_on
+                0x0000000002012c8c       0x14 build/felucca.o
+ *(.text.cv_text_r)
+ .text.cv_text_r
+                0x0000000002012ca0       0x26 build/felucca.o
+ *(.text.heat_bar)
+ .text.heat_bar
+                0x0000000002012cc6       0x42 build/felucca.o
+ *(.text.fmt_fix)
+ .text.fmt_fix  0x0000000002012d08       0x6c build/felucca.o
+ *(.text.fmt_int)
+ .text.fmt_int  0x0000000002012d74        0x6 build/felucca.o
+ *(.text.str_cat)
+ .text.str_cat  0x0000000002012d7a       0x18 build/felucca.o
+ *(.text.bt_hw_rxdiag)
+ .text.bt_hw_rxdiag
+                0x0000000002012d92       0x18 build/felucca.o
+ *(.text.fmt_frac)
+ .text.fmt_frac
+                0x0000000002012daa       0x1e build/felucca.o
+ *(.text.fmt_cat)
+ .text.fmt_cat  0x0000000002012dc8       0x14 build/felucca.o
+ *(.text.ui_say)
+ .text.ui_say   0x0000000002012ddc       0x56 build/felucca.o
+ *(.text.ui_message)
+ .text.ui_message
+                0x0000000002012e32        0xa build/felucca.o
+ *(.text.step_clear)
+ .text.step_clear
+                0x0000000002012e3c       0x32 build/felucca.o
+ *(.rodata.n.CC_NAMES)
+ .rodata.n.CC_NAMES
+                0x0000000002012e6e       0x3e build/felucca.o
+                0x0000000002012eac                _lay_gap6 = .
+                0x0000000000012d8c                . = 0x12d8c
+ *(.text.motion_unguard)
+ .text.motion_unguard
+                0x0000000002012eac        0x6 build/felucca.o
+ *(.text.pk_row)
+ .text.pk_row   0x0000000002012eb2       0x2e build/felucca.o
+                0x0000000002012ee0                _lay_gap7 = .
+                0x0000000000012dc0                . = 0x12dc0
+ *(.text.perf_def)
+ .text.perf_def
+                0x0000000002012ee0       0x40 build/felucca.o
+ *(.text.pke_e)
+ .text.pke_e    0x0000000002012f20       0x1c build/felucca.o
+ *(.text.pk_name)
+ .text.pk_name  0x0000000002012f3c       0x92 build/felucca.o
+ *(.text.pk_amt)
+ .text.pk_amt   0x0000000002012fce        0x6 build/felucca.o
+ *(.text.pke_tgt)
+ .text.pke_tgt  0x0000000002012fd4       0x18 build/felucca.o
+ *(.text.val_col)
+ .text.val_col  0x0000000002012fec       0x2c build/felucca.o
+ *(.text.cur_page)
+ .text.cur_page
+                0x0000000002013018       0x22 build/felucca.o
+ *(.text.st_crc32)
+ .text.st_crc32
+                0x000000000201303a       0x34 build/felucca.o
+ *(.text.bt_hw_seg)
+ .text.bt_hw_seg
+                0x000000000201306e       0xb8 build/felucca.o
+ *(.text.str_eq)
+ .text.str_eq   0x0000000002013126       0x20 build/felucca.o
+ *(.text.pl_look2)
+ .text.pl_look2
+                0x0000000002013146       0x84 build/felucca.o
+ *(.text.pl_tr)
+ .text.pl_tr    0x00000000020131ca       0x18 build/felucca.o
+ *(.text.pl_record)
+ .text.pl_record
+                0x00000000020131e2      0x1de build/felucca.o
+ *(.text.fam_on)
+ .text.fam_on   0x00000000020133c0       0x34 build/felucca.o
+ *(.text.lens_on)
+ .text.lens_on  0x00000000020133f4        0x6 build/felucca.o
+ *(.text.save_on)
+ .text.save_on  0x00000000020133fa        0x6 build/felucca.o
+ *(.text.fx_on)
+ .text.fx_on    0x0000000002013400        0x6 build/felucca.o
+ *(.text.pd_of_fam)
+ .text.pd_of_fam
+                0x0000000002013406       0x34 build/felucca.o
+ *(.text.pd_on)
+ .text.pd_on    0x000000000201343a       0x3a build/felucca.o
+ *(.text.dlg_on)
+ .text.dlg_on   0x0000000002013474       0x1c build/felucca.o
+ *(.text.name_on)
+ .text.name_on  0x0000000002013490       0x10 build/felucca.o
+ *(.text.lz_on)
+ .text.lz_on    0x00000000020134a0       0x66 build/felucca.o
+ *(.text.tsel_p)
+ .text.tsel_p   0x0000000002013506       0x1a build/felucca.o
+ *(.text.str_hash)
+ .text.str_hash
+                0x0000000002013520       0x14 build/felucca.o
+ *(.text.roll_note)
+ .text.roll_note
+                0x0000000002013534      0x10a build/felucca.o
+ *(.text.cv_rrect)
+ .text.cv_rrect
+                0x000000000201363e      0x168 build/felucca.o
+ *(.text.card_line)
+ .text.card_line
+                0x00000000020137a6       0x58 build/felucca.o
+ *(.text.text_fit)
+ .text.text_fit
+                0x00000000020137fe       0x7a build/felucca.o
+ *(.text.cv_text_fit)
+ .text.cv_text_fit
+                0x0000000002013878       0x34 build/felucca.o
+ *(.text.cv_alpha_hc)
+ .text.cv_alpha_hc
+                0x00000000020138ac      0x2b0 build/felucca.o
+ *(.text.cv_keycap)
+ .text.cv_keycap
+                0x0000000002013b5c      0x12e build/felucca.o
+ *(.text.roll_text)
+ .text.roll_text
+                0x0000000002013c8a      0x1b0 build/felucca.o
+ *(.text.draw_column)
+ .text.draw_column
+                0x0000000002013e3a      0x7f8 build/felucca.o
+ *(.text.gauge_column)
+ .text.gauge_column
+                0x0000000002014632       0x1a build/felucca.o
+ *(.text.text_column)
+ .text.text_column
+                0x000000000201464c       0x10 build/felucca.o
+ *(.text.hot_text_column)
+ .text.hot_text_column
+                0x000000000201465c       0x1a build/felucca.o
+ *(.text.empty_column)
+ .text.empty_column
+                0x0000000002014676       0x16 build/felucca.o
+ *(.text.chain_busy)
+ .text.chain_busy
+                0x000000000201468c       0x22 build/felucca.o
+ *(.text.seq_counting)
+ .text.seq_counting
+                0x00000000020146ae       0x12 build/felucca.o
+ *(.text.transport_busy)
+ .text.transport_busy
+                0x00000000020146c0       0x36 build/felucca.o
+ *(.text.palette_to_stored)
+ .text.palette_to_stored
+                0x00000000020146f6       0x1a build/felucca.o
+ *(.text.settings_export)
+ .text.settings_export
+                0x0000000002014710       0x8e build/felucca.o
+ *(.text.st_sector)
+ .text.st_sector
+                0x000000000201479e       0x60 build/felucca.o
+ *(.text.fm1_mc_park)
+ .text.fm1_mc_park
+                0x00000000020147fe       0x60 build/felucca.o
+ *(.text.irq_save)
+ .text.irq_save
+                0x000000000201485e        0x6 build/felucca.o
+ *(.text.fl_far)
+ .text.fl_far   0x0000000002014864        0xa build/felucca.o
+ *(.text.st_read)
+ .text.st_read  0x000000000201486e       0x46 build/felucca.o
+ *(.text.st_head)
+ .text.st_head  0x00000000020148b4       0x58 build/felucca.o
+ *(.text.st_body)
+ .text.st_body  0x000000000201490c       0x36 build/felucca.o
+ *(.text.st_current)
+ .text.st_current
+                0x0000000002014942       0x86 build/felucca.o
+ *(.text.audio_silence)
+ .text.audio_silence
+                0x00000000020149c8       0x18 build/felucca.o
+ *(.text.st_erase)
+ .text.st_erase
+                0x00000000020149e0       0x66 build/felucca.o
+ *(.text.fl_write)
+ .text.fl_write
+                0x0000000002014a46       0x4e build/felucca.o
+ *(.text.st_prog)
+ .text.st_prog  0x0000000002014a94       0x44 build/felucca.o
+ *(.text.st_save)
+ .text.st_save  0x0000000002014ad8      0x102 build/felucca.o
+ *(.text.settings_poll)
+ .text.settings_poll
+                0x0000000002014bda       0xa2 build/felucca.o
+ *(.text.settings_save)
+ .text.settings_save
+                0x0000000002014c7c       0x10 build/felucca.o
+ *(.text.song_obj)
+ .text.song_obj
+                0x0000000002014c8c        0xc build/felucca.o
+ *(.text.st_load)
+ .text.st_load  0x0000000002014c98       0x42 build/felucca.o
+ *(.text.proj_hash)
+ .text.proj_hash
+                0x0000000002014cda       0x1e build/felucca.o
+ *(.text.proj_sum)
+ .text.proj_sum
+                0x0000000002014cf8        0x8 build/felucca.o
+ *(.text.chain_valid)
+ .text.chain_valid
+                0x0000000002014d00       0x32 build/felucca.o
+ *(.text.motion_valid)
+ .text.motion_valid
+                0x0000000002014d32       0xa6 build/felucca.o
+ *(.text.proj_ok)
+ .text.proj_ok  0x0000000002014dd8       0x4e build/felucca.o
+ *(.text.param_store_def)
+ .text.param_store_def
+                0x0000000002014e26       0x12 build/felucca.o
+ *(.text.proj_pdef)
+ .text.proj_pdef
+                0x0000000002014e38        0x4 build/felucca.o
+ *(.text.params_by_count)
+ .text.params_by_count
+                0x0000000002014e3c       0x3a build/felucca.o
+ *(.text.step_set_ratchet)
+ .text.step_set_ratchet
+                0x0000000002014e76       0x26 build/felucca.o
+ *(.text.proj_at)
+ .text.proj_at  0x0000000002014e9c       0x2a build/felucca.o
+ *(.text.proj_get)
+ .text.proj_get
+                0x0000000002014ec6       0x28 build/felucca.o
+ *(.text.proj_bits)
+ .text.proj_bits
+                0x0000000002014eee       0x16 build/felucca.o
+ *(.text.proj_tp)
+ .text.proj_tp  0x0000000002014f04       0x96 build/felucca.o
+ *(.text.proj_eq)
+ .text.proj_eq  0x0000000002014f9a       0xa6 build/felucca.o
+ *(.text.proj_split_ok)
+ .text.proj_split_ok
+                0x0000000002015040       0x60 build/felucca.o
+ *(.text.mx_defaults)
+ .text.mx_defaults
+                0x00000000020150a0       0x44 build/felucca.o
+ *(.text.proj_mx_put)
+ .text.proj_mx_put
+                0x00000000020150e4       0x36 build/felucca.o
+ *(.text.proj_name_get)
+ .text.proj_name_get
+                0x000000000201511a       0x38 build/felucca.o
+ *(.text.proj_unpack_c)
+ .text.proj_unpack_c
+                0x0000000002015152     0x1270 build/felucca.o
+ *(.text.proj_engines_ok)
+ .text.proj_engines_ok
+                0x00000000020163c2       0x1e build/felucca.o
+ *(.text.eng_gone)
+ .text.eng_gone
+                0x00000000020163e0       0x1e build/felucca.o
+ *(.text.eng_phys_old)
+ .text.eng_phys_old
+                0x00000000020163fe       0x14 build/felucca.o
+ *(.text.west_from_noise)
+ .text.west_from_noise
+                0x0000000002016412       0x48 build/felucca.o
+ *(.text.proj_phys_gone)
+ .text.proj_phys_gone
+                0x000000000201645a       0x72 build/felucca.o
+ *(.text.proj_import)
+ .text.proj_import
+                0x00000000020164cc       0xb0 build/felucca.o
+ *(.text.proj_sc_used)
+ .text.proj_sc_used
+                0x000000000201657c       0x24 build/felucca.o
+ *(.text.proj_djf_events)
+ .text.proj_djf_events
+                0x00000000020165a0       0x3e build/felucca.o
+ *(.text.proj_mf_tracks)
+ .text.proj_mf_tracks
+                0x00000000020165de       0x36 build/felucca.o
+ *(.text.proj_gl_used)
+ .text.proj_gl_used
+                0x0000000002016614       0x2a build/felucca.o
+ *(.text.proj_any)
+ .text.proj_any
+                0x000000000201663e       0x10 build/felucca.o
+ *(.text.proj_blk)
+ .text.proj_blk
+                0x000000000201664e       0x34 build/felucca.o
+ *(.text.proj_fg_used)
+ .text.proj_fg_used
+                0x0000000002016682       0x34 build/felucca.o
+ *(.text.proj_lyr_len)
+ .text.proj_lyr_len
+                0x00000000020166b6       0x18 build/felucca.o
+ *(.text.step_lm_any)
+ .text.step_lm_any
+                0x00000000020166ce       0x10 build/felucca.o
+ *(.text.proj_step_empty)
+ .text.proj_step_empty
+                0x00000000020166de       0x52 build/felucca.o
+ *(.text.pk_load)
+ .text.pk_load  0x0000000002016730       0xbe build/felucca.o
+                0x00000000020167ee                _lay_gap8 = .
+                0x00000000000166ce                . = 0x166ce
+ *(.text.comp_any)
+ .text.comp_any
+                0x00000000020167ee       0x16 build/felucca.o
+ *(.text.proj_step_x)
+ .text.proj_step_x
+                0x0000000002016804       0xbe build/felucca.o
+ *(.text.proj_mx_custom)
+ .text.proj_mx_custom
+                0x00000000020168c2       0x68 build/felucca.o
+ *(.text.proj_mu_blk)
+ .text.proj_mu_blk
+                0x000000000201692a       0x64 build/felucca.o
+ *(.text.proj_packed_size)
+ .text.proj_packed_size
+                0x000000000201698e      0x3c4 build/felucca.o
+                0x0000000002016d52                _lay_gap9 = .
+                0x0000000000016c32                . = 0x16c32
+ *(.text.fit_valid)
+ .text.fit_valid
+                0x0000000002016d52        0xe build/felucca.o
+ *(.text.proj_pack)
+ .text.proj_pack
+                0x0000000002016d60      0xc94 build/felucca.o
+ *(.text.proj_err)
+ .text.proj_err
+                0x00000000020179f4       0x40 build/felucca.o
+ *(.text.proj_name_pack)
+ .text.proj_name_pack
+                0x0000000002017a34       0x5a build/felucca.o
+ *(.text.song_index_save)
+ .text.song_index_save
+                0x0000000002017a8e       0x50 build/felucca.o
+                0x0000000002017ade                _lay_gap10 = .
+                0x00000000000179be                . = 0x179be
+ *(.text.vd_note)
+ .text.vd_note  0x0000000002017ade       0x2a build/felucca.o
+ *(.text.vel_map)
+ .text.vel_map  0x0000000002017b08       0xb6 build/felucca.o
+ *(.text.vel_take)
+ .text.vel_take
+                0x0000000002017bbe       0x4a build/felucca.o
+ *(.text.vel_driven)
+ .text.vel_driven
+                0x0000000002017c08      0x110 build/felucca.o
+ *(.text.vel_lift)
+ .text.vel_lift
+                0x0000000002017d18       0xda build/felucca.o
+ *(.text.fm1__an_take)
+ .text.fm1__an_take
+                0x0000000002017df2      0x1be build/felucca.o
+ *(.text.vel_tick)
+ .text.vel_tick
+                0x0000000002017fb0       0x38 build/felucca.o
+ *(.text.fm1__sr_bits)
+ .text.fm1__sr_bits
+                0x0000000002017fe8       0x32 build/felucca.o
+ *(.text.vel_note_on)
+ .text.vel_note_on
+                0x000000000201801a       0x6e build/felucca.o
+ *(.text.fm1__anim_frame)
+ .text.fm1__anim_frame
+                0x0000000002018088      0x26c build/felucca.o
+ *(.text.fm1__an_start)
+ .text.fm1__an_start
+                0x00000000020182f4       0xf2 build/felucca.o
+ *(.text.uac_squeeze)
+ .text.uac_squeeze
+                0x00000000020183e6       0xf6 build/felucca.o
+ *(.text.ep4_fill)
+ .text.ep4_fill
+                0x00000000020184dc      0x26e build/felucca.o
+ *(.text.ep4_tx)
+ .text.ep4_tx   0x000000000201874a       0x3e build/felucca.o
+ *(.text.uin_take)
+ .text.uin_take
+                0x0000000002018788       0x82 build/felucca.o
+ *(.text.uin_rx)
+ .text.uin_rx   0x000000000201880a       0x5a build/felucca.o
+ *(.text.uac_stream)
+ .text.uac_stream
+                0x0000000002018864       0x32 build/felucca.o
+ *(.text.uac_rate_set)
+ .text.uac_rate_set
+                0x0000000002018896       0x3a build/felucca.o
+ *(.text.uin_stream)
+ .text.uin_stream
+                0x00000000020188d0       0x4a build/felucca.o
+ *(.text.e0_chunk)
+ .text.e0_chunk
+                0x000000000201891a       0x9c build/felucca.o
+ *(.text.e0_send)
+ .text.e0_send  0x00000000020189b6       0x3e build/felucca.o
+ *(.text.uac_ep4_reset)
+ .text.uac_ep4_reset
+                0x00000000020189f4       0x2c build/felucca.o
+ *(.text.uin_ep_config)
+ .text.uin_ep_config
+                0x0000000002018a20       0x32 build/felucca.o
+ *(.text.fm1_timer5_irq)
+ .text.fm1_timer5_irq
+                0x0000000002018a52     0x16b4 build/felucca.o
+                0x0000000002018a52                fm1_timer5_irq
+ *(.text.fm1_p33_read)
+ .text.fm1_p33_read
+                0x000000000201a106       0x44 build/felucca.o
+ *(.text.fm1_enter_uboot)
+ .text.fm1_enter_uboot
+                0x000000000201a14a       0x9a build/felucca.o
+ *(.text.boot_lz4)
+ .text.boot_lz4
+                0x000000000201a1e4       0x90 build/felucca.o
+ *(.text.fm1_power_field)
+ .text.fm1_power_field
+                0x000000000201a274       0x50 build/felucca.o
+ *(.text.fm1_guard_enable)
+ .text.fm1_guard_enable
+                0x000000000201a2c4       0xf2 build/felucca.o
+ *(.text.settings_fix15)
+ .text.settings_fix15
+                0x000000000201a3b6       0x4e build/felucca.o
+ *(.text.settings_import)
+ .text.settings_import
+                0x000000000201a404      0x17e build/felucca.o
+ *(.text.chain_defaults)
+ .text.chain_defaults
+                0x000000000201a582       0x1e build/felucca.o
+ *(.text.song_mode_restore)
+ .text.song_mode_restore
+                0x000000000201a5a0       0x32 build/felucca.o
+ *(.text.lib_scan)
+ .text.lib_scan
+                0x000000000201a5d2       0x8c build/felucca.o
+ *(.text.up_valid)
+ .text.up_valid
+                0x000000000201a65e       0x38 build/felucca.o
+ *(.text.up_set_value)
+ .text.up_set_value
+                0x000000000201a696       0x18 build/felucca.o
+ *(.text.up_migrate)
+ .text.up_migrate
+                0x000000000201a6ae       0xae build/felucca.o
+ *(.text.up_grid)
+ .text.up_grid  0x000000000201a75c       0x16 build/felucca.o
+ *(.text.up_pat_norm)
+ .text.up_pat_norm
+                0x000000000201a772       0x20 build/felucca.o
+ *(.text.up_bank_check)
+ .text.up_bank_check
+                0x000000000201a792       0xa0 build/felucca.o
+ *(.text.up_rec)
+ .text.up_rec   0x000000000201a832       0x1e build/felucca.o
+ *(.text.up_used)
+ .text.up_used  0x000000000201a850       0x1e build/felucca.o
+ *(.text.smp_factory)
+ .text.smp_factory
+                0x000000000201a86e       0x64 build/felucca.o
+ *(.text.ota_fread)
+ .text.ota_fread
+                0x000000000201a8d2        0x4 build/felucca.o
+ *(.text.ota_in_area)
+ .text.ota_in_area
+                0x000000000201a8d6       0x20 build/felucca.o
+ *(.text.ota_erase)
+ .text.ota_erase
+                0x000000000201a8f6       0x3e build/felucca.o
+ *(.text.ota_unstage)
+ .text.ota_unstage
+                0x000000000201a934       0x18 build/felucca.o
+ *(.text.palette_set)
+ .text.palette_set
+                0x000000000201a94c       0x62 build/felucca.o
+ *(.text.settings_init)
+ .text.settings_init
+                0x000000000201a9ae       0x5e build/felucca.o
+ *(.text.fav_rows_new)
+ .text.fav_rows_new
+                0x000000000201aa0c       0x2e build/felucca.o
+ *(.text.usb_replug)
+ .text.usb_replug
+                0x000000000201aa3a       0x48 build/felucca.o
+ *(.text.usb_serial_apply)
+ .text.usb_serial_apply
+                0x000000000201aa82       0xd6 build/felucca.o
+ *(.text.lcd_seq)
+ .text.lcd_seq  0x000000000201ab58       0x66 build/felucca.o
+ *(.text.lcd_init)
+ .text.lcd_init
+                0x000000000201abbe       0x6a build/felucca.o
+ *(.text.og_neutral)
+ .text.og_neutral
+                0x000000000201ac28       0x1c build/felucca.o
+ *(.text.og_plot)
+ .text.og_plot  0x000000000201ac44       0xa6 build/felucca.o
+ *(.text.spl_disc)
+ .text.spl_disc
+                0x000000000201acea       0xa2 build/felucca.o
+ *(.text.spl_seg)
+ .text.spl_seg  0x000000000201ad8c       0x46 build/felucca.o
+ *(.text.spl_glyph)
+ .text.spl_glyph
+                0x000000000201add2      0x1fe build/felucca.o
+ *(.text.spl_h)
+ .text.spl_h    0x000000000201afd0        0xe build/felucca.o
+ *(.text.cv_text_in)
+ .text.cv_text_in
+                0x000000000201afde       0x2c build/felucca.o
+ *(.text.splash_at)
+ .text.splash_at
+                0x000000000201b00a      0x2d8 build/felucca.o
+ *(.text.hex8)
+ .text.hex8     0x000000000201b2e2       0x28 build/felucca.o
+ *(.text.crash_log_put)
+ .text.crash_log_put
+                0x000000000201b30a       0x8a build/felucca.o
+ *(.text.cpu_after)
+ .text.cpu_after
+                0x000000000201b394       0x10 build/felucca.o
+ *(.text.cpu_boot)
+ .text.cpu_boot
+                0x000000000201b3a4       0xca build/felucca.o
+ *(.text.dbg_boot)
+ .text.dbg_boot
+                0x000000000201b46e       0x4e build/felucca.o
+ *(.text.cpu_clock)
+ .text.cpu_clock
+                0x000000000201b4bc      0x130 build/felucca.o
+ *(.text.panel_init)
+ .text.panel_init
+                0x000000000201b5ec       0xae build/felucca.o
+ *(.text.sb_crc)
+ .text.sb_crc   0x000000000201b69a       0x12 build/felucca.o
+ *(.text.smp_fbytes)
+ .text.smp_fbytes
+                0x000000000201b6ac        0xe build/felucca.o
+ *(.text.sq_load)
+ .text.sq_load  0x000000000201b6ba       0x3c build/felucca.o
+ *(.text.ott_put)
+ .text.ott_put  0x000000000201b6f6       0x50 build/felucca.o
+ *(.text.ott_defaults)
+ .text.ott_defaults
+                0x000000000201b746       0x14 build/felucca.o
+ *(.text.motion_rebase)
+ .text.motion_rebase
+                0x000000000201b75a       0x56 build/felucca.o
+ *(.text.motion_clear)
+ .text.motion_clear
+                0x000000000201b7b0       0x9c build/felucca.o
+ *(.text.motion_reset)
+ .text.motion_reset
+                0x000000000201b84c        0x4 build/felucca.o
+ *(.text.track_defaults_steps)
+ .text.track_defaults_steps
+                0x000000000201b850       0x6a build/felucca.o
+ *(.text.track_defaults)
+ .text.track_defaults
+                0x000000000201b8ba       0x1a build/felucca.o
+ *(.rodata.n.SE)
+ .rodata.n.SE   0x000000000201b8d4      0x138 build/felucca.o
+ *(.rodata.n.uh_probe.F48)
+ .rodata.n.uh_probe.F48
+                0x000000000201ba0c        0x3 build/felucca.o
+                0x000000000201ba0f                _lay_gap11 = .
+                0x000000000001b8f0                . = 0x1b8f0
+ *fill*         0x000000000201ba0f        0x1 
+ *(.text.motion_enabled)
+ .text.motion_enabled
+                0x000000000201ba10       0x18 build/felucca.o
+ *(.text.motion_set_enabled)
+ .text.motion_set_enabled
+                0x000000000201ba28       0x34 build/felucca.o
+ *(.text.load_begin)
+ .text.load_begin
+                0x000000000201ba5c       0xa4 build/felucca.o
+ *(.text.trk_eng)
+ .text.trk_eng  0x000000000201bb00        0xa build/felucca.o
+ *(.text.trk_engp)
+ .text.trk_engp
+                0x000000000201bb0a       0x12 build/felucca.o
+ *(.text.motion_count)
+ .text.motion_count
+                0x000000000201bb1c       0x46 build/felucca.o
+ *(.text.load_end)
+ .text.load_end
+                0x000000000201bb62       0xee build/felucca.o
+ *(.text.param_kept)
+ .text.param_kept
+                0x000000000201bc50       0x34 build/felucca.o
+ *(.text.trk_slot)
+ .text.trk_slot
+                0x000000000201bc84       0x1e build/felucca.o
+ *(.text.un_put)
+ .text.un_put   0x000000000201bca2       0x68 build/felucca.o
+ *(.text.apply_preset_to)
+ .text.apply_preset_to
+                0x000000000201bd0a      0x1fa build/felucca.o
+ *(.text.set_engine_of)
+ .text.set_engine_of
+                0x000000000201bf04       0x5c build/felucca.o
+ *(.text.vel_at_route)
+ .text.vel_at_route
+                0x000000000201bf60       0x36 build/felucca.o
+ *(.text.init_sound_of)
+ .text.init_sound_of
+                0x000000000201bf96       0x66 build/felucca.o
+ *(.text.power_sound_of)
+ .text.power_sound_of
+                0x000000000201bffc       0x40 build/felucca.o
+ *(.text.fm1_adc_read)
+ .text.fm1_adc_read
+                0x000000000201c03c       0x9a build/felucca.o
+ *(.text.master_lvl)
+ .text.master_lvl
+                0x000000000201c0d6       0x6c build/felucca.o
+ *(.text.fm1_delay_ms)
+ .text.fm1_delay_ms
+                0x000000000201c142       0x1a build/felucca.o
+ *(.text.usb_start)
+ .text.usb_start
+                0x000000000201c15c       0xb6 build/felucca.o
+ *(.text.fm1_led_dim_level)
+ .text.fm1_led_dim_level
+                0x000000000201c212       0x28 build/felucca.o
+ *(.text.fm1_guard_lock_top)
+ .text.fm1_guard_lock_top
+                0x000000000201c23a       0x3e build/felucca.o
+ *(.text.lcd_panel_is_b)
+ .text.lcd_panel_is_b
+                0x000000000201c278       0x20 build/felucca.o
+ *(.text.lcd_panel_apply)
+ .text.lcd_panel_apply
+                0x000000000201c298       0x38 build/felucca.o
+ *(.text.fm1_input_edges)
+ .text.fm1_input_edges
+                0x000000000201c2d0       0x16 build/felucca.o
+ *(.text.setup_show)
+ .text.setup_show
+                0x000000000201c2e6       0x42 build/felucca.o
+ *(.text.fm1_enc_take)
+ .text.fm1_enc_take
+                0x000000000201c328       0x1c build/felucca.o
+ *(.text.panel_setup)
+ .text.panel_setup
+                0x000000000201c344      0x228 build/felucca.o
+ *(.text.proj_bound)
+ .text.proj_bound
+                0x000000000201c56c       0x90 build/felucca.o
+ *(.rodata.n.VEL_ROW)
+ .rodata.n.VEL_ROW
+                0x000000000201c5fc       0x70 build/felucca.o
+                0x000000000201c66c                _lay_gap12 = .
+                0x000000000001c54c                . = 0x1c54c
+ *(.text.dx_mute_set)
+ .text.dx_mute_set
+                0x000000000201c66c       0x14 build/felucca.o
+ *(.text.ear_fit_x)
+ .text.ear_fit_x
+                0x000000000201c680       0x48 build/felucca.o
+ *(.text.lfo_fade_restart)
+ .text.lfo_fade_restart
+                0x000000000201c6c8       0x1e build/felucca.o
+ *(.text.project_restore_runtime)
+ .text.project_restore_runtime
+                0x000000000201c6e6      0x71a build/felucca.o
+ *(.text.motion_djf_value)
+ .text.motion_djf_value
+                0x000000000201ce00       0x1c build/felucca.o
+ *(.text.mom_base)
+ .text.mom_base
+                0x000000000201ce1c       0x32 build/felucca.o
+ *(.text.motion_base_value)
+ .text.motion_base_value
+                0x000000000201ce4e       0x52 build/felucca.o
+ *(.text.autosave_sig)
+ .text.autosave_sig
+                0x000000000201cea0      0x194 build/felucca.o
+ *(.text.step_on)
+ .text.step_on  0x000000000201d034       0x16 build/felucca.o
+ *(.text.mod_dst_offer)
+ .text.mod_dst_offer
+                0x000000000201d04a       0x20 build/felucca.o
+ *(.text.macro_dice)
+ .text.macro_dice
+                0x000000000201d06a      0x1ca build/felucca.o
+ *(.text.master_poll)
+ .text.master_poll
+                0x000000000201d234       0x3c build/felucca.o
+ *(.text.boot_splash)
+ .text.boot_splash
+                0x000000000201d270       0x5c build/felucca.o
+ *(.text.bt_set)
+ .text.bt_set   0x000000000201d2cc       0x48 build/felucca.o
+ *(.text.seg_missing)
+ .text.seg_missing
+                0x000000000201d314       0x26 build/felucca.o
+ *(.text.vel_cal_reset)
+ .text.vel_cal_reset
+                0x000000000201d33a       0x48 build/felucca.o
+ *(.text.vc_q)
+ .text.vc_q     0x000000000201d382       0x1a build/felucca.o
+ *(.text.vc_io)
+ .text.vc_io    0x000000000201d39c      0x118 build/felucca.o
+ *(.text.cpu_off)
+ .text.cpu_off  0x000000000201d4b4       0x20 build/felucca.o
+ *(.text.cpu_lost)
+ .text.cpu_lost
+                0x000000000201d4d4       0x1a build/felucca.o
+ *(.text.usb_detach)
+ .text.usb_detach
+                0x000000000201d4ee       0x28 build/felucca.o
+ *(.text.ed_room)
+ .text.ed_room  0x000000000201d516       0x1c build/felucca.o
+ *(.text.ed_begin)
+ .text.ed_begin
+                0x000000000201d532       0x24 build/felucca.o
+ *(.text.ed_b)
+ .text.ed_b     0x000000000201d556       0x20 build/felucca.o
+ *(.text.ed_send)
+ .text.ed_send  0x000000000201d576       0x1c build/felucca.o
+ *(.text.lz_fam)
+ .text.lz_fam   0x000000000201d592       0x5c build/felucca.o
+ *(.text.song_pg)
+ .text.song_pg  0x000000000201d5ee       0x20 build/felucca.o
+ *(.text.sec_of_fam)
+ .text.sec_of_fam
+                0x000000000201d60e       0x28 build/felucca.o
+ *(.text.nav_sec)
+ .text.nav_sec  0x000000000201d636       0x30 build/felucca.o
+ *(.text.nav_mem)
+ .text.nav_mem  0x000000000201d666       0x1a build/felucca.o
+ *(.text.page_visible)
+ .text.page_visible
+                0x000000000201d680      0x24a build/felucca.o
+ *(.text.nv_page)
+ .text.nv_page  0x000000000201d8ca       0x7e build/felucca.o
+ *(.text.nav_mem_put)
+ .text.nav_mem_put
+                0x000000000201d948       0x18 build/felucca.o
+ *(.text.nav_cur)
+ .text.nav_cur  0x000000000201d960      0x194 build/felucca.o
+ *(.text.eng_page_title)
+ .text.eng_page_title
+                0x000000000201daf4       0x68 build/felucca.o
+ *(.text.nav_page_name)
+ .text.nav_page_name
+                0x000000000201db5c       0xd4 build/felucca.o
+ *(.text.ota_frame_get)
+ .text.ota_frame_get
+                0x000000000201dc30       0x28 build/felucca.o
+ *(.text.ed_lm_ok)
+ .text.ed_lm_ok
+                0x000000000201dc58       0x18 build/felucca.o
+ *(.text.ed_args_ok)
+ .text.ed_args_ok
+                0x000000000201dc70      0x192 build/felucca.o
+ *(.text.ed_str)
+ .text.ed_str   0x000000000201de02       0x2a build/felucca.o
+ *(.text.song_fetch)
+ .text.song_fetch
+                0x000000000201de2c       0x72 build/felucca.o
+ *(.text.project_rename)
+ .text.project_rename
+                0x000000000201de9e       0x96 build/felucca.o
+ *(.text.system_init)
+ .text.system_init
+                0x000000000201df34      0x226 build/felucca.o
+ *(.text.song_erase_parts)
+ .text.song_erase_parts
+                0x000000000201e15a      0x196 build/felucca.o
+ *(.text.ed_flash_stop)
+ .text.ed_flash_stop
+                0x000000000201e2f0       0x54 build/felucca.o
+ *(.text.ott_get)
+ .text.ott_get  0x000000000201e344       0x38 build/felucca.o
+ *(.text.proj_master_put)
+ .text.proj_master_put
+                0x000000000201e37c      0x2ae build/felucca.o
+ *(.text.project_capture)
+ .text.project_capture
+                0x000000000201e62a      0x2fc build/felucca.o
+ *(.text.ed_bk_sn)
+ .text.ed_bk_sn
+                0x000000000201e926        0xc build/felucca.o
+ *(.text.proj_store_len)
+ .text.proj_store_len
+                0x000000000201e932       0x26 build/felucca.o
+ *(.text.ed_bk_object)
+ .text.ed_bk_object
+                0x000000000201e958       0xc2 build/felucca.o
+ *(.text.ed_bk_u32)
+ .text.ed_bk_u32
+                0x000000000201ea1a       0x1a build/felucca.o
+ *(.text.ed_bk_commit)
+ .text.ed_bk_commit
+                0x000000000201ea34      0x3c2 build/felucca.o
+ *(.text.ed_unpack7)
+ .text.ed_unpack7
+                0x000000000201edf6       0x8a build/felucca.o
+ *(.text.ed_bk_write)
+ .text.ed_bk_write
+                0x000000000201ee80      0x1e8 build/felucca.o
+ *(.text.ed_b21)
+ .text.ed_b21   0x000000000201f068       0x16 build/felucca.o
+ *(.text.smp_bytes)
+ .text.smp_bytes
+                0x000000000201f07e        0x8 build/felucca.o
+ *(.text.ed_u21)
+ .text.ed_u21   0x000000000201f086       0x10 build/felucca.o
+ *(.text.smp_in_arena)
+ .text.smp_in_arena
+                0x000000000201f096       0x2e build/felucca.o
+ *(.text.smp_free)
+ .text.smp_free
+                0x000000000201f0c4       0xb2 build/felucca.o
+ *(.text.ed_tn)
+ .text.ed_tn    0x000000000201f176       0x16 build/felucca.o
+ *(.text.smp_bank_save)
+ .text.smp_bank_save
+                0x000000000201f18c      0x2b4 build/felucca.o
+ *(.text.smp_rec_busy)
+ .text.smp_rec_busy
+                0x000000000201f440       0x26 build/felucca.o
+ *(.rodata.n.AF_V_PACK)
+ .rodata.n.AF_V_PACK
+                0x000000000201f466       0x50 build/felucca.o
+ *(.rodata.n.SPL_WY)
+ .rodata.n.SPL_WY
+                0x000000000201f4b6        0x2 build/felucca.o
+                0x000000000201f4b8                _lay_gap13 = .
+                0x000000000001f398                . = 0x1f398
+ *(.text.srd_at)
+ .text.srd_at   0x000000000201f4b8      0x110 build/felucca.o
+ *(.text.smp_chop_blk_peak)
+ .text.smp_chop_blk_peak
+                0x000000000201f5c8       0x32 build/felucca.o
+ *(.text.smp_chop_find)
+ .text.smp_chop_find
+                0x000000000201f5fa      0x196 build/felucca.o
+ *(.text.smp_chop)
+ .text.smp_chop
+                0x000000000201f790      0x162 build/felucca.o
+ *(.text.ed_rv)
+ .text.ed_rv    0x000000000201f8f2        0xe build/felucca.o
+ *(.text.vel_row)
+ .text.vel_row  0x000000000201f900       0x32 build/felucca.o
+ *(.text.menu_n)
+ .text.menu_n   0x000000000201f932       0x5e build/felucca.o
+ *(.text.menu_flag)
+ .text.menu_flag
+                0x000000000201f990       0x1c build/felucca.o
+ *(.text.scr_get)
+ .text.scr_get  0x000000000201f9ac       0x20 build/felucca.o
+ *(.text.rp_get)
+ .text.rp_get   0x000000000201f9cc       0x38 build/felucca.o
+ *(.text.cpu_get)
+ .text.cpu_get  0x000000000201fa04       0x22 build/felucca.o
+ *(.text.menu_get)
+ .text.menu_get
+                0x000000000201fa26      0x1be build/felucca.o
+ *(.text.menu_vname)
+ .text.menu_vname
+                0x000000000201fbe4      0x2be build/felucca.o
+ *(.text.rp_apply)
+ .text.rp_apply
+                0x000000000201fea2       0xa4 build/felucca.o
+ *(.text.rp_put)
+ .text.rp_put   0x000000000201ff46       0x48 build/felucca.o
+ *(.text.load_put)
+ .text.load_put
+                0x000000000201ff8e       0x1c build/felucca.o
+ *(.text.cpu_put)
+ .text.cpu_put  0x000000000201ffaa       0x4e build/felucca.o
+ *(.text.bt_hw_enable)
+ .text.bt_hw_enable
+                0x000000000201fff8        0x4 build/felucca.o
+ *(.text.bt_start)
+ .text.bt_start
+                0x000000000201fffc      0x124 build/felucca.o
+ *(.text.menu_put)
+ .text.menu_put
+                0x0000000002020120      0x38a build/felucca.o
+ *(.text.ed_menu_save)
+ .text.ed_menu_save
+                0x00000000020204aa       0x58 build/felucca.o
+ *(.text.motion_delete_event)
+ .text.motion_delete_event
+                0x0000000002020502       0x90 build/felucca.o
+ *(.text.motion_set_lock)
+ .text.motion_set_lock
+                0x0000000002020592       0x10 build/felucca.o
+ *(.text.motion_clear_locks)
+ .text.motion_clear_locks
+                0x00000000020205a2       0x92 build/felucca.o
+ *(.text.enum_orig)
+ .text.enum_orig
+                0x0000000002020634        0x2 build/felucca.o
+ *(.text.desc_fmt)
+ .text.desc_fmt
+                0x0000000002020636        0xc build/felucca.o
+ *(.text.desc_unit)
+ .text.desc_unit
+                0x0000000002020642       0x14 build/felucca.o
+ *(.text.mod_dst_scope)
+ .text.mod_dst_scope
+                0x0000000002020656       0x1c build/felucca.o
+ *(.text.mod_dst_name)
+ .text.mod_dst_name
+                0x0000000002020672       0x32 build/felucca.o
+ *(.text.step_set_chance)
+ .text.step_set_chance
+                0x00000000020206a4       0x10 build/felucca.o
+ *(.text.drum_elsewhere)
+ .text.drum_elsewhere
+                0x00000000020206b4       0x36 build/felucca.o
+ *(.text.apply_preset)
+ .text.apply_preset
+                0x00000000020206ea       0x36 build/felucca.o
+ *(.text.song_name)
+ .text.song_name
+                0x0000000002020720       0x2e build/felucca.o
+ *(.text.song_select)
+ .text.song_select
+                0x000000000202074e      0x13a build/felucca.o
+ *(.text.up_values)
+ .text.up_values
+                0x0000000002020888       0x84 build/felucca.o
+ *(.text.up_put)
+ .text.up_put   0x000000000202090c       0xf8 build/felucca.o
+ *(.text.eng_live)
+ .text.eng_live
+                0x0000000002020a04       0x18 build/felucca.o
+ *(.text.up_slot_label)
+ .text.up_slot_label
+                0x0000000002020a1c       0x24 build/felucca.o
+ *(.text.up_auto_name)
+ .text.up_auto_name
+                0x0000000002020a40       0x4a build/felucca.o
+ *(.text.up_set_name)
+ .text.up_set_name
+                0x0000000002020a8a       0x3c build/felucca.o
+ *(.text.step_accents_of)
+ .text.step_accents_of
+                0x0000000002020ac6       0x18 build/felucca.o
+ *(.text.up_store)
+ .text.up_store
+                0x0000000002020ade      0x12c build/felucca.o
+ *(.text.up_load)
+ .text.up_load  0x0000000002020c0a       0xce build/felucca.o
+ *(.text.track_select)
+ .text.track_select
+                0x0000000002020cd8       0x5a build/felucca.o
+ *(.text.chain_prepare_at)
+ .text.chain_prepare_at
+                0x0000000002020d32       0x64 build/felucca.o
+ *(.text.ed_handle)
+ .text.ed_handle
+                0x0000000002020d96      0xb0e build/felucca.o
+ *(.text.ota_frame_done)
+ .text.ota_frame_done
+                0x00000000020218a4        0xe build/felucca.o
+ *(.text.ed_service)
+ .text.ed_service
+                0x00000000020218b2       0xa2 build/felucca.o
+ *(.text.ota_rd16)
+ .text.ota_rd16
+                0x0000000002021954        0xa build/felucca.o
+ *(.text.ota_rd24)
+ .text.ota_rd24
+                0x000000000202195e       0x10 build/felucca.o
+ *(.text.ota_take)
+ .text.ota_take
+                0x000000000202196e       0x96 build/felucca.o
+ *(.text.ota_send_msg)
+ .text.ota_send_msg
+                0x0000000002021a04       0x9a build/felucca.o
+ *(.text.ota_reply_identity)
+ .text.ota_reply_identity
+                0x0000000002021a9e       0x30 build/felucca.o
+ *(.text.ota_show)
+ .text.ota_show
+                0x0000000002021ace       0xf0 build/felucca.o
+ *(.text.ota_wr16)
+ .text.ota_wr16
+                0x0000000002021bbe        0x8 build/felucca.o
+ *(.text.ota_wr32)
+ .text.ota_wr32
+                0x0000000002021bc6       0x12 build/felucca.o
+ *(.text.ota_rd32)
+ .text.ota_rd32
+                0x0000000002021bd8       0x10 build/felucca.o
+ *(.text.ota_read)
+ .text.ota_read
+                0x0000000002021be8       0xe6 build/felucca.o
+ *(.text.ota_jl_enc)
+ .text.ota_jl_enc
+                0x0000000002021cce       0x26 build/felucca.o
+ *(.text.ota_crc16)
+ .text.ota_crc16
+                0x0000000002021cf4       0x2e build/felucca.o
+ *(.text.ota_memeq)
+ .text.ota_memeq
+                0x0000000002021d22       0x16 build/felucca.o
+ *(.text.ota_prog)
+ .text.ota_prog
+                0x0000000002021d38       0x20 build/felucca.o
+ *(.text.sc_beat)
+ .text.sc_beat  0x0000000002021d58      0x1e8 build/felucca.o
+ *(.text.mom_ptr)
+ .text.mom_ptr  0x0000000002021f40       0x32 build/felucca.o
+ *(.text.mom_finish)
+ .text.mom_finish
+                0x0000000002021f72       0x36 build/felucca.o
+ *(.text.mom_poll)
+ .text.mom_poll
+                0x0000000002021fa8       0xc0 build/felucca.o
+ *(.text.part_scan)
+ .text.part_scan
+                0x0000000002022068       0xb4 build/felucca.o
+ *(.text.part_used)
+ .text.part_used
+                0x000000000202211c       0x10 build/felucca.o
+ *(.text.section_jump)
+ .text.section_jump
+                0x000000000202212c       0xfe build/felucca.o
+ *(.text.eng_vis)
+ .text.eng_vis  0x000000000202222a       0x18 build/felucca.o
+ *(.text.user_of)
+ .text.user_of  0x0000000002022242       0x20 build/felucca.o
+ *(.text.preset_all_pos)
+ .text.preset_all_pos
+                0x0000000002022262       0x98 build/felucca.o
+ *(.text.pc_shown)
+ .text.pc_shown
+                0x00000000020222fa       0x10 build/felucca.o
+ *(.text.preset_all_at_in)
+ .text.preset_all_at_in
+                0x000000000202230a       0x72 build/felucca.o
+ *(.text.ml_used)
+ .text.ml_used  0x000000000202237c       0x14 build/felucca.o
+ *(.text.ml_code)
+ .text.ml_code  0x0000000002022390        0xc build/felucca.o
+ *(.text.ml_put)
+ .text.ml_put   0x000000000202239c       0x1e build/felucca.o
+ *(.text.ml_name)
+ .text.ml_name  0x00000000020223ba       0x70 build/felucca.o
+ *(.text.ml_poll)
+ .text.ml_poll  0x000000000202242a      0x11e build/felucca.o
+ *(.text.seq_is_empty)
+ .text.seq_is_empty
+                0x0000000002022548       0x1c build/felucca.o
+ *(.text.panel_enc)
+ .text.panel_enc
+                0x0000000002022564       0x2c build/felucca.o
+ *(.text.scr_wake)
+ .text.scr_wake
+                0x0000000002022590       0x38 build/felucca.o
+ *(.text.btn_hold)
+ .text.btn_hold
+                0x00000000020225c8       0x64 build/felucca.o
+ *(.text.ly_bit)
+ .text.ly_bit   0x000000000202262c       0x1e build/felucca.o
+ *(.text.ly_avail)
+ .text.ly_avail
+                0x000000000202264a       0x3c build/felucca.o
+ *(.text.layer_allowed)
+ .text.layer_allowed
+                0x0000000002022686       0x2c build/felucca.o
+ *(.text.ly_down)
+ .text.ly_down  0x00000000020226b2       0x1c build/felucca.o
+ *(.text.layer_held)
+ .text.layer_held
+                0x00000000020226ce       0x24 build/felucca.o
+ *(.text.layer_opened)
+ .text.layer_opened
+                0x00000000020226f2       0x14 build/felucca.o
+ *(.text.pke_oct)
+ .text.pke_oct  0x0000000002022706       0x22 build/felucca.o
+ *(.text.act_cols)
+ .text.act_cols
+                0x0000000002022728       0x96 build/felucca.o
+ *(.text.layer_open)
+ .text.layer_open
+                0x00000000020227be       0x52 build/felucca.o
+ *(.text.layer_set_open)
+ .text.layer_set_open
+                0x0000000002022810       0x36 build/felucca.o
+ *(.text.ev_len)
+ .text.ev_len   0x0000000002022846       0x16 build/felucca.o
+ *(.text.seq_sel)
+ .text.seq_sel  0x000000000202285c       0x46 build/felucca.o
+ *(.text.motion_rows)
+ .text.motion_rows
+                0x00000000020228a2       0x90 build/felucca.o
+ *(.text.ev_rows)
+ .text.ev_rows  0x0000000002022932       0x14 build/felucca.o
+ *(.text.ev_row)
+ .text.ev_row   0x0000000002022946       0x10 build/felucca.o
+ *(.text.ev_busy)
+ .text.ev_busy  0x0000000002022956       0x1a build/felucca.o
+ *(.text.note_drop)
+ .text.note_drop
+                0x0000000002022970       0x2e build/felucca.o
+ *(.text.ui_preview_ok)
+ .text.ui_preview_ok
+                0x000000000202299e       0x54 build/felucca.o
+ *(.text.ui_preview)
+ .text.ui_preview
+                0x00000000020229f2       0x44 build/felucca.o
+ *(.text.cursor_set)
+ .text.cursor_set
+                0x0000000002022a36       0x3e build/felucca.o
+ *(.text.step_to_grid)
+ .text.step_to_grid
+                0x0000000002022a74       0x74 build/felucca.o
+ *(.text.grid_own)
+ .text.grid_own
+                0x0000000002022ae8       0x5e build/felucca.o
+ *(.text.grid_hit)
+ .text.grid_hit
+                0x0000000002022b46       0xa0 build/felucca.o
+ *(.text.grid_acc)
+ .text.grid_acc
+                0x0000000002022be6       0x8c build/felucca.o
+ *(.text.cp_keys_used)
+ .text.cp_keys_used
+                0x0000000002022c72       0x98 build/felucca.o
+ *(.text.cp_copy)
+ .text.cp_copy  0x0000000002022d0a      0x154 build/felucca.o
+ *(.text.undo_mark)
+ .text.undo_mark
+                0x0000000002022e5e       0x22 build/felucca.o
+ *(.text.cp_put)
+ .text.cp_put   0x0000000002022e80      0x1a2 build/felucca.o
+ *(.text.sel_set)
+ .text.sel_set  0x0000000002023022       0x32 build/felucca.o
+ *(.text.tl_take)
+ .text.tl_take  0x0000000002023054       0x12 build/felucca.o
+ *(.text.tl_order)
+ .text.tl_order
+                0x0000000002023066       0x96 build/felucca.o
+ *(.text.tl_rot)
+ .text.tl_rot   0x00000000020230fc       0x48 build/felucca.o
+ *(.text.tl_rnd)
+ .text.tl_rnd   0x0000000002023144       0x18 build/felucca.o
+ *(.text.se_do)
+ .text.se_do    0x000000000202315c      0xac2 build/felucca.o
+ *(.text.drum_lane_name)
+ .text.drum_lane_name
+                0x0000000002023c1e       0x12 build/felucca.o
+ *(.text.tl_lane)
+ .text.tl_lane  0x0000000002023c30       0x18 build/felucca.o
+ *(.text.tools_key)
+ .text.tools_key
+                0x0000000002023c48       0xee build/felucca.o
+ *(.text.fx_macro_back)
+ .text.fx_macro_back
+                0x0000000002023d36       0x26 build/felucca.o
+ *(.text.act_col)
+ .text.act_col  0x0000000002023d5c       0x40 build/felucca.o
+ *(.text.ev_id_ok)
+ .text.ev_id_ok
+                0x0000000002023d9c       0xaa build/felucca.o
+ *(.text.track_clearable)
+ .text.track_clearable
+                0x0000000002023e46       0x1e build/felucca.o
+ *(.text.save_level)
+ .text.save_level
+                0x0000000002023e64       0x22 build/felucca.o
+ *(.text.project_used)
+ .text.project_used
+                0x0000000002023e86        0x8 build/felucca.o
+ *(.text.act_ready)
+ .text.act_ready
+                0x0000000002023e8e      0x1c0 build/felucca.o
+ *(.text.confirm_open)
+ .text.confirm_open
+                0x000000000202404e       0x1c build/felucca.o
+ *(.text.kx_frame)
+ .text.kx_frame
+                0x000000000202406a       0xc6 build/felucca.o
+ *(.text.pk_per)
+ .text.pk_per   0x0000000002024130       0x2e build/felucca.o
+ *(.text.param_format)
+ .text.param_format
+                0x000000000202415e      0x34a build/felucca.o
+ *(.text.hold_banner)
+ .text.hold_banner
+                0x00000000020244a8       0xf2 build/felucca.o
+                0x000000000202459a                _lay_gap14 = .
+                0x0000000000024480                . = 0x24480
+ *fill*         0x000000000202459a        0x6 
+ *(.text.sine_i)
+ .text.sine_i   0x00000000020245a0       0x28 build/felucca.o
+ *(.text.pk_shape)
+ .text.pk_shape
+                0x00000000020245c8       0xb0 build/felucca.o
+ *(.text.home_level)
+ .text.home_level
+                0x0000000002024678       0x12 build/felucca.o
+ *(.text.home_is)
+ .text.home_is  0x000000000202468a       0x36 build/felucca.o
+ *(.text.home_macros)
+ .text.home_macros
+                0x00000000020246c0        0x6 build/felucca.o
+ *(.text.nv_ok)
+ .text.nv_ok    0x00000000020246c6       0x2c build/felucca.o
+ *(.text.go_home)
+ .text.go_home  0x00000000020246f2       0x26 build/felucca.o
+ *(.text.lock_page_ok)
+ .text.lock_page_ok
+                0x0000000002024718       0x44 build/felucca.o
+ *(.text.lock_id)
+ .text.lock_id  0x000000000202475c       0x54 build/felucca.o
+ *(.text.motion_find)
+ .text.motion_find
+                0x00000000020247b0       0x50 build/felucca.o
+ *(.text.ev_id_step)
+ .text.ev_id_step
+                0x0000000002024800       0x3a build/felucca.o
+ *(.text.ev_fix)
+ .text.ev_fix   0x000000000202483a       0x56 build/felucca.o
+ *(.text.seq_roll_view)
+ .text.seq_roll_view
+                0x0000000002024890       0x3e build/felucca.o
+ *(.text.page_entered)
+ .text.page_entered
+                0x00000000020248ce      0x1f0 build/felucca.o
+ *(.text.nav_go)
+ .text.nav_go   0x0000000002024abe       0xf0 build/felucca.o
+ *(.text.dk_vis_take)
+ .text.dk_vis_take
+                0x0000000002024bae       0x46 build/felucca.o
+ *(.text.snd_role_of)
+ .text.snd_role_of
+                0x0000000002024bf4       0x8e build/felucca.o
+ *(.text.sr_slot)
+ .text.sr_slot  0x0000000002024c82       0x52 build/felucca.o
+ *(.text.sr_ch)
+ .text.sr_ch    0x0000000002024cd4       0x1e build/felucca.o
+ *(.text.sr_voice)
+ .text.sr_voice
+                0x0000000002024cf2       0x1a build/felucca.o
+ *(.text.sr_rr)
+ .text.sr_rr    0x0000000002024d0c       0x20 build/felucca.o
+ *(.text.sr_vpos)
+ .text.sr_vpos  0x0000000002024d2c       0x36 build/felucca.o
+ *(.text.sr_x)
+ .text.sr_x     0x0000000002024d62       0x1c build/felucca.o
+                0x0000000002024d7e                _lay_gap15 = .
+                0x0000000000024c5e                . = 0x24c5e
+ *(.text.ear_x)
+ .text.ear_x    0x0000000002024d7e       0x2a build/felucca.o
+ *(.text.sr_env)
+ .text.sr_env   0x0000000002024da8       0x90 build/felucca.o
+ *(.text.snd_rand)
+ .text.snd_rand
+                0x0000000002024e38      0x6c8 build/felucca.o
+ *(.text.part_dice)
+ .text.part_dice
+                0x0000000002025500      0x1dc build/felucca.o
+ *(.text.btn_used)
+ .text.btn_used
+                0x00000000020256dc       0x38 build/felucca.o
+ *(.text.nav_list)
+ .text.nav_list
+                0x0000000002025714       0xb0 build/felucca.o
+ *(.text.nav_select)
+ .text.nav_select
+                0x00000000020257c4       0x90 build/felucca.o
+ *(.text.list_get)
+ .text.list_get
+                0x0000000002025854       0x2a build/felucca.o
+ *(.text.preset_all_at)
+ .text.preset_all_at
+                0x000000000202587e        0xa build/felucca.o
+ *(.text.preset_in)
+ .text.preset_in
+                0x0000000002025888       0x52 build/felucca.o
+ *(.text.preset_pos)
+ .text.preset_pos
+                0x00000000020258da       0x5e build/felucca.o
+ *(.text.preset_at)
+ .text.preset_at
+                0x0000000002025938       0x54 build/felucca.o
+ *(.text.select_engine)
+ .text.select_engine
+                0x000000000202598c       0x32 build/felucca.o
+ *(.text.up_has_pat)
+ .text.up_has_pat
+                0x00000000020259be       0x2a build/felucca.o
+ *(.text.up_pat_rank)
+ .text.up_pat_rank
+                0x00000000020259e8       0x24 build/felucca.o
+ *(.text.preset_go)
+ .text.preset_go
+                0x0000000002025a0c       0x98 build/felucca.o
+ *(.text.grid_on)
+ .text.grid_on  0x0000000002025aa4       0x3c build/felucca.o
+ *(.text.live_rec_sel)
+ .text.live_rec_sel
+                0x0000000002025ae0       0x3e build/felucca.o
+ *(.text.lock_held)
+ .text.lock_held
+                0x0000000002025b1e       0xc2 build/felucca.o
+ *(.text.home_param)
+ .text.home_param
+                0x0000000002025be0       0x76 build/felucca.o
+ *(.text.page_desc_v)
+ .text.page_desc_v
+                0x0000000002025c56      0x14a build/felucca.o
+ *(.text.eu_kit)
+ .text.eu_kit   0x0000000002025da0       0x92 build/felucca.o
+ *(.text.eu_anchor)
+ .text.eu_anchor
+                0x0000000002025e32       0x3c build/felucca.o
+ *(.text.steps_sig)
+ .text.steps_sig
+                0x0000000002025e6e       0x12 build/felucca.o
+ *(.text.eu_grab)
+ .text.eu_grab  0x0000000002025e80       0xbc build/felucca.o
+ *(.text.eu_of)
+ .text.eu_of    0x0000000002025f3c      0x18e build/felucca.o
+ *(.text.page_desc)
+ .text.page_desc
+                0x00000000020260ca      0x980 build/felucca.o
+ *(.text.mom_vp)
+ .text.mom_vp   0x0000000002026a4a      0x114 build/felucca.o
+ *(.text.mom_keep)
+ .text.mom_keep
+                0x0000000002026b5e       0x8a build/felucca.o
+ *(.text.accel)
+ .text.accel    0x0000000002026be8       0xbc build/felucca.o
+ *(.text.enum_order)
+ .text.enum_order
+                0x0000000002026ca4       0x36 build/felucca.o
+ *(.text.enum_rank)
+ .text.enum_rank
+                0x0000000002026cda       0x4a build/felucca.o
+ *(.text.param_turn)
+ .text.param_turn
+                0x0000000002026d24      0x12e build/felucca.o
+ *(.text.eu_every)
+ .text.eu_every
+                0x0000000002026e52       0x56 build/felucca.o
+ *(.text.comp_slot)
+ .text.comp_slot
+                0x0000000002026ea8       0x2e build/felucca.o
+ *(.text.comp_type)
+ .text.comp_type
+                0x0000000002026ed6       0x18 build/felucca.o
+ *(.text.comp_arg)
+ .text.comp_arg
+                0x0000000002026eee       0x14 build/felucca.o
+ *(.text.comp_view)
+ .text.comp_view
+                0x0000000002026f02       0x36 build/felucca.o
+ *(.rodata.n.sr_slot.SL)
+ .rodata.n.sr_slot.SL
+                0x0000000002026f38        0x6 build/felucca.o
+                0x0000000002026f3e                _lay_gap16 = .
+                0x0000000000026e1e                . = 0x26e1e
+ *(.text.motion_lock_at)
+ .text.motion_lock_at
+                0x0000000002026f3e       0x46 build/felucca.o
+ *(.text.cond_idx)
+ .text.cond_idx
+                0x0000000002026f84       0x2e build/felucca.o
+ *(.text.cond_at)
+ .text.cond_at  0x0000000002026fb2       0x46 build/felucca.o
+ *(.text.comp_knob)
+ .text.comp_knob
+                0x0000000002026ff8      0x3fe build/felucca.o
+ *(.text.focus_named)
+ .text.focus_named
+                0x00000000020273f6       0x34 build/felucca.o
+ *(.text.focus_k)
+ .text.focus_k  0x000000000202742a       0x2a build/felucca.o
+ *(.text.focus_slot)
+ .text.focus_slot
+                0x0000000002027454       0x2e build/felucca.o
+ *(.text.ml_knob)
+ .text.ml_knob  0x0000000002027482       0xd0 build/felucca.o
+ *(.text.mo_knob)
+ .text.mo_knob  0x0000000002027552       0x7a build/felucca.o
+ *(.text.knob_cap)
+ .text.knob_cap
+                0x00000000020275cc       0x24 build/felucca.o
+ *(.text.focus_knob)
+ .text.focus_knob
+                0x00000000020275f0      0x174 build/felucca.o
+ *(.text.motion_move)
+ .text.motion_move
+                0x0000000002027764       0xe8 build/felucca.o
+ *(.text.ev_follow)
+ .text.ev_follow
+                0x000000000202784c       0x2e build/felucca.o
+ *(.text.ev_knob)
+ .text.ev_knob  0x000000000202787a      0x1e4 build/felucca.o
+ *(.text.ar_start)
+ .text.ar_start
+                0x0000000002027a5e       0x32 build/felucca.o
+ *(.text.ar_total)
+ .text.ar_total
+                0x0000000002027a90        0x6 build/felucca.o
+ *(.text.ar_max)
+ .text.ar_max   0x0000000002027a96       0x20 build/felucca.o
+ *(.text.ar_row)
+ .text.ar_row   0x0000000002027ab6       0x4a build/felucca.o
+ *(.text.ar_sync)
+ .text.ar_sync  0x0000000002027b00       0x2e build/felucca.o
+ *(.text.row_copy)
+ .text.row_copy
+                0x0000000002027b2e       0xe8 build/felucca.o
+ *(.text.ar_ins)
+ .text.ar_ins   0x0000000002027c16       0x5e build/felucca.o
+ *(.text.ar_merge)
+ .text.ar_merge
+                0x0000000002027c74       0xf6 build/felucca.o
+ *(.text.ar_cell)
+ .text.ar_cell  0x0000000002027d6a      0x1d0 build/felucca.o
+ *(.text.ar_to_row)
+ .text.ar_to_row
+                0x0000000002027f3a       0x48 build/felucca.o
+ *(.text.note_len)
+ .text.note_len
+                0x0000000002027f82       0x2e build/felucca.o
+ *(.text.len_turn)
+ .text.len_turn
+                0x0000000002027fb0       0xdc build/felucca.o
+ *(.text.note_edit)
+ .text.note_edit
+                0x000000000202808c      0x340 build/felucca.o
+ *(.text.grid_hit_of)
+ .text.grid_hit_of
+                0x00000000020283cc       0x2a build/felucca.o
+ *(.text.grid_hit_set)
+ .text.grid_hit_set
+                0x00000000020283f6       0x34 build/felucca.o
+ *(.text.step_edit)
+ .text.step_edit
+                0x000000000202842a      0x2a8 build/felucca.o
+ *(.text.djf_knob)
+ .text.djf_knob
+                0x00000000020286d2       0x44 build/felucca.o
+ *(.text.preset_step)
+ .text.preset_step
+                0x0000000002028716       0x88 build/felucca.o
+ *(.text.eng_rank)
+ .text.eng_rank
+                0x000000000202879e       0x22 build/felucca.o
+ *(.text.list_turn)
+ .text.list_turn
+                0x00000000020287c0       0x62 build/felucca.o
+ *(.text.split_field)
+ .text.split_field
+                0x0000000002028822       0x22 build/felucca.o
+ *(.text.split_value)
+ .text.split_value
+                0x0000000002028844       0x2c build/felucca.o
+ *(.text.pd_val)
+ .text.pd_val   0x0000000002028870       0x1a build/felucca.o
+ *(.text.pads_knob)
+ .text.pads_knob
+                0x000000000202888a       0x68 build/felucca.o
+ *(.text.fit_ui_edit)
+ .text.fit_ui_edit
+                0x00000000020288f2      0x174 build/felucca.o
+ *(.text.gn_rnd)
+ .text.gn_rnd   0x0000000002028a66       0x1c build/felucca.o
+ *(.rodata.n.ui_draw_page.R)
+ .rodata.n.ui_draw_page.R
+                0x0000000002028a82       0x18 build/felucca.o
+                0x0000000002028a9a                _lay_gap17 = .
+                0x000000000002897a                . = 0x2897a
+ *(.text.drum_track)
+ .text.drum_track
+                0x0000000002028a9a        0xe build/felucca.o
+ *(.text.gn_pct)
+ .text.gn_pct   0x0000000002028aa8       0x1e build/felucca.o
+ *(.text.gn_note)
+ .text.gn_note  0x0000000002028ac6       0x82 build/felucca.o
+ *(.text.gn_put)
+ .text.gn_put   0x0000000002028b48       0x38 build/felucca.o
+ *(.text.gn_tie)
+ .text.gn_tie   0x0000000002028b80       0x36 build/felucca.o
+ *(.text.gn_go)
+ .text.gn_go    0x0000000002028bb6       0x16 build/felucca.o
+ *(.text.sc_setup)
+ .text.sc_setup
+                0x0000000002028bcc       0xb8 build/felucca.o
+ *(.text.sc_key)
+ .text.sc_key   0x0000000002028c84       0x90 build/felucca.o
+ *(.text.sc_dice)
+ .text.sc_dice  0x0000000002028d14      0x106 build/felucca.o
+ *(.text.sc_put)
+ .text.sc_put   0x0000000002028e1a      0x2de build/felucca.o
+ *(.text.eu_lv)
+ .text.eu_lv    0x00000000020290f8       0x32 build/felucca.o
+ *(.text.eu_fit)
+ .text.eu_fit   0x000000000202912a      0x184 build/felucca.o
+ *(.text.eu_mod)
+ .text.eu_mod   0x00000000020292ae       0xba build/felucca.o
+ *(.text.eu_turns)
+ .text.eu_turns
+                0x0000000002029368       0x1c build/felucca.o
+ *(.text.eu_hit)
+ .text.eu_hit   0x0000000002029384       0x38 build/felucca.o
+ *(.text.eu_vc)
+ .text.eu_vc    0x00000000020293bc       0x36 build/felucca.o
+ *(.text.eu_rnd)
+ .text.eu_rnd   0x00000000020293f2       0x1c build/felucca.o
+ *(.text.eu_ch)
+ .text.eu_ch    0x000000000202940e       0x1e build/felucca.o
+ *(.text.eu_vary)
+ .text.eu_vary  0x000000000202942c      0x1c0 build/felucca.o
+ *(.text.eu_drums)
+ .text.eu_drums
+                0x00000000020295ec      0x342 build/felucca.o
+ *(.text.eu_key)
+ .text.eu_key   0x000000000202992e      0x234 build/felucca.o
+ *(.text.eu_harm)
+ .text.eu_harm  0x0000000002029b62      0x1a6 build/felucca.o
+ *(.text.eu_up)
+ .text.eu_up    0x0000000002029d08       0x40 build/felucca.o
+ *(.text.seed_fuse)
+ .text.seed_fuse
+                0x0000000002029d48       0x54 build/felucca.o
+ *(.text.eu_deg)
+ .text.eu_deg   0x0000000002029d9c       0x2a build/felucca.o
+ *(.text.eu_melody)
+ .text.eu_melody
+                0x0000000002029dc6      0x8d0 build/felucca.o
+ *(.text.eu_gen)
+ .text.eu_gen   0x000000000202a696       0xf8 build/felucca.o
+ *(.text.edit_param)
+ .text.edit_param
+                0x000000000202a78e     0x10e6 build/felucca.o
+ *(.text.mom_knob)
+ .text.mom_knob
+                0x000000000202b874      0x122 build/felucca.o
+ *(.text.undo_do)
+ .text.undo_do  0x000000000202b996       0xa2 build/felucca.o
+ *(.text.layer_let_go)
+ .text.layer_let_go
+                0x000000000202ba38      0x16c build/felucca.o
+ *(.text.drum_lane_abbr)
+ .text.drum_lane_abbr
+                0x000000000202bba4        0xe build/felucca.o
+ *(.text.project_recall_slot)
+ .text.project_recall_slot
+                0x000000000202bbb2       0x2a build/felucca.o
+ *(.text.edit_recallable)
+ .text.edit_recallable
+                0x000000000202bbdc        0xc build/felucca.o
+ *(.text.rec_set)
+ .text.rec_set  0x000000000202bbe8       0x28 build/felucca.o
+ *(.text.rl_name)
+ .text.rl_name  0x000000000202bc10       0x18 build/felucca.o
+ *(.text.nav_put)
+ .text.nav_put  0x000000000202bc28       0x42 build/felucca.o
+ *(.text.up_engine)
+ .text.up_engine
+                0x000000000202bc6a        0xe build/felucca.o
+ *(.text.up_name)
+ .text.up_name  0x000000000202bc78       0x34 build/felucca.o
+ *(.text.project_name)
+ .text.project_name
+                0x000000000202bcac       0x18 build/felucca.o
+ *(.text.project_cur_name)
+ .text.project_cur_name
+                0x000000000202bcc4        0xc build/felucca.o
+ *(.text.name_open)
+ .text.name_open
+                0x000000000202bcd0       0xf6 build/felucca.o
+ *(.text.layer_key)
+ .text.layer_key
+                0x000000000202bdc6      0x5da build/felucca.o
+ *(.text.pd_live)
+ .text.pd_live  0x000000000202c3a0       0x18 build/felucca.o
+ *(.text.pads_on)
+ .text.pads_on  0x000000000202c3b8       0x36 build/felucca.o
+ *(.text.black_held)
+ .text.black_held
+                0x000000000202c3ee       0x40 build/felucca.o
+ *(.text.pd_play)
+ .text.pd_play  0x000000000202c42e       0x2c build/felucca.o
+ *(.text.pd_state)
+ .text.pd_state
+                0x000000000202c45a       0x6c build/felucca.o
+ *(.text.pads_sig)
+ .text.pads_sig
+                0x000000000202c4c6       0x5e build/felucca.o
+ *(.text.pads_frame)
+ .text.pads_frame
+                0x000000000202c524      0x24e build/felucca.o
+ *(.text.trk_base4)
+ .text.trk_base4
+                0x000000000202c772       0x14 build/felucca.o
+ *(.text.page_first)
+ .text.page_first
+                0x000000000202c786       0x1c build/felucca.o
+ *(.text.ly_page)
+ .text.ly_page  0x000000000202c7a2       0x1a build/felucca.o
+ *(.text.keys_pg)
+ .text.keys_pg  0x000000000202c7bc       0x38 build/felucca.o
+ *(.text.ckeys_on)
+ .text.ckeys_on
+                0x000000000202c7f4        0x6 build/felucca.o
+ *(.text.ar_pg)
+ .text.ar_pg    0x000000000202c7fa       0x22 build/felucca.o
+ *(.text.skeys_on)
+ .text.skeys_on
+                0x000000000202c81c       0x40 build/felucca.o
+ *(.text.keys_mode)
+ .text.keys_mode
+                0x000000000202c85c       0x26 build/felucca.o
+ *(.text.menu_close)
+ .text.menu_close
+                0x000000000202c882       0x8c build/felucca.o
+ *(.text.name_close)
+ .text.name_close
+                0x000000000202c90e       0x1c build/felucca.o
+ *(.text.cp_held)
+ .text.cp_held  0x000000000202c92a       0xde build/felucca.o
+ *(.text.ar_now)
+ .text.ar_now   0x000000000202ca08       0x3c build/felucca.o
+ *(.text.arr_put)
+ .text.arr_put  0x000000000202ca44       0x74 build/felucca.o
+ *(.text.ar_rec_end)
+ .text.ar_rec_end
+                0x000000000202cab8       0x42 build/felucca.o
+ *(.text.roll_pg)
+ .text.roll_pg  0x000000000202cafa       0x28 build/felucca.o
+ *(.text.bt_prox_input)
+ .text.bt_prox_input
+                0x000000000202cb22      0x116 build/felucca.o
+ *(.text.bt_cal_tick)
+ .text.bt_cal_tick
+                0x000000000202cc38      0x148 build/felucca.o
+ *(.text.enc_drop)
+ .text.enc_drop
+                0x000000000202cd80       0x12 build/felucca.o
+ *(.text.led_text)
+ .text.led_text
+                0x000000000202cd92       0x82 build/felucca.o
+ *(.text.menu_text)
+ .text.menu_text
+                0x000000000202ce14       0xb0 build/felucca.o
+ *(.text.about_byte)
+ .text.about_byte
+                0x000000000202cec4       0x2c build/felucca.o
+ *(.text.menu_lines)
+ .text.menu_lines
+                0x000000000202cef0       0x94 build/felucca.o
+ *(.text.menu_document)
+ .text.menu_document
+                0x000000000202cf84      0x110 build/felucca.o
+ *(.text.menu_scroll_max)
+ .text.menu_scroll_max
+                0x000000000202d094       0x16 build/felucca.o
+ *(.text.menu_tab)
+ .text.menu_tab
+                0x000000000202d0aa       0x22 build/felucca.o
+ *(.text.mtab_first)
+ .text.mtab_first
+                0x000000000202d0cc       0x1a build/felucca.o
+ *(.text.menu_set)
+ .text.menu_set
+                0x000000000202d0e6       0x1a build/felucca.o
+ *(.text.mtab_rows)
+ .text.mtab_rows
+                0x000000000202d100       0x24 build/felucca.o
+ *(.text.menu_step)
+ .text.menu_step
+                0x000000000202d124       0x5a build/felucca.o
+ *(.text.bt_prox_ok)
+ .text.bt_prox_ok
+                0x000000000202d17e       0x20 build/felucca.o
+ *(.text.nm_commit)
+ .text.nm_commit
+                0x000000000202d19e       0x16 build/felucca.o
+ *(.text.nm_group)
+ .text.nm_group
+                0x000000000202d1b4       0x2c build/felucca.o
+ *(.text.nm_len_max)
+ .text.nm_len_max
+                0x000000000202d1e0       0x12 build/felucca.o
+ *(.text.nm_insert)
+ .text.nm_insert
+                0x000000000202d1f2       0x5c build/felucca.o
+ *(.text.nm_black)
+ .text.nm_black
+                0x000000000202d24e       0x38 build/felucca.o
+ *(.text.nm_do)
+ .text.nm_do    0x000000000202d286       0x6e build/felucca.o
+ *(.text.up_ui_named)
+ .text.up_ui_named
+                0x000000000202d2f4      0x136 build/felucca.o
+ *(.text.name_ok)
+ .text.name_ok  0x000000000202d42a      0x124 build/felucca.o
+ *(.text.nav_button)
+ .text.nav_button
+                0x000000000202d54e       0xb0 build/felucca.o
+ *(.text.open_family)
+ .text.open_family
+                0x000000000202d5fe        0xc build/felucca.o
+ *(.text.page_tap)
+ .text.page_tap
+                0x000000000202d60a      0x154 build/felucca.o
+ *(.text.layer_tap)
+ .text.layer_tap
+                0x000000000202d75e       0x22 build/felucca.o
+ *(.text.up_ui)
+ .text.up_ui    0x000000000202d780        0x6 build/felucca.o
+ *(.text.sound_put)
+ .text.sound_put
+                0x000000000202d786      0x1da build/felucca.o
+ *(.text.project_recall_sound)
+ .text.project_recall_sound
+                0x000000000202d960       0x42 build/felucca.o
+ *(.text.undo_sound)
+ .text.undo_sound
+                0x000000000202d9a2       0x2e build/felucca.o
+ *(.text.cursor_fix)
+ .text.cursor_fix
+                0x000000000202d9d0       0x1e build/felucca.o
+ *(.text.panel_btn_of)
+ .text.panel_btn_of
+                0x000000000202d9ee       0x1c build/felucca.o
+ *(.text.rec_first)
+ .text.rec_first
+                0x000000000202da0a       0x5a build/felucca.o
+ *(.text.rec_clear_auto)
+ .text.rec_clear_auto
+                0x000000000202da64      0x242 build/felucca.o
+ *(.text.eu_dice)
+ .text.eu_dice  0x000000000202dca6      0x228 build/felucca.o
+ *(.text.oct_key)
+ .text.oct_key  0x000000000202dece      0x118 build/felucca.o
+ *(.text.ent_message)
+ .text.ent_message
+                0x000000000202dfe6       0xd8 build/felucca.o
+ *(.text.eu_mutate)
+ .text.eu_mutate
+                0x000000000202e0be      0x278 build/felucca.o
+ *(.text.ar_oct)
+ .text.ar_oct   0x000000000202e336       0xe0 build/felucca.o
+ *(.text.act_do)
+ .text.act_do   0x000000000202e416      0x3e2 build/felucca.o
+ *(.text.bn_set)
+ .text.bn_set   0x000000000202e7f8       0x34 build/felucca.o
+ *(.text.page_go)
+ .text.page_go  0x000000000202e82c       0x42 build/felucca.o
+ *(.text.ent_commit)
+ .text.ent_commit
+                0x000000000202e86e      0x1c8 build/felucca.o
+ *(.text.motion_lock_get)
+ .text.motion_lock_get
+                0x000000000202ea36       0x5e build/felucca.o
+ *(.text.motion_seg)
+ .text.motion_seg
+                0x000000000202ea94       0x82 build/felucca.o
+ *(.text.motion_thin_id)
+ .text.motion_thin_id
+                0x000000000202eb16      0x21c build/felucca.o
+ *(.text.ui_input_frame)
+ .text.ui_input_frame
+                0x000000000202ed32     0x3b1c build/felucca.o
+ *(.text.ui_input)
+ .text.ui_input
+                0x000000000203284e      0x21c build/felucca.o
+ *(.text.autosave_poll)
+ .text.autosave_poll
+                0x0000000002032a6a      0x21c build/felucca.o
+ *(.text.rec_tap)
+ .text.rec_tap  0x0000000002032c86      0x1da build/felucca.o
+ *(.rodata.n.draw_columns.labels)
+ .rodata.n.draw_columns.labels
+                0x0000000002032e60       0x41 build/felucca.o
+                0x0000000002032ea1                _lay_gap18 = .
+                0x0000000000032d84                . = 0x32d84
+ *fill*         0x0000000002032ea1        0x3 
+ *(.text.smp_get)
+ .text.smp_get  0x0000000002032ea4       0x26 build/felucca.o
+ *(.text.smp_free_frames)
+ .text.smp_free_frames
+                0x0000000002032eca       0x30 build/felucca.o
+                0x0000000002032efa                _lay_gap19 = .
+                0x0000000000032dda                . = 0x32dda
+ *(.text.beat_real)
+ .text.beat_real
+                0x0000000002032efa       0x26 build/felucca.o
+ *(.text.smp_go_rec)
+ .text.smp_go_rec
+                0x0000000002032f20      0x1ba build/felucca.o
+ *(.text.smp_go_chop)
+ .text.smp_go_chop
+                0x00000000020330da       0xaa build/felucca.o
+ *(.text.layer_btn)
+ .text.layer_btn
+                0x0000000002033184       0x24 build/felucca.o
+ *(.text.led_put)
+ .text.led_put  0x00000000020331a8       0x26 build/felucca.o
+                0x00000000020331ce                _lay_gap20 = .
+                0x00000000000330ae                . = 0x330ae
+ *(.text.perf_slot)
+ .text.perf_slot
+                0x00000000020331ce       0x1a build/felucca.o
+ *(.text.perf_key)
+ .text.perf_key
+                0x00000000020331e8       0x24 build/felucca.o
+ *(.text.glo_sounding)
+ .text.glo_sounding
+                0x000000000203320c       0x3a build/felucca.o
+ *(.text.rec_clearable)
+ .text.rec_clearable
+                0x0000000002033246        0xc build/felucca.o
+ *(.text.pads_leds)
+ .text.pads_leds
+                0x0000000002033252       0x5c build/felucca.o
+ *(.text.ui_leds)
+ .text.ui_leds  0x00000000020332ae      0xec4 build/felucca.o
+ *(.text.room_light)
+ .text.room_light
+                0x0000000002034172       0x20 build/felucca.o
+ *(.text.lcd_power)
+ .text.lcd_power
+                0x0000000002034192       0x20 build/felucca.o
+ *(.text.scr_holes)
+ .text.scr_holes
+                0x00000000020341b2       0x40 build/felucca.o
+ *(.text.kc_w)
+ .text.kc_w     0x00000000020341f2       0x16 build/felucca.o
+ *(.text.kh_ink)
+ .text.kh_ink   0x0000000002034208       0x30 build/felucca.o
+ *(.text.cv_key_hint)
+ .text.cv_key_hint
+                0x0000000002034238       0x3e build/felucca.o
+ *(.text.head_trk)
+ .text.head_trk
+                0x0000000002034276       0x56 build/felucca.o
+ *(.text.graph_project_used)
+ .text.graph_project_used
+                0x00000000020342cc       0xb8 build/felucca.o
+ *(.text.sound_name)
+ .text.sound_name
+                0x0000000002034384       0x4a build/felucca.o
+ *(.text.batt_shown)
+ .text.batt_shown
+                0x00000000020343ce       0x42 build/felucca.o
+ *(.text.head_load)
+ .text.head_load
+                0x0000000002034410       0x3a build/felucca.o
+ *(.text.head_msg)
+ .text.head_msg
+                0x000000000203444a      0x100 build/felucca.o
+ *(.text.draw_head)
+ .text.draw_head
+                0x000000000203454a      0x87a build/felucca.o
+ *(.text.pl_home_tracks)
+ .text.pl_home_tracks
+                0x0000000002034dc4       0x34 build/felucca.o
+ *(.text.pl_kind)
+ .text.pl_kind  0x0000000002034df8      0x30e build/felucca.o
+ *(.text.draw_frame)
+ .text.draw_frame
+                0x0000000002035106       0x26 build/felucca.o
+ *(.text.fl_mode)
+ .text.fl_mode  0x000000000203512c       0x1c build/felucca.o
+ *(.text.fl_fade)
+ .text.fl_fade  0x0000000002035148       0x2a build/felucca.o
+ *(.text.fl_ink)
+ .text.fl_ink   0x0000000002035172       0x18 build/felucca.o
+ *(.text.pl_ink)
+ .text.pl_ink   0x000000000203518a       0x30 build/felucca.o
+ *(.text.pl_env)
+ .text.pl_env   0x00000000020351ba       0x28 build/felucca.o
+ *(.text.rd_xc)
+ .text.rd_xc    0x00000000020351e2       0x2a build/felucca.o
+ *(.text.pl_sq)
+ .text.pl_sq    0x000000000203520c       0x72 build/felucca.o
+ *(.text.led_w)
+ .text.led_w    0x000000000203527e       0x18 build/felucca.o
+ *(.text.play_top)
+ .text.play_top
+                0x0000000002035296      0x9ce build/felucca.o
+ *(.text.menu_val)
+ .text.menu_val
+                0x0000000002035c64       0x46 build/felucca.o
+ *(.text.menu_short)
+ .text.menu_short
+                0x0000000002035caa       0x26 build/felucca.o
+ *(.text.menu_panel)
+ .text.menu_panel
+                0x0000000002035cd0      0x1aa build/felucca.o
+ *(.text.pl_cards_sig)
+ .text.pl_cards_sig
+                0x0000000002035e7a       0x58 build/felucca.o
+ *(.text.led_stext)
+ .text.led_stext
+                0x0000000002035ed2       0xbc build/felucca.o
+ *(.text.led_span)
+ .text.led_span
+                0x0000000002035f8e       0x54 build/felucca.o
+ *(.text.play_bot)
+ .text.play_bot
+                0x0000000002035fe2      0x44c build/felucca.o
+ *(.text.draw_menu)
+ .text.draw_menu
+                0x000000000203642e      0x456 build/felucca.o
+ *(.text.draw_countin)
+ .text.draw_countin
+                0x0000000002036884      0x16e build/felucca.o
+ *(.text.og_cos)
+ .text.og_cos   0x00000000020369f2        0xa build/felucca.o
+ *(.text.og_sin)
+ .text.og_sin   0x00000000020369fc        0x6 build/felucca.o
+ *(.text.og_line_r)
+ .text.og_line_r
+                0x0000000002036a02       0xe4 build/felucca.o
+ *(.text.og_line_a)
+ .text.og_line_a
+                0x0000000002036ae6       0x10 build/felucca.o
+ *(.text.dice_side)
+ .text.dice_side
+                0x0000000002036af6      0x204 build/felucca.o
+ *(.text.nm_card)
+ .text.nm_card  0x0000000002036cfa       0x18 build/felucca.o
+ *(.text.nm_draw_panel)
+ .text.nm_draw_panel
+                0x0000000002036d12      0x2a6 build/felucca.o
+ *(.text.glo_drums)
+ .text.glo_drums
+                0x0000000002036fb8       0x20 build/felucca.o
+ *(.text.ratio_d)
+ .text.ratio_d  0x0000000002036fd8       0x3a build/felucca.o
+ *(.text.pf_column)
+ .text.pf_column
+                0x0000000002037012       0x38 build/felucca.o
+ *(.text.macro_cards)
+ .text.macro_cards
+                0x000000000203704a       0xf6 build/felucca.o
+ *(.text.rec_columns)
+ .text.rec_columns
+                0x0000000002037140       0xb4 build/felucca.o
+ *(.text.preset_favorite)
+ .text.preset_favorite
+                0x00000000020371f4       0x2a build/felucca.o
+ *(.text.card_mot_of)
+ .text.card_mot_of
+                0x000000000203721e       0x3a build/felucca.o
+ *(.text.hot_gauge_column)
+ .text.hot_gauge_column
+                0x0000000002037258       0x22 build/felucca.o
+ *(.text.unit_column)
+ .text.unit_column
+                0x000000000203727a       0x14 build/felucca.o
+ *(.text.hot_unit_column)
+ .text.hot_unit_column
+                0x000000000203728e       0x22 build/felucca.o
+ *(.text.comp_columns)
+ .text.comp_columns
+                0x00000000020372b0      0x598 build/felucca.o
+ *(.text.motion_lock_count)
+ .text.motion_lock_count
+                0x0000000002037848       0x4a build/felucca.o
+ *(.text.draw_act_column)
+ .text.draw_act_column
+                0x0000000002037892       0x56 build/felucca.o
+ *(.text.trk_level)
+ .text.trk_level
+                0x00000000020378e8       0x16 build/felucca.o
+ *(.text.pads_cards)
+ .text.pads_cards
+                0x00000000020378fe       0x5c build/felucca.o
+ *(.text.jam_card)
+ .text.jam_card
+                0x000000000203795a       0x46 build/felucca.o
+ *(.text.note_name)
+ .text.note_name
+                0x00000000020379a0       0x2e build/felucca.o
+ *(.text.draw_columns)
+ .text.draw_columns
+                0x00000000020379ce     0x1a30 build/felucca.o
+ *(.text.layer_cards)
+ .text.layer_cards
+                0x00000000020393fe      0x48c build/felucca.o
+ *(.text.bn_on)
+ .text.bn_on    0x000000000203988a       0x30 build/felucca.o
+ *(.text.lyl_keys)
+ .text.lyl_keys
+                0x00000000020398ba      0x294 build/felucca.o
+ *(.text.pk_fill)
+ .text.pk_fill  0x0000000002039b4e       0x9a build/felucca.o
+ *(.text.ly_fx_cells)
+ .text.ly_fx_cells
+                0x0000000002039be8      0x14e build/felucca.o
+ *(.text.pl_ground)
+ .text.pl_ground
+                0x0000000002039d36       0x28 build/felucca.o
+ *(.text.gm_begin)
+ .text.gm_begin
+                0x0000000002039d5e       0x2e build/felucca.o
+ *(.text.ik_g0)
+ .text.ik_g0    0x0000000002039d8c       0x2a build/felucca.o
+ *(.text.gm_set)
+ .text.gm_set   0x0000000002039db6       0x40 build/felucca.o
+ *(.text.ik_mat)
+ .text.ik_mat   0x0000000002039df6      0x24a build/felucca.o
+ *(.text.gm_draw)
+ .text.gm_draw  0x000000000203a040      0x170 build/felucca.o
+ *(.text.ikm_y)
+ .text.ikm_y    0x000000000203a1b0       0x2e build/felucca.o
+ *(.text.ik_tag)
+ .text.ik_tag   0x000000000203a1de       0xf8 build/felucca.o
+ *(.text.pm_step)
+ .text.pm_step  0x000000000203a2d6       0xcc build/felucca.o
+ *(.text.pm_note)
+ .text.pm_note  0x000000000203a3a2      0x3ec build/felucca.o
+ *(.text.fold)
+ .text.fold     0x000000000203a78e       0x1a build/felucca.o
+ *(.text.glyph_at)
+ .text.glyph_at
+                0x000000000203a7a8       0x3a build/felucca.o
+ *(.text.cv_text_up)
+ .text.cv_text_up
+                0x000000000203a7e2      0x154 build/felucca.o
+ *(.text.draw_layer)
+ .text.draw_layer
+                0x000000000203a936      0x74c build/felucca.o
+ *(.text.ui_timers)
+ .text.ui_timers
+                0x000000000203b082       0x54 build/felucca.o
+ *(.text.pl_alive)
+ .text.pl_alive
+                0x000000000203b0d6       0x18 build/felucca.o
+ *(.text.hm_now)
+ .text.hm_now   0x000000000203b0ee       0x36 build/felucca.o
+ *(.text.ar_play)
+ .text.ar_play  0x000000000203b124       0x5c build/felucca.o
+ *(.text.pl_ch_on)
+ .text.pl_ch_on
+                0x000000000203b180       0x2c build/felucca.o
+ *(.text.pl_hash)
+ .text.pl_hash  0x000000000203b1ac       0x1e build/felucca.o
+ *(.text.led_glitch_on)
+ .text.led_glitch_on
+                0x000000000203b1ca       0x7a build/felucca.o
+ *(.text.fc_mk)
+ .text.fc_mk    0x000000000203b244       0xe0 build/felucca.o
+ *(.text.fc_get)
+ .text.fc_get   0x000000000203b324       0x32 build/felucca.o
+ *(.text.fc_bit)
+ .text.fc_bit   0x000000000203b356      0x1da build/felucca.o
+ *(.text.fc_at)
+ .text.fc_at    0x000000000203b530      0x118 build/felucca.o
+ *(.text.fc_tx)
+ .text.fc_tx    0x000000000203b648       0x60 build/felucca.o
+ *(.text.fc_noise)
+ .text.fc_noise
+                0x000000000203b6a8      0x136 build/felucca.o
+ *(.text.sg_tears)
+ .text.sg_tears
+                0x000000000203b7de      0x1b6 build/felucca.o
+ *(.text.gm_blocks)
+ .text.gm_blocks
+                0x000000000203b994      0x168 build/felucca.o
+ *(.text.gm_mosh)
+ .text.gm_mosh  0x000000000203bafc      0x1ce build/felucca.o
+ *(.text.gm_hit)
+ .text.gm_hit   0x000000000203bcca       0xe2 build/felucca.o
+ *(.text.pm_home)
+ .text.pm_home  0x000000000203bdac      0x9bc build/felucca.o
+ *(.text.ik_g)
+ .text.ik_g     0x000000000203c768        0xe build/felucca.o
+ *(.text.ik_ln)
+ .text.ik_ln    0x000000000203c776       0x74 build/felucca.o
+ *(.text.pl_isqrt)
+ .text.pl_isqrt
+                0x000000000203c7ea       0x2a build/felucca.o
+ *(.text.pl_disc)
+ .text.pl_disc  0x000000000203c814       0xd6 build/felucca.o
+ *(.text.ik_kick)
+ .text.ik_kick  0x000000000203c8ea       0x32 build/felucca.o
+ *(.text.ik_shape)
+ .text.ik_shape
+                0x000000000203c91c      0x118 build/felucca.o
+ *(.text.ik_mark)
+ .text.ik_mark  0x000000000203ca34      0x116 build/felucca.o
+ *(.text.ik_label)
+ .text.ik_label
+                0x000000000203cb4a       0x4a build/felucca.o
+ *(.rodata.n.AF_M_DATA)
+ .rodata.n.AF_M_DATA
+                0x000000000203cb94      0x969 build/felucca.o
+ *(.text.draw_confirm)
+ *fill*         0x000000000203d4fd        0x1 
+ .text.draw_confirm
+                0x000000000203d4fe      0x79a build/felucca.o
+ *(.rodata.n.sr_slot.SB)
+ .rodata.n.sr_slot.SB
+                0x000000000203dc98        0x6 build/felucca.o
+                0x000000000203dc9e                _lay_gap21 = .
+                0x000000000003db80                . = 0x3db80
+ *fill*         0x000000000203dc9e        0x2 
+ *(.text.grain_slot)
+ .text.grain_slot
+                0x000000000203dca0       0x16 build/felucca.o
+ *(.text.gr_smp)
+ .text.gr_smp   0x000000000203dcb6       0x2c build/felucca.o
+ *(.text.smp_live_w)
+ .text.smp_live_w
+                0x000000000203dce2        0xc build/felucca.o
+ *(.text.ik_trama)
+ .text.ik_trama
+                0x000000000203dcee      0x120 build/felucca.o
+ *(.text.ar_cv)
+ .text.ar_cv    0x000000000203de0e       0x60 build/felucca.o
+ *(.text.chord_nm)
+ .text.chord_nm
+                0x000000000203de6e       0xa8 build/felucca.o
+ *(.text.gm_ln)
+ .text.gm_ln    0x000000000203df16       0x4c build/felucca.o
+ *(.text.gm_box)
+ .text.gm_box   0x000000000203df62       0x4c build/felucca.o
+ *(.text.ik_post)
+ .text.ik_post  0x000000000203dfae       0x26 build/felucca.o
+ *(.text.pl_peaks)
+ .text.pl_peaks
+                0x000000000203dfd4       0x86 build/felucca.o
+ *(.text.fl_peaks)
+ .text.fl_peaks
+                0x000000000203e05a       0x30 build/felucca.o
+ *(.text.ik_wave)
+ .text.ik_wave  0x000000000203e08a       0xc8 build/felucca.o
+ *(.text.slot_users)
+ .text.slot_users
+                0x000000000203e152       0x82 build/felucca.o
+ *(.text.ik_slots)
+ .text.ik_slots
+                0x000000000203e1d4      0x144 build/felucca.o
+ *(.text.pl_px)
+ .text.pl_px    0x000000000203e318       0x36 build/felucca.o
+ *(.text.pl_mul)
+ .text.pl_mul   0x000000000203e34e       0x38 build/felucca.o
+ *(.text.pl_op)
+ .text.pl_op    0x000000000203e386       0xa0 build/felucca.o
+ *(.text.pl_poly)
+ .text.pl_poly  0x000000000203e426      0x190 build/felucca.o
+ *(.text.pm_engine)
+ .text.pm_engine
+                0x000000000203e5b6      0x132 build/felucca.o
+ *(.text.ik_at)
+ .text.ik_at    0x000000000203e6e8       0x22 build/felucca.o
+ *(.text.pm_gate)
+ .text.pm_gate  0x000000000203e70a      0x162 build/felucca.o
+ *(.text.pl_g)
+ .text.pl_g     0x000000000203e86c       0x3e build/felucca.o
+ *(.text.ik_col)
+ .text.ik_col   0x000000000203e8aa       0x76 build/felucca.o
+ *(.text.ik_shake)
+ .text.ik_shake
+                0x000000000203e920       0x28 build/felucca.o
+ *(.text.pl_face)
+ .text.pl_face  0x000000000203e948       0x52 build/felucca.o
+ *(.text.pl_text_f)
+ .text.pl_text_f
+                0x000000000203e99a       0x5c build/felucca.o
+ *(.text.led_rows)
+ .text.led_rows
+                0x000000000203e9f6       0x9a build/felucca.o
+ *(.text.play_mid)
+ .text.play_mid
+                0x000000000203ea90     0x28cc build/felucca.o
+ *(.text.ui_draw_body)
+ .text.ui_draw_body
+                0x000000000204135c      0x478 build/felucca.o
+ *(.text.fm1_main)
+ .text.fm1_main
+                0x00000000020417d4     0x24be build/felucca.o
+ *(.text.fm1_cstart)
+ .text.fm1_cstart
+                0x0000000002043c92      0x4ec build/felucca.o
+                0x0000000002043c92                fm1_cstart
+                0x000000000204417e                _lay_gap22 = .
+                0x000000000004405e                . = 0x4405e
+ *(.text.eng_gone_note_on)
+ .text.eng_gone_note_on
+                0x000000000204417e        0x2 build/felucca.o
+ *(.text.eng_gone_render)
+ .text.eng_gone_render
+                0x0000000002044180        0x2 build/felucca.o
+ *(.text.umul64)
+ .text.umul64   0x0000000002044182        0x6 build/felucca.o
+ *(.text.sample_note_on)
+ .text.sample_note_on
+                0x0000000002044188      0x528 build/felucca.o
+ *(.text.ear_rate)
+ .text.ear_rate
+                0x00000000020446b0       0x60 build/felucca.o
+ *(.text.ear_rate_st)
+ .text.ear_rate_st
+                0x0000000002044710       0x5c build/felucca.o
+ *(.text.ear_tone_k)
+ .text.ear_tone_k
+                0x000000000204476c       0x24 build/felucca.o
+ *(.text.srd_lerp)
+ .text.srd_lerp
+                0x0000000002044790       0xe6 build/felucca.o
+ *(.text.ear_ct_step)
+ .text.ear_ct_step
+                0x0000000002044876       0x6e build/felucca.o
+ *(.text.sample_render)
+ .text.sample_render
+                0x00000000020448e4      0xbea build/felucca.o
+ *(.text.sample_amp)
+ .text.sample_amp
+                0x00000000020454ce       0x6e build/felucca.o
+ *(.text.sample_block)
+ .text.sample_block
+                0x000000000204553c       0x10 build/felucca.o
+ *(.text.sample_done)
+ .text.sample_done
+                0x000000000204554c       0x44 build/felucca.o
+ *(.text.ear_morph)
+ .text.ear_morph
+                0x0000000002045590      0x25a build/felucca.o
+ *(.text.ear_comb)
+ .text.ear_comb
+                0x00000000020457ea      0x2be build/felucca.o
+ *(.text.sample_post)
+ .text.sample_post
+                0x0000000002045aa8       0x54 build/felucca.o
+ *(.text.grain_note_on)
+ .text.grain_note_on
+                0x0000000002045afc      0x10c build/felucca.o
+ *(.text.grain_render)
+ .text.grain_render
+                0x0000000002045c08      0xbdc build/felucca.o
+ *(.text.grain_block)
+ .text.grain_block
+                0x00000000020467e4       0xd0 build/felucca.o
+ *(.text.grain_post)
+ .text.grain_post
+                0x00000000020468b4       0x1c build/felucca.o
+ *(.text.drums_note_on)
+ .text.drums_note_on
+                0x00000000020468d0      0x4a2 build/felucca.o
+ *(.text.drums_render)
+ .text.drums_render
+                0x0000000002046d72      0xe84 build/felucca.o
+ *(.text.drums_amp)
+ .text.drums_amp
+                0x0000000002047bf6       0x10 build/felucca.o
+ *(.text.drums_block)
+ .text.drums_block
+                0x0000000002047c06       0x4a build/felucca.o
+ *(.text.drums_keys)
+ .text.drums_keys
+                0x0000000002047c50       0x40 build/felucca.o
+ *(.text.drums_done)
+ .text.drums_done
+                0x0000000002047c90       0x44 build/felucca.o
+ *(.text.drums_post)
+ .text.drums_post
+                0x0000000002047cd4       0x36 build/felucca.o
+ *(.text.rd_x)
+ .text.rd_x     0x0000000002047d0a       0x7a build/felucca.o
+ *(.text.radio_note_on)
+ .text.radio_note_on
+                0x0000000002047d84      0x1ae build/felucca.o
+ *(.text.radio_render)
+ .text.radio_render
+                0x0000000002047f32        0x2 build/felucca.o
+ *(.text.rd_rn)
+ .text.rd_rn    0x0000000002047f34       0x3e build/felucca.o
+ *(.text.rd_rp)
+ .text.rd_rp    0x0000000002047f72       0x16 build/felucca.o
+ *(.text.rd_eu)
+ .text.rd_eu    0x0000000002047f88       0x24 build/felucca.o
+ *(.text.rd_mut)
+ .text.rd_mut   0x0000000002047fac       0x2a build/felucca.o
+ *(.text.rd_gen)
+ .text.rd_gen   0x0000000002047fd6      0x6cc build/felucca.o
+ *(.text.rd_next)
+ .text.rd_next  0x00000000020486a2       0xda build/felucca.o
+ *(.text.rd_vox)
+ .text.rd_vox   0x000000000204877c       0x74 build/felucca.o
+ *(.text.rd_drum)
+ .text.rd_drum  0x00000000020487f0       0x64 build/felucca.o
+ *(.text.rd_note)
+ .text.rd_note  0x0000000002048854       0x64 build/felucca.o
+ *(.text.rd_tone)
+ .text.rd_tone  0x00000000020488b8       0xa2 build/felucca.o
+ *(.text.rd_step)
+ .text.rd_step  0x000000000204895a      0xac2 build/felucca.o
+ *(.text.radio_post)
+ .text.radio_post
+                0x000000000204941c      0xbee build/felucca.o
+ *(.text.ext_note_on)
+ .text.ext_note_on
+                0x000000000204a00a       0x92 build/felucca.o
+ *(.text.ext_render)
+ .text.ext_render
+                0x000000000204a09c      0x3bc build/felucca.o
+ *(.text.ext_block)
+ .text.ext_block
+                0x000000000204a458       0x6e build/felucca.o
+ *(.text.ext_post)
+ .text.ext_post
+                0x000000000204a4c6      0x266 build/felucca.o
+ *(.text.isqrt64)
+ .text.isqrt64  0x000000000204a72c       0x6e build/felucca.o
+ *(.text.smp_gm_begin)
+ .text.smp_gm_begin
+                0x000000000204a79a       0xfa build/felucca.o
+ *(.text.mc_job)
+ .text.mc_job   0x000000000204a894       0x82 build/felucca.o
+ *(.text.softclip)
+ .text.softclip
+                0x000000000204a916       0x36 build/felucca.o
+ *(.text.noise32)
+ .text.noise32  0x000000000204a94c       0x14 build/felucca.o
+ *(.text.tape_block)
+ .text.tape_block
+                0x000000000204a960      0x330 build/felucca.o
+ *(.text.eq_gain)
+ .text.eq_gain  0x000000000204ac90       0x2e build/felucca.o
+ *(.text.eq_block)
+ .text.eq_block
+                0x000000000204acbe      0x174 build/felucca.o
+ *(.text.scene_follow_off)
+ .text.scene_follow_off
+                0x000000000204ae32       0x52 build/felucca.o
+ *(.text.sc_track)
+ .text.sc_track
+                0x000000000204ae84      0x254 build/felucca.o
+ *(.text.scene_follow)
+ .text.scene_follow
+                0x000000000204b0d8       0x8c build/felucca.o
+ *(.text.scene_drum_tick)
+ .text.scene_drum_tick
+                0x000000000204b164      0x110 build/felucca.o
+ *(.text.perf_press)
+ .text.perf_press
+                0x000000000204b274       0x60 build/felucca.o
+ *(.text.perf_kpress)
+ .text.perf_kpress
+                0x000000000204b2d4      0x11c build/felucca.o
+ *(.text.pk_press)
+ .text.pk_press
+                0x000000000204b3f0       0x96 build/felucca.o
+ *(.text.pk_punch)
+ .text.pk_punch
+                0x000000000204b486       0x8c build/felucca.o
+ *(.text.scene_key)
+ .text.scene_key
+                0x000000000204b512      0x144 build/felucca.o
+ *(.text.key_off)
+ .text.key_off  0x000000000204b656       0xfa build/felucca.o
+ *(.text.seq_anchor)
+ .text.seq_anchor
+                0x000000000204b750      0x15e build/felucca.o
+ *(.text.ramp_run)
+ .text.ramp_run
+                0x000000000204b8ae      0x32c build/felucca.o
+ *(.text.dly_rev_set)
+ .text.dly_rev_set
+                0x000000000204bbda       0x6c build/felucca.o
+ *(.text.perf_q)
+ .text.perf_q   0x000000000204bc46       0xac build/felucca.o
+ *(.text.pk_step)
+ .text.pk_step  0x000000000204bcf2       0x9a build/felucca.o
+ *(.text.fx_gates)
+ .text.fx_gates
+                0x000000000204bd8c       0xae build/felucca.o
+ *(.text.rev_gated)
+ .text.rev_gated
+                0x000000000204be3a       0xc4 build/felucca.o
+ *(.text.room_block)
+ .text.room_block
+                0x000000000204befe      0x132 build/felucca.o
+ *(.text.room_clock)
+ .text.room_clock
+                0x000000000204c030       0x3e build/felucca.o
+ *(.text.ott_log2)
+ .text.ott_log2
+                0x000000000204c06e       0x26 build/felucca.o
+ *(.text.ott_lin)
+ .text.ott_lin  0x000000000204c094       0x2c build/felucca.o
+ *(.text.ott_block)
+ .text.ott_block
+                0x000000000204c0c0      0x436 build/felucca.o
+ *(.text.mix_spread)
+ .text.mix_spread
+                0x000000000204c4f6       0xda build/felucca.o
+ *(.text.smp_gm_post)
+ .text.smp_gm_post
+                0x000000000204c5d0       0x94 build/felucca.o
+ *(.text.mod_param)
+ .text.mod_param
+                0x000000000204c664       0x22 build/felucca.o
+ *(.text.life_mod)
+ .text.life_mod
+                0x000000000204c686      0x284 build/felucca.o
+ *(.text.genv_mod)
+ .text.genv_mod
+                0x000000000204c90a      0x13e build/felucca.o
+ *(.text.deq_k)
+ .text.deq_k    0x000000000204ca48       0xa6 build/felucca.o
+ *(.text.track_follow_peak)
+ .text.track_follow_peak
+                0x000000000204caee      0x138 build/felucca.o
+ *(.text.perf_frz)
+ .text.perf_frz
+                0x000000000204cc26       0x4e build/felucca.o
+ *(.text.pd_stop)
+ .text.pd_stop  0x000000000204cc74       0x44 build/felucca.o
+ *(.text.pd_tick)
+ .text.pd_tick  0x000000000204ccb8      0x112 build/felucca.o
+ *(.text.pads_block)
+ .text.pads_block
+                0x000000000204cdca      0x390 build/felucca.o
+ *(.text.ikf_step)
+ .text.ikf_step
+                0x000000000204d15a       0x64 build/felucca.o
+ *(.text.ikf_note)
+ .text.ikf_note
+                0x000000000204d1be       0xa8 build/felucca.o
+ *(.text.ikf_env)
+ .text.ikf_env  0x000000000204d266       0xb0 build/felucca.o
+ *(.text.ik_blob)
+ .text.ik_blob  0x000000000204d316       0x2a build/felucca.o
+ *(.text.ikf_lfo)
+ .text.ikf_lfo  0x000000000204d340       0xcc build/felucca.o
+ *(.text.ikf_cols)
+ .text.ikf_cols
+                0x000000000204d40c       0x68 build/felucca.o
+ *(.text.ikf_lib)
+ .text.ikf_lib  0x000000000204d474       0x5a build/felucca.o
+ *(.text.ikf_part)
+ .text.ikf_part
+                0x000000000204d4ce       0x4e build/felucca.o
+ *(.text.ikf_arr)
+ .text.ikf_arr  0x000000000204d51c       0x36 build/felucca.o
+ *(.text.ikf_user)
+ .text.ikf_user
+                0x000000000204d552       0x2c build/felucca.o
+ *(.text.ikf_key)
+ .text.ikf_key  0x000000000204d57e       0x48 build/felucca.o
+ *(.text.ikf_harm)
+ .text.ikf_harm
+                0x000000000204d5c6       0x2c build/felucca.o
+ *(.text.ikf_gen)
+ .text.ikf_gen  0x000000000204d5f2       0x90 build/felucca.o
+ *(.text.ikf_ms)
+ .text.ikf_ms   0x000000000204d682       0x40 build/felucca.o
+ *(.text.ikf_slot)
+ .text.ikf_slot
+                0x000000000204d6c2       0x38 build/felucca.o
+ *(.text.ikf_arp)
+ .text.ikf_arp  0x000000000204d6fa       0x98 build/felucca.o
+ *(.text.ik_dust)
+ .text.ik_dust  0x000000000204d792       0x5e build/felucca.o
+ *(.text.ikf_chor)
+ .text.ikf_chor
+                0x000000000204d7f0       0x9c build/felucca.o
+ *(.text.ikf_eq)
+ .text.ikf_eq   0x000000000204d88c       0x80 build/felucca.o
+ *(.text.ikf_filt)
+ .text.ikf_filt
+                0x000000000204d90c      0x170 build/felucca.o
+ *(.text.ikf_tape)
+ .text.ikf_tape
+                0x000000000204da7c       0x9e build/felucca.o
+ *(.text.ikf_ds)
+ .text.ikf_ds   0x000000000204db1a       0x84 build/felucca.o
+ *(.rodata)
+ *fill*         0x000000000204db9e        0x2 
+ .rodata        0x000000000204dba0     0x5bb8 build/felucca.o
+ *(.rodata.cst*)
+ .rodata.cst16  0x0000000002053758      0x120 build/felucca.o
+ .rodata.cst8   0x0000000002053878      0x130 build/felucca.o
+ *fill*         0x00000000020539a8        0x8 
+ .rodata.cst32  0x00000000020539b0      0x100 build/felucca.o
+ .rodata.cst4   0x0000000002053ab0       0x34 build/felucca.o
+ *(.rodata.str*)
+ .rodata.str1.1
+                0x0000000002053ae4     0x1c48 build/felucca.o
+                                       0x1c49 (size before relaxing)
+ *(SORT(.rodata.n.*))
+ .rodata.n.AF_L
+                0x000000000205572c       0x2c build/felucca.o
+ .rodata.n.AF_V
+                0x0000000002055758       0x2c build/felucca.o
+ .rodata.n.AF_M
+                0x0000000002055784       0x2c build/felucca.o
+ .rodata.n.AF_X
+                0x00000000020557b0       0x2c build/felucca.o
+ .rodata.n.AF_S
+                0x00000000020557dc       0x2c build/felucca.o
+ .rodata.n.PAGES
+                0x0000000002055808      0x5f4 build/felucca.o
+ .rodata.n.st_crc32_add.T
+                0x0000000002055dfc       0x40 build/felucca.o
+ .rodata.n.KC   0x0000000002055e3c       0xe0 build/felucca.o
+ .rodata.n.EAR_FACT
+                0x0000000002055f1c      0x300 build/felucca.o
+ .rodata.n.UI_PALETTES
+                0x000000000205621c       0xc4 build/felucca.o
+ .rodata.n.CHAINS
+                0x00000000020562e0       0x9c build/felucca.o
+ .rodata.n.CE_HOME
+                0x000000000205637c       0x48 build/felucca.o
+ .rodata.n.CG_HOME
+                0x00000000020563c4       0x18 build/felucca.o
+ .rodata.n.CE_SYN
+                0x00000000020563dc       0xc0 build/felucca.o
+ .rodata.n.CG_SYN
+                0x000000000205649c       0x20 build/felucca.o
+ .rodata.n.CE_SEQ
+                0x00000000020564bc       0x84 build/felucca.o
+ .rodata.n.CG_SEQ
+                0x0000000002056540       0x28 build/felucca.o
+ .rodata.n.CE_FX
+                0x0000000002056568       0xd8 build/felucca.o
+ .rodata.n.CG_FX
+                0x0000000002056640       0x30 build/felucca.o
+ .rodata.n.CE_GLO
+                0x0000000002056670       0x60 build/felucca.o
+ .rodata.n.CG_GLO
+                0x00000000020566d0       0x18 build/felucca.o
+ .rodata.n.CE_ENV
+                0x00000000020566e8       0x24 build/felucca.o
+ .rodata.n.CG_ENV
+                0x000000000205670c       0x10 build/felucca.o
+ .rodata.n.CE_LFO
+                0x000000000205671c       0x48 build/felucca.o
+ .rodata.n.CG_LFO
+                0x0000000002056764       0x18 build/felucca.o
+ .rodata.n.CE_SCL
+                0x000000000205677c       0x30 build/felucca.o
+ .rodata.n.CG_SCL
+                0x00000000020567ac       0x20 build/felucca.o
+ .rodata.n.CE_ARP
+                0x00000000020567cc       0x18 build/felucca.o
+ .rodata.n.CG_ARP
+                0x00000000020567e4        0x8 build/felucca.o
+ .rodata.n.CE_SAVE
+                0x00000000020567ec       0x54 build/felucca.o
+ .rodata.n.CG_SAVE
+                0x0000000002056840       0x20 build/felucca.o
+ .rodata.n.CE_FM6
+                0x0000000002056860       0x6c build/felucca.o
+ .rodata.n.CG_FM6
+                0x00000000020568cc       0x20 build/felucca.o
+ .rodata.n.CE_DRM
+                0x00000000020568ec       0x6c build/felucca.o
+ .rodata.n.CG_DRM
+                0x0000000002056958       0x18 build/felucca.o
+ .rodata.n.MTAB_NAME
+                0x0000000002056970       0x10 build/felucca.o
+ .rodata.n.MENU_FLAGS
+                0x0000000002056980       0x60 build/felucca.o
+ .rodata.n.SCOPEOPT_N
+                0x00000000020569e0        0x8 build/felucca.o
+ .rodata.n.SPK_EQ
+                0x00000000020569e8        0xc build/felucca.o
+ .rodata.n.USBOUT_N
+                0x00000000020569f4       0x18 build/felucca.o
+ .rodata.n.HOLD_N
+                0x0000000002056a0c       0x10 build/felucca.o
+ .rodata.n.CLICK_N
+                0x0000000002056a1c        0xc build/felucca.o
+ .rodata.n.CLKLVL_N
+                0x0000000002056a28        0xc build/felucca.o
+ .rodata.n.COUNTIN_N
+                0x0000000002056a34        0xc build/felucca.o
+ .rodata.n.N_LOAD
+                0x0000000002056a40        0xc build/felucca.o
+ .rodata.n.SCROFF_N
+                0x0000000002056a4c       0x14 build/felucca.o
+ .rodata.n.LEDS_NAME
+                0x0000000002056a60       0x10 build/felucca.o
+ .rodata.n.desc_unit.U
+                0x0000000002056a70       0x10 build/felucca.o
+ .rodata.n.ota_show.STEP
+                0x0000000002056a80       0x18 build/felucca.o
+ .rodata.n.LAYERS
+                0x0000000002056a98      0x120 build/felucca.o
+ .rodata.n.GLO_GROUP
+                0x0000000002056bb8       0x10 build/felucca.o
+ .rodata.n.LY_SCL
+                0x0000000002056bc8        0xc build/felucca.o
+ .rodata.n.LY_SEQ
+                0x0000000002056bd4        0xc build/felucca.o
+ .rodata.n.GN_KIT
+                0x0000000002056be0      0x180 build/felucca.o
+ .rodata.n.page_desc.TGAIN_DESC
+                0x0000000002056d60       0x10 build/felucca.o
+ .rodata.n.page_desc.GATE_DESC
+                0x0000000002056d70       0x30 build/felucca.o
+ .rodata.n.page_desc.CMIX_DESC
+                0x0000000002056da0       0x10 build/felucca.o
+ .rodata.n.page_desc.DNZ_DESC
+                0x0000000002056db0       0x10 build/felucca.o
+ .rodata.n.TRKS_DESC
+                0x0000000002056dc0       0x10 build/felucca.o
+ .rodata.n.MOC_DESC
+                0x0000000002056dd0       0x30 build/felucca.o
+ .rodata.n.LOAD_DESC
+                0x0000000002056e00       0x10 build/felucca.o
+ .rodata.n.SQ_DESC
+                0x0000000002056e10       0x90 build/felucca.o
+ .rodata.n.RS_DESC
+                0x0000000002056ea0       0x40 build/felucca.o
+ .rodata.n.TM_DESC
+                0x0000000002056ee0       0x40 build/felucca.o
+ .rodata.n.REV_DIFF
+                0x0000000002056f20       0x10 build/felucca.o
+ .rodata.n.REV_PRE
+                0x0000000002056f30       0x10 build/felucca.o
+ .rodata.n.DL_DESC
+                0x0000000002056f40       0x70 build/felucca.o
+ .rodata.n.PK_DESC
+                0x0000000002056fb0       0x40 build/felucca.o
+ .rodata.n.UN_DESC
+                0x0000000002056ff0       0x40 build/felucca.o
+ .rodata.n.MO_DESC
+                0x0000000002057030       0x40 build/felucca.o
+ .rodata.n.AP_BEAT
+                0x0000000002057070       0x10 build/felucca.o
+ .rodata.n.ALT_DESC
+                0x0000000002057080       0x40 build/felucca.o
+ .rodata.n.N_ALT_CYC
+                0x00000000020570c0       0x44 build/felucca.o
+ .rodata.n.N_BT_GRID
+                0x0000000002057104       0x14 build/felucca.o
+ .rodata.n.MX_DESC
+                0x0000000002057118       0x40 build/felucca.o
+ .rodata.n.LFO_MODE_DESC
+                0x0000000002057158       0x10 build/felucca.o
+ .rodata.n.LFO_PHASE_DESC
+                0x0000000002057168       0x10 build/felucca.o
+ .rodata.n.N_SQRPT
+                0x0000000002057178       0x24 build/felucca.o
+ .rodata.n.N_SQM
+                0x000000000205719c       0x34 build/felucca.o
+ .rodata.n.N_SQPRE
+                0x00000000020571d0       0x24 build/felucca.o
+ .rodata.n.N_TM_SLOT
+                0x00000000020571f4       0x48 build/felucca.o
+ .rodata.n.N_TM_DO
+                0x000000000205723c       0x18 build/felucca.o
+ .rodata.n.eu_desc.LN
+                0x0000000002057254       0x24 build/felucca.o
+ .rodata.n.eu_desc.CT
+                0x0000000002057278       0x1c build/felucca.o
+ .rodata.n.eu_desc.MO
+                0x0000000002057294       0x14 build/felucca.o
+ .rodata.n.eu_desc.RO
+                0x00000000020572a8       0x10 build/felucca.o
+ .rodata.n.sc_desc.ONOFF
+                0x00000000020572b8       0x24 build/felucca.o
+ .rodata.n.sc_desc.KR
+                0x00000000020572dc        0x8 build/felucca.o
+ .rodata.n.SC_ROLE
+                0x00000000020572e4       0x18 build/felucca.o
+ .rodata.n.SC_PN
+                0x00000000020572fc       0x60 build/felucca.o
+ .rodata.n.gn_desc.L
+                0x000000000205735c       0x10 build/felucca.o
+ .rodata.n.N_GNSTYLE
+                0x000000000205736c       0x34 build/felucca.o
+ .rodata.n.N_DL_LANE
+                0x00000000020573a0       0x24 build/felucca.o
+ .rodata.n.N_MO_BL
+                0x00000000020573c4       0x14 build/felucca.o
+ .rodata.n.LIFE_DESC
+                0x00000000020573d8       0x40 build/felucca.o
+ .rodata.n.param_format.SEMI
+                0x0000000002057418       0x10 build/felucca.o
+ .rodata.n.draw_columns.SC
+                0x0000000002057428       0x14 build/felucca.o
+ .rodata.n.draw_columns.AC
+                0x000000000205743c       0x18 build/felucca.o
+ .rodata.n.draw_columns.TIME_N
+                0x0000000002057454        0xc build/felucca.o
+ .rodata.n.draw_columns.FLAG_N
+                0x0000000002057460       0x10 build/felucca.o
+ .rodata.n.draw_columns.BUS_CARD
+                0x0000000002057470       0x10 build/felucca.o
+ .rodata.n.FC_KIND
+                0x0000000002057480       0x28 build/felucca.o
+ .rodata.n.pm_sample.MN
+                0x00000000020574a8       0x20 build/felucca.o
+ .rodata.n.pm_kit.KN
+                0x00000000020574c8       0x20 build/felucca.o
+ .rodata.n.FL_SRC
+                0x00000000020574e8       0x28 build/felucca.o
+ .rodata.n.pm_trim.DO
+                0x0000000002057510       0x14 build/felucca.o
+ .rodata.n.draw_confirm.PART
+                0x0000000002057524       0x10 build/felucca.o
+ .rodata.n.dlg_tabs.DN
+                0x0000000002057534        0xc build/felucca.o
+ .rodata.n.heat_col.H
+                0x0000000002057540        0xe build/felucca.o
+ .rodata.n.AF_L_KI
+                0x000000000205754e       0x58 build/felucca.o
+ .rodata.n.AF_M_KI
+                0x00000000020575a6       0x92 build/felucca.o
+ .rodata.n.AF_S_KI
+                0x0000000002057638       0x92 build/felucca.o
+ .rodata.n.LED_KS
+                0x00000000020576ca       0x18 build/felucca.o
+ .rodata.n.UI_KNOBS
+                0x00000000020576e2       0x38 build/felucca.o
+ .rodata.n.USB_GAIN
+                0x000000000205771a        0xa build/felucca.o
+ .rodata.n.ROOM
+                0x0000000002057724       0xd0 build/felucca.o
+ .rodata.n.TRK_COL
+                0x00000000020577f4        0xc build/felucca.o
+ .rodata.n.FL_INK
+                0x0000000002057800        0xc build/felucca.o
+ .rodata.n.LFO_HZ_X100
+                0x000000000205780c      0x100 build/felucca.o
+ .rodata.n.CUTOFF_HZ
+                0x000000000205790c      0x100 build/felucca.o
+ .rodata.n.LED_S
+                0x0000000002057a0c       0x80 build/felucca.o
+ .rodata.n.PL_CH
+                0x0000000002057a8c      0x234 build/felucca.o
+ .rodata.n.FC_OFF
+                0x0000000002057cc0       0x28 build/felucca.o
+ .rodata.n.pm_arr.LV
+                0x0000000002057ce8        0xa build/felucca.o
+ .rodata.n.uh_probe.F441
+                0x0000000002057cf2        0x3 build/felucca.o
+ .rodata.n.PK_SH
+                0x0000000002057cf5       0x6c build/felucca.o
+ .rodata.n.PK_MD
+                0x0000000002057d61       0x12 build/felucca.o
+ .rodata.n.PK_TM
+                0x0000000002057d73       0x38 build/felucca.o
+ .rodata.n.AF_L_PACK
+                0x0000000002057dab       0xd7 build/felucca.o
+ .rodata.n.AF_L_DATA
+                0x0000000002057e82      0x870 build/felucca.o
+ .rodata.n.AF_L_KP
+                0x00000000020586f2      0x114 build/felucca.o
+ .rodata.n.AF_L_EX
+                0x0000000002058806       0x2a build/felucca.o
+ .rodata.n.AF_L_HC
+                0x0000000002058830       0x36 build/felucca.o
+ .rodata.n.AF_V_DATA
+                0x0000000002058866      0x4e4 build/felucca.o
+ .rodata.n.AF_V_EX
+                0x0000000002058d4a        0xf build/felucca.o
+ .rodata.n.AF_M_PACK
+                0x0000000002058d59      0x16d build/felucca.o
+ .rodata.n.AF_M_KP
+                0x0000000002058ec6      0x31c build/felucca.o
+ .rodata.n.AF_M_EX
+                0x00000000020591e2        0x9 build/felucca.o
+ .rodata.n.AF_M_HC
+                0x00000000020591eb       0x32 build/felucca.o
+ .rodata.n.AF_S_PACK
+                0x000000000205921d      0x16d build/felucca.o
+ .rodata.n.AF_S_DATA
+                0x000000000205938a      0x62b build/felucca.o
+ .rodata.n.AF_S_KP
+                0x00000000020599b5      0x2cc build/felucca.o
+ .rodata.n.AF_S_EX
+                0x0000000002059c81        0x9 build/felucca.o
+ .rodata.n.AF_S_HC
+                0x0000000002059c8a       0x25 build/felucca.o
+ .rodata.n.LED_F
+                0x0000000002059caf      0x140 build/felucca.o
+ .rodata.n.ramp.MK
+                0x0000000002059def        0x3 build/felucca.o
+ .rodata.n.pk_row.R
+                0x0000000002059df2        0x6 build/felucca.o
+ .rodata.n.pk_name.BN
+                0x0000000002059df8       0x2b build/felucca.o
+ .rodata.n.PF_NAME
+                0x0000000002059e23       0x6a build/felucca.o
+ .rodata.n.PD_NM
+                0x0000000002059e8d      0x120 build/felucca.o
+ .rodata.n.PL_WORD
+                0x0000000002059fad       0x5f build/felucca.o
+ .rodata.n..str.346
+                0x000000000205a00c       0x1b build/felucca.o
+ .rodata.n..str.347
+                0x000000000205a027       0x20 build/felucca.o
+ .rodata.n.CARD_ICO_OF
+                0x000000000205a047       0xf8 build/felucca.o
+ .rodata.n.CARD_ICO
+                0x000000000205a13f       0x62 build/felucca.o
+ .rodata.n.KC_DATA
+                0x000000000205a1a1      0x91a build/felucca.o
+ .rodata.n.KC_HC
+                0x000000000205aabb       0x36 build/felucca.o
+ .rodata.n.ROLL_EASE
+                0x000000000205aaf1       0x11 build/felucca.o
+ .rodata.n.UI_PAL_STORED
+                0x000000000205ab02        0x7 build/felucca.o
+ .rodata.n.TRK_OLD
+                0x000000000205ab09       0x12 build/felucca.o
+ .rodata.n.fm1_fault.L
+                0x000000000205ab1b       0x36 build/felucca.o
+ .rodata.n..str.460
+                0x000000000205ab51       0x20 build/felucca.o
+ .rodata.n.fm1_main.UHM
+                0x000000000205ab71       0xb1 build/felucca.o
+ .rodata.n.UI_PAL_READ
+                0x000000000205ac22        0xc build/felucca.o
+ .rodata.n.UI_PALETTE_MIGRATE
+                0x000000000205ac2e       0x14 build/felucca.o
+ .rodata.n.LCD_SEQ
+                0x000000000205ac42       0x14 build/felucca.o
+ .rodata.n.SPLASH_LINE
+                0x000000000205ac56       0x19 build/felucca.o
+ .rodata.n.SPL_G
+                0x000000000205ac6f       0x6b build/felucca.o
+ .rodata.n.SPL_W
+                0x000000000205acda        0xc build/felucca.o
+ .rodata.n.SQ_PRE
+                0x000000000205ace6      0x280 build/felucca.o
+ .rodata.n.TRK_DEF
+                0x000000000205af66       0x12 build/felucca.o
+ .rodata.n.init_sound_of.ENVP
+                0x000000000205af78        0x6 build/felucca.o
+ .rodata.n.LCD_SEQ_B
+                0x000000000205af7e       0x43 build/felucca.o
+ .rodata.n.B_NAME
+                0x000000000205afc1       0x3d build/felucca.o
+ .rodata.n.E_NAME
+                0x000000000205affe       0x35 build/felucca.o
+ .rodata.n.project_restore_runtime.HI
+                0x000000000205b033        0x6 build/felucca.o
+ .rodata.n.macro_dice.DST
+                0x000000000205b039       0x11 build/felucca.o
+ .rodata.n..str.487
+                0x000000000205b04a       0x1c build/felucca.o
+ .rodata.n..str.488
+                0x000000000205b066       0x1c build/felucca.o
+ .rodata.n..str.490
+                0x000000000205b082       0x1b build/felucca.o
+ .rodata.n.VC_OFS
+                0x000000000205b09d       0x14 build/felucca.o
+ .rodata.n.ED_TIDS
+                0x000000000205b0b1        0x3 build/felucca.o
+ .rodata.n.NAV_DEF
+                0x000000000205b0b4        0xd build/felucca.o
+ .rodata.n.SEC_FAM
+                0x000000000205b0c1        0xa build/felucca.o
+ .rodata.n.ED_BK_IDS
+                0x000000000205b0cb        0xf build/felucca.o
+ .rodata.n.system_init.KEEP
+                0x000000000205b0da        0x5 build/felucca.o
+ .rodata.n.ED_MENU
+                0x000000000205b0df       0x48 build/felucca.o
+ .rodata.n.MI_NAME
+                0x000000000205b127      0x142 build/felucca.o
+ .rodata.n.MI_TAB
+                0x000000000205b269       0x27 build/felucca.o
+ .rodata.n..str.537
+                0x000000000205b290       0x1a build/felucca.o
+ .rodata.n..str.538
+                0x000000000205b2aa       0x18 build/felucca.o
+ .rodata.n..str.539
+                0x000000000205b2c2       0x2c build/felucca.o
+ .rodata.n..str.541
+                0x000000000205b2ee       0x23 build/felucca.o
+ .rodata.n.USBLVL_N
+                0x000000000205b311       0x28 build/felucca.o
+ .rodata.n.MIDIOUT_N
+                0x000000000205b339       0x13 build/felucca.o
+ .rodata.n.OCTBEND_N
+                0x000000000205b34c       0x28 build/felucca.o
+ .rodata.n.SCR_CODE
+                0x000000000205b374        0x5 build/felucca.o
+ .rodata.n..str.593
+                0x000000000205b379       0x1a build/felucca.o
+ .rodata.n..str.600
+                0x000000000205b393       0x18 build/felucca.o
+ .rodata.n..str.604
+                0x000000000205b3ab       0x1c build/felucca.o
+ .rodata.n.FAM_BTN
+                0x000000000205b3c7        0xb build/felucca.o
+ .rodata.n..str.640
+                0x000000000205b3d2       0x1c build/felucca.o
+ .rodata.n.ENGINE_PC_ORDER
+                0x000000000205b3ee        0x5 build/felucca.o
+ .rodata.n.PART_NAME
+                0x000000000205b3f3        0xc build/felucca.o
+ .rodata.n.ENGINE_ORDER
+                0x000000000205b3ff        0x5 build/felucca.o
+ .rodata.n.LOFI_PC
+                0x000000000205b404       0x12 build/felucca.o
+ .rodata.n.tl_fill.E
+                0x000000000205b416        0x3 build/felucca.o
+ .rodata.n.PD_MD
+                0x000000000205b419       0x1c build/felucca.o
+ .rodata.n.fx_trk_k.FX_TRK
+                0x000000000205b435       0x15 build/felucca.o
+ .rodata.n.FX_MHEAD
+                0x000000000205b44a       0x29 build/felucca.o
+ .rodata.n.FX_MN
+                0x000000000205b473        0x6 build/felucca.o
+ .rodata.n.sr_sampler.ML
+                0x000000000205b479        0x6 build/felucca.o
+ .rodata.n.sr_slot.SP
+                0x000000000205b47f        0x7 build/felucca.o
+ .rodata.n.SEMI_OK
+                0x000000000205b486        0x9 build/felucca.o
+ .rodata.n..str.720
+                0x000000000205b48f       0x1a build/felucca.o
+ .rodata.n.N_NOTE_P
+                0x000000000205b4a9       0x1d build/felucca.o
+ .rodata.n.drum_lane_abbr.N
+                0x000000000205b4c6       0x18 build/felucca.o
+ .rodata.n..str.737
+                0x000000000205b4de       0x19 build/felucca.o
+ .rodata.n..str.759
+                0x000000000205b4f7       0x1c build/felucca.o
+ .rodata.n..str.761
+                0x000000000205b513       0x19 build/felucca.o
+ .rodata.n..str.762
+                0x000000000205b52c       0x20 build/felucca.o
+ .rodata.n..str.763
+                0x000000000205b54c       0x21 build/felucca.o
+ .rodata.n.NM_ABC
+                0x000000000205b56d       0x36 build/felucca.o
+ .rodata.n.GN_S
+                0x000000000205b5a3       0x48 build/felucca.o
+ .rodata.n.gn_note.MIN
+                0x000000000205b5eb        0x7 build/felucca.o
+ .rodata.n.sc_key.MD
+                0x000000000205b5f2        0x6 build/felucca.o
+ .rodata.n.sc_key.MW
+                0x000000000205b5f8        0x6 build/felucca.o
+ .rodata.n.eu_kit.KT
+                0x000000000205b5fe       0x40 build/felucca.o
+ .rodata.n.eu_melody.MT
+                0x000000000205b63e        0x5 build/felucca.o
+ .rodata.n.eu_melody.NEAR
+                0x000000000205b643        0x7 build/felucca.o
+ .rodata.n.eu_key.TRY
+                0x000000000205b64a        0x7 build/felucca.o
+ .rodata.n.eu_key.NEWS
+                0x000000000205b651        0x6 build/felucca.o
+ .rodata.n.drum_oct_label.names
+                0x000000000205b657       0x37 build/felucca.o
+ .rodata.n.drum_oct_name.N
+                0x000000000205b68e       0x32 build/felucca.o
+ .rodata.n.ENT_ORD
+                0x000000000205b6c0       0x12 build/felucca.o
+ .rodata.n.ENT_RES
+                0x000000000205b6d2       0x12 build/felucca.o
+ .rodata.n.eu_mutate.MX
+                0x000000000205b6e4        0x6 build/felucca.o
+ .rodata.n.SFX_NM
+                0x000000000205b6ea       0xd0 build/felucca.o
+ .rodata.n.lvk_keys.KR
+                0x000000000205b7ba        0x3 build/felucca.o
+ .rodata.n.LVK_NM
+                0x000000000205b7bd       0x5a build/felucca.o
+ .rodata.n..str.822
+                0x000000000205b817       0x1c build/felucca.o
+ .rodata.n.eu_desc.MD
+                0x000000000205b833       0x33 build/felucca.o
+ .rodata.n.DIV_ORDER
+                0x000000000205b866        0xa build/felucca.o
+ .rodata.n.DTIME_ORDER
+                0x000000000205b870       0x43 build/felucca.o
+ .rodata.n.SLDIV_ORDER
+                0x000000000205b8b3        0x6 build/felucca.o
+ .rodata.n.FG_ORD
+                0x000000000205b8b9        0xc build/felucca.o
+ .rodata.n.TL_SC
+                0x000000000205b8c5        0x6 build/felucca.o
+ .rodata.n..str.919
+                0x000000000205b8cb       0x19 build/felucca.o
+ .rodata.n.CP_RATE_ORD
+                0x000000000205b8e4        0x6 build/felucca.o
+ .rodata.n.pads
+                0x000000000205b8ea       0x52 build/felucca.o
+ .rodata.n.MX_DST_FULL
+                0x000000000205b93c      0x115 build/felucca.o
+ .rodata.n.MX_SRC_FULL
+                0x000000000205ba51       0xf1 build/felucca.o
+ .rodata.n..str.945
+                0x000000000205bb42       0x18 build/felucca.o
+ .rodata.n..str.947
+                0x000000000205bb5a       0x19 build/felucca.o
+ .rodata.n.SREC_BEATS
+                0x000000000205bb73        0x6 build/felucca.o
+ .rodata.n.UI_OFF
+                0x000000000205bb79        0x3 build/felucca.o
+ .rodata.n.UI_ON
+                0x000000000205bb7c        0x3 build/felucca.o
+ .rodata.n.room_of.FAM_ROOM
+                0x000000000205bb7f        0xb build/felucca.o
+ .rodata.n.room_of.LR
+                0x000000000205bb8a        0x9 build/felucca.o
+ .rodata.n.SCR_MIN
+                0x000000000205bb93        0x5 build/felucca.o
+ .rodata.n.layer_head.H
+                0x000000000205bb98       0x21 build/felucca.o
+ .rodata.n..str.966
+                0x000000000205bbb9       0x1e build/felucca.o
+ .rodata.n.menu_short.SH
+                0x000000000205bbd7       0x8c build/felucca.o
+ .rodata.n..str.992
+                0x000000000205bc63       0x2c build/felucca.o
+ .rodata.n.pl_room_word.W
+                0x000000000205bc8f       0x68 build/felucca.o
+ .rodata.n.PK_BLK
+                0x000000000205bcf7        0xb build/felucca.o
+ .rodata.n.B_NOTE
+                0x000000000205bd02        0xb build/felucca.o
+ .rodata.n.N_LSYNC
+                0x000000000205bd0d       0x45 build/felucca.o
+ .rodata.n.ly_fx_cells.BK
+                0x000000000205bd52        0xc build/felucca.o
+ .rodata.n.RV_NAME
+                0x000000000205bd5e       0x43 build/felucca.o
+ .rodata.n.draw_columns.LN
+                0x000000000205bda1       0x1d build/felucca.o
+ .rodata.n.N_FGRATE
+                0x000000000205bdbe       0x2d build/felucca.o
+ .rodata.n.N_FGDIR
+                0x000000000205bdeb       0x11 build/felucca.o
+ .rodata.n.GRID_HIT
+                0x000000000205bdfc       0x20 build/felucca.o
+ .rodata.n.CA_NAMES
+                0x000000000205be1c       0x5e build/felucca.o
+ .rodata.n.comp_vname.DEC
+                0x000000000205be7a        0xf build/felucca.o
+ .rodata.n.comp_vname.DB
+                0x000000000205be89       0x29 build/felucca.o
+ .rodata.n.comp_vname.SB
+                0x000000000205beb2       0x2d build/felucca.o
+ .rodata.n.comp_vname.CRV
+                0x000000000205bedf       0x1b build/felucca.o
+ .rodata.n.comp_vname.FR
+                0x000000000205befa       0x23 build/felucca.o
+ .rodata.n.rate_name.BASE
+                0x000000000205bf1d        0xa build/felucca.o
+ .rodata.n.FC_KI
+                0x000000000205bf27       0x14 build/felucca.o
+ .rodata.n.FC_PW
+                0x000000000205bf3b       0x14 build/felucca.o
+ .rodata.n.FC_ANC
+                0x000000000205bf4f       0x14 build/felucca.o
+ .rodata.n.FC_PAP
+                0x000000000205bf63       0x14 build/felucca.o
+ .rodata.n.FC_DAT
+                0x000000000205bf77     0x11a8 build/felucca.o
+ .rodata.n.RN7  0x000000000205d11f       0x1c build/felucca.o
+ .rodata.n.LED_AB
+                0x000000000205d13b      0x110 build/felucca.o
+ .rodata.n..str.1132
+                0x000000000205d24b       0x18 build/felucca.o
+ .rodata.n.SEC_NAME
+                0x000000000205d263       0x2a build/felucca.o
+ *(.text*)
+ *fill*         0x000000000205d28d        0x1 
+ .text.scr_rows
+                0x000000000205d28e       0xfa build/felucca.o
+ .text.text_w   0x000000000205d388       0x12 build/felucca.o
+ .text.fm1_irq_on
+                0x000000000205d39a        0x6 build/felucca.o
+ .text.bt_get   0x000000000205d3a0       0x20 build/felucca.o
+ .text.bt_hw_status
+                0x000000000205d3c0       0x18 build/felucca.o
+ .text.palette_from_stored
+                0x000000000205d3d8       0x26 build/felucca.o
+ .text.up_value
+                0x000000000205d3fe       0x1c build/felucca.o
+ .text.fav_row  0x000000000205d41a       0x18 build/felucca.o
+ .text.favorite_has
+                0x000000000205d432       0x54 build/felucca.o
+ .text.favorite_set
+                0x000000000205d486       0x8e build/felucca.o
+ .text.draw_text_box
+                0x000000000205d514       0x24 build/felucca.o
+ .text.proj_steps
+                0x000000000205d538       0x4c build/felucca.o
+ .text.as_mix   0x000000000205d584       0x16 build/felucca.o
+ .text.song_idx_touch
+                0x000000000205d59a       0x20 build/felucca.o
+ .text.ed_bk_r32
+                0x000000000205d5ba       0x1c build/felucca.o
+ .text.set_engine
+                0x000000000205d5d6       0x10 build/felucca.o
+ .text.song_save_as
+                0x000000000205d5e6      0x1b6 build/felucca.o
+ .text.up_name_ok
+                0x000000000205d79c       0x26 build/felucca.o
+ .text.tl_nudge
+                0x000000000205d7c2       0xe2 build/felucca.o
+ .text.tl_do    0x000000000205d8a4      0x174 build/felucca.o
+ .text.home_life
+                0x000000000205da18        0x6 build/felucca.o
+ .text.song_end_row
+                0x000000000205da1e       0x18 build/felucca.o
+ .text.undo_ui  0x000000000205da36       0x44 build/felucca.o
+ .text.ly_keyname
+                0x000000000205da7a      0x536 build/felucca.o
+ *(.rodata*)
+ .rodata.btwant
+                0x000000000205dfb0        0xc build/felucca.o
+ .rodata.tape   0x000000000205dfbc      0x130 build/felucca.o
+ .rodata.cpusafe
+                0x000000000205e0ec       0x53 build/felucca.o
+ *fill*         0x000000000205e13f        0x1 
+ .rodata.zear   0x000000000205e140    0x285b8 build/felucca.o
+ .rodata.mlearn
+                0x00000000020866f8       0x1c build/felucca.o
+ .rodata.ptlist
+                0x0000000002086714       0x30 build/felucca.o
+                0x0000000002086744                . = ALIGN (0x4)
+                0x0000000002086744                _etext = .
+
+.ram_text       0x0000000001c6ba00      0xcbc load address 0x0000000002200000
+                0x0000000001c6ba00                _rt_start = .
+ *(.ram_text*)
+ .ram_text      0x0000000001c6ba00      0xc96 build/felucca.o
+ .ram_text      0x0000000001c6c696       0x24 build/bt_seg.o
+                0x0000000001c6c6bc                . = ALIGN (0x4)
+ *fill*         0x0000000001c6c6ba        0x2 
+                0x0000000001c6c6bc                _rt_end = .
+                0x0000000002200000                _rt_load = LOADADDR (.ram_text)
+
+.c1_text        0x0000000001c6c6bc      0x280 load address 0x0000000002200cbc
+                0x0000000001c6c6bc                _c1t_start = .
+ *(.c1_text*)
+ .c1_text       0x0000000001c6c6bc      0x27e build/felucca.o
+                0x0000000001c6c6bc                fm1_c1_main
+                0x0000000001c6c93c                . = ALIGN (0x4)
+ *fill*         0x0000000001c6c93a        0x2 
+                0x0000000001c6c93c                _c1t_end = .
+                0x0000000002200cbc                _c1t_load = LOADADDR (.c1_text)
+
+.hot_text       0x0000000001c6c93c     0x809c load address 0x0000000002200f3c
+                0x0000000001c6c93c                _hot_start = .
+ *(.hot_text.lo.*)
+ .hot_text.lo.macro_master
+                0x0000000001c6c93c      0x34a build/felucca.o
+ .hot_text.lo.mc_split
+                0x0000000001c6cc86      0x22c build/felucca.o
+ .hot_text.lo.tone_set
+                0x0000000001c6ceb2       0xae build/felucca.o
+ .hot_text.lo.mod_begin
+                0x0000000001c6cf60      0x33c build/felucca.o
+ .hot_text.lo.part_side_begin
+                0x0000000001c6d29c      0x108 build/felucca.o
+ .hot_text.lo.mod_voice
+                0x0000000001c6d3a4      0x17c build/felucca.o
+ .hot_text.lo.voice_block
+                0x0000000001c6d520      0x6f0 build/felucca.o
+ .hot_text.lo.tf_run
+                0x0000000001c6dc10      0x48e build/felucca.o
+ .hot_text.lo.mc_join
+                0x0000000001c6e09e       0x9a build/felucca.o
+ .hot_text.lo.lev_block
+                0x0000000001c6e138      0x108 build/felucca.o
+ *(.hot_text*)
+ .hot_text.perf_begin
+                0x0000000001c6e240      0x176 build/felucca.o
+ .hot_text.cho_admit
+                0x0000000001c6e3b6       0x32 build/felucca.o
+ .hot_text.dly_line_clear
+                0x0000000001c6e3e8       0x32 build/felucca.o
+ .hot_text.dly_wow_adv
+                0x0000000001c6e41a       0x9a build/felucca.o
+ .hot_text.fx_rest
+                0x0000000001c6e4b4      0x162 build/felucca.o
+ .hot_text.dly_rate
+                0x0000000001c6e616      0x202 build/felucca.o
+ .hot_text.dly_grain_adv
+                0x0000000001c6e818       0xa6 build/felucca.o
+ .hot_text.dly_grain
+                0x0000000001c6e8be       0xc6 build/felucca.o
+ .hot_text.dly_lo
+                0x0000000001c6e984      0xda0 build/felucca.o
+ .hot_text.rev_idle
+                0x0000000001c6f724       0x3a build/felucca.o
+ .hot_text.rev_room
+                0x0000000001c6f75e      0x376 build/felucca.o
+ .hot_text.rev_run
+                0x0000000001c6fad4       0x28 build/felucca.o
+ .hot_text.fx_run0
+                0x0000000001c6fafc     0x1276 build/felucca.o
+ .hot_text.dist_sclip
+                0x0000000001c70d72       0x36 build/felucca.o
+ .hot_text.dist_shape
+                0x0000000001c70da8      0x1f6 build/felucca.o
+ .hot_text.dist_amp
+                0x0000000001c70f9e      0x13a build/felucca.o
+ .hot_text.track_dist
+                0x0000000001c710d8      0x330 build/felucca.o
+ .hot_text.mix_part_m0
+                0x0000000001c71408     0x1394 build/felucca.o
+ .hot_text.perf_pre
+                0x0000000001c7279c       0x28 build/felucca.o
+ .hot_text.slicer_bus
+                0x0000000001c727c4      0x380 build/felucca.o
+ .hot_text.perf_block
+                0x0000000001c72b44       0x8e build/felucca.o
+ .hot_text.perf_master
+                0x0000000001c72bd2       0xb8 build/felucca.o
+ .hot_text.mix_block
+                0x0000000001c72c8a     0x1d18 build/felucca.o
+ .hot_text.dac_block
+                0x0000000001c749a2       0x36 build/felucca.o
+                0x0000000001c749d8                . = ALIGN (0x4)
+                0x0000000001c749d8                _hot_end = .
+                0x0000000002200f3c                _hot_load = LOADADDR (.hot_text)
+
+.eu_keep        0x0000000001c749d8      0x604 load address 0x0000000002208fd8
+                0x0000000001c749d8                . = ALIGN (0x4)
+ *(.eu_keep*)
+ .eu_keep       0x0000000001c749d8      0x602 build/felucca.o
+                0x0000000001c74fdc                . = ALIGN (0x4)
+ *fill*         0x0000000001c74fda        0x2 
+
+.data           0x0000000001c08000      0x310 load address 0x0000000002208fd8
+                0x0000000001c08000                . = ALIGN (0x4)
+                0x0000000001c08000                _data_start = .
+ *(.data*)
+ .data          0x0000000001c08000      0x310 build/felucca.o
+ *(.sdata*)
+                0x0000000001c08310                . = ALIGN (0x4)
+                0x0000000001c08310                _data_end = .
+                0x0000000002208fd8                _data_load = LOADADDR (.data)
+
+.bss            0x0000000001c08340    0x17ab0 load address 0x00000000022092e8
+                0x0000000001c08340                _bss_start = .
+ *(EXCLUDE_FILE(*bt_seg.o) .bss*)
+ .bss           0x0000000001c08340    0x16b98 build/felucca.o
+ .bss.djf       0x0000000001c1eed8       0x30 build/felucca.o
+ .bss.tape      0x0000000001c1ef08      0x108 build/felucca.o
+ .bss.kx        0x0000000001c1f010      0x1e1 build/felucca.o
+ *fill*         0x0000000001c1f1f1        0x3 
+ .bss.pads      0x0000000001c1f1f4       0x2a build/felucca.o
+ *fill*         0x0000000001c1f21e        0x2 
+ .bss.swarm     0x0000000001c1f220       0x48 build/felucca.o
+ .bss.bpc       0x0000000001c1f268       0x4e build/felucca.o
+ *(EXCLUDE_FILE(*bt_seg.o) .sbss*)
+ *(EXCLUDE_FILE(*bt_seg.o) COMMON)
+ *fill*         0x0000000001c1f2b6        0x2 
+ COMMON         0x0000000001c1f2b8      0x554 build/felucca.o
+                0x0000000001c1f2b8                scr
+                0x0000000001c1f408                fx_gt
+                0x0000000001c1f40c                bt_oq
+                0x0000000001c1f618                scr_row
+                0x0000000001c1f7f8                mo_ch
+                0x0000000001c1f7fe                dnz_v
+                0x0000000001c1f80a                cho_mix
+ *bt_seg.o(.bss.bb)
+ .bss.bb        0x0000000001c1f80c      0x5e4 build/bt_seg.o
+                0x0000000001c1fdf0                . = ALIGN (0x4)
+                0x0000000001c1fdf0                _bss_end = .
+
+.pool           0x0000000001c20000    0x47788
+                0x0000000001c20000                _pool_start = .
+ *(.pool)
+ .pool          0x0000000001c20000    0x46849 build/felucca.o
+ *fill*         0x0000000001c66849        0x3 
+ .pool          0x0000000001c6684c      0x3cc build/bt_seg.o
+ *(.pool.*)
+ .pool.mirror   0x0000000001c66c18        0x1 build/felucca.o
+                0x0000000001c66c18                scr_on
+ *bt_seg.o(.bss* .sbss* COMMON)
+ *fill*         0x0000000001c66c19        0x3 
+ .bss.bll       0x0000000001c66c1c      0x588 build/bt_seg.o
+ .bss.bcen.0    0x0000000001c671a4        0x1 build/bt_seg.o
+ *fill*         0x0000000001c671a5        0x3 
+ .bss.bcen.1    0x0000000001c671a8        0x1 build/bt_seg.o
+ *fill*         0x0000000001c671a9        0x7 
+ .bss..L_MergedGlobals
+                0x0000000001c671b0      0x1ec build/bt_seg.o
+ *fill*         0x0000000001c6739c        0x4 
+ .bss..L_MergedGlobals.1
+                0x0000000001c673a0      0x1bc build/bt_seg.o
+ *fill*         0x0000000001c6755c        0x4 
+ .bss..L_MergedGlobals.2
+                0x0000000001c67560      0x10c build/bt_seg.o
+ *fill*         0x0000000001c6766c        0x4 
+ .bss..L_MergedGlobals.3
+                0x0000000001c67670      0x118 build/bt_seg.o
+                0x0000000001c67788                . = ALIGN (0x4)
+                0x0000000001c67788                _pool_end = .
+
+.c1_stacks      0x0000000001c67788     0x1c18
+                0x0000000001c677a0                . = ALIGN (0x20)
+ *fill*         0x0000000001c67788       0x18 
+                0x0000000001c677a0                _c1_stack_lo = .
+                0x0000000001c693a0                . = (. + 0x1c00)
+ *fill*         0x0000000001c677a0     0x1c00 
+                0x0000000001c693a0                _c1_stack_hi = .
+                0x0000000001c68fa0                _c1_ustack_top = (_c1_stack_lo + 0x1800)
+                0x0000000001c693a0                _c1_sstack_top = _c1_stack_hi
+
+.lowbuf         0x0000000001c00000     0x7e24
+                0x0000000001c00000                _low_start = .
+ *(.lowbuf*)
+ .lowbuf        0x0000000001c00000     0x7e24 build/felucca.o
+                0x0000000001c07e24                . = ALIGN (0x4)
+                0x0000000001c07e24                _low_end = .
+
+.noinit         0x0000000001c7c000     0x2578
+ *(.noinit)
+ .noinit        0x0000000001c7c000     0x2540 build/felucca.o
+                0x0000000001c7c000                fm1_crash
+                0x0000000001c7c078                felucca_dbg
+                0x0000000001c7c0c4                bootguard
+                0x0000000001c7c0d0                fm1_mc_bar
+                0x0000000001c7c0d8                panel
+                0x0000000001c7c0f8                settings
+ *(.noinit.*)
+ .noinit.zbt    0x0000000001c7e540        0x8 build/felucca.o
+ .noinit.ble    0x0000000001c7e548       0x30 build/bt_seg.o
+                0x0000000001c76000                _guard0 = 0x1c76000
+                0x0000000001c76100                _ustack_lo = 0x1c76100
+                0x0000000001c7a000                _ustack_top = 0x1c7a000
+                0x0000000001c7a000                _guard1 = 0x1c7a000
+                0x0000000001c7a100                _sstack_lo = 0x1c7a100
+                0x0000000001c7c000                _sstack_top = 0x1c7c000
+
+/DISCARD/
+ *(.comment)
+ *(.note*)
+LOAD build/crt0.o
+LOAD build/fm1_vec.o
+LOAD build/fm1_isr.o
+LOAD build/felucca.o
+LOAD build/bt_seg.o
+OUTPUT(build/felucca.elf elf32-pi32v2)
