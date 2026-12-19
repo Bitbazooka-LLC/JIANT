@@ -1562,8 +1562,6 @@ static void edit_param(uint32_t slot, int32_t steps)
     const page_t *pg = cur_page();
     const param_desc_t *d;
     int32_t v;
-    if (TSEL->eng_req == ENGI_RADIO && pg->id[slot & 3u] == EAR_X[RX_LOOP] && TSEL->p[EAR_X[RX_LOOP]] <= 0 && steps > 0)
-        rd_cap |= (uint8_t)(1u << song.sel % NTRK);     /* (beta102) RADIO's LOOP from OFF: the song now, from its bar */
     if (eu_hold && slot == 3u && pg->id[0] == ID_EU0) {    /* (V10.8.37) EUCLID, OCT+ held: KNOB 4 MUTATE's EVERY */
         eu_every(steps);
         return;
@@ -3084,12 +3082,10 @@ static void ui_input_frame(void)
             if (!ui.home && !ui.menu && !ui.confirm && cur_page()->fam == FAM_EDIT && TSEL->eng_req == ENGI_RADIO) {   /* (beta78)
                                                          * RADIO's pages: OCT+ captures what the part plays into its
                                                          * TARGET (SAMPLES' BARS and RATE), OCT- CHOPs it into a kit */
-                uint32_t lb = (uint32_t)ear_x(TSEL, ENG_RADIO.xd, RX_LOOP);
+                if (b == B_OCTUP) { rd_arm = 1; break; }   /* (beta119) OCT+ held: a white key catches a pad; let go
+                                                         * alone, the air recorded (below, rd_frame) */
                 smp_go_k = (uint8_t)ear_x(TSEL, ENG_RADIO.xd, 3);
-                smp_go_bars = lb ? (uint8_t)(1u + lb) : 0xFFu;   /* (beta102) LOOP 1 .. 8 BAR: SAMPLES' 1 BAR .. 8 BAR */
-                smp_go_rate = (uint8_t)ear_x(TSEL, ENG_RADIO.xd, RX_RATE);
-                srec_sync = (uint8_t)(lb ? 1u << (lb - 1u) : 1u);
-                smp_go = b == B_OCTUP ? SG_KREC : SG_KCHOP;
+                smp_go = SG_KCHOP;
                 break;
             }
             if (!ui.home && !ui.menu && !ui.confirm && cur_page()->graph == GR_GEN) {   /* (JIANT EAR) GEN: OCT+ another
@@ -3160,6 +3156,24 @@ static void ui_input_frame(void)
                 ui.pg_down |= (uint16_t)(1u << id);
             break;
         }
+    }
+    if (rd_arm && !((fm1_in.buttons >> panel.btn[B_OCTUP]) & 1u)) {   /* (beta119) RADIO's OCT+ let go: no pad caught,
+                                                         * the air into TARGET, LEN long (SAMPLES' BARS: the same steps) */
+        if (rd_arm == 1u && TSEL->eng_req == ENGI_RADIO) {
+            smp_go_k = (uint8_t)ear_x(TSEL, ENG_RADIO.xd, 3);
+            smp_go_bars = (uint8_t)ear_x(TSEL, ENG_RADIO.xd, RX_LEN);
+            smp_go_rate = (uint8_t)ear_x(TSEL, ENG_RADIO.xd, RX_RATE);
+            srec_sync = 1;
+            smp_go = SG_KREC;
+        }
+        rd_arm = 0;
+    }
+    if (rd_caught) {                                    /* (the pad a white key caught) */
+        char m[16];
+        if (rd_caught == 0xFFu) str_cpy(m, "NOTHING ON AIR", sizeof m);
+        else { str_cpy(m, "PAD ", sizeof m); fmt_cat(m, rd_caught); str_cat(m, " CAUGHT", sizeof m); }
+        ui_message(m);
+        rd_caught = 0;
     }
     if (eu_hold && !((fm1_in.buttons >> panel.btn[B_OCTUP]) & 1u)) {   /* (V10.8.37) EUCLID's OCT+ let go: a mutation
                                                          * now, unless KNOB 4 turned under it (EVERY) or the page left */

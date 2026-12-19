@@ -1834,6 +1834,27 @@ static void pm_gen(void)
     }
 }
 #endif /* ! EAR_NOIR (beta66: NOIR draws it on the grid) */
+/* (beta119) RADIO's sixteen pads, a cell each: the one playing lit, a caught one mid, an empty one dim; the one shown
+ * (CAPTURE's PAD) underlined */
+static void rd_strip(int32_t y, uint16_t on, uint16_t ok, uint16_t off)
+{
+    const rdx_t *R = &rdx[song.sel % NTRK];
+    uint32_t k, sh = (uint32_t)clamp(ear_x(TSEL, RADIO_X, RX_PAD), 1, 16) - 1u;
+    for (k = 0; k < 16u; k++) {
+        pl_sq(6 + (int32_t)k * 15, y, 12, 9, R->pon == k + 1u ? on : rd_pad[k].ok ? ok : off);
+        if (k == sh) pl_sq(6 + (int32_t)k * 15, y + 12, 12, 3, on);
+    }
+}
+/* (beta119) RADIO's line on top: what the keys do now */
+static void rd_hint(char *h, uint32_t n, uint32_t tg)
+{
+    const rdx_t *R = &rdx[song.sel % NTRK];
+    if (clamp(TSEL->p[P_E3], 0, 3) == RK_PADS) {
+        str_cpy(h, R->pon ? "PAD " : "PADS: WHITE KEYS", n);
+        if (R->pon) fmt_cat(h, (int32_t)R->pon);
+    } else if (fm1_ms / 2500u & 1u) str_cpy(h, "OCT+ & KEY: PAD", n);
+    else { str_cpy(h, "OCT+ REC>", n); fmt_cat(h, (int32_t)tg + 1); }
+}
 #ifndef EAR_NOIR
 /* RADIO (JIANT EAR Color): the station as six balls of the tracks' colours, as big as they are loud, shaken and faded as
  * far as it is from the station (the hiss); under them the band, a mark every station, the red needle in the middle, the
@@ -1869,10 +1890,10 @@ static void pm_radio(void)
     {   /* (beta80) how it is sampled (the Noir's) */
         uint32_t tg = (uint32_t)ear_x(TSEL, RADIO_X, 3) % SMP_N, on = (srec.st == RQ_WAIT || srec.st == RQ_REC) && srec.slot == tg;
         char h[28];
-        str_cpy(h, on ? (srec.st == RQ_WAIT ? "REC AT THE BAR > " : "REC > ") : "OCT+ REC > ", sizeof h);
-        fmt_cat(h, (int32_t)tg + 1);
-        if (!on) str_cat(h, "  OCT- CHOP", sizeof h);
+        if (on) { str_cpy(h, srec.st == RQ_WAIT ? "REC AT THE BAR > " : "REC > ", sizeof h); fmt_cat(h, (int32_t)tg + 1); }
+        else rd_hint(h, sizeof h, tg);
         pl_sq(0, 0, 240, 15, RM_BLACK);
+        rd_strip(yb - 62, RM_RED, RM_CREAM, ux_mix(RM_BLACK, RM_CREAM, 25));
         if (on && srec.st == RQ_REC && srec.want)
             pl_sq(0, 13, (int32_t)(srec.e.n * 240u / srec.want), 2, RM_RED);
         pl_text_c(120, 7, &AF_S, 0, h, on ? RM_RED : RM_CREAM, RM_BLACK);
@@ -4606,15 +4627,15 @@ static void pm_radio(void)
                                                          * how to sample, the two keys in turn) */
     {
         uint32_t tg = (uint32_t)ear_x(TSEL, RADIO_X, 3) % SMP_N, on = (srec.st == RQ_WAIT || srec.st == RQ_REC) && srec.slot == tg;
-        char h[16];
+        char h[20];
         f = 8750 + d * 2;
         fmt_int(b, f / 100); i = (int32_t)str_len(b); b[i++] = '.'; b[i++] = (char)('0' + f / 10 % 10); b[i++] = (char)('0' + f % 10); b[i] = 0;
         led_text(240 - led_w(b, 1), ik_y1 - 24, b, IK_W, IK_K, 1);
         led_text(0, ik_y1 - 24, "FM", LED_M, IK_K, 1);
         if (on) { str_cpy(h, srec.st == RQ_WAIT ? "REC WAIT>" : "REC >", sizeof h); fmt_cat(h, (int32_t)tg + 1); }
-        else if (ik_t / 2500u & 1u) str_cpy(h, "OCT- CHOP", sizeof h);
-        else { str_cpy(h, "OCT+ REC>", sizeof h); fmt_cat(h, (int32_t)tg + 1); }
+        else rd_hint(h, sizeof h, tg);
         led_text(0, ik_y0, h, on ? IK_W : LED_M, IK_K, 1);
+        rd_strip(ik_y1 - 48, LED_W, LED_M, LED_D);
         if (on && srec.st == RQ_REC && srec.want) pl_sq(0, ik_y0 + 24, (int32_t)(srec.e.n * 80u / srec.want) * 3, 3, IK_W);
         (void)yb; (void)lo;
         return;
@@ -4636,9 +4657,8 @@ static void pm_radio(void)
          * records, where to and the take filling a line */
         uint32_t tg = (uint32_t)ear_x(TSEL, RADIO_X, 3) % SMP_N, on = (srec.st == RQ_WAIT || srec.st == RQ_REC) && srec.slot == tg;
         char h[28];
-        str_cpy(h, on ? (srec.st == RQ_WAIT ? "REC AT THE BAR > " : "REC > ") : "OCT+ REC > ", sizeof h);
-        fmt_cat(h, (int32_t)tg + 1);
-        if (!on) str_cat(h, "  OCT- CHOP", sizeof h);
+        if (on) { str_cpy(h, srec.st == RQ_WAIT ? "REC AT THE BAR > " : "REC > ", sizeof h); fmt_cat(h, (int32_t)tg + 1); }
+        else rd_hint(h, sizeof h, tg);
         pl_sq(0, ik_y0, 240, 15, IK_K);
         if (on && srec.st == RQ_REC && srec.want)
             pl_sq(0, ik_y0 + 13, (int32_t)(srec.e.n * 240u / srec.want), 2, IK_W);

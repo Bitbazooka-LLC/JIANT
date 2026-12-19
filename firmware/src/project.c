@@ -172,6 +172,7 @@ typedef struct {
                                                 * one per part with one set; absent: off */
     int8_t mo[NTRK][MO_N];                     /* (beta44) MORPH (ear.c mo_v): 'M' 'O' blocks after 'D' 'P', as those */
     int8_t al[NTRK][ALT_N];                    /* (beta45) CYCLE, SKIP (ear.c ear_alt): 'A' 'L' blocks after 'M' 'O' */
+    uint8_t rp[160];                           /* (beta119) RADIO's sixteen pads (eng_radio.c rd_pad): an 'R' 'P' block */
     int8_t un[NTRK][UN_N];                     /* (beta86) UNISON (ear.c un_v): 'U' 'N' blocks after 'S' 'Q', one per part
                                                 * with one set; absent: off */
     uint8_t sq[1u + SQ_N * 5u];                /* (beta46) the SLICER's SEQ (slicer.c): LEN, then each step's RPT and four
@@ -678,6 +679,7 @@ static uint32_t proj_packed_size(const project_t *q)
     n += q->sq[0] ? 3u + sizeof q->sq : 0u;             /* (beta46) SEQ */
     for (t = 0; t < NTRK; t++)                          /* (beta86) UNISON */
         if (proj_any(q->un[t], sizeof q->un[t])) n += 3u + sizeof q->un[t];
+    n = proj_blk(0, n, 0, q->rp, sizeof q->rp);        /* (beta119) RADIO's pads */
     return proj_blk(0, n, 0, q->ge, sizeof q->ge);      /* (V10.8.89) GLOBAL ENVELOPE */
 }
 static int proj_split_ok(const uint8_t *s)
@@ -914,6 +916,7 @@ static int proj_pack(project_store_t *out, const project_t *q)
             b[pos++] = 'U'; b[pos++] = 'N'; b[pos++] = (uint8_t)t;
             memcpy(b + pos, q->un[t], sizeof q->un[t]); pos += sizeof q->un[t];
         }
+    pos = proj_blk(b, pos, PB('R', 'P'), q->rp, sizeof q->rp);   /* (beta119) RADIO's pads (the last) */
     memcpy(b + PROJC_PFX_OFF, q->pfx_lane, sizeof q->pfx_lane);
     b[PROJC_PFX_OFF + sizeof q->pfx_lane] = q->pfx_ltgt > 2u ? 0u : q->pfx_ltgt;
     for (i = 0; i < 4u; i++)
@@ -1328,6 +1331,8 @@ static int proj_unpack_c(project_t *q, const uint8_t *b)
         memcpy(q->un[b[pos + 2u]], b + pos + 3u, sizeof q->un[0]);
         pos += 3u + sizeof q->un[0];
     }
+    memset(q->rp, 0, sizeof q->rp);
+    pos = proj_get(q->rp, b, pos, room, PB('R', 'P'), sizeof q->rp);   /* (beta119) RADIO's pads: as saved, else none */
     proj_new_tracks(q, nt);                             /* (a FUNC of fewer tracks: the rest at power-on) */
     for (t = nt; t < NTRK; t++)
         memset(q->fm6[t], 0, FM6_PACKED);
@@ -1448,6 +1453,7 @@ static __attribute__((noinline)) void proj_master_put(project_t *p)
         p->al[k / ALT_N][k % ALT_N] = (int8_t)ear_alt[k / ALT_N][k % ALT_N];
     for (k = 0; k < NTRK * UN_N; k++)                   /* (beta86) UNISON */
         p->un[k / UN_N][k % UN_N] = (int8_t)un_v[k / UN_N][k % UN_N];
+    memcpy(p->rp, rd_pad, sizeof p->rp);                /* (beta119) RADIO's pads */
     p->sq[0] = (uint8_t)clamp(sq_len, 1, (int32_t)SQ_N);   /* (beta46) SEQ */
     for (k = 0; k < SQ_N * 5u; k++)
         p->sq[1u + k] = (uint8_t)sq_v[k / 5u][k % 5u];
@@ -1667,6 +1673,8 @@ static int project_restore_runtime(const project_t *input)
             ear_alt[k / ALT_N][k % ALT_N] = (int16_t)clamp(p->al[k / ALT_N][k % ALT_N], 0, 100);
         for (k = 0; k < NTRK; k++)                      /* (beta86) UNISON */
             un_put(k, p->un[k]);
+        memcpy(rd_pad, p->rp, sizeof rd_pad);           /* (beta119) RADIO's pads */
+        for (k = 0; k < 16u; k++) rd_pad[k].ok &= 1u;
         sq_put(p->sq);                                  /* (beta46) SEQ */
         tape_v[0] = p->tp[0] > 100u ? 100 : p->tp[0]; tape_v[1] = p->tp[1] > 100u ? 100 : p->tp[1];
         proj_mx_get(p);                                 /* (V10.7.59) the MACROS' routes */

@@ -16,8 +16,8 @@
  *
  * EDIT 1 AIR      DIAL, EXTREME, GAIN, KEYS         EDIT 2 PROCESS FEEDBK, TONE, DESTROY, PARTS
  * EDIT 3 STATION  PITCH, SCAN, RANDOM, TARGET */
-static const char *const N_RD_KEYS[] = {"AIR", "GATE", "SEEK", 0};
-enum { RK_AIR, RK_GATE, RK_SEEK };
+static const char *const N_RD_KEYS[] = {"AIR", "GATE", "SEEK", "PADS", 0};
+enum { RK_AIR, RK_GATE, RK_SEEK, RK_PADS };   /* (beta119) PADS: the white keys play the pads, the air silent */
 /* (beta88) PARTS: what of the song is heard (one alone: always, whatever the arrangement; to sample a piece) */
 static const char *const N_RD_PARTS[] = {"FULL", "BEAT", "BASS", "CHORDS", "LEAD", "VOICES", "NOBEAT", 0};
 static const uint8_t RD_PM[7] = {31, 1, 2, 4, 8, 16, 30};
@@ -26,21 +26,34 @@ static const uint8_t RD_PM[7] = {31, 1, 2, 4, 8, 16, 30};
  * holds the song playing now on LOOP bars from START (its first bar; the song's number SONG: a few bytes in the project,
  * no audio), the dial and the song's end ignored while it holds; OCT+ records it as audio into TARGET at RATE, the loop's
  * length, from its first bar. TARGET 15 (LOOP: the radio plays it no more), never its own BEAT */
-static const char *const N_RD_LOOP[] = {"OFF", "1 BAR", "2 BAR", "4 BAR", "8 BAR", 0};
+/* (beta119, the owner: "la captura ... es bastante mala"; JIANT BYTE v1.9.9's sampler) the PADS: OCT+ held + a white key
+ * catches what the radio plays now into that key's pad (F .. G, sixteen whites from the lowest key): its song's number,
+ * the beat it starts on, its LEN, the station's family, EXTREME, WEIRD and PARTS; 10 B, no audio (the song is drawn
+ * again from its number: the same notes on the same samples). KEYS PADS plays them: a white key (or a step of the
+ * sequencer) its pad from its start, looped while held, the radio's own song silent; another pad cuts it (a 3 ms fade).
+ * EDIT 4 CAPTURE: PAD the one shown, its LEN and START (the beat) turned there; OCT+ alone still records the air as
+ * audio into TARGET (LEN long), OCT- CHOPs TARGET */
+static const char *const N_RD_LEN[] = {"1/4", "1/2", "1 BAR", "2 BAR", "4 BAR", 0};
 static const param_desc_t RADIO_X[8] = {
     {"PITCH", F_SEMI, -12, 12, 0, 0},
     {"SCAN", F_PCT, 0, 127, 0, 0},
     {"WEIRD", F_PCT, 0, 127, 24, 0},                  /* (beta108, the owner: "lo pone mucho mas frenetico, raro, mas idm") */
     {"TARGET", F_ENUM, 0, 15, 14, N_EAR_SLOT},
-    {"LOOP", F_ENUM, 0, 4, 0, N_RD_LOOP},
-    {"START", F_INT, 1, 64, 1, 0},
-    {"SONG", F_INT, 0, 32767, 0, 0},
+    {"PAD", F_INT, 1, 16, 1, 0},
+    {"LEN", F_ENUM, 0, 4, 2, N_RD_LEN},
+    {"START", F_INT, 1, 256, 1, 0},
     {"RATE", F_ENUM, 0, 5, 1, N_REC_RATE},
 };
-#define RX_LOOP 4u
-#define RX_START 5u
-#define RX_SONG 6u
+#define RX_PAD 4u
+#define RX_LEN 5u
+#define RX_START 6u
 #define RX_RATE 7u
+typedef struct { uint16_t u, st; uint8_t len, fam, h, r, pm, ok; } rpad_t;   /* (beta119) a pad: the song's number, its
+                                                         * first step (16ths), LEN, the family, EXTREME, WEIRD, PARTS */
+_Static_assert(sizeof(rpad_t) == 10u, "a pad is 10 B");
+static rpad_t rd_pad[16] __attribute__((section(".pool"), aligned(4)));   /* (the project's 'R' 'P') */
+static volatile uint8_t rd_arm;                         /* (ui_input.c) OCT+ held on a RADIO page: 1, 2 once a pad caught */
+static volatile uint8_t rd_caught;                      /* (the pad last caught + 1: the page's message) */
 static const preset_t RADIO_PRESETS[] = {
     {.name = "DIAL", .e = {50, 30, 96, RK_GATE, 0, 0, 0, 0}, .env = {0, 64, 127, 10}, FX(0, 0, 10, 30), .mono = TAG(FX)},
     {.name = "AIR", .e = {50, 30, 96, RK_AIR, 0, 0, 0, 0}, .env = {0, 64, 127, 10}, FX(0, 0, 10, 30), .mono = TAG(FX)},
@@ -63,7 +76,8 @@ static const preset_t RADIO_PRESETS[] = {
  * a form (INTRO, A, B, BREAK, ABSTRACT, OUTRO, sections of 4 or 8 bars), then a bar of the station's voice, then the
  * next. The voices (9, 11, 13, 14) cut, pitched, stuttered, driven, more often; BREAK and ABSTRACT throw the part to the
  * delay and the reverb (fx.c). The bass and the sounds as beta88 (the owner: "el bajo puede permanecer"). */
-enum { RDV_K, RDV_S, RDV_H, RDV_B, RDV_C, RDV_L = RDV_C + 3, RDV_X, RDV_N };
+enum { RDV_K, RDV_S, RDV_H, RDV_B, RDV_C, RDV_L = RDV_C + 6, RDV_X, RDV_N };   /* (beta119: two sets of chord voices) */
+#define RS_SYN 255u                                     /* (beta119) a voice that is no slot: the bass, a sine and its octave */
 typedef struct {
     srd_t r;
     uint32_t pos, inc, hold;
@@ -86,13 +100,15 @@ typedef struct {
     uint32_t u, j, fr, ld, mv, wph, ls, j0, lp0;   /* lp0: where the lead's note began (a stutter) */
     int32_t nz, gt, t1, t2, x1, fxd, fxs;
     int16_t d, hs;
-    uint8_t k, ok, sty, lst;
-    uint16_t u15, lpos;                                 /* (beta102) the song's number (SONG); the loop's step last played */
-    uint8_t lpo;                                        /* (LOOP as it was) */
+    uint8_t k, ok, sty, lst, lst2;                      /* (lst2: the CAPTURE page's PAD shown + 1) */
+    uint16_t u15;                                       /* (beta102) the song's number */
+    uint8_t cset, pk, pon, ptg, pseen, pnote, fam;      /* (beta119) the chord set; the pad asked, the pad playing (+1),
+                                                         * the triggers asked and seen, its note; the station's family */
+    uint32_t pcl;                                       /* (the pad's own clock: samples since its key) */
+    int32_t kd, hp;                                     /* (the kick's duck; the chords' high-pass) */
     uint8_t rq, rdv, cs;                                /* (beta108) the drums rolled this step (a bit a voice), in rdv parts;
                                                          * cs: the break's slice a roll goes back to */
 } rdx_t;
-static volatile uint8_t rd_cap;                        /* (beta102) LOOP turned on from OFF (ui_input.c edit_param), a bit a track */
 static rdx_t rdx[NTRK] __attribute__((section(".pool")));
 static volatile uint8_t rd_open;                        /* (beta80) the parts the recorder takes (smp_bank.c smp_poll) */
 static uint32_t rd_rng = 0x6A09E667u;                   /* (the songs' seeds: stirred by the clock, the noise, the mix) */
@@ -158,7 +174,7 @@ static uint16_t rd_eu(uint32_t k, uint32_t rot)         /* k hits spread over 16
 static uint16_t rd_mut(uint16_t m, uint32_t q, int32_t rn)   /* (RANDOM: a few steps flipped) */
 {
     uint32_t k = (uint32_t)rn / 64u;                    /* (beta107: was / 40) */
-    while (k--) m ^= (uint16_t)(1u << RN(16));
+    while (k--) m |= (uint16_t)(1u << (RN(8) * 2u + 1u));   /* (beta119: only added, on an off 16th: the groove kept) */
     return m;
 }
 /* a song from seed sd, family fam, HARMONY H, RANDOM R: each side from its own stream (a knob moves its side alone) */
@@ -307,6 +323,7 @@ static void rd_step(rdx_t *R, uint32_t J, uint32_t st, int32_t pt, uint32_t pm)
     R->rq = 0;
     sec = bar / S->secb; bis = bar % S->secb; ty = S->form[sec]; ab = ty == SAB;
     lay = pm == 31u || pm == 30u ? RD_LAY[ty] & pm : pm;
+    if (ty == SI && bis < S->secb / 2u && pm >= 30u) lay &= 1u;   /* (beta119) the intro: the drums alone, then the bass */
     r = rd_h(S->sd ^ sj * 0x9E3779B1u);
     rb = rd_h(S->sd + bar * 0x85EBCA6Bu);
     ci = sj / S->hr % S->np;
@@ -335,7 +352,7 @@ static void rd_step(rdx_t *R, uint32_t J, uint32_t st, int32_t pt, uint32_t pm)
                 }
             }
         } else {
-            if (S->kk >> i & 1u) rd_drum(&R->v[RDV_K], RL_KICK, a, 0);   /* (beta102: the kick as recorded, under the bass) */
+            if (S->kk >> i & 1u) { rd_drum(&R->v[RDV_K], RL_KICK, a, 0); R->kd = 32767; }   /* (beta119: and the duck) */   /* (beta102: the kick as recorded, under the bass) */
             if (ty != SI) {
                 if (S->sn >> i & 1u) rd_drum(&R->v[RDV_S], S->snl, a * 4 / 5, S->dt);
                 else if ((bis == S->secb - 1u || (S->rv > 64u && (bis & 3u) == 3u)) && i >= 12u && rb & 1u) {
@@ -356,7 +373,9 @@ static void rd_step(rdx_t *R, uint32_t J, uint32_t st, int32_t pt, uint32_t pm)
         int32_t n = rd_note(S, deg, 36, 50) + co;     /* (beta93: C2 .. D3, the DRONE not two octaves down) */
         if (ab ? !(bar & 1u) && !i : D->b >> i & 1u) {
             if (i && (r & 7u) == 0u) n += (r & 8u) ? 12 : 7;
-            rdv_go(&R->v[RDV_B], RS_DRONE, 0, rd_rate(RS_DRONE, n + pt), 26000, st * (ab ? 32u : D->bg ? D->bg : 2u), 65300u, 0);
+            rdv_go(&R->v[RDV_B], RS_SYN, 0, pitch_inc((uint32_t)clamp(n + pt, 12, 100) * 16u), 21000, st * (ab ? 32u : D->bg ? D->bg : 2u),
+                   65420u, 0);                          /* (beta119: was the DRONE stretched: out of tune, in the mud) */
+            R->v[RDV_B].at = 7;
         }
     }
     if (lay & 4u) {                                     /* (the chords, as the song plays them) */
@@ -372,14 +391,20 @@ static void rd_step(rdx_t *R, uint32_t J, uint32_t st, int32_t pt, uint32_t pm)
         case 6: tr = D->c >> i & 1u; g = D->cg ? D->cg : 2u; break;                      /* the family's */
         default: tr = !(bar & 1u) && !i; g = 32u;                                        /* abstract: a cluster, low */
         }
-        if (tr && (cm == 7u || S->cbm >> (bar & 3u) & 1u))
+        if (tr && (cm == 7u || S->cbm >> (bar & 3u) & 1u)) {
+            uint32_t cb = RDV_C + 3u * (R->cset ^= 1u);
+            for (k = 0; k < 3u; k++) {                  /* (beta119) the chord before rings out under this one */
+                rdv_t *o = &R->v[RDV_C + 3u * (R->cset ^ 1u) + k];
+                o->hold = 0; o->lp = 0; if (o->dk < 65480u) o->dk = 65480u;
+            }
             for (k = 0; k < 3u; k++) {
                 static const uint8_t OPEN[3] = {0, 4, 7};      /* (beta93: abstract an open fifth, not a low cluster) */
                 uint32_t v = S->pv[c3];
                 if (sk && k != sj % S->hr / 2u) continue;
-                rd_tone(&R->v[RDV_C + k], RS_PAD, 0, rd_note(S, (int32_t)S->pd[c3] + (cm == 7u ? OPEN[k] : RD_VT[v][k]), 52, 66) + S->pc[c3] + pt,
+                rd_tone(&R->v[cb + k], RS_PAD, 0, rd_note(S, (int32_t)S->pd[c3] + (cm == 7u ? OPEN[k] : RD_VT[v][k]), 55, 71) + S->pc[c3] + pt,
                         8500 - (int32_t)(r >> (k * 4) & 1023u), st * g, cm == 7u ? 2u : S->cenv);
             }
+        }
     }
     if (lay & 8u && S->ls != 255u && S->lbm >> (bar & 3u) & 1u) {   /* (the lead: its phrase, answered, over the chords) */
         uint32_t ps = (bis * 16u + i) % S->ltot, t0 = 0, lsl = S->vch ? S->vch : S->ls;
@@ -419,10 +444,16 @@ static int32_t rdv_run(rdv_t *v, const smp_t *s)
 {
     int32_t x;
     if (!v->on) return 0;
+    if (v->sl == RS_SYN) {                              /* (beta119) the bass: a sine and a quarter of its octave, in tune */
+        x = (sine_i(v->pos) * 5 + sine_i(v->pos << 1) * 3) >> 3;
+        v->pos += v->inc;
+        s = 0;
+    } else {
     if (s && v->pos >= (uint32_t)s->fr << 16 && v->lp && v->lp < s->fr) v->pos -= (uint32_t)(s->fr - v->lp) << 16;   /* (a long release: around again) */
     if (!s || v->pos >= (uint32_t)s->fr << 16) { v->on = 0; v->e = 0; return 0; }
     x = srd_lerp(&v->r, s, v->pos, 0);
     v->pos += v->inc;
+    }
     if (v->hold) { v->hold--; v->e += (v->a - v->e) >> v->at; }
     else if ((v->e = (int32_t)((uint32_t)v->e * v->dk >> 16)) < 8) { v->on = 0; v->e = 0; }
     return x * v->e >> 15;
@@ -438,7 +469,38 @@ static void rd_next(rdx_t *R, uint32_t ti, uint32_t fam, int32_t H, int32_t Rn, 
     for (k = 0; k < RDV_N; k++) if (k != RDV_X) R->v[k].on = 0, R->v[k].e = 0;
 }
 
-static void radio_note_on(struct track *t, voice_t *v) { ear_last_note[(uint32_t)(t - trk) % NTRK] = v->note; ear_fs[(uint32_t)(t - trk) % NTRK].age = 0; }
+/* (beta119) a note's white key from the lowest key at the octave (F): 0 .. 15, -1 a black key or past the sixteenth */
+static int32_t rd_white(uint32_t note)
+{
+    static const int8_t WI[12] = {0, -1, 1, -1, 2, 3, -1, 4, -1, 5, -1, 6};
+    int32_t w = WI[note % 12u], b = 53 + 12 * song.octave;
+    if (w < 0) return -1;
+    w = (int32_t)(note / 12u) * 7 + w - ((b / 12) * 7 + 3);
+    return w >= 0 && w < 16 ? w : -1;
+}
+static const uint8_t RD_LENS[5] = {4, 8, 16, 32, 64};   /* (LEN: 16ths) */
+static void radio_note_on(struct track *t, voice_t *v)
+{
+    uint32_t ti = (uint32_t)(t - trk) % NTRK;
+    rdx_t *R = &rdx[ti];
+    int32_t w = rd_white(v->note);
+    ear_last_note[ti] = v->note; ear_fs[ti].age = 0;
+    if (w < 0) return;
+    if (rd_arm && ti == song.sel % NTRK) {              /* (OCT+ held: catch what plays now into the key's pad) */
+        uint32_t L = RD_LENS[clamp(ear_x(t, RADIO_X, RX_LEN), 0, 4)], sj = R->j - R->j0, q = L < 16u ? L : 16u;
+        rpad_t *P = &rd_pad[w];
+        if (!R->S.bars || sj >> 4 >= R->S.bars || R->pon) { rd_caught = 0xFFu; return; }   /* (between songs, or a pad) */
+        P->u = R->u15; P->st = (uint16_t)(sj - sj % q); P->len = (uint8_t)clamp(ear_x(t, RADIO_X, RX_LEN), 0, 4);
+        P->fam = R->fam; P->h = R->S.hv; P->r = R->S.rv; P->pm = (uint8_t)clamp(t->p[P_E7], 0, 6); P->ok = 1;
+        t->p[EAR_X[RX_PAD]] = (int16_t)(w + 1);
+        rd_arm = 2; rd_caught = (uint8_t)(w + 1);
+        return;
+    }
+    if (clamp(t->p[P_E3], 0, 3) == RK_PADS && rd_pad[w].ok) {   /* (PADS: this pad from its start) */
+        R->pk = (uint8_t)(w + 1); R->pnote = v->note; R->ptg++;
+        t->p[EAR_X[RX_PAD]] = (int16_t)(w + 1);
+    }
+}
 static void radio_render(struct track *t, voice_t *v, int32_t *out, uint32_t n, const vmod_t *m)
 {
     (void)t; (void)v; (void)out; (void)n; (void)m;      /* (the air is the part's: radio_post) */
@@ -449,19 +511,39 @@ static uint32_t radio_post(struct track *t, int32_t *out, uint32_t n)
     rdx_t *R = &rdx[ti];
     const int16_t *p = t->p;
     const smp_t *vs[RDV_N];
-    int32_t d = clamp(p[P_E0], 0, 999), keys = clamp(p[P_E3], 0, 2), s, a, hs, g, wf, gt, scan, tk, ds, pt, H, Rn, lpc;
+    int32_t d = clamp(p[P_E0], 0, 999), keys, s, a, hs, g, wf, gt, scan, tk, ds, pt, H, Rn, lpc, dka;
     int32_t lvl = clamp(p[P_E2], 0, 127);
     for (k = 0; k < NVOICE; k++)
         live |= t->v[k].active;
-    c = song.playing ? ms_clock : R->fr;
-    if (!song.playing) R->fr += n;
+    keys = clamp(p[P_E3], 0, 3);
+    if (keys == RK_PADS) {                              /* (beta119) the pads: the key's still held? a new one asked? */
+        uint32_t held = 0;
+        for (k = 0; k < NVOICE; k++)
+            held |= t->v[k].active && t->v[k].note == R->pnote;
+        if (!held) R->pk = 0;
+        if (R->pk != R->pon || R->ptg != R->pseen) {    /* (a change: down to silence first, 3 ms, then the pad) */
+            if (R->gt <= 64) {
+                R->pon = R->pk; R->pseen = R->ptg; R->pcl = 0;
+                if (R->pon) {
+                    const rpad_t *P = &rd_pad[(R->pon - 1u) & 15u];
+                    rd_gen(&R->S, rd_sd(P->u), P->fam, P->h, P->r);
+                    R->u15 = P->u; R->j0 = 0; R->ok = 0;
+                    for (k = 0; k < RDV_N; k++) R->v[k].on = 0, R->v[k].e = 0;
+                }
+            }
+        }
+    } else R->pon = 0;
+    c = R->pon ? R->pcl : song.playing ? ms_clock : R->fr;
+    if (R->pon) R->pcl += n;
+    else if (!song.playing) R->fr += n;
     rd_rng += (uint32_t)out[0] ^ c;
     scan = ear_x(t, RADIO_X, 1);
     if (scan)                                           /* SCAN: a station on every 8 .. 1 bars */
         d = (d + (int32_t)(c / (div_samples(2) * 16u) / (8u - (uint32_t)scan * 7u / 127u)) * 10) % 1000;
     if (keys == RK_SEEK && live)
         d = clamp(d + ((int32_t)ear_last_note[ti] - 60) * 10, 0, 999);
-    gt = keys == RK_AIR || live || (rd_open >> ti & 1u) ? 4096 : 0;   /* (beta80: SEEK too a note's; a capture of
+    gt = keys == RK_PADS ? (R->pon && R->pon == R->pk && R->ptg == R->pseen ? 4096 : 0) :
+         keys == RK_AIR || live || (rd_open >> ti & 1u) ? 4096 : 0;   /* (beta80: SEEK too a note's; a capture of
                                                          * the part's: the air open while it records) */
     if (d != (int32_t)R->ld) { R->ld = (uint32_t)d; R->mv = 0; } else if (R->mv < 1u << 28) R->mv += n;
     s = (d + 5) / 10;
@@ -474,37 +556,33 @@ static uint32_t radio_post(struct track *t, int32_t *out, uint32_t n)
     R->d = (int16_t)d; R->hs = (int16_t)hs;
     h = rd_h((uint32_t)s * 2654435761u + 0x9E3779B9u);
     fam = h % 7u;
+    R->fam = (uint8_t)fam;
     H = clamp(p[P_E1], 0, 127);
     Rn = ear_x(t, RADIO_X, 2);
+    {   /* (beta119) the CAPTURE page's PAD: its LEN and START shown; turned, the pad's */
+        uint32_t pi = (uint32_t)clamp(ear_x(t, RADIO_X, RX_PAD), 1, 16) - 1u;
+        rpad_t *P = &rd_pad[pi];
+        int16_t *pl = &t->p[EAR_X[RX_LEN]], *ps = &t->p[EAR_X[RX_START]];
+        if (pi + 1u != R->lst2) { R->lst2 = (uint8_t)(pi + 1u); if (P->ok) { *pl = P->len; *ps = (int16_t)(P->st / 4u + 1u); } }
+        else if (P->ok) { P->len = (uint8_t)clamp(*pl, 0, 4); P->st = (uint16_t)((clamp(*ps, 1, 256) - 1) * 4); }
+    }
     st = div_samples(2);                                /* (a sixteenth) */
     if (!R->ok || R->u >= st || R->j != c / st) {       /* (a jump: the clock moved, the tempo) */
         R->u = c % st; R->j = c / st; R->ok = 1;
     }
-    lb = (uint32_t)ear_x(t, RADIO_X, RX_LOOP);
-    if (lb && (rd_cap >> ti & 1u) && R->S.bars) {      /* (beta102) LOOP turned on: this song, from this bar (a
-                                                         * project's loop read back: its own SONG and START) */
-        uint32_t L = 1u << (lb - 1u), cb = (R->j - R->j0) >> 4, sb;
-        if (cb >= R->S.bars) cb = 0;
-        sb = cb - cb % L;
-        if (sb + L > R->S.bars) sb = R->S.bars >= L ? R->S.bars - L : 0u;
-        t->p[EAR_X[RX_SONG]] = (int16_t)R->u15;
-        t->p[EAR_X[RX_START]] = (int16_t)(sb + 1u);
+    if (R->pon) {                                       /* (beta119) a pad: its song, its own LEN from its START */
+        const rpad_t *P = &rd_pad[(R->pon - 1u) & 15u];
+        lb = RD_LENS[P->len % 5u]; H = P->h; Rn = P->r;
+        hs = 0; R->hs = 0;
+    } else {
+        lb = 0;
+        if (keys == RK_PADS) hs = 0, R->hs = 0;         /* (PADS: no air, no static) */
+        else if ((uint32_t)s + 1u != R->ls) {           /* (another station: a song already playing on it) */
+            R->ls = (uint32_t)s + 1u;
+            rd_next(R, ti, fam, H, Rn, rd_h(rd_rng) >> 4);
+        } else if (R->S.hv != H || R->S.rv != Rn)       /* (a knob: the same song, its harmony or its strays redrawn) */
+            rd_gen(&R->S, R->S.sd, fam, H, Rn);
     }
-    if (rd_cap >> ti & 1u) rd_cap &= (uint8_t)~(1u << ti);
-    if (!lb && R->lpo) R->j0 = R->j - R->lpos;          /* (let go: the song goes on from where the loop was) */
-    R->lpo = (uint8_t)lb;
-    if (lb) {                                           /* (held: the song by its number, whatever the dial says) */
-        uint32_t u = (uint32_t)ear_x(t, RADIO_X, RX_SONG);
-        R->ls = (uint32_t)s + 1u;
-        hs = 0;
-        R->hs = 0;
-        if (u != R->u15 || !R->S.bars) { R->u15 = (uint16_t)u; rd_gen(&R->S, rd_sd(u), fam, H, Rn); }
-        else if (R->S.hv != H || R->S.rv != Rn) rd_gen(&R->S, R->S.sd, fam, H, Rn);
-    } else if ((uint32_t)s + 1u != R->ls) {             /* (another station: a song already playing on it) */
-        R->ls = (uint32_t)s + 1u;
-        rd_next(R, ti, fam, H, Rn, rd_h(rd_rng) >> 4);
-    } else if (R->S.hv != H || R->S.rv != Rn)           /* (a knob: the same song, its harmony or its strays redrawn) */
-        rd_gen(&R->S, R->S.sd, fam, H, Rn);
     R->k = 9;
     R->fxs += (R->fxd - R->fxs) / 4;                    /* (the throws to the delay, the reverb: fx.c) */
     rd_fxs[ti] = (int8_t)R->fxs;
@@ -516,18 +594,17 @@ static uint32_t radio_post(struct track *t, int32_t *out, uint32_t n)
     ds = clamp(p[P_E6], 0, 127);
     lvl = lvl * lvl * 4 / 9;                            /* (96: x 1, Q12) */
     pt = ear_x(t, RADIO_X, 0);
-    pm = RD_PM[clamp(p[P_E7], 0, 6)];
+    pm = RD_PM[R->pon ? rd_pad[(R->pon - 1u) & 15u].pm % 7u : (uint32_t)clamp(p[P_E7], 0, 6)];
+    dka = R->S.fam < 2u ? 20000 : R->S.fam == 3u || R->S.fam == 6u ? 6000 : 12000;   /* (the duck: HOUSE TECHNO the most) */
     lpc = 9000 + R->S.lpc * 1400;                      /* (beta93: was 4200 + 1100 a step: the chords and the bass in mud) */
     sw = st * R->S.sw / 64u;
     for (i = 0; i < n; i++) {
         int32_t x, tn, fx, nzv = ((int32_t)(noise32(&R->nz) >> 16) - 32768) * hs >> 12;   /* (beta88: the static a quarter of what it was, the owner: "bajale el volumen al noise") */
         if (R->u == (R->j & 1u ? sw : 0u)) {            /* (a step, the odd ones swung) */
-            if (lb) {                                   /* (beta102) LOOP: L bars from START, on the transport's bars */
-                uint32_t L = 1u << (lb - 1u), sb = (uint32_t)ear_x(t, RADIO_X, RX_START) - 1u;
-                if (sb + L > R->S.bars) sb = R->S.bars >= L ? R->S.bars - L : 0u;
-                R->lpos = (uint16_t)(sb * 16u + R->j % (L * 16u));
-                rd_step(R, R->j0 + R->lpos, st, pt, pm);
-            } else {
+            if (lb) {                                   /* (beta119) a pad: LEN 16ths from its START, again and again */
+                uint32_t s0 = rd_pad[(R->pon - 1u) & 15u].st;
+                rd_step(R, s0 + R->j % lb, st, pt, pm);
+            } else if (keys != RK_PADS) {
                 if ((R->j - R->j0) >> 4 > R->S.bars) rd_next(R, ti, fam, H, Rn, 0);
                 rd_step(R, R->j, st, pt, pm);
             }
@@ -546,7 +623,11 @@ static uint32_t radio_post(struct track *t, int32_t *out, uint32_t n)
             int32_t y[RDV_N];
             for (k = 0; k < RDV_N; k++) y[k] = rdv_run(&R->v[k], vs[k]);
             x = y[RDV_K] + y[RDV_S] + (y[RDV_H] * 3 >> 2);
-            tn = y[RDV_B] + y[RDV_C] + y[RDV_C + 1] + y[RDV_C + 2] + y[RDV_L];
+            tn = y[RDV_C] + y[RDV_C + 1] + y[RDV_C + 2] + y[RDV_C + 3] + y[RDV_C + 4] + y[RDV_C + 5];
+            R->hp += (tn - R->hp) * 900 >> 15;          /* (beta119) the chords without their mud: a high-pass ~200 Hz */
+            tn = tn - R->hp + y[RDV_B] + y[RDV_L];
+            tn = tn * (32767 - (R->kd * dka >> 15)) >> 15;   /* (the kick's duck on the bass and the chords) */
+            R->kd -= R->kd >> 11;
             fx = y[RDV_X];
         }
         R->t1 += (tn - R->t1) * lpc >> 15;              /* (the low-pass: the tonal's, two poles; the voices', one) */

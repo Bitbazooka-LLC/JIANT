@@ -30,7 +30,8 @@ SIZE_FILES = [  # (JIANT EAR) the main-loop files (what an interrupt reaches kee
               "fugue.c", "slicer.c", "voice.c", "bt.c", "click.c", "song_save.c", "usb_host.c", "vel_diag.c", "vel.c",
               "cpu_safe.c", "bt_hw.c", "seq_fit.c", "ui_gx.c", "editor_screen.c", "seq_preview.c", "kit.c", "bus.c",
               "eng_sample.c", "ui_level.c", "smp.c", "smp_rec.c", "smp_bank.c", "ear.c", "eng_drums.c", "eng_grain.c",
-              "eng_ext.c", "ui_gen.c", "ui_rand.c", "ui_room.c", "ui_pads.c", "smp_chop.c", "editor_smp.c", "seq_pads.c"]
+              "eng_ext.c", "ui_gen.c", "ui_rand.c", "ui_room.c", "ui_pads.c", "smp_chop.c", "editor_smp.c", "seq_pads.c",
+              "ui_play.c"]   # (beta119) the pictures too, for the room (the handoff's ~3.4 KB; its fluidity to be checked)
 ISR_ROOTS = ("fm1_alnk0_irq", "fm1_timer5_irq")      # hal/fm1_isr.S: the audio ISR, the key / LED scan (+ USB poll)
 DEF = re.compile(r"^(?:static|void|int|uint\w*|int\w*|const)\b[^;=(]*?\b([A-Za-z_]\w*)\s*\(", re.M)
 IR_DEF = re.compile(r"^(define [^\n]*?@\"?([\w.]+)\"?\([^\n]*\)(?: unnamed_addr| local_unnamed_addr)?)( #\d+[^\n]*\{)$",
