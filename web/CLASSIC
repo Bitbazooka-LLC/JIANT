@@ -1,6 +1,7 @@
 # Public alternatives while voice allocation is investigated in beta.
 # (V10.8.4, the owner) the public releases before V10.7.81 kept in the installer: emulator.yml rebuilds the public list
 # from web/STABLE and this file alone, so a release not named here dropped out at the next push to main
+7c7de38e192563ec27c863b24cbf078233243dec  # V10.9.32 beta (reverbs ROOM and GRAIN: SHIM from cloud to shimmer; SPRING SHIMMER RESO retired)
 6daf3d61ef90adb77354f87060498223fb8d39a7  # V10.9.31 beta (MUTANT LITE, WHEEL spectra, DRUM-X REF voices; ADD and BODY retired)
 d96a15f0cbc288aa3b2e37475aab8d0bc54f832c  # V10.9.29 beta (COUNT-IN FREE from the first note, IN KEY chords, LOOP by default): listed under V10.9.28, the recommended
 5f7d87b5f465a11122ef6c7d931b19ce6cb6f722  # V10.9.27
