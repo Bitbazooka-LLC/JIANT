@@ -1,7 +1,7 @@
 # Public alternatives while voice allocation is investigated in beta.
 # (V10.8.4, the owner) the public releases before V10.7.81 kept in the installer: emulator.yml rebuilds the public list
 # from web/STABLE and this file alone, so a release not named here dropped out at the next push to main
-903b3e173f2ab8c73f1b535796a7ceeaf69b3e90  # V10.9.46 beta (DRUM-X: KIT 2 OTT and ROLL, a harder GLUE, the snares' low-mid tone; MUTANT TALK; ROOM and GRAIN)
+b632c91a96f18b85909f289fa102931902b19eb2  # V10.9.47 beta (the song in three gestures: SAVE / PLAY / REC + F3-B3)
 5f7d87b5f465a11122ef6c7d931b19ce6cb6f722  # V10.9.27
 b03fa18011f4c11decd382a4f08c9661566ca93b  # V10.9.20
 c1fb1571a3e45f51f63936446ad8ed27ab84171c  # V10.9.07
