@@ -3186,10 +3186,7 @@ static void ui_input_frame(void)
         rd_arm = 0;
     }
     if (rd_caught) {                                    /* (the pad a white key caught) */
-        char m[16];
-        if (rd_caught == 0xFFu) str_cpy(m, "NOTHING ON AIR", sizeof m);
-        else { str_cpy(m, "PAD ", sizeof m); fmt_cat(m, rd_caught); str_cat(m, " CAUGHT", sizeof m); }
-        ui_message(m);
+        ui_message(rd_caught == 0xFFu ? "NOTHING ON AIR" : "PAD CAUGHT");
         rd_caught = 0;
     }
     if (eu_hold && !((fm1_in.buttons >> panel.btn[B_OCTUP]) & 1u)) {   /* (V10.8.37) EUCLID's OCT+ let go: a mutation

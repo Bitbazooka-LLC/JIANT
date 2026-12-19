@@ -1840,20 +1840,15 @@ static void rd_strip(int32_t y, uint16_t on, uint16_t ok, uint16_t off)
 {
     const rdx_t *R = rd_xc(song.sel % NTRK);
     uint32_t k, sh = (uint32_t)clamp(ear_x(TSEL, RADIO_X, RX_PAD), 1, 16) - 1u;
-    for (k = 0; k < 16u; k++) {
-        pl_sq(6 + (int32_t)k * 15, y, 12, 9, R->pon == k + 1u ? on : rd_pad[k].ok ? ok : off);
-        if (k == sh) pl_sq(6 + (int32_t)k * 15, y + 12, 12, 3, on);
-    }
+    for (k = 0; k < 16u; k++)                           /* (the one shown taller) */
+        pl_sq(6 + (int32_t)k * 15, y, 12, k == sh ? 14 : 9, R->pon == k + 1u ? on : rd_pad[k].ok ? ok : off);
 }
 /* (beta119) RADIO's line on top: what the keys do now */
 static void rd_hint(char *h, uint32_t n, uint32_t tg)
 {
     const rdx_t *R = rd_xc(song.sel % NTRK);
-    if (clamp(TSEL->p[P_E3], 0, 3) == RK_PADS) {
-        str_cpy(h, R->pon ? "PAD " : "PADS: WHITE KEYS", n);
-        if (R->pon) fmt_cat(h, (int32_t)R->pon);
-    } else if (fm1_ms / 2500u & 1u) str_cpy(h, "OCT+ & KEY: PAD", n);
-    else { str_cpy(h, "OCT+ REC>", n); fmt_cat(h, (int32_t)tg + 1); }
+    (void)R; (void)tg;
+    str_cpy(h, clamp(TSEL->p[P_E3], 0, 3) == RK_PADS ? "PADS: WHITE KEYS" : "OCT+ & KEY: PAD", n);
 }
 #ifndef EAR_NOIR
 /* RADIO (JIANT EAR Color): the station as six balls of the tracks' colours, as big as they are loud, shaken and faded as
