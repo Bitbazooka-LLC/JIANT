@@ -1084,8 +1084,8 @@ static const page_t PAGES[] = {
     {"EDIT 1", FAM_EDIT, SC_ENGINE, GR_NONE, {P_E0, P_E1, P_E2, P_E7}},   /* (V10.7.21) ANALOG's EDIT 1 (OSC): WAVE DETUNE MIX
                                                          * INT; its EDIT 2 gone (FILTER has TYPE CUT RES DRIVE), NOISE on
                                                          * FOCUS (ui.c page_visible) */
-    {"EDIT 1", FAM_EDIT, SC_ENGINE, GR_NONE, {P_E0, P_E7, P_E3, P_E1}},   /* (V10.7.22) .. on SAW3 / PLS3 (three oscillators):
-                                                         * WAVE INT INT 3 DETUNE, the intervals together; MIX on FOCUS */
+    {"EDIT 1", FAM_EDIT, SC_ENGINE, GR_NONE, {P_E0, P_E7, P_E3, P_E1}},   /* (V10.9.48) .. on ACID: WAVE INT ENV MOD DECAY
+                                                         * (SAW3 / PLS3's, V10.7.22, before); SQUARE on FOCUS */
     {"EDIT 2", FAM_EDIT, SC_ENGINE, GR_NONE, {P_E7, P_E4, P_E5, P_E6}},   /* (codex/coherence) FM6's EDIT 2 (PATCH): SLOT on KNOB 1
                                                          * (rule 4: a page that picks, picks with KNOB 1), MEG VMOD SPREAD */
     /* (V10.8.21, JIANT BYTE's DRONE CLAY) a track's sequencer: its drone, four modulators on the matrix (seq.c clay.c) */

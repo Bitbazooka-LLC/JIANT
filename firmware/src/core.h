@@ -120,7 +120,7 @@ static const char PNE[] =
     /* N_SCALE (params.c) */ "CHR\0" "MAJ\0" "MIN\0" "DOR\0" "MIX\0" "PEN\0" "MPEN\0" "HARM\0" "PHRY\0" "LYD\0" "LOC\0" "MEL\0" "BLUES\0" "WHOLE\0" "DIMHW\0" "DIMWH\0"
     /* N_DKEYMODE (params.c) */ "BASIC\0" "EXTRA\0" "KICK\0" "SNARE\0" "CLAP\0" "HH CL\0" "HH OP\0" "TOM\0" "RIM\0" "BELL\0"
     /* N_PD_WAVE2 (eng_phase.c; N_PD_WAVE from its second) */ "-\0" "SAW\0" "SQR\0" "PLS\0" "DSIN\0" "SPLS\0" "RSAW\0" "RTRI\0" "RTRP\0"
-    /* N_ANALOG_WAVE (eng_analog.c) */ "SAW\0" "SQR\0" "TRI\0" "SIN\0" "PWM\0" "SYNC\0" "RING\0" "SAW3\0" "PLS3\0"
+    /* N_ANALOG_WAVE (eng_analog.c) */ "SAW\0" "SQR\0" "TRI\0" "SIN\0" "PWM\0" "SYNC\0" "RING\0" "ACID\0"
     /* CLAY_RESN (clay_form.c; V10.8.74) */ "HOLD\0" "1/64\0" "1/32\0" "1/16\0" "1/8\0" "1/4\0" "1/2\0" "1BAR\0" "2BAR\0" "4BAR\0" "1/32D\0" "1/16D\0" "1/8D\0" "1/4D\0" "1/2D\0" "1/32T\0" "1/16T\0" "1/8T\0" "1/4T\0" "1/2T\0" "1/5\0" "1/10\0" "1/20\0" "1/7\0" "1/14\0" "1/28\0"
     /* N_CHIP N_RWAVE (eng_lofi.c), N_MTIME (params.c; math-pitch: packed, was three tables of pointers) */ "4BIT\0" "4B/2\0" "8BIT\0" "1BIT\0" "-\0" "-\0" "-\0" "-\0" "-\0" "BYTE\0" "FLOAT\0" "SYNC\0" "KEY\0" "LOCK\0" "TEMPO\0"
     /* N_ENGNAME (params.c; the last: its second name by the build) */ "ANALOG\0"

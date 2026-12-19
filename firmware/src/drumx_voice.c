@@ -514,6 +514,10 @@ static __attribute__((noinline)) void dx_run_fx(const dx_lane_t *L, dx_voice_t *
     if (gr && dx_scrape(v, y, n, sp, slen, sinc))      /* (V10.7.8) GR: past its last tick, the hit is over */
         ea1 = en1 = 0;
     /* (V10.9.31, the owner: its room for WHEEL's additive spectra; DRUM-X to be reworked) BODY, the shell's resonator, gone */
+    for (i = 0; i < n; i++)                              /* (V10.9.48, the owner: "agregar drive al resto de las voces",
+                                                          * beside the REF ones) driven x1.6 into a soft clip: ~4 dB more
+                                                          * body, the peaks held */
+        y[i] = softclip(y[i] * 13 >> 3);
     for (i = n; i-- > 0;) {                              /* (0.6.17) back to full rate: each half-rate sample and the
                                                           * mean of it and the one before (the last block's: v->hl) */
         int32_t a = y[i], b = i ? y[i - 1] : v->hl;

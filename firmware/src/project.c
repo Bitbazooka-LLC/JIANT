@@ -80,8 +80,9 @@
                                                 * 3: engine 11 is WEST (below: NOISE, proj_phys_gone) */
 #define PROJ_MUTANT 5u                         /* (V10.9.31) phys 5: a project with a MUTANT track (engine 13, ADD's
                                                 * number before it); 13 in a project below 5 is ADD's (proj_add_old) */
-#define PROJ_REV 6u                            /* (V10.9.31) phys 6: G_RTYPE 0 ROOM 1 CLOUD (every project now written so);
-                                                * below it 0 ROOM 1 SPRING 2 SHIMMER 3 RESO 4 CLOUD (proj_phys_gone) */
+#define PROJ_REV 7u                            /* (V10.9.31) phys 6: G_RTYPE 0 ROOM 1 CLOUD (every project now written so);
+                                                * below it 0 ROOM 1 SPRING 2 SHIMMER 3 RESO 4 CLOUD (proj_phys_gone);
+                                                * (V10.9.48) phys 7: ANALOG's WAVE 7 ACID, below it SAW3 (8 PLS3) */
 #define PROJ_WAVE 4u                           /* (WAVE) phys 4: a project with a WAVE track (engine 9, PHYS's number
                                                 * of before 1.0): only such a project is written with it, every other
                                                 * one as before (3); engine 9 in a project below 4 is PHYS's, refused
@@ -379,12 +380,21 @@ static void proj_phys_gone(project_t *q)
         q->phys = PROJ_PHYS;
         hit = 1;
     }
-    if (q->phys < PROJ_REV) {                           /* (V10.9.31) the reverbs of before: SHIMMER and CLOUD CLOUD (AIR as
+    for (k = 0; q->phys < PROJ_REV && k < NTRK; k++)    /* (V10.9.48) ANALOG's SAW3 / PLS3 gone: SAW, two saws as near (their
+                                                         * INT 3 no noise) */
+        if (q->t[k].engine == ENGI_ANALOG && q->t[k].p[P_E0] >= 7) {
+            q->t[k].p[P_E0] = 0;
+            q->t[k].p[P_E3] = 0;
+        }
+    if (q->phys < 6u) {                                 /* (V10.9.31) the reverbs of before: SHIMMER and CLOUD CLOUD (AIR as
                                                          * it was), SPRING and RESO ROOM; then marked (idempotent) */
         uint32_t r = (uint32_t)q->g[G_RTYPE];
         q->g[G_RTYPE] = (int16_t)(r == 2u || r == 4u);
         if (r == 2u) q->g[G_RMOD] = (int16_t)(96 + q->g[G_RMOD] / 4);   /* (SHIMMER: GRAIN's SHIM past the middle) */
         if (r == 3u) q->g[G_RPRE] = 0;                  /* (RESO's PITCH no pre-delay) */
+        hit = 1;
+    }
+    if (q->phys < PROJ_REV) {
         q->phys = PROJ_REV;
         hit = 1;
     }

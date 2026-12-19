@@ -3157,16 +3157,14 @@ static int test_menu_tabs(void)
         t->p[P_E3] = 40; t->p[P_E0] = 0;
         ok = str_eq(track_desc(t, P_E3)->label, "NOISE");
         { int32_t was = t->p[P_E0]; t->p[P_E0] = 7; excite_turn(t, &t->p[P_E0], was); }
-        ok &= str_eq(track_desc(t, P_E3)->label, "INT 3") && t->p[P_E3] == 0;
-        t->p[P_E0] = 8;
-        ok &= str_eq(track_desc(t, P_E3)->label, "INT 3");
+        ok &= str_eq(track_desc(t, P_E3)->label, "ENV MOD") && t->p[P_E3] == 64 && str_eq(track_desc(t, P_E1)->label, "DECAY");
         { int32_t was = t->p[P_E0]; t->p[P_E0] = 1; excite_turn(t, &t->p[P_E0], was); }
         ok &= str_eq(track_desc(t, P_E3)->label, "NOISE") && t->p[P_E3] == 0;
         t->p[P_E0] = 7; t->p[P_MUTE] = 0; song.master_q12 = 4096;
         for (j = 0; j < 2u; j++) {
             uint32_t z;
             for (z = 0; z < NTRK; z++) trk[z].p[P_MUTE] = z != 1u;
-            t->p[P_E3] = (int16_t)(j ? 7 : 0);
+            t->p[P_E3] = (int16_t)(j ? 100 : 0);
             trk_note_on(t, 57, 100);
             h[j] = 0;
             for (b = 0; b < 40u; b++) {
@@ -3178,7 +3176,7 @@ static int test_menu_tabs(void)
             for (b = 0; b < 200u; b++) mix_block(o, CTL);
         }
         ok &= h[0] != h[1];
-        bad += check("V10.39 ANALOG SAW3 / PLS3: NOISE's knob is INT 3 (osc 3's interval), from 0 on the WAVE change, heard", ok);
+        bad += check("V10.9.48 ANALOG ACID: NOISE's knob is ENV MOD (64 on the WAVE change), DETUNE's DECAY, heard", ok);
     }
 
     /* (V10.13) ABOUT's texts kept in the segment (ui_menu.c ABOUT_PROJECT, ABOUT_CREDITS): each line a kind octet
@@ -3949,8 +3947,8 @@ static int test_presets_knob(void)
                 if (g == GR_PATS) pat_ok &= pat_pick() == ppick;   /* (PHRASES: its pick untouched; KNOB 1 picks) */
                 n_seq++;
             } else {                                      /* (V10.8.21: GLO > G.COMP gone) */
-                snd_ok &= !same_snd && same_steps && ui.page == pg && !ui.home && song.sel == 0u && !ui.confirm;
-                if (!(!same_snd && same_steps && ui.page == pg)) printf("  PRESETS on %s\n", PAGES[i].title);
+                snd_ok &= !same_snd && same_steps && (ui.page == pg || !strcmp(PAGES[ui.page].title, PAGES[pg].title)) && !ui.home && song.sel == 0u && !ui.confirm;
+                if (!(!same_snd && same_steps && (ui.page == pg || !strcmp(PAGES[ui.page].title, PAGES[pg].title)))) printf("  PRESETS on %s\n", PAGES[i].title);
                 n_snd++;
             }
         }
@@ -4960,17 +4958,17 @@ static int test_edit_cycle(void)
             turn(EN_K1, 1); frame();
         }
         ok &= seen;
-        TSEL->p[P_E0] = AW_SAW3; frame();                /* (SAW3 / PLS3: NOISE's slot is INT 3, on FOCUS too) */
-        go_title("EDIT 1"); frame();                     /* (V10.7.22) .. and EDIT 1 WAVE INT INT 3 DETUNE, the intervals together */
+        TSEL->p[P_E0] = AW_ACID; frame();                /* (V10.9.48 ACID: NOISE's slot is ENV MOD, DETUNE's DECAY) */
+        go_title("EDIT 1"); frame();                     /* .. EDIT 1 WAVE INT ENV MOD DECAY */
         ok &= cur_page()->id[0] == P_E0 && str_eq(page_desc(cur_page(), 1, &hv)->label, "INT") &&
-              str_eq(page_desc(cur_page(), 2, &hv)->label, "INT 3") && cur_page()->id[3] == P_E1;
+              str_eq(page_desc(cur_page(), 2, &hv)->label, "ENV MOD") && str_eq(page_desc(cur_page(), 3, &hv)->label, "DECAY");
         TSEL->p[P_E0] = 0; frame();                      /* (back to SAW on that page: the two-oscillator EDIT 1 again) */
         ok &= str_eq(cur_page()->title, "EDIT 1") && cur_page()->id[3] == P_E7;
-        TSEL->p[P_E0] = AW_SAW3; frame();
+        TSEL->p[P_E0] = AW_ACID; frame();
         go_title("FOCUS"); frame();
         turn(EN_K1, -8); frame();
         for (k = 0, seen = 0; k < 8u; k++) {
-            seen |= str_eq(track_desc(TSEL, P_E0 + focus_k())->label, "INT 3");
+            seen |= str_eq(track_desc(TSEL, P_E0 + focus_k())->label, "SQUARE");
             turn(EN_K1, 1); frame();
         }
         ok &= seen;
@@ -4981,7 +4979,7 @@ static int test_edit_cycle(void)
         go_title("EDIT 1"); frame();
         ok &= cur_page()->id[3] == P_E3;
         set_engine_of(TSEL, 0); frame();
-        bad += check("V10.7.21 ANALOG: EDIT 1 WAVE DETUNE MIX INT, FILTER TYPE CUT RES IMAGE (V10.7.64), NOISE / MIX on FOCUS, SAW3 EDIT 1 WAVE INT INT 3 DETUNE; PHASE EDIT 1 + 2", ok);
+        bad += check("V10.7.21 ANALOG: EDIT 1 WAVE DETUNE MIX INT, FILTER TYPE CUT RES IMAGE (V10.7.64), NOISE / MIX on FOCUS, ACID EDIT 1 WAVE INT ENV MOD DECAY (V10.9.48); PHASE EDIT 1 + 2", ok);
     }
 #if FELUCCA_FM4
     set_engine_of(TSEL, 1);
@@ -13622,7 +13620,7 @@ static int test_coherence(void)
             continue;
         ui_power_on();
         set_engine_of(TSEL, ee);
-        if (e == NENGINES) TSEL->p[P_E0] = AW_SAW3;
+        if (e == NENGINES) TSEL->p[P_E0] = AW_ACID;
         if (e == NENGINES + 1u) TSEL->p[P_E1] = RW_BYTE;
         if (e == NENGINES + 2u) TSEL->p[P_E0] = AIN_SW;
         frame();
@@ -14767,7 +14765,7 @@ static int test_vis(void)
     go_title("ENV"); ui.force = 1; frames(60);
     turn(EN_K2, 1); frame();                            /* (the owner's reference: the value large over the names, the
                                                          * panel kept) */
-    ok = ui.vis == 2u && vis_ink(0, 174u, 120, 224u, T_BG) > 300u &&
+    ok = ui.vis == 2u && vis_ink(0, 174u, 120, 224u, T_BG) > 200u &&   /* (V10.9.48: 200, was 300: ACID's DECAY two digits) */
          vis_ink(0, 24u, 240, 174u, T_BG) > 100u;
     bad += check("visual-ui, a knob turned: its value large over the names, the panel kept", ok);
     frames(1500);

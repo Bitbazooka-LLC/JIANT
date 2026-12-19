@@ -725,7 +725,8 @@ static int page_visible(uint32_t i)
                                                          * EDIT 2: SLOT first */
             return (trk_eng(TSEL) == ENGI_FM6) == (PAGES[i].id[0] == P_E7);
         if (trk_eng(TSEL) != ENGI_ANALOG) return !a2 && !a3;
-        return AN_OSC3(TSEL->p) ? a3 : a2;              /* (V10.7.22: SAW3 / PLS3, its three intervals on one page) */
+        return AN_ACID(TSEL->p) ? a3 : a2;              /* (V10.9.48: ACID's WAVE INT ENV MOD DECAY; SAW3 / PLS3's
+                                                         * page of their three intervals, V10.7.22) */
     }
     if (PAGES[i].scope == SC_TRACK && PAGES[i].id[0] == P_FTYPE)   /* (JIANT 0.5) FILTER: ANALOG's, or the part's */
         return (trk_eng(TSEL) == ENGI_ANALOG) == (PAGES[i].id[1] == P_E4);

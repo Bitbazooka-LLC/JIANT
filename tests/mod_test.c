@@ -770,9 +770,8 @@ static void test_jiant_078(void)
         blocks(FS / 2u / CTL);
         down = trk[0].m_env2;
         check("V10.22: ENV2 rises with the note, to the top, then down after it", up < top && top > 30000 && down < top / 4);
-        check("V10.22: ANALOG WAVE PLS3 sounds its own (not PWM's, not SAW3's), SHAPE's width moves it",
-              phrase_on(ea, P_E0, 8) != phrase_on(ea, P_E0, 4) && phrase_on(ea, P_E0, 8) != phrase_on(ea, P_E0, 7) &&
-              phrase_on(ea, P_E0, 8) != a0);
+        check("V10.9.48: ANALOG WAVE ACID sounds its own (not PWM's, not SAW's)",
+              phrase_on(ea, P_E0, 7) != phrase_on(ea, P_E0, 4) && phrase_on(ea, P_E0, 7) != a0);
     }
 }
 
@@ -1084,8 +1083,8 @@ static void test_analog_ext(void)
     an_render(5, 60, a0, FS / 4u, &p0);
     for (i = 0; i < FS / 4u; i++)
         ds += fabs((double)a0[i] - a1[i]);
-    printf("mod:   (ANALOG RMS: SAW %.0f, SYNC %.0f, RING %.0f, SAW3 %.0f)\n", r0, r1, r2, r3);
-    check("ANALOG SYNC RING SAW3: each sounds, each its own, none clips; SYNC's DTN moves it",
+    printf("mod:   (ANALOG RMS: SAW %.0f, SYNC %.0f, RING %.0f, ACID %.0f)\n", r0, r1, r2, r3);
+    check("ANALOG SYNC RING ACID: each sounds, each its own, none clips; SYNC's DTN moves it",
           r1 > 1000 && r2 > 500 && r3 > 1000 && d01 > 1e6 && d12 > 1e6 && d13 > 1e6 && ds > 1e6 &&
           p1 < 32767 && p2 < 32767 && p3 < 32767);
 }
