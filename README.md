@@ -104,7 +104,8 @@ Every detail: the [Changelog](#changelog) and the manual's
   feedback), ADD (additive) and EXT (the USB audio input, or SWARM). No samples.
 - **Sequencer**: 64 steps a track, piano roll and drum grid, step components, EUCLID and MODES, MUTATE, PLAYHEADS,
   STRETCH, parameter locks and automation, copy and paste.
-- **Songs**: 6 songs × 4 parts, up to 16 rows each, scenes, SONG REC, TIMELINE · PARTS · CLIPS, and GENE, which writes
+- **Songs**: 6 songs × 4 parts, the song in three gestures (SAVE / PLAY / REC + F3–B3), up to 16 rows each, scenes,
+  TIMELINE · ARRANGE · PARTS · CLIPS, and GENE, which writes
   a whole song idea from a genre, or in EXPLORE breaking every rule.
 - **Performance**: GLO › LIVE (the six sequences as a live board), punch-in effects, a DJ filter, macros.
 - **Connections**: USB MIDI and audio (the FM-1 is a sound card: stems for every track, the computer's audio back in),
@@ -362,8 +363,10 @@ With FX held the keys become effects that act while hel…8050 tokens truncated�
 
 ### Making a song (sections, TIMELINE, ARRANGE)
 
-- **Sections**: make a loop, hold **SAVE** + **C4** to store it as section **A** (D4–F4: B–D; it works while playing
-  and goes to flash when you stop). Change it and store B, C, D. SAVE + F3–B3 plays a section on the next bar.
+- **Parts in three gestures** (V10.9.47): make a loop, hold **SAVE** + **F3** to capture it as part **A** (G3–B3: B–D;
+  it works while playing and goes to flash when you stop, or at once with **SAVE + REC**). **PLAY + F3–B3** plays a part
+  on the next bar. **REC + F3–B3** writes the song, one pass a tap (C4 the last away, D4 empty), shown large while REC
+  is held. **SAVE + KNOB 3**: PLAY plays the PART or the SONG.
 - **TIMELINE** (V10.6o; SAVE opens on it at power-on): the song as blocks. **OCT+** adds a copy of the row picked;
   KNOB 1 the row, KNOB 2 its section, KNOB 3 its bars, KNOB 4 the **VAR** of the ALGORITHM track (MUTE, THIN, FILL,
   HALF, REV, SHIFT, OCT±, VAR 1–4); F3–D4 mute T1–T6 in the row, F4–B4 make the track play another section (**FROM**).
@@ -373,8 +376,8 @@ With FX held the keys become effects that act while hel…8050 tokens truncated�
 - **ARRANGE** (SELECT right from TIMELINE, or SAVE + G5): KNOB 2 on **END** picks STOP,
   x2–x8 or LOOP; KNOB 4 right stores a **scene** (mutes, macros) in the row.
 - **Play**: PLAY on ARRANGE plays the song from the top; elsewhere SAVE + D5 (SONG mode) first.
-  **OCT−** on a row asks **DELETE SONG ROW?** (OCT+ deletes). **SAVE + E5 (SONG REC)** writes the sections you play
-  live into the rows instead.
+  **OCT−** on a row asks **DELETE SONG ROW?** (OCT+ deletes). (V10.9.47: SONG REC and the quick chain are gone;
+  REC + F3–B3 writes the rows.)
 - Step by step: [the manual, § 7](docs/MANUAL.md#your-first-song-step-by-step) ·
   [el manual, § 7](docs/MANUAL.es.md#tu-primer-tema-paso-a-paso).
 
