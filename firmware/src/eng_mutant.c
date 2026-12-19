@@ -13,7 +13,7 @@
  *          WOW u-a, OI o-i, YEA e-a, WAH u-o)
  * The wobble's phase from the note, on the song's beats (fx.c deq_beat). The matrix's SHAPE moves MORPH. State in the
  * voice's own: ph[0] the wave, ph[1] its twin, ph[2] the sub; s[0] s[1] F1, s[2] the wobble, s[3] the last beat, s[4]
- * s[5] F2, s[6] the held sample, s[7] the downsampler's clock. No RAM of its own */
+ * s[5] F2, s[6] the downsampler smoothed, s[7] its held sample (high 16) and clock (low 16). No RAM of its own */
 static uint32_t deq_beat;                               /* (fx.c) */
 enum { MT_WUB, MT_SAW, MT_GRL, MT_SQR, MT_NW };
 static const uint16_t MT_PATM[4] = {0x0000u, 0x4949u, 0x1249u, 0x4444u};   /* the 1/16 hits: none, E3 x2, E5, offbeats */
@@ -46,17 +46,24 @@ static void mutant_render(track_t *t, voice_t *v, int32_t *out, uint32_t n, cons
 {
     const int16_t *p = t->p;
     int32_t wv, mo = clamp(p[P_E1] + ((m->shape - (64 << 8)) >> 8), 0, 127), am = clamp(p[P_E6], 0, 127), md, dg;
-    int32_t dv = clamp(p[P_E2], 0, 127), drv = 4096 + dv * 480, sub = clamp(p[P_E3], 0, 127) * 258, fr;
+    int32_t md0, wb, dw, mb, dm;
+    uint32_t pat, hit0;
+    int32_t dv = clamp(p[P_E2], 0, 127), drv = 4096 + dv * 240, sub = clamp(p[P_E3], 0, 127) * 258, fr;
     uint32_t w0, w1, i, b = deq_beat, step, hit, d, inc = m->inc, inc2, lfo, ds;
     const uint8_t *vw = MT_VW[clamp(p[P_E7], 0, 5)];
     int32_t c1, c2, ic1 = v->s[0], ic2 = v->s[1], jc1 = v->s[4], jc2 = v->s[5], hold = v->s[6];
-    uint32_t dclk = (uint32_t)v->s[7];
+    uint32_t dclk = (uint32_t)v->s[7] & 0xFFFFu;
+    int32_t sh = v->s[7] >> 16 << 1;                     /* (the held sample, 16 bits over the clock's: s[7]) */
     tsvf_t f1, f2;
     if (n > CTL) n = CTL;
     d = b - (uint32_t)v->s[3];                           /* (the song's beats this block, Q16) */
+    pat = MT_PATM[clamp(p[P_E4], 0, 3)];
+    hit0 = (pat >> (((uint32_t)v->s[3] >> 14) & 15u)) & 1u;   /* (the last block's, the ramps' start: V10.9.35) */
+    lfo = (uint32_t)(32768 - SINE[((uint32_t)v->s[2] >> 22) + 256u & 1023u]) >> 1;
+    md0 = (int32_t)((uint32_t)am * lfo >> 7);
     v->s[3] = (int32_t)b;
     step = (b >> 14) & 15u;                              /* (the bar's 1/16) */
-    hit = (MT_PATM[clamp(p[P_E4], 0, 3)] >> step) & 1u;
+    hit = (pat >> step) & 1u;
     v->s[2] += (int32_t)((d * MT_SPD[clamp(p[P_E5], 0, 5)] << (15u + hit)));   /* (the wobble: Q32 turns) */
     lfo = (uint32_t)(32768 - SINE[((uint32_t)v->s[2] >> 22) + 256u & 1023u]) >> 1;   /* (0 .. 1: (1 - cos) / 2, Q15) */
     md = (int32_t)((uint32_t)am * lfo >> 7);             /* (0 .. 32767: the wobble times AMOUNT) */
@@ -64,28 +71,37 @@ static void mutant_render(track_t *t, voice_t *v, int32_t *out, uint32_t n, cons
     c2 = MT_F[vw[0]][1] + ((MT_F[vw[1]][1] - MT_F[vw[0]][1]) * md >> 15);
     tsvf_coef_k(&f1, c1, 1300);                          /* (F1: a resonant low pass, the body under it) */
     tsvf_coef_k(&f2, c2, 1000);                          /* (F2: a narrower band pass) */
-    mo += (127 - mo) * md >> 15;                          /* (the wobble takes MORPH up) */
-    wv = (clamp(p[P_E0], 0, 127) * (MT_NW - 1) * 256 / 127 + (md * 3 >> 7) + (int32_t)hit * 256) & (MT_NW * 256 - 1);
-    fr = wv & 255; w0 = (uint32_t)wv >> 8; w1 = (w0 + 1u) & (MT_NW - 1u);
-    inc2 = inc + (inc >> 9) * (uint32_t)(2 + mo / 4);
-    ds = 65536u - (uint32_t)(dv * md >> 7) * 230u / 128u;   /* (the sample rate, Q16 of 44.1 kHz: down to ~1/9 with
-                                                         * DRIVE and the wobble both up) */
-    dg = 4096 + dv * 160;                                 /* (the drive after the peaks) */
+    /* (V10.9.35, the owner: "extremadamente ruidoso") the wave, MORPH and the hit's class ramped through the block
+     * sample by sample (they stepped a block at a time: a 689 Hz zipper, the FM's index jumping) */
+    wb = clamp(p[P_E0], 0, 127) * (MT_NW - 1) * 256 / 127;
+    wv = (wb + (md0 * 3 >> 7) + (int32_t)hit0 * 256) << 8;   /* (Q8) */
+    dw = (((wb + (md * 3 >> 7) + (int32_t)hit * 256) << 8) - wv) / (int32_t)(n ? n : 1u);
+    mb = mo; mo = (md0 << 7) & ~127; dm = ((md - md0) << 7) / (int32_t)(n ? n : 1u);   /* (md, Q22 .. a ramp) */
+    inc2 = inc + (inc >> 12) * (uint32_t)(2 + (mb + ((127 - mb) * md >> 15)) / 8);   /* (the twin: up to ~0.4%, was 3%) */
+    ds = dv > 96 ? 65536u - (uint32_t)((dv - 96) * md >> 7) * 300u / 128u : 65536u;   /* (V10.9.35, the owner:
+                                                         * "extremadamente ruidoso": the downsampler only past DRIVE 96,
+                                                         * to ~1/2 at the top; and smoothed) */
+    dg = 4096 + dv * 64;                                  /* (the drive after the peaks: gentler, was dv * 160) */
     for (i = 0; i < n; i++) {
-        int32_t x = mt_osc(w0, v->ph[0], v->ph[1], mo), y, j0 = jc1;
-        if (fr) x += (mt_osc(w1, v->ph[0], v->ph[1], mo) - x) * fr >> 8;
+        int32_t wq = (wv >> 8) & (MT_NW * 256 - 1), mi = mb + ((127 - mb) * (mo >> 7) >> 15), x, y, j0 = jc1;
+        fr = wq & 255; w0 = (uint32_t)wq >> 8; w1 = (w0 + 1u) & (MT_NW - 1u);
+        x = mt_osc(w0, v->ph[0], v->ph[1], mi);
+        if (fr) x += (mt_osc(w1, v->ph[0], v->ph[1], mi) - x) * fr >> 8;
+        wv += dw; mo += dm;
         x = softclip(x * drv >> 12) >> 1;
         y = tsvf_lp(&f1, x, &ic1, &ic2);
         (void)tsvf_lp(&f2, x, &jc1, &jc2);
-        y += (jc1 + j0) * 3 >> 2;                         /* (F2: the band pass, (ic1 before + after) / 2, x 1.5) */
+        y += (jc1 + j0) >> 1;                             /* (F2: the band pass, (ic1 before + after) / 2) */
         dclk += ds;
-        if (dclk >= 65536u) { dclk -= 65536u; hold = y; }   /* (the downsampler: a sample held until the next) */
+        if (dclk >= 65536u) dclk -= 65536u, sh = y;      /* (the downsampler: a sample held until the next) */
+        hold += (sh - hold) >> 2;                         /* (.. and smoothed: ~7 kHz, its steps' fizz off) */
         y = softclip(hold * dg >> 12) >> 1;
         y += SINE[v->ph[2] >> 22] * sub >> 15;
         v->ph[0] += inc; v->ph[1] += inc2; v->ph[2] += inc >> 1;
         out[i] += voice_amp(y >> 1, m, i) << 1;
     }
-    v->s[0] = ic1; v->s[1] = ic2; v->s[4] = jc1; v->s[5] = jc2; v->s[6] = hold; v->s[7] = (int32_t)dclk;
+    v->s[0] = ic1; v->s[1] = ic2; v->s[4] = jc1; v->s[5] = jc2; v->s[6] = hold;
+    v->s[7] = (int32_t)(((uint32_t)(clamp(sh, -65536, 65534) >> 1) << 16) | dclk);
 }
 static const char *const N_MTPAT[4] = {"STEADY", "E3", "E5", "OFFBEAT"};
 static const char *const N_MTSPD[6] = {"1/2", "1/4", "1/8", "1/8T", "1/16", "1/32"};
