@@ -8919,6 +8919,7 @@ static int test_song_layer(void)
     sl_steps(60); project_save(0);                      /* A: notes 60.. */
     sl_steps(70); project_save(1);                      /* B: notes 70.. */
     sl_steps(80);                                       /* the music now: 80.. */
+    live.cur = -1;                                      /* (V10.9.47: no part's, so no part keeps it at a jump) */
     btn_down(B_SAVE); frames(800);
     ok = ui.layer == LAYER_SAVE && str_eq(layer_head(), "[SAVE] SONG");
     btn_up(B_SAVE); frame();
@@ -8931,7 +8932,9 @@ static int test_song_layer(void)
     bad += check("  stopped: F3 loads section A at once (its steps, the song's rows kept)",
                  live.cur == 0 && trk[0].step[0].note[0] == 60 && trk[3].step[0].note[0] == 63 && !song.playing);
     sl_key(2);                                          /* A3: section C is empty */
-    bad += check("  an empty section: it says so, nothing changes", msg_is("C IS EMPTY") && live.cur == 0);
+    ok = msg_is("NEW PART C") && live.cur == 2 && project_used(2) && !song.playing && !transport_req;
+    sl_key(0); memset(&proj_slot[2], 0, sizeof proj_slot[2]);
+    bad += check("  an empty part (V10.9.47): it becomes the music now (NEW PART C), stopped as it was", ok && live.cur == 0);
     transport_req = 1; sl_play(256);
     bar = chain_bar();
     sl_key(1);                                          /* G3: section B on the next bar */
@@ -8958,23 +8961,9 @@ static int test_song_layer(void)
     ok = live.req == 1;
     sl_play(bar);
     bad += check("  SAVE + OCT- RECALLs the section as stored, on the next bar", ok && trk[0].step[0].note[0] == 99);
-    btn_down(B_SAVE); frame();                          /* a quick chain: A then B in one hold */
-    key_down(white(0)); frame(); key_up(white(0)); frame();
-    key_down(white(1)); frame(); key_up(white(1)); frame();
-    ok = msg_is("CHAIN A B");
-    btn_up(B_SAVE); frame();
-    ok &= chain.armed_bar && chain.loop && chain.config.count == 2 && chain.config.row[0].slot == 0 &&
-          chain.config.row[0].bars == 1;                /* (a 16-step pattern of 1/16: one bar) */
+    sl_key(1);                                          /* (V10.9.47: the quick chain gone) B, as PLAY + G3 */
     sl_play(bar);
-    ok &= chain.running && chain.row == 0 && trk[0].step[0].note[0] == 60;
-    sl_play(bar);
-    ok &= chain.row == 1 && trk[0].step[0].note[0] == 99;
-    sl_play(bar);
-    ok &= chain.row == 0 && trk[0].step[0].note[0] == 60;
-    bad += check("  two sections tapped in one hold: a quick chain, each its pattern's bars, round and round", ok);
-    sl_key(1);                                          /* a single section ends the chain */
-    sl_play(bar);
-    bad += check("  a single section tapped ends the quick chain (that section on the next bar)",
+    bad += check("  SAVE + G3: part B on the next bar (as PLAY + G3)",
                  !chain.running && live.cur == 1 && trk[0].step[0].note[0] == 99);
     {   /* (V10.9.47) E5: the song tapped in (ARRANGE shown): D4 empty, F3..B3 a pass each, C4 the last away */
         sl_key(13);

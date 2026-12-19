@@ -1540,10 +1540,11 @@ static void play_part(uint32_t s)
         section_store(s);
         ui_say("NEW PART ", b);
         live.mode = 0;
-        if (!song.playing) transport_req = 1;
         return;
     }
-    parts_audition(s);
+    ui.part = (uint8_t)s;
+    live.mode = 0;
+    (void)section_jump(s);                              /* (playing: on the next bar; stopped: now) */
 }
 /* OCT-: the song again, from the row picked of the part (its first: KNOB 2) */
 static void parts_song(void)
@@ -2869,12 +2870,8 @@ static void ui_input_frame(void)
             if (!(pl_st & 4u) && !seq_free()) { pl_st |= 2u; pressed &= ~pb; }   /* (FREE's loop closes at once) */
         }
         if (pl_st && (fm1_in.buttons & pb)) {
-            if (!(pl_st & 24u) && now - (play_t0 & ~1u) > 250u * 1000u * FM1_TICKS_PER_US) {
-                char b[8] = "PART -";                   /* (held: its keys said) */
-                if (live.cur >= 0) b[5] = (char)('A' + live.cur);
-                pl_st |= 16u;
-                ui_say(b, " \xB7 F3-B3 PARTS \xB7 REC SONG");
-            }
+            if (!(pl_st & 24u) && now - (play_t0 & ~1u) > 250u * 1000u * FM1_TICKS_PER_US)
+                pl_st |= 16u;                           /* (held: the song layer's map shown, layer_show) */
             if (pressed & rb) {
                 pressed &= ~rb;
                 ui.rec_t0 |= 2u;
@@ -2894,6 +2891,7 @@ static void ui_input_frame(void)
             uint32_t g = pl_go - 1u;
             pl_go = 0;
             play_part(g);
+            transport_req = 1;
         }
     }
     layer_arm(pressed, now);
@@ -3002,11 +3000,11 @@ static void ui_input_frame(void)
     if (lay)
         lkeys |= notes & ~fm1_in.notes;                 /* (tapped and let go already) */
     notes &= ~kb_layer;
-    if (pl_st && !lay) {                                /* (V10.9.47) PLAY held: its keys F3..B3, the rest silent */
-        for (k = 0; k < 27u; k++)
-            if ((lkeys >> k) & 1u && !key_black(k) && key_place(k) < 4u) {
+    if (pl_st && !lay) {                                /* (V10.9.47) PLAY held: the song layer's white keys (F3..B3 */
+        for (k = 0; k < 27u; k++)                       /* the parts: play_part), the black ones silent */
+            if ((lkeys >> k) & 1u && !key_black(k)) {
                 pl_st |= 8u;
-                play_part(key_place(k));
+                song_key(key_place(k));
             }
         lkeys = 0;
     }

@@ -559,43 +559,6 @@ static void section_recall(void)
     if (!section_jump((uint32_t)live.cur))
         str_cpy(ui.msg2, "RECALL", sizeof ui.msg2);
 }
-/* a quick chain of n sections (n >= 2), each its longest pattern's bars, round and round */
-static void quick_chain(const uint8_t *s, uint32_t n)
-{
-    uint32_t i;
-    if (chain.running && !chain.loop) {
-        ui_message("STOP THE SONG FIRST");
-        return;
-    }
-    for (i = 0; i < n; i++)
-        if (!project_used(s[i])) {
-            char b[8] = "A";
-            b[0] = (char)('A' + (s[i] & 3u));
-            ui_say(b, " IS EMPTY");
-            return;
-        }
-    chain_cut();
-    jam_lock = 0;                                       /* (V10.8.1: a quick chain plays, not the JAM take) */
-    chain_defaults(&chain.config);
-    chain.config.count = (uint8_t)n;
-    for (i = 0; i < n; i++) {
-        chain.config.row[i].slot = (uint8_t)(s[i] & 3u);
-        chain.config.row[i].bars = (uint8_t)quick_bars(s[i]);
-    }
-    chain.loop = 1;
-    chain.kept = 0;
-    chain.ended = 0;
-    if (song_stage(chain.config.row[0].slot, 0))
-        return;
-    RING_PUBLISH();
-    if (song.playing)
-        chain.armed_bar = 1;                          /* on the next bar */
-    else {
-        chain.armed = 1;                              /* from the top, now */
-        transport_req = 1;
-    }
-    ui_message("QUICK CHAIN");
-}
 /* (V10.8) the songs' JAM takes in flash (OBJ_JAM: NSONG takes of JAM_N events), the current one in live.jam */
 #ifndef OBJ_JAM
 #define OBJ_JAM 65u                            /* (storage.c's) */

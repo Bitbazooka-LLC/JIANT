@@ -916,6 +916,7 @@ static uint8_t ar_k;
 static uint8_t ar_rec;                                  /* (V10.9.47) the song tapped in (PLAY + REC: ui_input.c) */
 static uint32_t quick_bars(uint32_t s);                 /* (song_main.c) */
 static void ar_rec_tap(void);
+static void song_key(uint32_t p);                       /* (ui_layer.c: PLAY held, the song layer's keys) */
 static uint32_t ar_start(uint32_t r)                    /* row r's first bar (r = count: the bar past the song) */
 {
     uint32_t i, t = 0;
