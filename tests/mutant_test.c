@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
 /* Copyright (C) 2026 Juan Ignacio Antonucci (Juan Jiant) */
 /* (the CI: .github/workflows/mutant-candidate.yml runs it before the build) */
+/* (V10.9.31b: and WHEEL's BARS 16..19, the spectra) */
 /* (V10.9.31) MUTANT LITE (src/eng_mutant.c, engine 13) through the whole chain (a part's note, mix_block):
  *   each preset sounds, never stuck at full scale; AMOUNT moves the level on the wobble (its frames' loudest over its
  *   quietest: far more with AMOUNT than without); SPEED faster: more wobbles a second; the four waves each their own;
