@@ -58,11 +58,11 @@ static void fxg_delay(int32_t x, int32_t y, int32_t w, int32_t h)
 /* REVERB: its tail as columns of cells, SIZE long (SPRING rippled, CLOUD wavy), a line sweeping it while it sounds */
 static void fxg_reverb(int32_t x, int32_t y, int32_t w, int32_t h)
 {
-    int32_t i, sz = song.g[G_RSIZE], ty = clamp(song.g[G_RTYPE], 0, 4), e = 1000, en = fxg_en();
+    int32_t i, sz = song.g[G_RSIZE], ty = clamp(song.g[G_RTYPE], 0, 1), e = 1000, en = fxg_en();
     int32_t k = 1000 - (5000 - sz * 4300 / 127) * 5 / (w ? w : 1), sweep = en && w > 0 ? (int32_t)(anim_fr * 3u % (uint32_t)w) / 5 : -1;
     char b[16];
     for (i = 0; i < w / 5; i++, e = e * k / 1000) {
-        int32_t n = ty == 4 ? 750 + (bg_sin((uint32_t)i * 2048u) >> 7) : ty == 1 ? 850 + (bg_sin((uint32_t)i * 5000u) >> 8) : 1000;
+        int32_t n = ty ? 750 + (bg_sin((uint32_t)i * 2048u) >> 7) : 1000;
         gx_col(x + i * 5, y + h, 4, h - 12, (i < 2 ? e / 2 : e) * n / 1000 * (en ? 168 + clamp(en, 0, 288) * 88 / 288 : 256) / 256,
                i == sweep ? T_TEXT : 0);
     }

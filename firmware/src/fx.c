@@ -27,7 +27,7 @@ static __attribute__((noinline)) uint32_t cho_admit(int32_t input, uint32_t n)
 static uint8_t room_used, dly_used; /* conservative zero-state certificates; never discard a tail */
 /* (V10.7.17) ROOM's tank: a 4-line feedback delay network in one ring of RV_RING samples (the lines end to end, their
  * lengths summing to it: one write count, each line's read the next one's write), then two allpasses in a ring of
- * RV_APR after it (the same count). rev_u: SPRING's allpass chain (int32: no clamps) */
+ * RV_APR after it (the same count) */
 #define RV_RING 4096u
 #define RV_APR 1024u
 #define RV_B1 919u                                      /* the lines' bases: lengths 919 997 1061 1119 (pairwise
@@ -36,28 +36,21 @@ static uint8_t room_used, dly_used; /* conservative zero-state certificates; nev
 #define RV_B3 2977u
 #define RV_AP0 577u                                     /* the allpasses' lengths: 577, 1024 - 577 = 447 */
 static int16_t rev_comb[RV_RING + RV_APR] __attribute__((section(".pool")));
-static union {
-    int16_t ap[814];                     /* (ROOM's allpasses until V10.7.17, 556 + 441: with rev_comb the same 5934 samples) */
-    int32_t sp[814 / 2];
-} rev_u __attribute__((section(".pool")));
 _Static_assert(RV_B1 == 919u && RV_B2 == 919u + 997u && RV_B3 == RV_B2 + 1061u && RV_B3 + 1119u == RV_RING, "ROOM's ring");
 #define RPRE_LEN 8192u                   /* (JIANT) the reverb's pre-delay line, at the full rate (16 KB of rev_x's 32): up to
                                          * 186 ms (PRE 100: 91 ms) */
-#define SH_LEN 2048u                     /* (JIANT 0.5) SHIMMER's line (4 KB) */
 #define CL_LEN 16384u                    /* .. CLOUD's, half rate: ~0.74 s (32 KB) */
 /* (0.8.4) the models' own lines in one place (32 KB, was 40): the reverb runs one model at a time (a change fades the
  * old one's block out, then the new one starts from silence: fx_buses), so CLOUD's line, SHIMMER's and the pre-delay
  * (on ROOM and SPRING only) share it; rev_line_dirty says what a change must silence of it */
 static union {
-    int16_t cl[CL_LEN];                  /* CLOUD (4) */
-    int16_t sh[SH_LEN];                  /* SHIMMER (2) */
-    int16_t pre[RPRE_LEN];               /* the pre-delay (ROOM 0, SPRING 1) */
+    int16_t cl[CL_LEN];                  /* CLOUD (1) */
+    int16_t pre[RPRE_LEN];               /* the pre-delay (ROOM) */
     uint64_t d[CL_LEN / 4u];             /* (cleared through it: a double word a store) */
 } rev_x __attribute__((section(".pool")));
 #define rpre_buf (rev_x.pre)
-#define shim_buf (rev_x.sh)
 #define cloud_buf (rev_x.cl)
-_Static_assert(sizeof rev_x == CL_LEN * 2u && CL_LEN >= SH_LEN && CL_LEN >= RPRE_LEN, "the reverb models' lines");
+_Static_assert(sizeof rev_x == CL_LEN * 2u && CL_LEN >= RPRE_LEN, "the reverb models' lines");
 static int32_t rpre_out[CTL];                     /* .. the block out of it (the reverb's input) */
 static struct {
     uint32_t dly_w, cho_w, cho_ph;
@@ -84,41 +77,13 @@ static struct {
     uint16_t rv_w;                       /* (V10.7.17) ROOM's ring's write count (down by one a sample) */
     int32_t comb_lp[4], rvh_prev, rvh_side, rv_f, rv_hp;
     uint16_t rm_t[4];                    /* ROOM: each line's offset's target (the noise) */   /* (V10.7.56: ROOM at half the rate, its last output) */
-    uint8_t rtype;                       /* the reverb model running (G_RTYPE: 0 ROOM, 1 SPRING, 0.5: 2 SHIMMER 3 RESO 4 CLOUD) */
-    uint32_t sh_w, sh_ph;                /* (JIANT 0.5) SHIMMER: its line's write count, the grains' phase (Q16, 0.6.12) */
-    int32_t rs_lp[4];                    /* .. RESO: the combs' loop low-passes */
-    uint32_t rs_per[4];                  /* .. (0.6.5) their periods now (Q8), gliding to the chord's */
-    uint8_t rs_root;                     /* .. the note FOLW last heard + 1 (0: none yet) */
-    uint16_t rs_w;                       /* .. their write index (each its own line, 1024) */
+    uint8_t rtype;                       /* the reverb model running (G_RTYPE: 0 ROOM, 1 CLOUD; V10.9.31: SPRING SHIMMER RESO gone) */
     uint32_t cl_w, cl_rng;               /* .. CLOUD: its line's write count (half rate), its random numbers */
     int32_t cl_next, cl_lp, cl_half, cl_gl, cl_gr;     /* .. the samples to the next grain, the output's low-pass, the odd sample */
     int32_t cl_dc;                       /* .. (p1, main 0.9.14) its loop's DC (Q8 samples) */
     uint16_t cl_fill;                    /* .. (p1, main 0.9.16) sound written into its line since it was cleared (full-rate
                                          * samples, to 32768) */
-    uint16_t sp_w;                       /* SPRING: the loop's write index (SP_MASK) */
-    uint8_t sp_ns;                       /* (0.6.70) SPRING's allpass stages last block (SP_N, LOAD ECO SP_N_ECO) */
-    int32_t sp_lp, sp_hp, sp_he, sp_size;   /* .. its loop low-pass, low cut (and its remainder), the loop
-                                             * length (Q8, glides) */
-    uint32_t sp_ph;                      /* .. the output tap's wobble */
 } fx;
-
-/* SPRING (G_RTYPE 1): one spring of a spring tank, mono like the other buses, in the ROOM's own buffers (no
- * RAM of its own): the input and the loop's return -> a low cut (~110 Hz: a spring carries little bass) ->
- * SP_N stretched first-order allpasses, (a + z^-4) / (1 + a z^-4) (after Valimaki, Parker and Abel: below
- * fs / 8 = 5.5 kHz the group delay rises with frequency, the chirp; each pass round the loop adds more of
- * it: the "boing", the drips) -> the loop's delay line (rev_comb, SP_LEN) -> back through a one-pole
- * low-pass (DAMP) and the decay gain (SIZE). The output: the spring's far end, half way along the loop
- * (the first sound 15 .. 30 ms after the send: the tank's own pre-delay; a slow wobble of a sample or two
- * on it), plus a second, quieter pickup at three quarters (a shorter spring beside it: denser). SIZE sets
- * the loop's length (30 .. 60 ms) and its decay; DAMP the loop's low-pass. The allpasses' states: 4
- * samples each (int32), in rev_u (sp). Changing the model fades the old one's block out and clears both buffers. */
-#define SP_LEN 4096u                     /* the loop's line in rev_comb (4937 samples) */
-#define SP_MASK (SP_LEN - 1u)
-#define SP_N 10u                         /* allpass stages */
-#define SP_N_ECO 4u                      /* (0.6.70) .. on LOAD ECO: the chain was most of its cost (heavier than ROOM) */
-#define SP_A 2867                        /* their coefficient, Q12 (0.7: Q12 keeps (x - o) * a in 32 bits up to
-                                          * |x - o| < 749000, far past any peak the chain reaches) */
-_Static_assert(sizeof rev_comb / 2u >= SP_LEN && sizeof rev_u.sp / 4u >= 4u * (SP_N + 1u), "SPRING in ROOM's buffers");
 
 /* DIST: low cut -> drive (1x..8x, exponential) -> asymmetric soft clip
  * (a little bias = even harmonics) -> tone low-pass that closes with drive ->
@@ -789,7 +754,7 @@ static volatile uint8_t fx_usb_fixed;
  * or a computer whose input clips at the full level (usb.c uac_tap reads it) */
 static volatile int32_t fx_usb_gain = 4096;
 #define UAC_GAIN() fx_usb_gain
-static const uint8_t REV_LITE[3][5] = {{0, 1, 2, 3, 4}, {0, 1, 0, 1, 0}, {1, 1, 1, 1, 1}};   /* (0.6.29) LOAD FULL, LITE, ECO
+static const uint8_t REV_LITE[3][2] = {{0, 1}, {0, 0}, {0, 0}};   /* (V10.9.31: ROOM CLOUD; LITE, ECO: ROOM) */   /* (0.6.29) LOAD FULL, LITE, ECO
                                                          * (voice.c sys_load): each reverb's lighter kin */
 #define MASTER_FULL 4096                /* main.c: the MASTER knob's top, Q12 */
 /* the MASTER pot (ADC 0..1023, smoothed in main.c) to its level, square law: 0 .. 4088 (Q12) */
@@ -1360,82 +1325,9 @@ static __attribute__((noinline)) void rev_room(const int32_t *rev_in, int32_t *o
     for (k = 0; k < 4u; k++) fx.rm_m[k] = m1[k];
 }
 
-/* (0.6.70) SPRING's chain shortened / lengthened (LOAD): the stages coming back start silent, not with what they held */
-static __attribute__((noinline)) void sp_chain(int32_t *ap, uint32_t ns)
-{
-    uint32_t j, k;
-    for (j = 0; j < 4u; j++)
-        for (k = ns + 1u; k <= SP_N; k++)
-            ap[j * (SP_N + 1u) + k] = 0;
-    fx.sp_ns = (uint8_t)ns;
-}
-/* SPRING (see the top), added to out */
-/* SPRING's block: SIZE's glide, the wobble's phase, the chain's length (LOAD); returns the stages */
-static uint32_t spring_block(void)
-{
-    uint32_t s = (uint32_t)GFX(GF_RSIZE), ns = sys_load == LOAD_ECO ? SP_N_ECO : SP_N;   /* (0.6.70) LOAD ECO: a shorter chain */
-    int32_t len = (int32_t)(1323u + ((s * 1323u) >> 7)) << 8;
-    if (!fx.sp_size)
-        fx.sp_size = len;
-    fx.sp_size += clamp(len - fx.sp_size, -(8 * (int32_t)CTL), 8 * (int32_t)CTL);   /* SIZE glides (a sample a block of 32 at most) */
-    fx.sp_ph += 2u * LFO_INC[song.g[G_RMOD] ? song.g[G_RRATE] & 127 : 24];   /* the wobble: a slow sine, 1.5 samples */
-    if (ns != fx.sp_ns)
-        sp_chain(rev_u.sp, ns);
-    return ns;
-}
-static __attribute__((noinline)) void rev_spring(const int32_t *rev_in, int32_t *out, uint32_t n)
-{
-    uint32_t i, k, s = (uint32_t)GFX(GF_RSIZE);
-    int32_t g = 19661 + (int32_t)s * 85 + (int32_t)(s * s) / 16;   /* the loop's gain: 0.6 .. 0.96 (0.5: was 0.93) */
-    int32_t kl = 26000 - GFX(GF_RDAMP) * 160;         /* its low-pass: ~9 kHz .. ~1.3 kHz */
-    int32_t L, L2, L3, f, w;
-    int16_t *ln = rev_comb;
-    int32_t *ap = rev_u.sp;
-    uint32_t ns = spring_block();
-    L = fx.sp_size >> 8;
-    w = (fx.sp_size >> 1) + ((osc_sine(fx.sp_ph) * (3 + song.g[G_RMOD] / 2)) >> 8);   /* deep (MOD: up to 66); the far end, Q8 */
-    L2 = w >> 8;
-    f = w & 255;
-    L3 = (L * 3) >> 2;
-    for (i = 0; i < n; i++) {
-        uint32_t wp = fx.sp_w, j = (wp & 3u) * (SP_N + 1u);
-        int32_t x = mulq15(rev_in[i], 2580), r = ln[(wp - (uint32_t)L) & SP_MASK], p, o;
-        int32_t t0 = ln[(wp - (uint32_t)L2) & SP_MASK], t1 = ln[(wp - (uint32_t)L2 - 1u) & SP_MASK];
-        fx.sp_lp += mulq15(r - fx.sp_lp, kl);
-        o = fx.sp_lp * g;
-        x += (o + ((o >> 31) & 32767)) >> 15;           /* towards 0: a loop of floors would hold an offset */
-        o = x - fx.sp_hp + fx.sp_he;                    /* the low cut, its step's remainder kept (as */
-        fx.sp_he = o & 63;                              /* dc_block): no dead band to hold an offset in the loop */
-        fx.sp_hp += o >> 6;
-        x -= fx.sp_hp;
-        p = ap[j];                                      /* the chain: ap[j + k], stage k's output 4 samples ago */
-        ap[j] = x;
-        for (k = 1; k <= ns; k++) {                     /* (lossless: bounded by the loop's input, no clamp) */
-            int32_t v = (x - ap[j + k]) * SP_A;         /* towards 0, as the loop's gain: floors would feed */
-            o = ap[j + k];                              /* the loop a little offset and noise for ever */
-            x = ((v + ((v >> 31) & 4095)) >> 12) + p;
-            p = o;
-            ap[j + k] = x;
-        }
-        ln[wp & SP_MASK] = (int16_t)clamp(x, -32768, 32767);
-        fx.sp_w = (uint16_t)(wp + 1u);
-        out[i] += (t0 + (((t1 - t0) * f) >> 8)) * 4 + ln[(wp - (uint32_t)L3) & SP_MASK] * 2;
-    }
-}
-/* (JIANT 0.3) SPRING's WIDE, after its block: a tap a quarter along the loop against 3/4 as the side (left +,
- * right -; both older than the block, not written in it) */
-static __attribute__((noinline)) void rev_spring_side(uint32_t n, int32_t wd)
-{
-    const int16_t *ln = rev_comb;
-    uint32_t i, L = (uint32_t)fx.sp_size >> 8, L3 = (L * 3u) >> 2, wp = (uint32_t)fx.sp_w - n;
-    for (i = 0; i < n; i++, wp++) {
-        int32_t sd = ((ln[(wp - L3) & SP_MASK] - ln[(wp - (L >> 2)) & SP_MASK]) * 3 * wd) >> 7;
-        fx_sl[i] += sd;
-    }
-}
-
-
-/* (JIANT 0.5) three more models on the reverb send, no parameter of their own (the REVERB pages' knobs, read per model):
+/* (V10.9.31, the owner: "la gente usa más que nada ROOM; dejar uno solo granular versátil y liviano") ROOM and CLOUD
+ * alone: SPRING, SHIMMER and RESO gone (a project of before: SHIMMER CLOUD, the others ROOM, project.c). Of before:
+ * (JIANT 0.5) three more models on the reverb send, no parameter of their own (the REVERB pages' knobs, read per model):
  *   SHIMMER (2)  ROOM with its output an octave up fed back into it (two crossfaded grains reading its own line twice
  *                as fast: a pitch shifter): each pass round the loop an octave higher, a halo of rising partials.
  *                MOD the shimmer's amount; SIZE DAMP PRE as ROOM
@@ -1448,8 +1340,7 @@ static __attribute__((noinline)) void rev_spring_side(uint32_t n, int32_t wd)
  *                down or a fifth up; RATE their density, DAMP the tone, WIDE them left and right; the send goes
  *                straight into the network too (the bloom starts with the note). PRE is AIR here (the grains' pitch).
  *                SIZE: the network's decay and the tail fed back; full: FREEZE (the line stops being written) */
-static uint32_t scale_mask(const track_t *t);           /* seq.c */
-static int32_t shim_fb[CTL];                            /* (SHIMMER's line: rev_x, at the top) */
+static int32_t shim_fb[CTL];                            /* (CLOUD's tail into its line, next block; SHIMMER's once) */
 /* (0.6.12) AIR (G_RPRE on SHIMMER and CLOUD, -24..24 st): the pitch moved, the tone with it. A semitone count as a
  * speed, Q16: 2^(st / 12) (-24 .. 36) */
 static uint32_t semi_q16(int32_t st)
@@ -1461,115 +1352,7 @@ static uint32_t semi_q16(int32_t st)
 }
 static int32_t rev_air(void)
 {
-    return song.g[G_RTYPE] == 2 || song.g[G_RTYPE] == 4 ? clamp(song.g[G_RPRE], -24, 24) : 0;
-}
-static int32_t sh_tlp;                                  /* (0.6.12) SHIMMER's tone: AIR's low-pass / its shelf */
-static __attribute__((noinline)) void rev_shimmer(const int32_t *rev_in, int32_t *out, uint32_t n)
-{
-    int32_t in[CTL], t[CTL], amt = song.g[G_RMOD] * 190 * 128 / (fx.rv_f < 128 ? 128 : fx.rv_f);   /* Q15: up to ~0.74, less
-                                                         * as SIZE grows ROOM's lines (V10.8.81: the loop's gain as it was) */
-    int32_t air = rev_air(), st = clamp(12 + air, -12, 24), tk = air < 0 ? 32767 + air * 1150 : 9000;
-    int32_t step = (int32_t)semi_q16(st) - 65536;       /* (the delay changes by 1 - speed a sample, Q16) */
-    uint32_t i, j;
-    for (i = 0; i < n; i++) {
-        in[i] = rev_in[i] + mulq15(shim_fb[i], amt);
-        t[i] = 0;
-    }
-    rev_room(in, t, n, song.g[G_RWIDE]);
-    for (i = 0; i < n; i++) {
-        int32_t x = 0, y = t[i];
-        if (air) {                                      /* AIR: down a low-pass (dark), up a high shelf (air) */
-            sh_tlp += mulq15(y - sh_tlp, tk);
-            y = air < 0 ? sh_tlp : y + (((y - sh_tlp) >> 3) * air) / 3;
-        }
-        out[i] += y;
-        shim_buf[fx.sh_w & (SH_LEN - 1u)] = (int16_t)clamp(y >> 1, -32768, 32767);
-        for (j = 0; j < 2u; j++) {                      /* two grains, the delay sliding: read at octave + AIR's speed */
-            uint32_t q = fx.sh_ph + j * ((SH_LEN / 2u) << 16), ph = (q >> 16) & (SH_LEN - 1u), d = SH_LEN - 1u - ph;
-            int32_t w = (int32_t)(ph < SH_LEN / 2u ? ph : SH_LEN - 1u - ph);   /* the triangles: their sum flat */
-            int32_t f = (int32_t)((q >> 8) & 255u), x0 = shim_buf[(fx.sh_w - d) & (SH_LEN - 1u)];
-            int32_t x1 = shim_buf[(fx.sh_w - d + 1u) & (SH_LEN - 1u)];
-            x += ((x0 + (((x1 - x0) * f) >> 8)) * w) >> 9;
-        }
-        fx.sh_ph += (uint32_t)step;
-        fx.sh_w++;
-        shim_fb[i] = x;                                 /* (into the next block's input) */
-    }
-}
-#define RS_LEN 1024u                                     /* each comb's line, in rev_comb: down to ~43 Hz */
-_Static_assert(sizeof rev_comb / 2u >= 4u * RS_LEN, "RESO in ROOM's buffers");
-/* (JIANT 0.6.5) RESO's two knobs of its own, in the slots of PRE and DAMP (no pre-delay, a fixed tone on RESO):
- * PITCH (G_RPRE 0..14) the chord that many steps of the scale up; FOLW (G_RDAMP 0..6) OFF / T1..T6: the chord built on
- * the lowest note that track sounds (held after it stops), so it moves with the sequence. The strings glide there */
-static uint32_t reso_pitch(void) { return song.g[G_RTYPE] == 3 ? (uint32_t)clamp(song.g[G_RPRE], 0, 14) : 0u; }
-static uint32_t reso_folw(void) { return GFX(GF_RDAMP) >= 1 && GFX(GF_RDAMP) <= 6 ? (uint32_t)GFX(GF_RDAMP) : 0u; }
-/* RESO's block: the chord (ROOT, SCALE, PITCH, FOLW) into the strings' periods, gliding (per[]) */
-static void reso_block(uint32_t *per)
-{
-    const track_t *t = &trk[0];
-    uint32_t k, mask, s, fol = reso_folw(), up = reso_pitch();
-    int32_t note[4], deg = 0, nn;
-    for (k = 0; k < NTRK; k++)                           /* the song's scale: the first melodic track's (they share it) */
-        if (ENGINES[eng_idx(trk[k].eng_req)] != &ENG_DRUM) { t = &trk[k]; break; }
-    mask = scale_mask(t) & 0xFFFu;
-    if (!mask) mask = 0xFFFu;
-    nn = 48 + t->p[P_ROOT];
-    if (fol) {                                           /* FOLW: the lowest note the track sounds */
-        const track_t *ft = &trk[fol - 1u];
-        uint32_t lo = 0xFFu;
-        for (k = 0; k < NVOICE; k++)
-            if (ft->v[k].active && ft->v[k].gate && ft->v[k].note < lo)
-                lo = ft->v[k].note;
-        if (lo != 0xFFu)
-            fx.rs_root = (uint8_t)(lo + 1u);
-        if (fx.rs_root) {
-            nn = 48 + (int32_t)(fx.rs_root - 1u) % 12;          /* (its pitch class from C3, down onto the scale) */
-            for (k = 0; k < 12u && !((mask >> (uint32_t)((nn - t->p[P_ROOT] + 120) % 12)) & 1u); k++)
-                nn--;
-        }
-    }
-    for (k = 0; k < up; nn++)                            /* PITCH: that many steps of the scale up */
-        if ((mask >> (uint32_t)((nn + 1 - t->p[P_ROOT] + 120) % 12)) & 1u)
-            k++;
-    for (k = 0, s = 0; k < 4u && s < 48u; s++, nn++)     /* the I, III, V, VII from there up */
-        if ((mask >> (uint32_t)((nn - t->p[P_ROOT] + 120) % 12)) & 1u) {
-            if (deg % 2 == 0)
-                note[k++] = nn;
-            deg++;
-        }
-    for (; k < 4u; k++) note[k] = note[k - 1] + 12;
-    if (song.g[G_RMOD] > 64) { note[2] += 12; note[3] += 12; }   /* MOD: the voicing open */
-    for (k = 0; k < 4u; k++) {
-        uint32_t inc = pitch_inc((uint32_t)clamp(note[k] * 16, 0, 2047));
-        per[k] = 0xFFFFFFFFu / ((inc >> 8) | 1u);          /* the period, Q8 */
-        if (per[k] > (RS_LEN - 2u) << 8) per[k] = (RS_LEN - 2u) << 8;
-        if (!fx.rs_per[k])
-            fx.rs_per[k] = per[k];
-        fx.rs_per[k] += (uint32_t)(((int32_t)per[k] - (int32_t)fx.rs_per[k]) / (192 / (int32_t)CTL));   /* (a glide, ~6 blocks of 32) */
-        per[k] = fx.rs_per[k];
-    }
-}
-static __attribute__((noinline)) void rev_reso(const int32_t *rev_in, int32_t *out, uint32_t n)
-{
-    uint32_t i, k, per[4];
-    int32_t sz = GFX(GF_RSIZE), dk = 32767 - 60 * 200;
-    int32_t fb = sz <= 100 ? 26000 + sz * 52 : clamp(31200 + (sz - 100) * 58, 0, 32740);   /* (0.5.1: the top of SIZE
-                                                         * rings on for tens of seconds: 0.9992 at 127, was 0.995) */
-    reso_block(per);
-    for (i = 0; i < n; i++) {
-        int32_t in = mulq15(rev_in[i], 3600), a = 0;
-        for (k = 0; k < 4u; k++) {
-            int16_t *c = rev_comb + k * RS_LEN;
-            uint32_t d = per[k] >> 8, f = per[k] & 255u;
-            int32_t x0 = c[(fx.rs_w - d) & (RS_LEN - 1u)], x1 = c[(fx.rs_w - d - 1u) & (RS_LEN - 1u)];
-            int32_t o = x0 + (((x1 - x0) * (int32_t)f) >> 8);
-            fx.rs_lp[k] = o + mulq15(fx.rs_lp[k] - o, 32767 - dk);
-            c[fx.rs_w & (RS_LEN - 1u)] = (int16_t)clamp(in + mulq15(fx.rs_lp[k], fb), -32768, 32767);
-            a += o;
-        }
-        fx.rs_w++;
-        out[i] += a;
-    }
+    return song.g[G_RTYPE] == 1 ? clamp(song.g[G_RPRE], -24, 24) : 0;
 }
 #define CL_N 12u                                         /* (its line, CL_LEN: rev_x, at the top) */
 #define CL_WMAX 320                                      /* (p1, main 0.9.14 / 0.9.16) the grains' windows summed: 1.25
@@ -1743,24 +1526,11 @@ static __attribute__((noinline)) void rev_cloud(const int32_t *rev_in, int32_t *
  * (its output is exactly 0, its states stay 0: see room_clock). Returns 0 with the certificate gone */
 static __attribute__((noinline)) int rev_idle(uint32_t ty, const int32_t *rev_in, uint32_t n)
 {
-    uint32_t i, per[4];
+    uint32_t i;
     if (room_used) return 0;
     for (i = 0; i < n; i++) if (rev_in[i]) { room_used = 1; return 0; }
     switch (ty) {
-    case 1:                                             /* SPRING: SIZE's glide, the wobble, the loop's write index */
-        spring_block();
-        fx.sp_w = (uint16_t)(fx.sp_w + n);
-        break;
-    case 2:                                             /* SHIMMER: ROOM's clocks, its grains' phase, its line's */
-        ROOM_CLOCK(n);
-        fx.sh_ph += (uint32_t)((int32_t)semi_q16(clamp(12 + rev_air(), -12, 24)) - 65536) * n;
-        fx.sh_w += n;
-        break;
-    case 3:                                             /* RESO: the chord's glide, the strings' write index */
-        reso_block(per);
-        fx.rs_w = (uint16_t)(fx.rs_w + n);
-        break;
-    case 4:
+    case 1:
         cloud_clock(n);
         break;
     default:
@@ -1775,17 +1545,7 @@ static void rev_run(uint32_t ty, const int32_t *rev_in, int32_t *out, uint32_t n
     if (rev_idle(ty, rev_in, n))
         return;
     switch (ty) {
-    case 1:
-        rev_spring(rev_in, out, n);
-        if (song.g[G_RWIDE]) {                          /* (V10.7.56: from flash, through a register: the reach) */
-            void (*f)(uint32_t, int32_t) = rev_spring_side;
-            FM1_OPAQUE(f);
-            f(n, song.g[G_RWIDE]);
-        }
-        break;
-    case 2: rev_shimmer(rev_in, out, n); break;
-    case 3: rev_reso(rev_in, out, n); break;
-    case 4: rev_cloud(rev_in, out, n); break;
+    case 1: rev_cloud(rev_in, out, n); break;
     default:
         rev_room(rev_in, out, n, song.g[G_RWIDE]);
         break;
@@ -1799,15 +1559,11 @@ static void rev_state_clear(void)
     room_used = 0;
     for (i = 0; i < sizeof rev_comb / 2u; i++)
         rev_comb[i] = 0;
-    for (i = 0; i < sizeof rev_u.ap / 2u; i++)          /* (int16: an odd count, 997 until V10.7.17, the int32 view missed one) */
-        rev_u.ap[i] = 0;
     for (i = 0; i < 4u; i++)
-        fx.comb_lp[i] = fx.rs_lp[i] = 0;
+        fx.comb_lp[i] = 0;
     fx.rvh_prev = fx.rvh_side = fx.rv_hp = 0;
-    fx.sp_lp = fx.sp_hp = fx.sp_he = 0;
     for (i = 0; i < CTL; i++)                           /* (JIANT 0.5) SHIMMER's feedback, CLOUD's grains */
         shim_fb[i] = 0;
-    sh_tlp = 0;
     for (i = 0; i < CL_N; i++)
         cl_g[i].len = 0;
     fx.cl_gl = fx.cl_gr = 0;
@@ -1835,7 +1591,7 @@ static __attribute__((noinline)) void rev_line_clear(uint32_t n)
  * ROOM, SPRING and RESO nothing, the pre-delay's line runs on as it always has */
 static uint32_t rev_line_dirty(uint32_t from, uint32_t to)
 {
-    return to == 4u ? CL_LEN : to == 2u ? SH_LEN : from == 2u || from == 4u ? RPRE_LEN : 0u;
+    return to == 1u ? CL_LEN : from == 1u ? RPRE_LEN : 0u;
 }
 /* every buffer and state of the reverb silenced (fx_trip, the tests) */
 static void rev_clear(void)
@@ -1913,13 +1669,13 @@ static void fx_gate(int32_t *wet, uint32_t n)
     fxg_dpk = 0;
     if (((q > FXG_QUIET && pk < FXG_FLOOR) || (!dly && q > FXG_QUIET2 && pk < FXG_FLOOR2) ||
          (!dly && q > FXG_QUIET3 && pk < FXG_FLOOR3)) &&
-        !(song.g[G_RTYPE] == 4 && GFX(GF_RSIZE) >= 127))
+        !(song.g[G_RTYPE] == 1 && GFX(GF_RSIZE) >= 127))
         fxg_g = g0 > FXG_STEP ? g0 - FXG_STEP : 0;
     else if (g0 < 32767 && (g0 > 0 || fxg_quiet == 0u || dly))   /* (0.6.89: or the delay growing by itself) */   /* (0.6.19) closing and the residue swells again (a pitched
                                                          * delay's feedback): back up as it went down, ~25 ms (it
                                                          * snapped open: a click); */
         fxg_g = g0 < 32767 - (fxg_quiet ? FXG_STEP : 4 * FXG_STEP) ? g0 + (fxg_quiet ? FXG_STEP : 4 * FXG_STEP) : 32767;
-    else if (g0 == 0 && !(song.g[G_RTYPE] == 4 && GFX(GF_RSIZE) >= 127))   /* .. closed: it stays closed until
+    else if (g0 == 0 && !(song.g[G_RTYPE] == 1 && GFX(GF_RSIZE) >= 127))   /* .. closed: it stays closed until
                                                          * something is sent (CLOUD's FREEZE: open) */
         fxg_g = 0;                                      /* (something sent: the branch above opens it) */
     else
@@ -2224,9 +1980,9 @@ static uint8_t rest_ph;                                  /* the rest's clearing:
 static __attribute__((noinline)) int fx_rest(int32_t *wet, uint32_t n, uint32_t cinc, int32_t cdepth, int32_t cw,
                                              int32_t dmix)
 {
-    uint32_t rt = (uint32_t)song.g[G_RTYPE] <= 4u ? (uint32_t)song.g[G_RTYPE] : 0u, ph = rest_ph, i;
+    uint32_t rt = (uint32_t)song.g[G_RTYPE] <= 1u ? (uint32_t)song.g[G_RTYPE] : 0u, ph = rest_ph, i;
     int32_t wm, dwm;
-    if (fxg_g || fxg_dly || GFX(GF_DFDBK) >= 100 || fx.dsw || fx.din_g || (rt == 4u && GFX(GF_RSIZE) >= 127) ||
+    if (fxg_g || fxg_dly || GFX(GF_DFDBK) >= 100 || fx.dsw || fx.din_g || (rt == 1u && GFX(GF_RSIZE) >= 127) ||
         REV_LITE[sys_load % 3u][rt] != fx.rtype) {
         rest_ph = 0;
         return 0;
@@ -2389,7 +2145,7 @@ static inline __attribute__((always_inline)) void fx_buses(const int32_t *cho_in
         rev_in = rpre_out;
     } else
         fx.rt1 = fx.rt2 = 0;
-    if (song.g[G_RPRE] > 0 && song.g[G_RTYPE] <= 1 && fx.rtype <= 1u) {   /* (JIANT) the reverb's pre-delay (in place;
+    if (song.g[G_RPRE] > 0 && !song.g[G_RTYPE] && !fx.rtype) {   /* (JIANT) the reverb's pre-delay (in place;
                                                          * RESO: PITCH; 0.6.12: SHIMMER, CLOUD: AIR). (0.8.4) Its line in
                                                          * rev_x: not in a change's block from SHIMMER or CLOUD (their
                                                          * line is there until the change clears it); else the same */
@@ -2507,7 +2263,7 @@ static inline __attribute__((always_inline)) void fx_buses(const int32_t *cho_in
             fx_sl[i] += side;
         }
     }
-    rt = (uint32_t)song.g[G_RTYPE] <= 4u ? song.g[G_RTYPE] : 0;
+    rt = (uint32_t)song.g[G_RTYPE] <= 1u ? song.g[G_RTYPE] : 0;
     rt = REV_LITE[sys_load % 3u][rt];                   /* (0.6.29) LOAD LITE: SHIMMER, CLOUD as ROOM, RESO as SPRING; ECO:
                                                          * all SPRING */
     if (rt != fx.rtype) {                               /* the model changed: the old one's block fades out, */

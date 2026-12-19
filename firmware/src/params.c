@@ -37,7 +37,7 @@ static const char PNB[] =
     /* N_DTYPE (V10.8.72: BYTE's formulas appended) */ "SOFT\0" "HARD\0" "FOLD\0" "CRUSH\0" "RECT\0" "AMP\0" "RING\0" "STEPS\0" "XOR\0" "WOB\0" "SFOLD\0" "SAT\0"
     /* N_LWAVE6 (N_LWAVE its first five; V10.8.74) */ "SIN\0" "TRI\0" "SAW\0" "SQR\0" "S&H\0" "DRIFT\0"
     /* N_FTYPE (V10.8.74) */ "LP\0" "HP\0" "BP\0" "COMB\0" "COMB-\0"
-    /* N_RTYPE (V10.8.74) */ "ROOM\0" "SPRING\0" "SHIMR\0" "RESO\0" "CLOUD\0"
+    /* N_RTYPE (V10.8.74; V10.9.31 two) */ "ROOM\0" "CLOUD\0"
     /* N_DTIME (last: its length the delay line's) */ "1/4\0" "1/8\0" "1/16\0" "1/32\0" "8T\0" "16T\0" "1/2\0" "1/1\0" "2BAR\0" "4BAR\0" "5ms\0" "6ms\0" "7ms\0" "8ms\0" "9ms\0" "10ms\0" "11ms\0" "12ms\0" "13ms\0" "15ms\0" "17ms\0" "19ms\0" "21ms\0" "24ms\0" "27ms\0" "31ms\0" "35ms\0" "39ms\0" "44ms\0" "50ms\0" "56ms\0" "64ms\0" "72ms\0" "81ms\0" "91ms\0" "103ms\0" "116ms\0" "131ms\0" "148ms\0" "167ms\0" "189ms\0" "213ms\0" "241ms\0" "272ms\0" "307ms\0" "346ms\0" "391ms\0" "441ms\0" "498ms\0" "562ms\0" "634ms\0" "716ms\0" "808ms\0" "912ms\0" "1.03s\0" "1.16s\0" "1.31s\0" "1.48s\0"
                                       /* (0.8.4) past the line at the full rate (fx.c dly_lo): half rate to 2.97 s, then a quarter */
                                       "1.67s\0" "1.89s\0" "2.13s\0" "2.40s\0" "2.71s\0"
@@ -116,8 +116,8 @@ static const char PNB[] =
 #define N_FTYPE ((const char *const *)(PNB + 1268))
 #define N_FTYPE_N 5u
 #define N_RTYPE ((const char *const *)(PNB + 1288))
-#define N_RTYPE_N 5u
-#define N_DTIME ((const char *const *)(PNB + 1317))
+#define N_RTYPE_N 2u
+#define N_DTIME ((const char *const *)(PNB + 1299))
 #define N_DTIME_N (DT_DOT + 3u)
 #define PN_AT(l, i) str_nth((const char *)(l), (unsigned)(i))   /* a packed list's name i */
 static const char *desc_nm(const param_desc_t *d, int32_t i)   /* an enum's name i (a list of PNB's or of pointers) */
@@ -1106,8 +1106,6 @@ static const page_t PAGES[] = {
 #define NPAGES (sizeof(PAGES) / sizeof(PAGES[0]))
 static uint8_t mod_ui_slot;      /* the MOD page: the matrix slot (0..3) KNOB 2..4 edit */
 static uint8_t ms_ui_step;       /* (JIANT) the MSEQ page: the step (0..15) KNOB 2 edits */
-static const param_desc_t RESO_PITCH = PD("PITCH", F_INT, 0, 14, 0);   /* (0.6.5) RESO: the chord's steps up the scale (G_RPRE) */
-static const param_desc_t RESO_FOLW = PEN("FOLLOW", N_RFOLW, 0);          /* .. the track whose notes it follows (G_RDAMP) */
 static const param_desc_t REV_PRE = PD("PRE", F_INT, 0, 100, 0);       /* ROOM / SPRING: the pre-delay, ms (G_RPRE) */
 static const param_desc_t REV_AIR = PD("AIR", F_SEMI, -24, 24, 0);    /* (0.6.12) SHIMMER / CLOUD: pitch and tone, down dark,
                                                                        * up airy (G_RPRE; fx.c rev_air) */
@@ -1231,12 +1229,10 @@ static const param_desc_t *page_desc(const page_t *pg, uint32_t slot, int16_t **
         if (pg->graph == GR_SLPIT && id == G_SLP0)    /* the pitch of the step shown */
             id += sl_ui_step & 15u;
         *valp = &song.g[id];
-        if (song.g[G_RTYPE] == 3 && (id == G_RPRE || id == G_RDAMP))   /* (0.6.5) RESO: PITCH, FOLW in their slots */
-            return id == G_RPRE ? &RESO_PITCH : &RESO_FOLW;
         if (id == G_RMOD && !song.g[G_RTYPE])         /* ROOM: MOD is DIFF */
             return &REV_DIFF;
         if (id == G_RPRE)                             /* (0.6.12) SHIMMER / CLOUD: AIR; ROOM / SPRING: PRE */
-            return song.g[G_RTYPE] == 2 || song.g[G_RTYPE] == 4 ? &REV_AIR : &REV_PRE;
+            return song.g[G_RTYPE] == 1 ? &REV_AIR : &REV_PRE;   /* (V10.9.31: CLOUD AIR, ROOM PRE) */
         return &GP[id];
     }
     if (pg->graph == GR_MOD)                          /* SRC DST AMT of the slot shown */

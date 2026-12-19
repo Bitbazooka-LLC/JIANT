@@ -80,6 +80,8 @@
                                                 * 3: engine 11 is WEST (below: NOISE, proj_phys_gone) */
 #define PROJ_MUTANT 5u                         /* (V10.9.31) phys 5: a project with a MUTANT track (engine 13, ADD's
                                                 * number before it); 13 in a project below 5 is ADD's (proj_add_old) */
+#define PROJ_REV 6u                            /* (V10.9.31) phys 6: G_RTYPE 0 ROOM 1 CLOUD (every project now written so);
+                                                * below it 0 ROOM 1 SPRING 2 SHIMMER 3 RESO 4 CLOUD (proj_phys_gone) */
 #define PROJ_WAVE 4u                           /* (WAVE) phys 4: a project with a WAVE track (engine 9, PHYS's number
                                                 * of before 1.0): only such a project is written with it, every other
                                                 * one as before (3); engine 9 in a project below 4 is PHYS's, refused
@@ -375,6 +377,14 @@ static void proj_phys_gone(project_t *q)
                                                          * before WAVE BYTE) played nothing: 0, A alone as then */
                 q->t[k].p[P_MMRPH] = 0;
         q->phys = PROJ_PHYS;
+        hit = 1;
+    }
+    if (q->phys < PROJ_REV) {                           /* (V10.9.31) the reverbs of before: SHIMMER and CLOUD CLOUD (AIR as
+                                                         * it was), SPRING and RESO ROOM; then marked (idempotent) */
+        uint32_t r = (uint32_t)q->g[G_RTYPE];
+        q->g[G_RTYPE] = (int16_t)(r == 2u || r == 4u);
+        if (r == 3u) q->g[G_RPRE] = 0;                  /* (RESO's PITCH no pre-delay) */
+        q->phys = PROJ_REV;
         hit = 1;
     }
     if (hit)
@@ -1444,7 +1454,7 @@ static void project_capture(project_t *p)
     memcpy(p->split, split_cfg, sizeof split_cfg);
     p->sel = song.sel;
     p->parts = NPART;
-    p->phys = PROJ_PHYS;
+    p->phys = PROJ_REV;                                 /* (V10.9.31: past WAVE and MUTANT's, the reverbs' numbers) */
     p->chain = chain_config;
     for (i = 0; i < NTRK; i++) {
         for (uint32_t j = 0; j < P_COUNT; j++) p->t[i].p[j] = motion_base_value(&trk[i], j);
@@ -1453,8 +1463,6 @@ static void project_capture(project_t *p)
         p->t[i].preset = trk[i].preset;
         memcpy(p->t[i].step, trk[i].step, sizeof trk[i].step);
         fm6_pack(fm6_patch[i], p->fm6[i]);
-        if (p->t[i].engine == ENGI_WAVE && p->phys < PROJ_WAVE) p->phys = PROJ_WAVE;
-        if (p->t[i].engine == ENGI_MUTANT) p->phys = PROJ_MUTANT;   /* (V10.9.31) */
     }
     p->motion = motion;
     memcpy(p->dx, dx_kit, sizeof p->dx);

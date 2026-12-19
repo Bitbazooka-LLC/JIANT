@@ -19,7 +19,7 @@ int main(void)
             "a project of before MUTANT: its engine 13 ADD's, ANALOG's first preset");
         set_engine_of(&trk[1], ENGI_MUTANT);
         project_capture(&q);
-        mok(q.phys == PROJ_MUTANT && q.t[1].engine == ENGI_MUTANT, "a project with a MUTANT track: PROJ_MUTANT");
+        mok(q.phys >= PROJ_MUTANT && q.t[1].engine == ENGI_MUTANT, "a project with a MUTANT track: PROJ_MUTANT");
         proj_add_old(&q);
         mok(q.t[1].engine == ENGI_MUTANT, ".. and loaded as MUTANT");
     }

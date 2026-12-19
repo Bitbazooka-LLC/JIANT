@@ -62,7 +62,9 @@ static const uint8_t GCPU_ENG[NENGINES] = {10, 0, 13, 8, 0, 13, 0, 7, 23, 0, 36,
                                                          * WEST's and MATH's as ANALOG's: GEN's pieces have none, or few) */
 #define GCPU_VOX 79u                                    /* a voice sounding, any engine's (by engine no better); the piece's
                                                          * eight at most (the voices' budget: voice.c NVOICE) */
-static const uint8_t GCPU_REV[5] = {7, 3, 0, 7, 22};    /* ROOM SPRING SHIMR RESO CLOUD (RESO's as ROOM's: none measured) */
+static const uint8_t GCPU_REV[2] = {7, 22};             /* ROOM CLOUD (V10.9.31: SPRING SHIMR RESO gone) */
+/* (V10.9.31) a genre's reverb (its tables' 0..4 of before) as today's: SHIMMER and CLOUD CLOUD, the others ROOM */
+static const uint8_t GRT_NOW[5] = {0, 0, 1, 0, 1};
 #define GCPU_BASE 1382u                                 /* the rest: the sequencer, the buses, the master */
 #ifndef GCPU_GX
 #define GCPU_GX 400u                                    /* EXPLORE's own: its playheads, its wilder components (its
@@ -3341,7 +3343,7 @@ static struct { uint16_t h[8], s[4]; uint8_t at, thrown, sat; } gsr __attribute_
  * reverb's type; EXPLORE's own (its playheads, its wilder components). Weights fitted to the pieces measured */
 static __attribute__((noinline)) uint32_t gcpu_est(void)
 {
-    uint32_t k, i, c = GCPU_BASE + 8u * GCPU_REV[song.g[G_RTYPE]] + (gx.on ? GCPU_GX : 0u), v = 0;
+    uint32_t k, i, c = GCPU_BASE + 8u * GCPU_REV[song.g[G_RTYPE] & 1] + (gx.on ? GCPU_GX : 0u), v = 0;
     for (k = 0; k < NTRK; k++) {
         const track_t *t = &trk[k];
         const step_t *s = t->step;
@@ -3612,14 +3614,14 @@ C2_IN static __attribute__((noinline)) void gen_make(void)   /* (the second code
     song.g[G_DMOD] = (int16_t)(wet >= 70u ? grr(20, 50) : g->human >= 40u && gch(50) ? grr(10, 36) : 0);   /* (0.6.97: the
                                                          * tape's wobble on the long tails) */
     /* (the grain delay's PITCH and SPRAY, ALL TR: 0, the clean base's) */
-    song.g[G_RTYPE] = (int16_t)(g->rtype == 4u && gcpu_lite > 1u ? 2u : g->rtype);   /* (V10.7.39, gcpu_fit: CLOUD's
+    song.g[G_RTYPE] = (int16_t)(gcpu_lite > 1u ? 0u : GRT_NOW[g->rtype % 5u]);   /* (V10.7.39, gcpu_fit: CLOUD's
                                                          * grains given up for SHIMR's wash for the CPU) */
     song.g[G_RSIZE] = (int16_t)clamp(grr(40, 80) + (int32_t)wet / 2, 0, 127);
     song.g[G_RRATE] = (int16_t)grr(10, 60);
     song.g[G_RWIDE] = (int16_t)grr(40, 100);
     song.g[G_RDAMP] = (int16_t)grr(55, 100);
     song.g[G_RFILT] = (int16_t)grr(-40, -8);
-    song.g[G_RMOD] = (int16_t)grr(0, song.g[G_RTYPE] == 2 ? 40 : 60);   /* (GEN3: SHIMMER's at most 40: at 57, SIZE ~100,
+    song.g[G_RMOD] = (int16_t)grr(0, g->rtype == 2 ? 40 : 60);   /* (GEN3: SHIMMER's at most 40: at 57, SIZE ~100,
                                                          * its octave loop ran away, the mix +15 dBFS: tests/gen_peak.c) */
     song.g[G_RPRE] = (int16_t)(g->rtype == 3 ? grr(0, 4) : g->rtype == 2 || g->rtype == 4 ? grr(-12, 0) : grr(0, 30));
     song.g[G_CRATE] = (int16_t)grr(10, 60);

@@ -93,7 +93,7 @@ static void cpu_test_song(void)
     uint32_t k, i, n = trk_live;
     if (song.playing) transport_req = 2;
     song.g[G_BPM] = 160;
-    song.g[G_RTYPE] = 4;                                /* (CLOUD: the heaviest reverb) */
+    song.g[G_RTYPE] = 1;                                /* (CLOUD: the heaviest reverb) */
     song.g[G_DPIT] = 12;                                /* (the delay's pitch shifter on) */
     for (k = 0; k < n; k++) {
         track_t *t = &trk[k];

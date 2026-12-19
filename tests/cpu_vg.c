@@ -260,7 +260,7 @@ int main(void)
         trk[i].p[P_DLY] = 60; trk[i].p[P_REV] = 60; trk[i].p[P_CHOR] = 60; trk[i].p[P_DIST] = 40;
     }
     vg_part(5, ENGI_DRUM, 0, 4);
-    song.g[G_RTYPE] = 4;
+    song.g[G_RTYPE] = 1;
     vg_section("mix/full");
     perf_held = PF_BIT(PF_R16);                         /* (snd2) the FX layer's buffer: REPEAT 1/16, then STRETCH, on it */
     vg_section("mix/full.repeat");
@@ -313,7 +313,7 @@ int main(void)
             mix_block(vo, CTL);
         vg_section("mix/idle");
         ui_power_on();
-        song.g[G_RTYPE] = 4; song.g[G_DFDBK] = 60;
+        song.g[G_RTYPE] = 1; song.g[G_DFDBK] = 60;
         for (i = 0; i < 4u; i++) {                      /* (ANALOG: FM6's preset 0 never ends its release: sends on) */
             vg_part(i, ENGI_ANALOG, 0, 3);
             trk[i].p[P_DLY] = 60; trk[i].p[P_REV] = 60; trk[i].p[P_CHOR] = 60; trk[i].p[P_REL] = 40;

@@ -84,7 +84,7 @@ static void fresh(uint32_t e, uint32_t pi)        /* the boot state (no FX tails
     memset(dly_buf, 0, sizeof dly_buf);
     memset(cho_buf, 0, sizeof cho_buf);
     memset(rev_comb, 0, sizeof rev_comb);
-    memset(&rev_u, 0, sizeof rev_u);
+    /* (V10.9.31: rev_u, SPRING's, gone) */
     memset(&fx, 0, sizeof fx);
     memset(fxq_c, 0, sizeof fxq_c); memset(fxq_d, 0, sizeof fxq_d); memset(fxq_r, 0, sizeof fxq_r);   /* (0.6.75: the buses' queued sends) */
     lim_env = LIM_T; lev_env = 0; lev_g = lev_cur = 32768; lev_dg = 0;
@@ -1327,7 +1327,7 @@ static void test_jiant_fx(void)
         check("AUTO PAN: SQR jumps side to side without a click (its largest sample step as SIN's, the glide)",
               c4 >= 7 && sw4 > 1.2 && st4 < st1 * 3 / 2 + 200);
     }
-    for (k = 0; k < 5u; k++) {                         /* (JIANT 0.5: + SHIMMER RESO CLOUD) */
+    for (k = 0; k < 2u; k++) {                         /* (V10.9.31: ROOM CLOUD) */
         static const char *const RT[5] = {"ROOM: MOD (its combs drift) and PRE each change the tail",
                                           "SPRING: MOD (its wobble deeper) and PRE each change the tail",
                                           "SHIMMER: MOD (the octave fed back) and PRE each change the tail",

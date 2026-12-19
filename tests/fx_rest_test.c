@@ -26,7 +26,7 @@ int main(int argc, char **argv)
     int reference = argc > 1 && !strcmp(argv[1], "reference");
     int32_t out[2 * CTL];
     host_tracks_init();
-    song.g[G_RTYPE] = 4; song.g[G_DFDBK] = 60; song.g[G_DTIME] = 6;
+    song.g[G_RTYPE] = 1; song.g[G_DFDBK] = 60; song.g[G_DTIME] = 6;
     for (b = 0; b < NB_SEND + NB_QUIET + NB_WAKE; b++) {
         int send = b < NB_SEND || (b >= NB_SEND + NB_QUIET && b < NB_SEND + NB_QUIET + 200u);
         for (i = 0; i < CTL; i++) {

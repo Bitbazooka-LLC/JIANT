@@ -2185,7 +2185,7 @@ static void busy_project(void)
         motion_capture(&trk[k], P_LEVEL, (int16_t)(40 + k));
     }
     set_engine_of(&trk[2], ENGI_FM6); set_engine_of(&trk[5], ENGI_ANALOG);
-    song.g[G_BPM] = 97; song.g[G_RTYPE] = 3; song.g[G_TUNE] = 5; song.g[G_CLOCK] = 1;
+    song.g[G_BPM] = 97; song.g[G_RTYPE] = 1; song.g[G_TUNE] = 5; song.g[G_CLOCK] = 1;
     tape_v[0] = 30; eq_v[1] = -4; dx_tone = 0x35u; dx_mot[XM_DPTH] = 50; pfx_lane[3] = 9;
     lyr_set(4, "LA LA");
     project_save(1);
@@ -2271,7 +2271,7 @@ static int test_init_system(void)
         ok2 = ui.act == 5u;                             /* (TOOLS: five actions, CLEAR SONG the last; past it nothing) */
         bad += check("V10.9.11 TOOLS: five actions, CPU TEST gone", ok2);
         cpu_test_song();
-        ok2 = song.g[G_BPM] == 160 && song.g[G_RTYPE] == 4;
+        ok2 = song.g[G_BPM] == 160 && song.g[G_RTYPE] == 1;
         for (k = 0; k < trk_live; k++) {
             kit += drum_track(&trk[k]);
             comps &= trk[k].step[0].comp != 0 && trk[k].p[P_SLEN] == 32;
@@ -4352,16 +4352,16 @@ static int test_layer(void)
     ok = cur_page()->fam == FAM_FX && cur_page()->id[0] == G_RTYPE && cur_page()->id[1] == G_RSIZE &&
          cur_page()->id[2] == G_RDAMP && song.g[G_RTYPE] == 0;
     turn(EN_K1, 1);
-    ok &= song.g[G_RTYPE] == 1 && str_eq(desc_nm(&GP[G_RTYPE], song.g[G_RTYPE]), "SPRING");
-    turn(EN_K1, 5);                                  /* (JIANT 0.5: SHIMR RESO CLOUD after it) */
-    ok &= song.g[G_RTYPE] == 4 && str_eq(desc_nm(&GP[G_RTYPE], 4), "CLOUD");
+    ok &= song.g[G_RTYPE] == 1 && str_eq(desc_nm(&GP[G_RTYPE], song.g[G_RTYPE]), "CLOUD");
+    turn(EN_K1, 5);                                  /* (V10.9.31: ROOM and CLOUD alone) */
+    ok &= song.g[G_RTYPE] == 1;
     song.playing = 0;
     project_save(2);
     turn(EN_K1, -1);
-    ok &= song.g[G_RTYPE] == 3;
+    ok &= song.g[G_RTYPE] == 0;
     project_load(2);
-    bad += check("REVERB page: TYPE ROOM -> SPRING .. CLOUD on KNOB 1 (SIZE, DAMP beside it); a project keeps CLOUD",
-                 ok && song.g[G_RTYPE] == 4);
+    bad += check("REVERB page: TYPE ROOM -> CLOUD on KNOB 1 (SIZE, DAMP beside it), no further; a project keeps CLOUD",
+                 ok && song.g[G_RTYPE] == 1);
     {   /* (0.5.1) the DRUM-X kit's X-MOD kept by a project (the kit's reserved bytes) */
         static const uint8_t XM[4] = {6, 90, 4, 70};
         memcpy(dx_mot, XM, 4);
@@ -10875,20 +10875,16 @@ static int test_click_menu(void)
         track_t ft = trk[0];
         load_put(1u);
         ok = sys_load == LOAD_LITE;
-        song.g[G_RTYPE] = 2; mix_block(o, CTL); mix_block(o, CTL);
-        ok &= fx.rtype == 0u && song.g[G_RTYPE] == 2;   /* SHIMMER sounds as ROOM */
-        song.g[G_RTYPE] = 3; mix_block(o, CTL); mix_block(o, CTL);
-        ok &= fx.rtype == 1u;                           /* RESO as SPRING */
-        song.g[G_RTYPE] = 4; mix_block(o, CTL); mix_block(o, CTL);
-        ok &= fx.rtype == 0u;                           /* CLOUD as ROOM */
+        song.g[G_RTYPE] = 1; mix_block(o, CTL); mix_block(o, CTL);
+        ok &= fx.rtype == 0u && song.g[G_RTYPE] == 1;   /* CLOUD sounds as ROOM (V10.9.31: ROOM CLOUD alone) */
         ft.engine = ENGI_FM6;
         ok &= trk_nvoice(&ft) == LITE_FM6_POLY;         /* FM6: two voices */
-        song.g[G_RTYPE] = 2; go_title("REVERB"); frame();
-        ok &= strstr(ui.col[0], "|SHIMR|LITE") != 0;   /* the card says it is swapped */
+        song.g[G_RTYPE] = 1; go_title("REVERB"); frame();
+        ok &= strstr(ui.col[0], "|CLOUD|LITE") != 0;   /* the card says it is swapped */
         load_put(2u);
         ok &= !sys_load && trk_nvoice(&ft) == FM6_POLY;
-        song.g[G_RTYPE] = 2; mix_block(o, CTL); mix_block(o, CTL);
-        ok &= fx.rtype == 2u;                           /* FULL: SHIMMER again */
+        song.g[G_RTYPE] = 1; mix_block(o, CTL); mix_block(o, CTL);
+        ok &= fx.rtype == 1u;                           /* FULL: CLOUD again */
         press(B_HOME); frame();
         bad += check("LOAD LITE: SHIMMER / CLOUD sound as ROOM, RESO as SPRING, FM6 two voices, TYPE says LITE; FULL as saved", ok);
         {   /* (0.6.30) LOAD ECO: every reverb a SPRING, no SLICER (its tracks to the mix, its pages gone), no chorus
@@ -10899,9 +10895,9 @@ static int test_click_menu(void)
             song.g[G_SLMODE] = 1;
             ok = slicer_on();
             load_put(0u);
-            song.g[G_RTYPE] = 0; fxq_r[0] = 4000; mix_block(o, CTL); fxq_r[0] = 4000; mix_block(o, CTL);   /* (cpu5: a
-                                                         * send, or the buses rest and SPRING's chain is set at the wake) */
-            ok &= sys_load == LOAD_ECO && fx.rtype == 1u && !slicer_on() && song.g[G_SLMODE] == 1;
+            song.g[G_RTYPE] = 1; fxq_r[0] = 4000; mix_block(o, CTL); fxq_r[0] = 4000; mix_block(o, CTL);   /* (V10.9.31:
+                                                         * CLOUD sounds as ROOM on ECO) */
+            ok &= sys_load == LOAD_ECO && fx.rtype == 0u && !slicer_on() && song.g[G_SLMODE] == 1;
             ok &= trk_nvoice(&ft) == ECO_POLY;
             ft.engine = ENGI_FM6;
             ok &= trk_nvoice(&ft) == LITE_FM6_POLY;
@@ -10913,17 +10909,17 @@ static int test_click_menu(void)
                 shown += str_eq(PAGES[i].title, "REVERB") && page_visible(i);
             }
             ok &= hidden && shown == 1u;
-            ok &= voice_cap() == ECO_VOICES && fx.sp_ns == SP_N_ECO;   /* (0.6.70) 6 voices shared, a shorter SPRING */
+            ok &= voice_cap() == ECO_VOICES;                /* (0.6.70) 6 voices shared */
             go_title("REVERB"); frame();
-            ok &= strstr(ui.col[0], "|ROOM|ECO") != 0;
+            ok &= strstr(ui.col[0], "|CLOUD|ECO") != 0;
             load_put(2u);
             song.g[G_RTYPE] = 1; fxq_r[0] = 4000; mix_block(o, CTL);
-            ok &= voice_cap() == (VPOL ? VPOL_VOICES : NVOICE) && fx.sp_ns == SP_N;   /* FULL: all of them (V10.7.56: VPOL's 16) */
+            ok &= voice_cap() == (VPOL ? VPOL_VOICES : NVOICE) && fx.rtype == 1u;   /* FULL: all of them (V10.7.56: VPOL's 16) */
             for (i = 0; i < NPAGES && !str_eq(PAGES[i].title, "SLICER"); i++) {}
             ok &= slicer_on() && page_visible(i);
             song.g[G_SLMODE] = sm0;
             press(B_HOME); frame();
-            bad += check("LOAD ECO: reverb SPRING (4 stages), no SLICER / chorus (pages hidden), 4 voices a synth, 6 shared, DRUM as ever; FULL back", ok);
+            bad += check("LOAD ECO: reverb ROOM, no SLICER / chorus (pages hidden), 4 voices a synth, 6 shared, DRUM as ever; FULL back", ok);
         }
         song.g[G_RTYPE] = rt0; song.g[G_DPIT] = dp0; mix_block(o, CTL); mix_block(o, CTL);
     }

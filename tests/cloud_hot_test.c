@@ -49,12 +49,12 @@ static void cl_reset(void)
 {
     host_tracks_init();
     rev_clear();
-    fx.rtype = 4;
+    fx.rtype = 1;
     memset(fx.rm_m, 0, sizeof fx.rm_m);
     fx.rv_w = 0;
     fx.cl_w = 0; fx.cl_rng = 0; fx.cl_next = 0; fx.rm_ph = 0; fx.cl_lp = 0;
     fxg_g = 32767; fxg_quiet = 0;
-    song.g[G_RTYPE] = 4;
+    song.g[G_RTYPE] = 1;
     song.g[G_DMIX] = 0;
     song.g[G_RFILT] = 0;
 }
@@ -89,8 +89,6 @@ static void render(double amp, double drive, int32_t *ol, int32_t *or_, stats_t 
         }
         for (i = 0; i < sizeof rev_comb / 2u; i++)       /* the combs at their clamps (held values, a snapshot a block) */
             st->comb_sat += rev_comb[i] == 32767 || rev_comb[i] == -32768;
-        for (i = 0; i < sizeof rev_u.ap / 2u; i++)       /* .. the allpasses */
-            st->ap_sat += rev_u.ap[i] == 32767 || rev_u.ap[i] == -32768;
         for (k = 0; k < CL_N; k++) {                     /* a grain's read past the write head: d wraps */
             uint32_t dd = ((fx.cl_w >> 1) - (cl_g[k].pos >> 16)) & (CL_LEN - 1u);
             if (cl_g[k].len && cl_g[k].age > 2u * CTL && prevd[k] && prevd[k] < 4096u && dd > CL_LEN - 4096u)
