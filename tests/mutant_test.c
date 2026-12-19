@@ -15,7 +15,7 @@ static void mok(int c, const char *w) { printf("mutant: %-96s %s\n", w, c ? "ok"
 #define MN (FS * 2u)
 #define FR 882u                                          /* (20 ms frames) */
 static int32_t yb[MN];
-static int cut_force = -1, vowel_force = -1;
+static int cut_force = -1, vowel_force = -1, pat_force = -1;
 static void play(uint32_t pi, int amount, int speed, int wave, uint32_t n)   /* (-1: the preset's) */
 {
     static int32_t blk[CTL];
@@ -30,6 +30,7 @@ static void play(uint32_t pi, int amount, int speed, int wave, uint32_t n)   /* 
     if (wave >= 0) t->p[P_E0] = (int16_t)wave;
     if (cut_force >= 0) t->p[P_E7] = (int16_t)cut_force;
     if (vowel_force >= 0) t->p[P_E7] = (int16_t)vowel_force;
+    if (pat_force >= 0) t->p[P_E4] = (int16_t)pat_force;
     trk_note_on(t, 36, 110);
     while (got < n) {
         track_render(t, blk, CTL);
@@ -79,24 +80,30 @@ int main(void)
         snprintf(line, sizeof line, "%s sounds (RMS %.0f, peak %u)", ENG_MUTANT.presets[i].name, r, pk);
         mok(r > 300.0, line);
     }
-    {   /* (V10.9.33) the yoy: F2 (i 2300 Hz, o 800) moves against F1 on the wobble */
-        double sw[3];
-        uint32_t a2;
-        for (a2 = 0; a2 < 3u; a2++) {                    /* YOY at AMOUNT 127, at 0; WOW (u-a, no high F2) at 127 */
-            double mx = 0, mn = 1e30; uint32_t f;
-            vowel_force = a2 == 2u ? 2 : 0;
-            play(0, a2 == 1u ? 0 : 127, 1, 0, MN);   /* (WUB: no twin beating) */
-            for (f = 10; f < 95u; f++) { double r = band(f, 1700, 2700) / (band(f, 600, 1000) + 1.0); if (r > mx) mx = r; if (r < mn) mn = r; }
-            sw[a2] = mx / (mn + 1e-9);
+    {   /* (V10.9.36) the yoy, a defined gesture: at 1/4 and 120 BPM a step a half second (25 frames), "i" at its edges,
+         * "o" at its middle: F2 (1700 .. 2700 Hz) over F1's (250 .. 800) far lower at the middle; AMOUNT 0 the same */
+        double rr[2];
+        uint32_t a2, k;
+        pat_force = 0;
+        for (a2 = 0; a2 < 2u; a2++) {
+            double edge = 0, mid = 0;
+            play(0, a2 ? 0 : 127, 1, 42, MN);
+            for (k = 1; k < 3u; k++) {
+                edge += band(k * 25u, 1700, 2700) / (band(k * 25u, 250, 800) + 1.0);
+                mid += band(k * 25u + 12u, 1700, 2700) / (band(k * 25u + 12u, 250, 800) + 1.0);
+            }
+            rr[a2] = edge / (mid + 1e-12);
         }
-        vowel_force = -1;
-        snprintf(line, sizeof line, "YOY: F2 against F1 on the wobble (2 kHz / 800 Hz swing %.1f; AMOUNT 0 %.1f; WOW %.1f), far more than held", sw[0], sw[1], sw[2]);
-        mok(sw[0] > 4.0 * sw[1], line);
+        pat_force = -1;
+        snprintf(line, sizeof line, "YOY: i at the step's edges, o at its middle (F2 / F1 edge over middle %.1f; AMOUNT 0 %.2f)", rr[0], rr[1]);
+        mok(rr[0] > 3.0 && rr[1] < 1.6 && rr[1] > 0.6, line);
     }
     {
         uint32_t w1, w4;
-        play(2, 110, 1, 30, MN); w1 = wobbles(5, 95);
-        play(2, 110, 4, 30, MN); w4 = wobbles(5, 95);
+        pat_force = 0;                                   /* (STEADY: every step a yoy) */
+        play(2, 110, 1, 0, MN); w1 = wobbles(5, 95);   /* (WUB: one oscillator, no beating) */
+        play(2, 110, 4, 0, MN); w4 = wobbles(5, 95);
+        pat_force = -1;
         snprintf(line, sizeof line, "SPEED 1/16 more wobbles than 1/4 at 120 BPM (%u, %u in 1.8 s)", w4, w1);
         mok(w4 > w1 + 3u && w1 >= 2u, line);
     }

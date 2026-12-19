@@ -7,9 +7,8 @@
  *   SOUND  WAVE (WUB a sine bent by itself, SAW and its twin, GROWL a sine FM'd an octave up, SQUARE; neighbours
  *          mixed, the four in a ring), MORPH (inside the wave: the bend, the detune, the FM index, the width; the
  *          wobble takes it up), DRIVE (before the peaks and after them, and how far the sample rate drops), SUB
- *   YOY    PATTERN (STEADY, E3, E5, OFFBEAT: on the rhythm's 1/16 hits the wobble runs twice as fast and the wave
- *          mutates a class on), SPEED (on the tempo: 1/2 1/4 1/8 1/8T 1/16 1/32), AMOUNT (how far the wobble moves
- *          the vowel, the wave, MORPH and the downsampler), VOWEL (the two vowels it moves between: YOY i-o, YAH i-a,
+ *   YOY    PATTERN (STEADY every step says it, E3 E5 OFFBEAT those steps alone), SPEED (the step: 1/2 1/4 1/8 1/8T
+ *          1/16 1/32; each step one "yoy"), AMOUNT (how far it moves the vowel, MORPH and the downsampler), VOWEL (the two vowels it moves between: YOY i-o, YAH i-a,
  *          WOW u-a, OI o-i, YEA e-a, WAH u-o)
  * The wobble's phase from the note, on the song's beats (fx.c deq_beat). The matrix's SHAPE moves MORPH. State in the
  * voice's own: ph[0] the wave, ph[1] its twin, ph[2] the sub; s[0] s[1] F1, s[2] the wobble, s[3] the last beat, s[4]
@@ -27,7 +26,7 @@ static void mutant_note_on(track_t *t, voice_t *v)
 {
     (void)t;
     if (!v->env) v->ph[0] = v->ph[1] = v->ph[2] = 0;
-    v->s[2] = 0;                                         /* (the wobble from its top: the note's) */
+    v->s[2] = 0;                                         /* (the gesture from the note's start: its beats) */
     v->s[3] = (int32_t)deq_beat;
 }
 static __attribute__((noinline)) int32_t mt_osc(uint32_t w, uint32_t ph, uint32_t ph2, int32_t mo)
@@ -42,31 +41,38 @@ static __attribute__((noinline)) int32_t mt_osc(uint32_t w, uint32_t ph, uint32_
         return (a + b) >> 1;
     }
 }
+/* the gesture at the note's beat q (Q16): its step's "yoy" if PATTERN says that step, times AMOUNT (0 .. 32767) */
+static __attribute__((noinline)) int32_t mt_curve(uint32_t q, uint32_t sp, uint32_t pat, int32_t am)
+{
+    uint32_t pos = (q >> 1) * sp;                        /* (the steps, Q16: q x sp / 2) */
+    if (pat && !((pat >> ((pos >> 16) & 15u)) & 1u)) return 0;
+    return (int32_t)((uint32_t)am * ((uint32_t)(32768 - SINE[((pos >> 6) + 256u) & 1023u]) >> 1) >> 7);
+}
 static void mutant_render(track_t *t, voice_t *v, int32_t *out, uint32_t n, const vmod_t *m)
 {
     const int16_t *p = t->p;
     int32_t wv, mo = clamp(p[P_E1] + ((m->shape - (64 << 8)) >> 8), 0, 127), am = clamp(p[P_E6], 0, 127), md, dg;
     int32_t md0, wb, dw, mb, dm;
-    uint32_t pat, hit0;
+    uint32_t pat, sp;
     int32_t dv = clamp(p[P_E2], 0, 127), drv = 4096 + dv * 240, sub = clamp(p[P_E3], 0, 127) * 258, fr;
-    uint32_t w0, w1, i, b = deq_beat, step, hit, d, inc = m->inc, inc2, lfo, ds;
+    uint32_t w0, w1, i, b = deq_beat, d, inc = m->inc, inc2, ds;
     const uint8_t *vw = MT_VW[clamp(p[P_E7], 0, 5)];
     int32_t c1, c2, ic1 = v->s[0], ic2 = v->s[1], jc1 = v->s[4], jc2 = v->s[5], hold = v->s[6];
     uint32_t dclk = (uint32_t)v->s[7] & 0xFFFFu;
     int32_t sh = v->s[7] >> 16 << 1;                     /* (the held sample, 16 bits over the clock's: s[7]) */
     tsvf_t f1, f2;
     if (n > CTL) n = CTL;
+    /* (V10.9.36, the owner: "le falta definición a las modulaciones, parecen bytebeats random") the wobble a defined
+     * gesture: SPEED cuts the note into steps (from the note's start, on the song's beats), each step one "yoy" (the
+     * curve 0 -> 1 -> 0, (1 - cos) / 2 of the step), PATTERN which steps say it (STEADY all; E3 E5 OFFBEAT theirs, the
+     * others closed). No doubled speed, no wave mutating on a hit: the same gesture each time */
     d = b - (uint32_t)v->s[3];                           /* (the song's beats this block, Q16) */
-    pat = MT_PATM[clamp(p[P_E4], 0, 3)];
-    hit0 = (pat >> (((uint32_t)v->s[3] >> 14) & 15u)) & 1u;   /* (the last block's, the ramps' start: V10.9.35) */
-    lfo = (uint32_t)(32768 - SINE[((uint32_t)v->s[2] >> 22) + 256u & 1023u]) >> 1;
-    md0 = (int32_t)((uint32_t)am * lfo >> 7);
     v->s[3] = (int32_t)b;
-    step = (b >> 14) & 15u;                              /* (the bar's 1/16) */
-    hit = (pat >> step) & 1u;
-    v->s[2] += (int32_t)((d * MT_SPD[clamp(p[P_E5], 0, 5)] << (15u + hit)));   /* (the wobble: Q32 turns) */
-    lfo = (uint32_t)(32768 - SINE[((uint32_t)v->s[2] >> 22) + 256u & 1023u]) >> 1;   /* (0 .. 1: (1 - cos) / 2, Q15) */
-    md = (int32_t)((uint32_t)am * lfo >> 7);             /* (0 .. 32767: the wobble times AMOUNT) */
+    pat = MT_PATM[clamp(p[P_E4], 0, 3)];
+    sp = MT_SPD[clamp(p[P_E5], 0, 5)];                   /* (steps: half of it a beat) */
+    md0 = mt_curve((uint32_t)v->s[2], sp, pat, am);
+    v->s[2] += (int32_t)d;                               /* (the note's beats, Q16) */
+    md = mt_curve((uint32_t)v->s[2], sp, pat, am);
     c1 = MT_F[vw[0]][0] + ((MT_F[vw[1]][0] - MT_F[vw[0]][0]) * md >> 15);   /* (F1 and F2 from the one vowel to the other) */
     c2 = MT_F[vw[0]][1] + ((MT_F[vw[1]][1] - MT_F[vw[0]][1]) * md >> 15);
     tsvf_coef_k(&f1, c1, 1300);                          /* (F1: a resonant low pass, the body under it) */
@@ -74,13 +80,14 @@ static void mutant_render(track_t *t, voice_t *v, int32_t *out, uint32_t n, cons
     /* (V10.9.35, the owner: "extremadamente ruidoso") the wave, MORPH and the hit's class ramped through the block
      * sample by sample (they stepped a block at a time: a 689 Hz zipper, the FM's index jumping) */
     wb = clamp(p[P_E0], 0, 127) * (MT_NW - 1) * 256 / 127;
-    wv = (wb + (md0 * 3 >> 7) + (int32_t)hit0 * 256) << 8;   /* (Q8) */
-    dw = (((wb + (md * 3 >> 7) + (int32_t)hit * 256) << 8) - wv) / (int32_t)(n ? n : 1u);
+    wv = wb << 8; dw = 0;                                 /* (V10.9.36: the wave where WAVE puts it) */
     mb = mo; mo = (md0 << 7) & ~127; dm = ((md - md0) << 7) / (int32_t)(n ? n : 1u);   /* (md, Q22 .. a ramp) */
     inc2 = inc + (inc >> 12) * (uint32_t)(2 + (mb + ((127 - mb) * md >> 15)) / 8);   /* (the twin: up to ~0.4%, was 3%) */
-    ds = dv > 96 ? 65536u - (uint32_t)((dv - 96) * md >> 7) * 300u / 128u : 65536u;   /* (V10.9.35, the owner:
-                                                         * "extremadamente ruidoso": the downsampler only past DRIVE 96,
-                                                         * to ~1/2 at the top; and smoothed) */
+    /* (V10.9.36) the downsampler on the note's own cycle: ds steps a cycle (128 .. 8 as DRIVE past 64 and the gesture
+     * rise), a sample held from one step to the next, so what it adds stays the note's harmonics (a free-running clock
+     * aliased against the note: the bytebeat-like crackle); 0 off */
+    ds = dv > 64 ? 128u - (uint32_t)((dv - 64) * md >> 15) * 120u / 63u : 0u;
+    if (ds >= 120u) ds = 0;
     dg = 4096 + dv * 64;                                  /* (the drive after the peaks: gentler, was dv * 160) */
     for (i = 0; i < n; i++) {
         int32_t wq = (wv >> 8) & (MT_NW * 256 - 1), mi = mb + ((127 - mb) * (mo >> 7) >> 15), x, y, j0 = jc1;
@@ -92,8 +99,9 @@ static void mutant_render(track_t *t, voice_t *v, int32_t *out, uint32_t n, cons
         y = tsvf_lp(&f1, x, &ic1, &ic2);
         (void)tsvf_lp(&f2, x, &jc1, &jc2);
         y += (jc1 + j0) >> 1;                             /* (F2: the band pass, (ic1 before + after) / 2) */
-        dclk += ds;
-        if (dclk >= 65536u) dclk -= 65536u, sh = y;      /* (the downsampler: a sample held until the next) */
+        if (!ds) sh = y;
+        else { uint32_t sg = ((v->ph[0] >> 20) * ds) >> 12;   /* (the cycle's step) */
+               if (sg != dclk) dclk = sg, sh = y; }
         hold += (sh - hold) >> 2;                         /* (.. and smoothed: ~7 kHz, its steps' fizz off) */
         y = softclip(hold * dg >> 12) >> 1;
         y += SINE[v->ph[2] >> 22] * sub >> 15;
