@@ -1072,7 +1072,7 @@ static uint32_t ly_keyname(uint32_t l, int blk, uint32_t p, char *nm)
         if (p < SK_STORE) {
             str_cpy(nm, "SAVE A", 12);
             nm[5] = (char)('A' + p);
-            return !project_used(p) ? LS_DIM : live.req == (int8_t)p ? LS_WAIT : live.cur == (int8_t)p ? LS_SEL : LS_OFF;
+            return live.req == (int8_t)p ? LS_WAIT : live.cur == (int8_t)p ? LS_SEL : LS_OFF;   /* (an empty one: a capture) */
         }
         str_cpy(nm, p == SK_MODE ? (live.mode ? "SONG" : "PART") : p == SK_PAGE ? "ARRANGE" :
                     p == SK_NAME ? "NAME" : "", 12);
@@ -1083,7 +1083,7 @@ static uint32_t ly_keyname(uint32_t l, int blk, uint32_t p, char *nm)
     return LS_OFF;
 }
 /* (V10.9.47, the owner: "se ve grande en el medio de la pantalla la secuencia de partes") the REC layer: the song's
- * rows, each its part and bars (A x2), large, four a line; below, the keys */
+ * rows, each its part and bars (A2), large, four a line; below, the keys */
 static uint32_t song_sig(void)
 {
     uint32_t k, h = chain_config.count;
@@ -1101,7 +1101,7 @@ static void ly_song(void)
         const chain_row_t *r = &chain_config.row[k];
         int32_t x = 8 + (int32_t)(k % 4u) * 56, y = 8 + (int32_t)(k / 4u) * 30;
         b[0] = (char)('A' + (r->slot & 3u)); b[1] = 0;
-        if (r->bars > 1u) { b[1] = 'x'; fmt_int(b + 2, r->bars); }
+        if (r->bars > 1u) fmt_int(b + 1, r->bars);   /* (its bars: A2, as ARRANGE's chips) */
         cv_rrect(x, y, 52, 26, 8, ux_mix(T_SURF, T_THEME, 40), T_SURF);
         cv_text_in(x, y + 3, 52, &AF_M, b, T_TEXT, ux_mix(T_SURF, T_THEME, 40));
     }
