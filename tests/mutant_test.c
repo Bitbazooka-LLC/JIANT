@@ -15,7 +15,7 @@ static void mok(int c, const char *w) { printf("mutant: %-96s %s\n", w, c ? "ok"
 #define MN (FS * 2u)
 #define FR 882u                                          /* (20 ms frames) */
 static int32_t yb[MN];
-static int cut_force = -1;
+static int cut_force = -1, vowel_force = -1;
 static void play(uint32_t pi, int amount, int speed, int wave, uint32_t n)   /* (-1: the preset's) */
 {
     static int32_t blk[CTL];
@@ -28,14 +28,24 @@ static void play(uint32_t pi, int amount, int speed, int wave, uint32_t n)   /* 
     if (amount >= 0) t->p[P_E6] = (int16_t)amount;
     if (speed >= 0) t->p[P_E5] = (int16_t)speed;
     if (wave >= 0) t->p[P_E0] = (int16_t)wave;
-    if (amount == 0) t->p[P_E7] = 100;                  /* (no wobble: the low pass open, the waves heard) */
     if (cut_force >= 0) t->p[P_E7] = (int16_t)cut_force;
+    if (vowel_force >= 0) t->p[P_E7] = (int16_t)vowel_force;
     trk_note_on(t, 36, 110);
     while (got < n) {
         track_render(t, blk, CTL);
         deq_beat += (uint32_t)(65536u * 2u * CTL / FS);  /* (120 BPM: the song's beats, as fx.c's block would) */
         for (i = 0; i < CTL && got < n; i++) yb[got++] = blk[i];
     }
+}
+static double band(uint32_t f, double lo, double hi)   /* a frame's energy from lo to hi Hz (its DFT's bins, 50 Hz) */
+{
+    double e = 0, fq; uint32_t i;
+    for (fq = lo; fq <= hi; fq += 50.0) {
+        double re = 0, im = 0;
+        for (i = 0; i < FR; i++) { double a = 2.0 * M_PI * fq * i / FS, x = yb[f * FR + i]; re += x * cos(a); im += x * sin(a); }
+        e += re * re + im * im;
+    }
+    return e;
 }
 static double frms(uint32_t f)   /* a frame's brightness: its first difference's RMS (the low pass's opening, not the sub) */
 { double e = 0; uint32_t i; for (i = f * FR + 1u; i < (f + 1u) * FR; i++) { double d = (double)yb[i] - yb[i - 1]; e += d * d; } return sqrt(e / FR); }
@@ -69,10 +79,20 @@ int main(void)
         snprintf(line, sizeof line, "%s sounds (RMS %.0f, peak %u)", ENG_MUTANT.presets[i].name, r, pk);
         mok(r > 300.0, line);
     }
-    play(2, 110, 1, 30, MN); d1 = depth(10, 95);   /* (GROWL's drive on a SAW: the harmonics it opens on) */
-    play(2, 0, 1, 30, MN); d0 = depth(10, 95);
-    snprintf(line, sizeof line, "AMOUNT opens the low pass on the wobble (brightest / darkest frame %.1f, at 0 %.1f)", d1, d0);
-    mok(d1 > 2.0 * d0 && d1 > 2.5, line);
+    {   /* (V10.9.33) the yoy: F2 (i 2300 Hz, o 800) moves against F1 on the wobble */
+        double sw[3];
+        uint32_t a2;
+        for (a2 = 0; a2 < 3u; a2++) {                    /* YOY at AMOUNT 127, at 0; WOW (u-a, no high F2) at 127 */
+            double mx = 0, mn = 1e30; uint32_t f;
+            vowel_force = a2 == 2u ? 2 : 0;
+            play(0, a2 == 1u ? 0 : 127, 1, 0, MN);   /* (WUB: no twin beating) */
+            for (f = 10; f < 95u; f++) { double r = band(f, 1700, 2700) / (band(f, 600, 1000) + 1.0); if (r > mx) mx = r; if (r < mn) mn = r; }
+            sw[a2] = mx / (mn + 1e-9);
+        }
+        vowel_force = -1;
+        snprintf(line, sizeof line, "YOY: F2 against F1 on the wobble (2 kHz / 800 Hz swing %.1f; AMOUNT 0 %.1f; WOW %.1f), far more than held", sw[0], sw[1], sw[2]);
+        mok(sw[0] > 4.0 * sw[1], line);
+    }
     {
         uint32_t w1, w4;
         play(2, 110, 1, 30, MN); w1 = wobbles(5, 95);
@@ -80,27 +100,15 @@ int main(void)
         snprintf(line, sizeof line, "SPEED 1/16 more wobbles than 1/4 at 120 BPM (%u, %u in 1.8 s)", w4, w1);
         mok(w4 > w1 + 3u && w1 >= 2u, line);
     }
-    for (i = 0; i < 4u; i++) { play(0, 0, -1, (int)(i * 127u / 3u), MN); c[i] = cen(); }   /* (AMOUNT 0: CUT alone) */
-    snprintf(line, sizeof line, "the four waves each their own, WUB the darkest (brightness %.0f %.0f %.0f %.0f)", c[0], c[1], c[2], c[3]);
-    mok(c[0] + 10 < c[1] && fabs(c[1] - c[2]) >= 1.5 && fabs(c[1] - c[3]) >= 1.5 && fabs(c[2] - c[3]) >= 1.5, line);   /* (WUB the dark one) */
-    {   /* (V10.9.33) the wobble moves the timbre with the low pass wide open: a frame's brightness against its own level */
-        double tv[2];
-        uint32_t a2, f;
-        cut_force = 127;
-        for (a2 = 0; a2 < 2u; a2++) {
-            double mx = 0, mn = 1e30;
-            play(0, a2 ? 127 : 1, 1, 0, MN);
-            for (f = 10; f < 95u; f++) {
-                double e = 0, r = 0; uint32_t k;
-                for (k = f * FR + 1u; k < (f + 1u) * FR; k++) { double dd = (double)yb[k] - yb[k - 1]; e += dd * dd; r += (double)yb[k] * yb[k]; }
-                e = sqrt(e / (r + 1.0));
-                if (e > mx) mx = e; if (e < mn) mn = e;
-            }
-            tv[a2] = mx / (mn + 1e-9);
-        }
-        cut_force = -1;
-        snprintf(line, sizeof line, "WUB, the low pass open: AMOUNT moves the timbre on the wobble (brightest / darkest %.2f, AMOUNT 1 %.2f)", tv[1], tv[0]);
-        mok(tv[1] > 1.6 && tv[1] > tv[0] * 1.4, line);
+    {   /* the six vowels each their own (AMOUNT 0: the first vowel held), by where the sound's energy sits */
+        double c6[6]; uint32_t v6, ok6 = 1, q;
+        for (v6 = 0; v6 < 6u; v6++) { vowel_force = (int)v6; play(0, 0, -1, 42, MN);
+            { double hi = 0, lo = 0; uint32_t f; for (f = 20; f < 60u; f += 4u) { hi += band(f, 1700, 2700); lo += band(f, 250, 800); } c6[v6] = hi / (lo + 1.0); } }
+        vowel_force = -1;
+        for (v6 = 0; v6 < 6u; v6++) for (q = v6 + 1u; q < 6u; q++)
+            if ((MT_VW[v6][0] <= VW_E) != (MT_VW[q][0] <= VW_E)) ok6 &= fabs(log(c6[v6] / c6[q])) > 0.6;   /* (i e front, a o u back) */
+        snprintf(line, sizeof line, "the vowels where they start, the front ones (i e) brighter (F2 / F1: %.2f %.2f %.2f %.2f %.2f %.2f)", c6[0], c6[1], c6[2], c6[3], c6[4], c6[5]);
+        mok(ok6, line);
     }
     {   /* (V10.9.31) WHEEL's spectra: BARS 16 HARM (every harmonic), 17 ODD (the odd ones only) */
         double h2[2], h3[2];
