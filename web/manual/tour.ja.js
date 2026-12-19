@@ -107,13 +107,13 @@ steps: {
   "mod.arp": { t: "ARP", d: "[ARP] に触れると、トラックのアルペジエーターです（MODE、RATE、OCT、ARP 2 では GATE、SWING、PROB）。" },
 
   "song.idea": { t: "曲の構成", d: "プロジェクトには A–D の4パートがあります。各パートは各トラックの音色とシーケンスを保存します。ARRANGE で小節ごとに組み合わせます。" },
-  "song.sections": { t: "パートを保存", d: "PLAY を停止します。[SAVE] を押し、SELECT で PART SLOTS を選びます。KNOB 1 で A–D、KNOB 4 を右に回して SAVE を選びます。" },
-  "song.storea": { t: "A を保存", d: "[OCT+] で確認します。上書きの場合は確認してください。NAME で OCT+ を押すと保存します。" },
-  "song.storeb": { t: "B を作る", d: "音色やシーケンスを変更して停止し、KNOB 1 で B を選びます。KNOB 4 で SAVE を選び OCT+ で確認します。" },
+  "song.sections": { t: "パートをキャプチャ", d: "ループを作り、[SAVE] を押しながら F3 を押すと、今の音楽がパート A になります（SAVED A）。そのあと編集や消去をしても A はキャプチャしたままです。" },
+  "song.storea": { t: "B、C、D を作る", d: "音楽を変えて、[SAVE] を押しながら G3（B）、A3（C）、B3（D）を押します。GLO + G4 でキャプチャを取り消せます。" },
+  "song.storeb": { t: "パートを再生", d: "[PLAY] を押しながら G3 を押すと、パート B が次の小節から鳴ります（停止中は頭から）。再生中に PLAY だけを押すと、離したときに止まります。" },
   "song.arrange": { t: "ARRANGE を開く", d: "[HOME] を押し、SELECT で SONG グループの ARRANGE を選びます。KNOB 1 で小節を選択します。" },
   "song.timeline": { t: "トラックのパートを選ぶ", d: "KNOB 2 で SONG、T1–T6、SCENE を選びます。トラックでは KNOB 3 で A–D（D の先は無音）、KNOB 4 でバリエーションを選びます。OCT+ は前の小節をコピーします。" },
-  "song.live": { t: "変更を録音", d: "ARRANGE で PLAY を開始して [REC] を押します。F3–B3 でパート変更を記録します。再度 REC または STOP で終了します。" },
-  "song.projects": { t: "プロジェクトを保存", d: "停止後、SAVE › PROJECTS で KNOB 1 で保存先、KNOB 4 で SAVE を選び、OCT+ で確認します。" },
+  "song.live": { t: "曲を書く", d: "[REC] を押しながら D4 で空にし、パートを順番に、1 回ごとに 1 パス押します（F3 F3 G3 F3…）。C4 で最後を取り消します。曲が大きく表示されます。離したら SAVE を押しながら KNOB 3 を SONG にして PLAY。" },
+  "song.projects": { t: "すべて保存", d: "停止して、[SAVE] を押しながら REC を押すと ALL SAVED、すべてのパートと曲がフラッシュに保存されます。別のプロジェクトとして残すには SAVE › PROJECTS、KNOB 1 で保存先、KNOB 4 で SAVE、OCT+。" },
 
   "connect.menu": { t: "MENU", d: "[HOME] を長押しで MENU。DISPLAY（スキン AIR、COLORS、BOTTOM、HUD と配色）、CONTROL（HOLD、MIDI OUT、MIDI MAP、LEARN）、AUDIO（クリック、カウントイン、TRACKS、LOAD）、SYSTEM（USB、BLUETOOTH、キャリブレーション、ABOUT）。" },
   "connect.tracks": { t: "4 トラックか 6 トラックか", d: "SYSTEM まで [GLO] を軽く押します。KNOB 1 TRACKS で 4（初期値、軽め）か 6 トラックを選び、LOAD でプロセッサーをどれだけ働かせるかを決めます。" },

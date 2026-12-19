@@ -107,13 +107,13 @@ steps: {
   "mod.arp": { t: "ARP", d: "Tocá [ARP]: el arpegiador de la pista (MODE, RATE, OCT, y en ARP 2 GATE, SWING y PROB)." },
 
   "song.idea": { t: "Cómo se arma una canción", d: "Un proyecto tiene cuatro partes, A–D. Cada una guarda los sonidos y secuencias de las pistas. ARRANGE las combina por compás." },
-  "song.sections": { t: "Guardar una parte", d: "Pará PLAY. Tocá [SAVE] y girá SELECT hasta PART SLOTS. KNOB 1 elige A–D; KNOB 4 a la derecha elige SAVE." },
-  "song.storea": { t: "Guardar A", d: "Tocá [OCT+] para confirmar. Si hay datos, confirmá la sobrescritura. En NAME, OCT+ escribe la parte." },
-  "song.storeb": { t: "Crear B", d: "Cambiá una secuencia o sonido, pará el transporte y elegí B con KNOB 1. Elegí SAVE con KNOB 4 y confirmá con OCT+." },
+  "song.sections": { t: "Capturar una parte", d: "Hacé un loop. Mantené [SAVE] y tocá F3: la música pasa a ser la parte A (SAVED A). Seguí editando o borrando: A queda como la capturaste." },
+  "song.storea": { t: "Hacer B, C y D", d: "Cambiá la música, mantené [SAVE] y tocá G3 (B), A3 (C) o B3 (D). GLO + G4 deshace una captura." },
+  "song.storeb": { t: "Tocar una parte", d: "Mantené [PLAY] y tocá G3: la parte B entra en el compás siguiente (parado: desde el principio). PLAY solo, sonando, para al soltarlo." },
   "song.arrange": { t: "Abrir ARRANGE", d: "Tocá [HOME] y girá SELECT hasta ARRANGE en el grupo SONG. KNOB 1 elige el compás." },
   "song.timeline": { t: "Elegir la parte de cada pista", d: "KNOB 2 elige SONG, T1–T6 o SCENE. En una pista, KNOB 3 elige A–D (después de D hay silencio); KNOB 4 elige la variación. OCT+ copia el compás anterior." },
-  "song.live": { t: "Grabar cambios de parte", d: "En ARRANGE, iniciá PLAY y tocá [REC]. Tocá F3–B3 para escribir los cambios. REC otra vez o STOP termina la grabación." },
-  "song.projects": { t: "Guardar el proyecto", d: "Pará el transporte. En SAVE › PROJECTS, elegí el destino con KNOB 1, SAVE con KNOB 4 y confirmá con OCT+." },
+  "song.live": { t: "Escribir la canción", d: "Mantené [REC]: D4 la empieza vacía, después tocá las partes en orden, una vez por vuelta (F3 F3 G3 F3…); C4 saca la última. La canción se ve grande. Soltá, mantené SAVE y girá KNOB 3 a SONG, y PLAY." },
+  "song.projects": { t: "Guardar todo", d: "Pará el transporte, mantené [SAVE] y tocá REC: ALL SAVED, todas las partes y la canción en la flash. Para guardarla como otro proyecto: SAVE › PROJECTS, KNOB 1 el destino, KNOB 4 SAVE, OCT+." },
 
   "connect.menu": { t: "El MENU", d: "Mantené [HOME]: el MENU. DISPLAY (skins AIR, COLORS, BOTTOM, HUD y colores), CONTROL (HOLD, MIDI OUT, MIDI MAP y LEARN), AUDIO (click, cuenta previa, TRACKS, LOAD) y SYSTEM (USB, BLUETOOTH, calibración, ABOUT)." },
   "connect.tracks": { t: "4 o 6 pistas", d: "Tocá [GLO] hasta SYSTEM: KNOB 1 TRACKS elige 4 (de fábrica, más liviano) o 6 pistas, y LOAD cuánto trabaja el procesador." },

@@ -107,13 +107,13 @@ steps: {
   "mod.arp": { t: "ARP", d: "点一下 [ARP]：音轨的琶音器（MODE、RATE、OCT，在 ARP 2 上还有 GATE、SWING 和 PROB）。" },
 
   "song.idea": { t: "歌曲结构", d: "每个工程有 A–D 四个段落，各自保存音轨的音色和序列。ARRANGE 按小节组合这些段落。" },
-  "song.sections": { t: "保存段落", d: "停止 PLAY。按 [SAVE]，转动 SELECT 到 PART SLOTS。KNOB 1 选择 A–D；KNOB 4 向右选择 SAVE。" },
-  "song.storea": { t: "保存 A", d: "按 [OCT+] 确认。若已占用，确认覆盖。在 NAME 中按 OCT+ 写入。" },
-  "song.storeb": { t: "创建 B", d: "修改序列或音色后停止，用 KNOB 1 选 B。用 KNOB 4 选择 SAVE，再按 OCT+ 确认。" },
+  "song.sections": { t: "捕捉段落", d: "做一个循环。按住 [SAVE] 再按 F3：当前的音乐成为段落 A（SAVED A）。之后继续编辑或清除，A 保持捕捉时的样子。" },
+  "song.storea": { t: "做 B、C 和 D", d: "改变音乐，按住 [SAVE] 再按 G3（B）、A3（C）或 B3（D）。GLO + G4 撤销一次捕捉。" },
+  "song.storeb": { t: "播放段落", d: "按住 [PLAY] 再按 G3：段落 B 从下一小节进入（停止时从头开始）。播放中单独按 PLAY，松开时停止。" },
   "song.arrange": { t: "打开 ARRANGE", d: "按 [HOME]，转动 SELECT 到 SONG 组的 ARRANGE。KNOB 1 选择小节。" },
   "song.timeline": { t: "选择每轨的段落", d: "KNOB 2 选择 SONG、T1–T6 或 SCENE。音轨上 KNOB 3 选 A–D（超过 D 为静音），KNOB 4 选变化。OCT+ 复制前一小节。" },
-  "song.live": { t: "录制段落变化", d: "在 ARRANGE 启动 PLAY 后按 [REC]。用 F3–B3 写入段落变化。再次按 REC 或 STOP 结束。" },
-  "song.projects": { t: "保存工程", d: "停止播放。在 SAVE › PROJECTS 用 KNOB 1 选目标，KNOB 4 选 SAVE，按 OCT+ 确认。" },
+  "song.live": { t: "写出歌曲", d: "按住 [REC]：D4 清空，然后按顺序按段落，每按一次是一遍（F3 F3 G3 F3…）；C4 去掉最后一遍。歌曲会大大地显示。松开后按住 SAVE 把 KNOB 3 转到 SONG，再按 PLAY。" },
+  "song.projects": { t: "全部保存", d: "停止播放，按住 [SAVE] 再按 REC：ALL SAVED，所有段落和歌曲都存入闪存。要另存为其他工程：SAVE › PROJECTS，KNOB 1 选目标，KNOB 4 选 SAVE，OCT+。" },
 
   "connect.menu": { t: "MENU", d: "按住 [HOME]：MENU。DISPLAY（皮肤 AIR、COLORS、BOTTOM、HUD 与配色）、CONTROL（HOLD、MIDI OUT、MIDI MAP 和 LEARN）、AUDIO（节拍器、预备拍、TRACKS、LOAD）和 SYSTEM（USB、BLUETOOTH、校准、ABOUT）。" },
   "connect.tracks": { t: "4 条或 6 条音轨", d: "连按 [GLO] 直到 SYSTEM：KNOB 1 TRACKS 选择 4 条（默认，更轻量）或 6 条音轨，LOAD 设置处理器的工作强度。" },

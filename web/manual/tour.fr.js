@@ -107,13 +107,13 @@ steps: {
   "mod.arp": { t: "ARP", d: "Touche [ARP] : l'arpégiateur de la piste (MODE, RATE, OCT, et sur ARP 2 GATE, SWING et PROB)." },
 
   "song.idea": { t: "Construire un morceau", d: "Un projet contient quatre parties, A–D. Chacune garde les sons et séquences des pistes. ARRANGE les combine par mesure." },
-  "song.sections": { t: "Enregistrer une partie", d: "Arrêtez PLAY. Touchez [SAVE] et tournez SELECT jusqu’à PART SLOTS. KNOB 1 choisit A–D ; KNOB 4 à droite sélectionne SAVE." },
-  "song.storea": { t: "Enregistrer A", d: "Touchez [OCT+] pour confirmer. Si la partie existe, confirmez le remplacement. Dans NAME, OCT+ écrit la partie." },
-  "song.storeb": { t: "Créer B", d: "Modifiez une séquence ou un son, arrêtez et choisissez B avec KNOB 1. Sélectionnez SAVE avec KNOB 4 et confirmez avec OCT+." },
+  "song.sections": { t: "Capturer une partie", d: "Faites une boucle. Maintenez [SAVE] et touchez F3 : la musique devient la partie A (SAVED A). Continuez à éditer ou à effacer : A reste telle que vous l’avez capturée." },
+  "song.storea": { t: "Faire B, C et D", d: "Changez la musique, puis maintenez [SAVE] et touchez G3 (B), A3 (C) ou B3 (D). GLO + G4 annule une capture." },
+  "song.storeb": { t: "Jouer une partie", d: "Maintenez [PLAY] et touchez G3 : la partie B entre à la mesure suivante (à l’arrêt : depuis le début). PLAY seul, en lecture, s’arrête au relâchement." },
   "song.arrange": { t: "Ouvrir ARRANGE", d: "Touchez [HOME] et tournez SELECT jusqu’à ARRANGE dans le groupe SONG. KNOB 1 choisit la mesure." },
   "song.timeline": { t: "Choisir la partie de chaque piste", d: "KNOB 2 choisit SONG, T1–T6 ou SCENE. Sur une piste, KNOB 3 choisit A–D (après D : silence) ; KNOB 4 choisit une variation. OCT+ copie la mesure précédente." },
-  "song.live": { t: "Enregistrer les changements", d: "Sur ARRANGE, lancez PLAY puis touchez [REC]. Jouez F3–B3 pour écrire les changements. REC à nouveau ou STOP termine." },
-  "song.projects": { t: "Sauvegarder le projet", d: "Arrêtez le transport. Dans SAVE › PROJECTS, choisissez la destination avec KNOB 1, SAVE avec KNOB 4 et confirmez avec OCT+." },
+  "song.live": { t: "Écrire le morceau", d: "Maintenez [REC] : D4 le vide, puis touchez les parties dans l’ordre, une fois par passage (F3 F3 G3 F3…) ; C4 retire le dernier. Le morceau s’affiche en grand. Relâchez, maintenez SAVE et tournez KNOB 3 sur SONG, puis PLAY." },
+  "song.projects": { t: "Tout sauvegarder", d: "Arrêtez le transport, maintenez [SAVE] et touchez REC : ALL SAVED, toutes les parties et le morceau en flash. Pour le garder comme autre projet : SAVE › PROJECTS, KNOB 1 la destination, KNOB 4 SAVE, OCT+." },
 
   "connect.menu": { t: "Le MENU", d: "Maintiens [HOME] : le MENU. DISPLAY (skins AIR, COLORS, BOTTOM, HUD et couleurs), CONTROL (HOLD, MIDI OUT, MIDI MAP et LEARN), AUDIO (clic, décompte, TRACKS, LOAD) et SYSTEM (USB, BLUETOOTH, calibration, ABOUT)." },
   "connect.tracks": { t: "4 ou 6 pistes", d: "Appuie sur [GLO] jusqu'à SYSTEM : KNOB 1 TRACKS choisit 4 (par défaut, plus léger) ou 6 pistes, et LOAD à quel point le processeur travaille." },
