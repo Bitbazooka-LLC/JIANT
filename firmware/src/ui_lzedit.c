@@ -39,7 +39,7 @@ static __attribute__((noinline)) void graph_sound_lz(const track_t *t)
         const engine_t *e = trk_engp(t);                /* (visual-ui, the owner: each creature its own size round
                                                          * (120, 106), Q8: "West esta chico, y todos los otros menos cuerda
                                                          * enormes"; STRING's web "que ocupe toda la pantalla") */
-        int32_t k = e == &ENG_ANALOG ? 318 : e == &ENG_WEST ? 256 : e == &ENG_ADD || e == &ENG_INPUT ? 170 : e == &ENG_FORMANT && UI_VISUAL_ACTIVE ? 132 :
+        int32_t k = e == &ENG_ANALOG ? 318 : e == &ENG_WEST ? 256 : e == &ENG_INPUT ? 170 : e == &ENG_FORMANT && UI_VISUAL_ACTIVE ? 132 :
                     e == &ENG_STRING ? 376 : e == &ENG_LOFI || e == &ENG_WAVE ? 300 : 240, w = 232 * k >> 8, h = 236 * k >> 8;
                                                         /* (still, not wandering: the sizes they had wandering, 0.8 x) */
         int32_t gh = (int32_t)graph_h(), cy = gh / 2 + (e == &ENG_FORMANT ? 18 : 4);   /* (the visual page: their sizes for a 240 tall picture,

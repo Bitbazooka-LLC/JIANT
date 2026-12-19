@@ -2312,65 +2312,7 @@ static int32_t vx_fit(int32_t w, int32_t h, int32_t uw, int32_t uh)   /* a unit'
 {
     return w * 256 / uw < h * 256 / uh ? w * 256 / uw : h * 256 / uh;
 }
-/* (V10.8.86) ADD: a crown of partials. A ray each of its nine (eng_add.c) round a small ring: the lowest straight up,
- * the others clockwise at their ratio's place (MODE, MORPH, SHIFT down's stretch: the lowest at 0, the highest at 320
- * degrees), as long as a root of its level (add_render's own: BRIGHT's tilt, COMB's notches, PARTIAL), a dot at its
- * end, its colour its pitch's heat (low yellow .. high violet). While a note sounds, the level its voices have now
- * (drw_v gp: DECAY, the higher sooner, BLOOM, SHIMMER, COMB's sweep): the crown shrinks. A partial out (PARTIAL, a
- * whole notch): a dim dot. (In the slot: the second segment holds WAVE's) */
-static __attribute__((noinline)) void vx_add(const track_t *t, const int32_t *A)
-{
-    const int16_t *p = t->p;
-    uint32_t mo = (uint32_t)p[P_E0] % AD_N, k, i, a;
-    const uint16_t *R = ADD_RATIO[mo], *R2 = ADD_RATIO[(mo + 1u) % AD_N];
-    int32_t mp = clamp(p[P_E1], 0, 127), slope = (96 - clamp(p[P_E2], 0, 127)) * 5, np = 256 + clamp(p[P_E3], 0, 127) * 2048 / 127;
-    int32_t sh = clamp(p[P_E4], -64, 63), cmb = clamp(p[P_E5], 0, 127) * 2, lv[DRW_NP], rt[DRW_NP], sum = 0, mx = 1, lo = 1 << 30, hi = 0;
-    int32_t S = A[2] < A[3] ? A[2] : A[3], cx = A[0] * 16 + A[2] * 8, cy = A[1] * 16 + A[3] * 8, on = 0, r0 = S * 12 / 7;
-    for (k = 0; k < DRW_NP; k++) {
-        uint32_t lt = slope >= 0 ? (uint32_t)(slope * ADD_LOG2[k]) : (uint32_t)(-slope * (ADD_LOG2[DRW_NP - 1u] - ADD_LOG2[k]));
-        int32_t l = (int32_t)(str_exp2n(lt >> 8) >> 1), kq = (int32_t)k << 8, r = (int32_t)R[k] + ((((int32_t)R2[k] - (int32_t)R[k]) * mp * 258) >> 15);
-        if (cmb) {
-            int32_t c = SINE[((k + 1u) * (uint32_t)cmb + 256u) & 1023u];
-            l = (l * ((c < 0 ? -c : c) + 1024)) >> 15;
-        }
-        l = kq >= np ? 0 : np - kq < 256 ? l * (np - kq) >> 8 : l;
-        if (sh < 0)
-            r = clamp(r + ((r * ((-sh * (r - 1024)) >> 10)) >> 10), 256, 40000);
-        lv[k] = l; rt[k] = r; sum += l;
-        mx = l > mx ? l : mx; lo = r < lo ? r : lo; hi = r > hi ? r : hi;
-    }
-    for (i = 0; i < NVOICE; i++)
-        on |= t->v[i].active;
-    for (k = 0; on && k < DRW_NP; k++) {                 /* (sounding: gp = lv x norm x its decay, norm 2^30 / (sum + 2^14)) */
-        int32_t g = 0, l;
-        for (i = 0; i < NVOICE; i++)
-            if (t->v[i].active && drw_v[drw_part(t)][i].gp[k] > g) g = drw_v[drw_part(t)][i].gp[k];
-        l = (g * ((sum + 16384) >> 4)) >> 11;
-        lv[k] = l < lv[k] ? l : lv[k];
-    }
-    og_node(cx, cy, S / 12, heat_col(200));
-    og_node(cx, cy, S / 12 - 2, T_SURF);
-    for (k = 0; k < DRW_NP; k++) {
-        int32_t q = lv[k] * 256 / mx, dx, dy, L, x0, y0, x1, y1;
-        uint16_t c;
-        a = hi > lo ? (uint32_t)(rt[k] - lo) * 58254u / (uint32_t)(hi - lo) : k * 7282u;
-        dx = og_sin(a); dy = -og_cos(a);
-        c = heat_col(190 - (int32_t)(a * 150u / 58254u));
-        L = r0 + ((q * (512 - q)) >> 8) * S * 6 / 256;   /* (a root's curve: the small ones seen) */
-        x0 = cx + ((dx * r0) >> 15); y0 = cy + ((dy * r0) >> 15);
-        if (!lv[k]) {
-            og_node(x0, y0, 1, T_DIM);
-            continue;
-        }
-        x1 = cx + ((dx * L) >> 15); y1 = cy + ((dy * L) >> 15);
-        og_line(x0, y0, x1, y1, c);
-        og_line(x0 - (dy * 14 >> 15), y0 + (dx * 14 >> 15), x1 - (dy * 14 >> 15), y1 + (dx * 14 >> 15), c);
-        og_node(x1, y1, S / 50 + 1, c);
-    }
-}
-/* half h of WAVE's part t at POS pq (Q8) into F: a user table read from the flash as the engine draws its grid
- * (wv_draw: XIP, as the audio's wv_dread; the main loop is the only writer, editor_wt.c, the interrupts off), a
- * factory table from the frames the audio decoded into the part's line (comb_buf: read only, when whole); 0: none yet */
+/* (V10.9.30: ADD retired; its crown, vx_add, gone with it) */
 static __attribute__((noinline)) int vx_wvf(const track_t *t, uint32_t h, int32_t pq, int8_t *F)   /* (V10.9.19: in the slot, the second segment full) */
 {
     uint32_t ti = (uint32_t)(t - trk) % NTRK, f = (uint32_t)clamp(t->p[h ? P_E4 : P_E0], 0, 255), i;
@@ -2466,7 +2408,7 @@ static void vx_wander(const track_t *t, int32_t *x, int32_t *y, int32_t *w, int3
 static int vx_draw(const track_t *t, int32_t x, int32_t y, int32_t w, int32_t h, int32_t en_home)
 {
     const engine_t *e = trk_engp(t);
-    if (VX_WANDER_ON && en_home < 0 && !vx_small && e != &ENG_ADD && e != &ENG_WAVE && (!UI_VISUAL_ACTIVE || e == &ENG_LOFI))   /* (visual-ui, the owner:
+    if (VX_WANDER_ON && en_home < 0 && !vx_small && e != &ENG_WAVE && (!UI_VISUAL_ACTIVE || e == &ENG_LOFI))   /* (visual-ui, the owner:
                                                          * "podrian dejar de moverse en el espacio, con excepcion de la oruga") */   /* (ADD's crown, WAVE's relief: pictures, not beings;
                                                          * LARGE's strip: too small to wander) */
         vx_wander(t, &x, &y, &w, &h);
@@ -2488,8 +2430,6 @@ static int vx_draw(const track_t *t, int32_t x, int32_t y, int32_t w, int32_t h,
         vx_animal(t, cx, cy, vx_fit(w, h, 103, 78), en_home);
     else if (trk_eng(t) == ENGI_FM6)
         vx_fm6(t, A, en_home, 6u, 0);
-    else if (e == &ENG_ADD)                             /* (V10.8.86) the crown */
-        vx_add(t, A);
     else if (e == &ENG_WAVE) {                          /* (V10.8.86) the relief, in the second segment */
         if (!bt_hw_seg() || !vx_wave(t, A))
             return 0;

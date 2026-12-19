@@ -1642,7 +1642,6 @@ static const uint8_t *preset_order(const engine_t *e, uint32_t *n)
     if (e == &ENG_ANALOG) { *n = sizeof ANALOG_ORDER; return ANALOG_ORDER; }
     if (e == &ENG_FORMANT) { *n = sizeof VOICE_ORDER; return VOICE_ORDER; }
     if (e == &ENG_STRING) { *n = sizeof STRING_ORDER; return STRING_ORDER; }
-    if (e == &ENG_ADD) { *n = sizeof ADD_ORDER; return ADD_ORDER; }
     if (e == &ENG_PHASE) { *n = sizeof PHASE_ORDER; return PHASE_ORDER; }
     if (e == &ENG_WEST) { *n = sizeof WEST_ORDER; return WEST_ORDER; }
     if (e == &ENG_FM6) { *n = sizeof FM6_ORDER; return FM6_ORDER; }
