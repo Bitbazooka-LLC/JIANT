@@ -15,6 +15,7 @@ static void mok(int c, const char *w) { printf("mutant: %-96s %s\n", w, c ? "ok"
 #define MN (FS * 2u)
 #define FR 882u                                          /* (20 ms frames) */
 static int32_t yb[MN];
+static int cut_force = -1;
 static void play(uint32_t pi, int amount, int speed, int wave, uint32_t n)   /* (-1: the preset's) */
 {
     static int32_t blk[CTL];
@@ -28,6 +29,7 @@ static void play(uint32_t pi, int amount, int speed, int wave, uint32_t n)   /* 
     if (speed >= 0) t->p[P_E5] = (int16_t)speed;
     if (wave >= 0) t->p[P_E0] = (int16_t)wave;
     if (amount == 0) t->p[P_E7] = 100;                  /* (no wobble: the low pass open, the waves heard) */
+    if (cut_force >= 0) t->p[P_E7] = (int16_t)cut_force;
     trk_note_on(t, 36, 110);
     while (got < n) {
         track_render(t, blk, CTL);
@@ -81,6 +83,25 @@ int main(void)
     for (i = 0; i < 4u; i++) { play(0, 0, -1, (int)(i * 127u / 3u), MN); c[i] = cen(); }   /* (AMOUNT 0: CUT alone) */
     snprintf(line, sizeof line, "the four waves each their own, WUB the darkest (brightness %.0f %.0f %.0f %.0f)", c[0], c[1], c[2], c[3]);
     mok(c[0] + 10 < c[1] && fabs(c[1] - c[2]) >= 1.5 && fabs(c[1] - c[3]) >= 1.5 && fabs(c[2] - c[3]) >= 1.5, line);   /* (WUB the dark one) */
+    {   /* (V10.9.33) the wobble moves the timbre with the low pass wide open: a frame's brightness against its own level */
+        double tv[2];
+        uint32_t a2, f;
+        cut_force = 127;
+        for (a2 = 0; a2 < 2u; a2++) {
+            double mx = 0, mn = 1e30;
+            play(0, a2 ? 127 : 1, 1, 0, MN);
+            for (f = 10; f < 95u; f++) {
+                double e = 0, r = 0; uint32_t k;
+                for (k = f * FR + 1u; k < (f + 1u) * FR; k++) { double dd = (double)yb[k] - yb[k - 1]; e += dd * dd; r += (double)yb[k] * yb[k]; }
+                e = sqrt(e / (r + 1.0));
+                if (e > mx) mx = e; if (e < mn) mn = e;
+            }
+            tv[a2] = mx / (mn + 1e-9);
+        }
+        cut_force = -1;
+        snprintf(line, sizeof line, "WUB, the low pass open: AMOUNT moves the timbre on the wobble (brightest / darkest %.2f, AMOUNT 1 %.2f)", tv[1], tv[0]);
+        mok(tv[1] > 1.6 && tv[1] > tv[0] * 1.4, line);
+    }
     {   /* (V10.9.31) WHEEL's spectra: BARS 16 HARM (every harmonic), 17 ODD (the odd ones only) */
         double h2[2], h3[2];
         uint32_t s2;
