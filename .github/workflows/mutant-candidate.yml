@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-only
-name: JIANT FM V10.9.36 MUTANT candidate
+name: JIANT FM V10.9.37 MUTANT candidate
 on:
   push:
     branches: [feature/v10.9.31-mutant]
@@ -74,7 +74,7 @@ jobs:
           sha256sum stage/build/*
       - uses: actions/upload-artifact@v4
         with:
-          name: JIANT-FM-V10.9.36-mutant
+          name: JIANT-FM-V10.9.37-mutant
           path: stage/
           if-no-files-found: error
       - name: Record the layout on the branch (FELUCCA_REPIN=keep's)
@@ -83,6 +83,6 @@ jobs:
             git config user.name "github-actions[bot]"
             git config user.email "41898299+github-actions[bot]@users.noreply.github.com"
             git add tools/audio_layout.txt
-            git commit -m "Record the V10.9.36 layout (FELUCCA_REPIN=keep)"
+            git commit -m "Record the V10.9.37 layout (FELUCCA_REPIN=keep)"
             git push origin HEAD:${{ github.ref_name }}
           fi

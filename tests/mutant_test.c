@@ -15,7 +15,7 @@ static void mok(int c, const char *w) { printf("mutant: %-96s %s\n", w, c ? "ok"
 #define MN (FS * 2u)
 #define FR 882u                                          /* (20 ms frames) */
 static int32_t yb[MN];
-static int cut_force = -1, vowel_force = -1, pat_force = -1;
+static int cut_force = -1, vowel_force = -1, pat_force = -1, comb_force = -1;
 static void play(uint32_t pi, int amount, int speed, int wave, uint32_t n)   /* (-1: the preset's) */
 {
     static int32_t blk[CTL];
@@ -31,6 +31,7 @@ static void play(uint32_t pi, int amount, int speed, int wave, uint32_t n)   /* 
     if (cut_force >= 0) t->p[P_E7] = (int16_t)cut_force;
     if (vowel_force >= 0) t->p[P_E7] = (int16_t)vowel_force;
     if (pat_force >= 0) t->p[P_E4] = (int16_t)pat_force;
+    if (comb_force >= 0) t->p[P_E3] = (int16_t)comb_force;
     trk_note_on(t, 36, 110);
     while (got < n) {
         track_render(t, blk, CTL);
@@ -116,6 +117,22 @@ int main(void)
             if ((MT_VW[v6][0] <= VW_E) != (MT_VW[q][0] <= VW_E)) ok6 &= fabs(log(c6[v6] / c6[q])) > 0.6;   /* (i e front, a o u back) */
         snprintf(line, sizeof line, "the vowels where they start, the front ones (i e) brighter (F2 / F1: %.2f %.2f %.2f %.2f %.2f %.2f)", c6[0], c6[1], c6[2], c6[3], c6[4], c6[5]);
         mok(ok6, line);
+    }
+    {   /* (V10.9.37) COMB: held (AMOUNT 0) the wave less itself half a cycle on: the even harmonics out */
+        double e2[2], e3[2]; uint32_t c2, k;
+        for (c2 = 0; c2 < 2u; c2++) {
+            double re2 = 0, im2 = 0, re3 = 0, im3 = 0;
+            comb_force = c2 ? 127 : 0;
+            play(0, 0, -1, 42, MN);
+            for (k = FS / 2u; k < FS; k++) {
+                double a = 2.0 * M_PI * 65.406 * k / FS, h = 0.5 - 0.5 * cos(2.0 * M_PI * (k - FS / 2u) / (FS / 2u)), y = yb[k] * h;
+                re2 += y * cos(2 * a); im2 += y * sin(2 * a); re3 += y * cos(3 * a); im3 += y * sin(3 * a);   /* (Hann) */
+            }
+            e2[c2] = hypot(re2, im2); e3[c2] = hypot(re3, im3);
+        }
+        comb_force = -1;
+        snprintf(line, sizeof line, "COMB: its 2nd harmonic out (%.0f -> %.0f), the 3rd kept (%.0f -> %.0f)", e2[0], e2[1], e3[0], e3[1]);
+        mok(e2[1] * 8.0 < e2[0] && e3[1] * 2.0 > e3[0], line);
     }
     {   /* (V10.9.31) WHEEL's spectra: BARS 16 HARM (every harmonic), 17 ODD (the odd ones only) */
         double h2[2], h3[2];
