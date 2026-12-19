@@ -91,7 +91,7 @@ static const uint16_t DR_P[DR_N][4] = {{3000, 12, 45, 112}, {1000, 70, 50, 80}, 
                                        {700, 6, 130, 40}};
 /* each voice's level (Q8) in the kit: the kicks about the old ones', the snares and the tom under (louder than the
  * old over their first quarter second, and GEN's mix is tuned to the old kit: tests/gen_test.c's mix pass) */
-static const uint8_t DR_G[DR_N] = {220, 190, 95, 75, 70};
+static const uint8_t DR_G[DR_N] = {190, 165, 82, 65, 70};   /* (V10.9.40: under, for the front's added energy) */
 static __attribute__((noinline)) void dx_ref(const dx_lane_t *L, dx_voice_t *v, uint32_t m, int32_t morph, int32_t tune16,
                                              int32_t dofs, int32_t *y, uint32_t n)
 {
@@ -115,8 +115,14 @@ static __attribute__((noinline)) void dx_ref(const dx_lane_t *L, dx_voice_t *v, 
     P.nz = (int32_t)dr_sc(64u, q[DXP_NOISE] - 64);
     drv = (int32_t)dr_sc(4096u, q[DXP_COLOR] - 64);     /* (Q12: the drive) */
     for (i = 0; i < n; i = e) {
+        int32_t tg, ck;
         e = i + 16u < n ? i + 16u : n; kl = (int32_t)(e - i);
         dr_lines(m, &P, *A, ratio, k0); dr_lines(m, &P, *A + (e - i), ratio, k1);
+        /* (V10.9.40, the owner: "pegada en kick y snare") the hit's front: its level up to ~1.65x (kicks) / 1.7x (snares)
+         * over its first ~25 ms, falling as a square, and a click (the kicks) / a crack (the snares), the noise high
+         * passed, over its first ~3 ms */
+        tg = dr_ev(*A, m == DR_TOM ? 0u : m <= DR_KICK2 ? 640u : 800u); tg = 32768 + ((tg * tg >> 15) * (m <= DR_KICK2 ? 21000 : 23000) >> 15);
+        ck = dr_ev(*A, 5400u); ck = m == DR_TOM ? 0 : ck * ck >> 15;
         act = k1[0] | k1[1];                             /* (its lines at the block's end: over when both are 0) */
         for (j = 0; j < 3u; j++) k1[j] = (k1[j] - k0[j]) / kl;
         for (j = i; j < e; j++) {
@@ -136,13 +142,15 @@ static __attribute__((noinline)) void dx_ref(const dx_lane_t *L, dx_voice_t *v, 
                 s = (v->ic1 - v->ic2 + ((ns - v->ic2) * 6554 >> 15)) * (k0[0] >> 2) >> 13;
                 s = (s + (((sine_i(v->ph) + sine_i(v->ph + 0x40000000u)) >> 3) * k0[1] >> 15)) * 2;
             }
+            if (ck) s += (ns - (v->ph3 & 1u ? ns >> 1 : -(ns >> 1))) * ck >> (m <= DR_KICK2 ? 15 : 14);   /* (the click / crack) */
             s = s * drv >> 12;
             if (m == DR_KICK1 || m == DR_SNARE1 || m == DR_TOM) {   /* REF06's stage: clp (atan 1.2 n / 1.2), x 1.5625 */
                 s = dr_atan(s * 4915 >> 12) * 27307 >> 15;
                 s = (s + (s >> 1) + (s >> 4)) * 3 >> 1;  /* (x 1.5: DRUM-X's level) */
             } else
                 s = dr_atan(s) * 155 >> 6;               /* REF02's: atan x 2.42 */
-            y[j] = s = s * DR_G[m] >> 8;
+            s = (s * tg >> 15) * DR_G[m] >> 8;            /* (the front) */
+            y[j] = s;
             z |= (uint32_t)s;
             v->ph += (uint32_t)k0[2];
             for (kl = 0; kl < 3; kl++) k0[kl] += k1[kl];

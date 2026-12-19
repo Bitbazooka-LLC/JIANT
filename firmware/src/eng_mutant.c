@@ -45,11 +45,15 @@ static __attribute__((noinline)) int32_t mt_osc(uint32_t w, uint32_t ph, uint32_
 }
 /* (V10.9.38, the reference's chops) the gate at the note's beat q (Q15): with a PATTERN, its steps sound and the rest
  * a third as loud (V10.9.39), each step cut its last eighth (the gap that makes the chop); STEADY never cut */
-static __attribute__((noinline)) int32_t mt_gate(uint32_t q, uint32_t sp, uint32_t pat)
+static __attribute__((noinline)) int32_t mt_gate(uint32_t q, uint32_t sp, uint32_t pat, int32_t am)
 {
     uint32_t pos = (q >> 1) * sp, f = pos & 0xFFFFu;
-    if (!pat) return 32767;
+    int32_t fa = f < 6144u ? (int32_t)(6144u - f) * 3 * am / 127 : 0;   /* (the front, AMOUNT's share: none held) */
+    if (!pat) return 32767 + fa;                         /* (STEADY: never cut, its fronts too) */
     if (f > 57344u) return 0;                            /* (the gap) */
+    if (fa && ((pat >> ((pos >> 16) & 15u)) & 1u)) return 32767 + fa;   /* (V10.9.40, the
+                                                         * owner: "le faltaría más transiente": a step's front up to
+                                                         * 1.55x, falling over its first ~9 %) */
     if (!((pat >> ((pos >> 16) & 15u)) & 1u)) return 11000;   /* (V10.9.39: the rest a third, not silent: the
                                                          * reference's chops are its gaps, it is rarely quiet) */
     return f < 1024u ? (int32_t)(f << 5) : 32767;        /* (a 1/64 step's attack: no click) */
@@ -95,8 +99,8 @@ static void mutant_render(track_t *t, voice_t *v, int32_t *out, uint32_t n, cons
     md = mt_curve((uint32_t)v->s[2], sp, pat, am);
     c1 = MT_F[vw[0]][0] + ((MT_F[vw[1]][0] - MT_F[vw[0]][0]) * md >> 15);   /* (F1 and F2 from the one vowel to the other) */
     c2 = MT_F[vw[0]][1] + ((MT_F[vw[1]][1] - MT_F[vw[0]][1]) * md >> 15);
-    tsvf_coef_k(&f1, c1, 800);                           /* (F1: a resonant low pass, the body under it) */
-    tsvf_coef_k(&f2, c2, 600);                           /* (F2: a narrower band pass) */
+    tsvf_coef_k(&f1, c1, 420);                           /* (F1: a resonant low pass, the body under it) */
+    tsvf_coef_k(&f2, c2, 300);                           /* (F2: a narrower band pass) */
     /* (V10.9.35, the owner: "extremadamente ruidoso") the wave, MORPH and the hit's class ramped through the block
      * sample by sample (they stepped a block at a time: a 689 Hz zipper, the FM's index jumping) */
     wb = clamp(p[P_E0], 0, 127) * (MT_NW - 1) * 256 / 127;
@@ -112,11 +116,12 @@ static void mutant_render(track_t *t, voice_t *v, int32_t *out, uint32_t n, cons
                                                          * DRIVE past 64 times the gesture) */
     dg = 4096 + dv * 320;                                 /* (V10.9.38: the drive after the peaks hard, the reference's
                                                          * loud flat wall; the peaks before it what it shapes) */
-    gh = (205 + (127 - am) * 24) * 16;                  /* (closed: dark with AMOUNT up, AMOUNT 0 a bright still tone) */
+    gh = (102 + (127 - am) * 25) * 16;                  /* (closed: dark with AMOUNT up, AMOUNT 0 a bright still tone) */
     gh += (int32_t)((uint32_t)md * (uint32_t)(4608 * 16 - gh) >> 15);   /* (the highs' gain, Q10 x 16: 0.2 .. 4.5, the gesture;
                                                          * per block) */
-    gt = mt_gate((uint32_t)v->s[2] - d, sp, pat) << 8;   /* (the chop: its ramp through the block, Q23) */
-    dgt = ((mt_gate((uint32_t)v->s[2], sp, pat) << 8) - gt) / (int32_t)(n ? n : 1u);
+    gt = mt_gate((uint32_t)v->s[2] - d, sp, pat, am) << 8;
+    if (gt > 32767 << 8) gh += ((gt >> 8) - 32767) * 16 / 9;   /* (the front brighter: up to +2x its highs) */   /* (the chop: its ramp through the block, Q23) */
+    dgt = ((mt_gate((uint32_t)v->s[2], sp, pat, am) << 8) - gt) / (int32_t)(n ? n : 1u);
     for (i = 0; i < n; i++) {
         int32_t wq = (wv >> 8) & (MT_NW * 256 - 1), mi = mb + ((127 - mb) * (mo >> 7) >> 15), x, y, j0 = jc1, i0 = ic1;
         fr = wq & 255; w0 = (uint32_t)wq >> 8; w1 = (w0 + 1u) & (MT_NW - 1u);
@@ -148,7 +153,7 @@ static void mutant_render(track_t *t, voice_t *v, int32_t *out, uint32_t n, cons
                                                          * 3 .. 12x, ours moved 1.3 .. 2x) .. 13x: the reference's bright wall, the
                                                          * clip's flat 1/k spectrum tilted up) */
         y += SINE[v->ph[2] >> 22] * sub >> 15;
-        y = clamp(y, -60000, 60000) * (gt >> 8) >> 15; gt += dgt;   /* (the chop, the sub with it; 32-bit) */
+        y = clamp(y, -40000, 40000) * (gt >> 8) >> 15; gt += dgt;   /* (the chop, the sub with it; 32-bit) */
         v->ph[0] += inc; v->ph[1] += inc2; v->ph[2] += inc;
         out[i] += voice_amp(y >> 1, m, i) << 1;
     }

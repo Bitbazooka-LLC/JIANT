@@ -236,9 +236,12 @@ static __attribute__((noinline)) int32_t dx_hands_step(dx_voice_t *v, uint32_t n
     if (p0 < 768u) {                                     /* (V10.6q) the 808's: three claps 11.6 ms apart, each a falling
                                                           * saw (squared) on the noise, then the tail */
         int32_t a = 256 - (int32_t)(p0 & 255u), b = 255 - (int32_t)((p0 + n - 1u) & 255u);
-        gn = (gn >> 16) * a * a;
+        a = (a * a >> 8) * a >> 8; b = (b * b >> 8) * b >> 8;   /* (V10.9.40, the owner: "mejorá los claps": each clap a
+                                                          * cube, was a square: a sharper snap, the gap between them
+                                                          * clearer) */
+        gn = (gn >> 8) * a;
         if (p0 + n < 768u)
-            *g1 = (*g1 >> 16) * b * b;
+            *g1 = (*g1 >> 8) * b;
     }
     for (k = 0; k < nh && p0 < 1200u; k++) {             /* (all in by ~54 ms: then the sum alone) */
         uint32_t h = ((uint32_t)v->hseed + k * 0x9E37u) * 2654435761u, on = 66u + (h >> 8) % span;
