@@ -80,6 +80,31 @@ int main(void)
     for (i = 0; i < 4u; i++) { play(0, 0, -1, (int)(i * 127u / 3u), MN); c[i] = cen(); }   /* (AMOUNT 0: CUT alone) */
     snprintf(line, sizeof line, "the four waves each their own, WUB the darkest (brightness %.0f %.0f %.0f %.0f)", c[0], c[1], c[2], c[3]);
     mok(c[0] + 10 < c[1] && fabs(c[1] - c[2]) >= 1.5 && fabs(c[1] - c[3]) >= 1.5 && fabs(c[2] - c[3]) >= 1.5, line);   /* (WUB the dark one) */
+    {   /* (V10.9.31) WHEEL's spectra: BARS 16 HARM (every harmonic), 17 ODD (the odd ones only) */
+        double h2[2], h3[2];
+        uint32_t s2;
+        for (s2 = 0; s2 < 2u; s2++) {
+            static int32_t blk[CTL];
+            uint32_t got = 0, k;
+            track_t *t = &trk[0];
+            double re2 = 0, im2 = 0, re3 = 0, im3 = 0;
+            memset(trk, 0, sizeof trk);
+            host_tracks_init();
+            host_preset(t, ENGI_WHEEL, 0);
+            t->p[P_E0] = (int16_t)(16 + s2); t->p[P_E4] = 0; t->p[P_E5] = 0; t->p[P_E6] = 0; t->p[P_E7] = 0;
+            t->p[P_CHOR] = t->p[P_DLY] = t->p[P_REV] = 0;
+            trk_note_on(t, 57, 100);
+            while (got < FS / 2u) { track_render(t, blk, CTL); for (k = 0; k < CTL && got < FS / 2u; k++) yb[got++] = blk[k]; }
+            for (k = FS / 4u; k < FS / 2u; k++) {         /* (the second quarter second: 440 and 660 Hz, the 2nd and 3rd) */
+                double a = 2.0 * M_PI * (double)k / FS;
+                re2 += yb[k] * cos(a * 440.0); im2 += yb[k] * sin(a * 440.0);
+                re3 += yb[k] * cos(a * 660.0); im3 += yb[k] * sin(a * 660.0);
+            }
+            h2[s2] = sqrt(re2 * re2 + im2 * im2); h3[s2] = sqrt(re3 * re3 + im3 * im3);
+        }
+        snprintf(line, sizeof line, "WHEEL BARS HARM: its 2nd harmonic (%.0f); ODD: none (%.0f), its 3rd (%.0f)", h2[0], h2[1], h3[1]);
+        mok(h2[0] > 20.0 * h2[1] + 1.0 && h3[1] > 20.0 * h2[1] + 1.0, line);
+    }
     printf(bad ? "mutant: %d FAILED\n" : "mutant: all passed\n", bad);
     return bad != 0;
 }

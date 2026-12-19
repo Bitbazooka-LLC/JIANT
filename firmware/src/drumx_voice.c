@@ -274,7 +274,7 @@ static __attribute__((noinline)) void dx_run_fx(const dx_lane_t *L, dx_voice_t *
                                              uint32_t n, uint32_t feedback)
 {
     int32_t q[DXP_N], p16, depth, ea0, ea1, en1, ep1, og, ng, ga, dga, gn, dgn, kd, inc, dinc, mt, cw, cx;
-    int32_t body = clamp(warp, 0, 127);
+    (void)warp;                                          /* (V10.9.31: BODY gone) */
     uint32_t i, k, wave = L->mode & 3u, flt = (L->mode >> 2) & 3u, ta, tn, tp, kb, inc1, sp, gr = flt == DXF_GR, slen = 0, sinc = 0;
     tsvf_t c;
     uint32_t nf = n, ln = L >= dx_kit && L < dx_kit + 8 ? (uint32_t)(L - dx_kit) : 0u;
@@ -507,26 +507,7 @@ static __attribute__((noinline)) void dx_run_fx(const dx_lane_t *L, dx_voice_t *
     }
     if (gr && dx_scrape(v, y, n, sp, slen, sinc))      /* (V10.7.8) GR: past its last tick, the hit is over */
         ea1 = en1 = 0;
-    if (body) {                                          /* (V10.7.63, the owner: FOLD "a more interesting timbre") BODY:
-                                                          * the shell, a resonator a membrane's second mode over the
-                                                          * sound's pitch (x1.59; the metals a bar's, x2.76) rung by the
-                                                          * hit, the oscillator and the noise: more ring, a longer note
-                                                          * and louder as it goes up (its state TONE's BP's, gone) */
-        int32_t b1 = v->b1, b2 = v->b2, kq = 1600 - body * 11;
-        tsvf_t cb;
-        tsvf_coef_k(&cb, ((((p16 + ((0xD8u >> ln) & 1u ? 281 : 128) - 1104) * 4785) >> 8) + 13909) + (14 << 8), kq);
-        for (i = 0; i < n; i++) {                        /* (its band as it rings: x Q at the centre, Q 2.6 .. 20) */
-            int32_t v3 = y[i] - b2, v1 = (cb.a1 * b1 + cb.a2 * v3) >> 13, v2 = b2 + ((cb.a2 * b1 + cb.a3 * v3) >> 13);
-            b1 = clamp(2 * v1 - b1, -150000, 150000);
-            b2 = clamp(2 * v2 - b2, -150000, 150000);
-            v3 = y[i] - ((y[i] * body) >> 10) + ((v1 * body) >> 7);
-            v1 = v3 < 0 ? -v3 : v3;                      /* (a knee over 20000: a kick's ring round, not cut) */
-            if (v1 > 20000) v1 = 20000 + ((softclip((v1 - 20000) * 2) * 12000) >> 15);
-            y[i] = v3 < 0 ? -v1 : v1;
-        }
-        v->b1 = b1;
-        v->b2 = b2;
-    }
+    /* (V10.9.31, the owner: its room for WHEEL's additive spectra; DRUM-X to be reworked) BODY, the shell's resonator, gone */
     for (i = n; i-- > 0;) {                              /* (0.6.17) back to full rate: each half-rate sample and the
                                                           * mean of it and the one before (the last block's: v->hl) */
         int32_t a = y[i], b = i ? y[i - 1] : v->hl;

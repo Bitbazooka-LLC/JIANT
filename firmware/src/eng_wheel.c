@@ -121,10 +121,17 @@ static drw_vc_t drw_v[NPART][NVOICE];
 #define drw_part trk_slot                               /* (byte-morph, flash: the same function, core.h's) */
 
 /* the bar level 0..8 of partial k: the registration plus SUB / BODY / TOP */
+/* (V10.9.31, the owner: "un modo additive liviano en WHEEL") BARS past the 16 registrations: ADD's first four spectra
+ * (HARM ODD WIDE BELL, eng_add.c's ratios, Q10; their names after the registrations' in core.h's PNE), the bars a falling
+ * slope (SUB BODY TOP tilt it), each partial at its ratio (none folded: one past ~12 kHz is silent) */
+#define DRW_ADD 16u
+static const uint16_t DRW_AR[4][DRW_NP] = {
+    {1024, 2048, 3072, 4096, 5120, 6144, 7168, 8192, 9216}, {1024, 3072, 5120, 7168, 9216, 11264, 13312, 15360, 17408},
+    {1024, 2048, 3072, 4096, 6144, 8192, 11264, 13312, 16384}, {512, 1024, 1211, 1542, 2048, 2574, 2726, 3083, 4266}};
 static __attribute__((noinline)) int32_t drw_level(const int16_t *p, uint32_t k)   /* (0.8.5: noinline, as it was compiled while the
                                                          * UI drew WHEEL's bars with it too: the target budget's codegen kept) */
 {
-    int32_t d = DRW_REG[(uint32_t)p[P_E0] & 15u][k] - '0';
+    int32_t d = ((uint32_t)p[P_E0] < DRW_ADD ? DRW_REG[(uint32_t)p[P_E0] & 15u][k] : "887654321"[k]) - '0';   /* (a spectrum's: the slope) */
     d += k < 2u ? p[P_E1] : k < 4u ? p[P_E2] : p[P_E3];
     return clamp(d, 0, 8);
 }
@@ -250,9 +257,14 @@ static void wheel_render(track_t *t, voice_t *v, int32_t *out, uint32_t n, const
         int32_t g1 = T->g[k], g0 = V->gp[k], r;
         if ((int32_t)k == T->pk)
             g1 += mulq15(T->plev, perc1);
-        while ((x >> vsh) > DRW_FOLD_LIM[k])        /* fold back above ~6 kHz (V10.7.56: the full rate's step) */
-            x >>= 1;
-        inc = drw_ratio(k, x);
+        if ((uint32_t)t->p[P_E0] >= DRW_ADD) {          /* (V10.9.31) a spectrum: the partial at its ratio, none folded */
+            inc = (x >> 10) * DRW_AR[((uint32_t)t->p[P_E0] - DRW_ADD) & 3u][k];
+            if ((inc >> vsh) > DRW_FOLD * 2u) g1 = 0;
+        } else {
+            while ((x >> vsh) > DRW_FOLD_LIM[k])    /* fold back above ~6 kHz (V10.7.56: the full rate's step) */
+                x >>= 1;
+            inc = drw_ratio(k, x);
+        }
         r = (inc >> vsh) < DRW_XOVER;               /* 1: the low rotor (V10.7.56: the full rate's step) */
         g1 = mulq15(g1, T->am[r]);
         inc += (uint32_t)((int32_t)(inc >> 16) * T->fm[r]);
@@ -346,7 +358,7 @@ static const engine_t ENG_WHEEL = {
     .name = "WHEEL",
     .page_title = {"DRAWBARS", "COLOR"},                   /* (codex/coherence: COLOR, was TONE, the group after it) */
     .edit = {
-        {"BARS", F_ENUM, 0, 15, 4, N_DRW_REG},
+        {"BARS", F_ENUM, 0, 19, 4, N_DRW_REG},          /* (V10.9.31: 16 .. 19 the spectra HARM ODD WIDE BELL) */
         {"SUB", F_INT, -8, 8, 0, 0},
         {"BODY", F_INT, -8, 8, 0, 0},
         {"TOP", F_INT, -8, 8, 0, 0},

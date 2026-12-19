@@ -791,7 +791,7 @@ static const engine_t ENG_DRUM = {
         {"SNAP", F_PCT, 0, 127, 0, 0},              /* (V10.7.63, the owner: KIT's KNOB 2, TUNE's place; was FM ENV; V10.7.64
                                                          * SNAP, was ATTACK: the hit's click) */             /* (JIANT: was ACC; 0.6.36: was FM, a fixed FM: the FM struck
                                                          * with the hit, gone with the pitch envelope) */
-        {"BODY", F_PCT, 0, 127, 0, 0},              /* (V10.7.63: the shell's resonator; was FOLD, WARP) */
+        {"-", F_PCT, 0, 127, 0, 0},                 /* (V10.9.31: BODY gone, its room WHEEL's spectra; was FOLD, WARP) */
         {"DRIVE", F_PCT, 0, 127, 0, 0},
     },
     .presets = DRUM_PRESETS,
