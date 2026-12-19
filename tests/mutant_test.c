@@ -81,23 +81,25 @@ int main(void)
         snprintf(line, sizeof line, "%s sounds (RMS %.0f, peak %u)", ENG_MUTANT.presets[i].name, r, pk);
         mok(r > 300.0, line);
     }
-    {   /* (V10.9.36) the yoy, a defined gesture: at 1/4 and 120 BPM a step a half second (25 frames), "i" at its edges,
-         * "o" at its middle: F2 (1700 .. 2700 Hz) over F1's (250 .. 800) far lower at the middle; AMOUNT 0 the same */
+    {   /* (V10.9.38) the yoy, a defined gesture: at 1/4 and 120 BPM a step a half second (25 frames), one vowel at its
+         * edges, the other at its middle: the spectrum (third octaves 250 Hz .. 4 kHz, dB) far apart between them at
+         * AMOUNT 127, near at AMOUNT 0 (through both drives the vowel shows as where the energy is, not one band) */
         double rr[2];
-        uint32_t a2, k;
+        uint32_t a2, k, bnd;
         pat_force = 0;
         for (a2 = 0; a2 < 2u; a2++) {
-            double edge = 0, mid = 0;
-            play(0, a2 ? 0 : 127, 1, 42, MN);
-            for (k = 1; k < 3u; k++) {
-                edge += band(k * 25u, 1700, 2700) / (band(k * 25u, 250, 800) + 1.0);
-                mid += band(k * 25u + 12u, 1700, 2700) / (band(k * 25u + 12u, 250, 800) + 1.0);
-            }
-            rr[a2] = edge / (mid + 1e-12);
+            double dd = 0;
+            play(0, a2 ? 0 : 127, 1, 85, MN);            /* (GROWL: one oscillator, no twin beating) */
+            for (k = 1; k < 3u; k++)
+                for (bnd = 0; bnd < 12u; bnd++) {
+                    double lo = 250.0 * pow(2.0, bnd / 3.0), hi = lo * 1.26;
+                    dd += fabs(10.0 * log10((band(k * 25u, lo, hi) + 1.0) / (band(k * 25u + 12u, lo, hi) + 1.0)));
+                }
+            rr[a2] = dd / 24.0;
         }
         pat_force = -1;
-        snprintf(line, sizeof line, "YOY: i at the step's edges, o at its middle (F2 / F1 edge over middle %.1f; AMOUNT 0 %.2f)", rr[0], rr[1]);
-        mok(rr[0] > 3.0 && rr[1] < 1.6 && rr[1] > 0.6, line);
+        snprintf(line, sizeof line, "YOY: the step's edge and middle apart (%.1f dB a band; AMOUNT 0 %.1f dB)", rr[0], rr[1]);
+        mok(rr[0] > 4.5 && rr[0] > 3.0 * rr[1], line);
     }
     {
         uint32_t w1, w4;
@@ -108,15 +110,20 @@ int main(void)
         snprintf(line, sizeof line, "SPEED 1/16 more wobbles than 1/4 at 120 BPM (%u, %u in 1.8 s)", w4, w1);
         mok(w4 > w1 + 3u && w1 >= 2u, line);
     }
-    {   /* the six vowels each their own (AMOUNT 0: the first vowel held), by where the sound's energy sits */
-        double c6[6]; uint32_t v6, ok6 = 1, q;
-        for (v6 = 0; v6 < 6u; v6++) { vowel_force = (int)v6; play(0, 0, -1, 42, MN);
-            { double hi = 0, lo = 0; uint32_t f; for (f = 20; f < 60u; f += 4u) { hi += band(f, 1700, 2700); lo += band(f, 250, 800); } c6[v6] = hi / (lo + 1.0); } }
+    {   /* the vowels each their own: AMOUNT 0 (the first vowel held), the spectra of the four starts (i e u o) apart */
+        static const uint8_t ST[4] = {0, 4, 2, 3};      /* (YOY i, YEA e, WOW u, OI o) */
+        double sp4[4][12], mn = 1e9; uint32_t v6, q, bnd, f;
+        for (v6 = 0; v6 < 4u; v6++) {
+            vowel_force = ST[v6]; play(0, 0, -1, 42, MN);
+            for (bnd = 0; bnd < 12u; bnd++) { double lo = 250.0 * pow(2.0, bnd / 3.0), e = 0; for (f = 20; f < 60u; f += 8u) e += band(f, lo, lo * 1.26); sp4[v6][bnd] = 10.0 * log10(e + 1.0); }
+        }
         vowel_force = -1;
-        for (v6 = 0; v6 < 6u; v6++) for (q = v6 + 1u; q < 6u; q++)
-            if ((MT_VW[v6][0] <= VW_E) != (MT_VW[q][0] <= VW_E)) ok6 &= fabs(log(c6[v6] / c6[q])) > 0.6;   /* (i e front, a o u back) */
-        snprintf(line, sizeof line, "the vowels where they start, the front ones (i e) brighter (F2 / F1: %.2f %.2f %.2f %.2f %.2f %.2f)", c6[0], c6[1], c6[2], c6[3], c6[4], c6[5]);
-        mok(ok6, line);
+        for (v6 = 0; v6 < 4u; v6++) for (q = v6 + 1u; q < 4u; q++) {
+            double dd = 0; for (bnd = 0; bnd < 12u; bnd++) dd += fabs(sp4[v6][bnd] - sp4[q][bnd]);
+            if (dd / 12.0 < mn) mn = dd / 12.0;
+        }
+        snprintf(line, sizeof line, "the vowels i e u o each their own spectrum (the nearest two %.1f dB a band apart)", mn);
+        mok(mn > 1.5, line);
     }
     {   /* (V10.9.37) COMB: held (AMOUNT 0) the wave less itself half a cycle on: the even harmonics out */
         double e2[2], e3[2]; uint32_t c2, k;

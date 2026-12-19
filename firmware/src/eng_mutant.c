@@ -36,12 +36,21 @@ static __attribute__((noinline)) int32_t mt_osc(uint32_t w, uint32_t ph, uint32_
     int32_t a, b;
     switch (w) {
     case MT_WUB: return SINE[(ph + (uint32_t)(SINE[ph >> 22] * mo) * 400u) >> 22];   /* (a sine bent by itself: ~2.4 rad) */
-    case MT_GRL: return SINE[(ph + (uint32_t)(SINE[(ph << 1) >> 22] * mo) * 700u) >> 22];   /* (FM'd an octave up) */
+    case MT_GRL: return SINE[(ph + (uint32_t)(SINE[(ph << 1) >> 22] * mo) * 420u) >> 22];   /* (FM'd an octave up) */
     case MT_SQR: return (ph >> 16) < 32768u + (uint32_t)mo * 200u ? 30000 : -30000;
     default:                                             /* SAW: a saw and its twin */
         a = (int32_t)(ph >> 16) - 32768; b = (int32_t)(ph2 >> 16) - 32768;
         return (a + b) >> 1;
     }
+}
+/* (V10.9.38, the reference's chops) the gate at the note's beat q (Q15): with a PATTERN, its steps sound and the rest
+ * are silent, each step cut its last eighth (the gap that makes the chop); STEADY never cut */
+static __attribute__((noinline)) int32_t mt_gate(uint32_t q, uint32_t sp, uint32_t pat)
+{
+    uint32_t pos = (q >> 1) * sp, f = pos & 0xFFFFu;
+    if (!pat) return 32767;
+    if (!((pat >> ((pos >> 16) & 15u)) & 1u) || f > 57344u) return 0;
+    return f < 1024u ? (int32_t)(f << 5) : 32767;        /* (a 1/64 step's attack: no click) */
 }
 /* the two neighbour waves mixed (fr: w1's share, /256) */
 static __attribute__((noinline)) int32_t mt_mix(uint32_t w0, uint32_t w1, int32_t fr, uint32_t ph, uint32_t ph2, int32_t mo)
@@ -62,7 +71,8 @@ static void mutant_render(track_t *t, voice_t *v, int32_t *out, uint32_t n, cons
     int32_t wv, mo = clamp(p[P_E1] + ((m->shape - (64 << 8)) >> 8), 0, 127), am = clamp(p[P_E6], 0, 127), md, dg;
     int32_t md0, wb, dw, mb, dm;
     uint32_t pat, sp, cq;
-    int32_t dv = clamp(p[P_E2], 0, 127), drv = 4096 + dv * 240, sub = 70 * 258, cg = clamp(p[P_E3], 0, 127) * 2, fr;
+    int32_t gt, dgt;
+    int32_t dv = clamp(p[P_E2], 0, 127), drv = 4096 + dv * 240, sub = 96 * 258, cg = clamp(p[P_E3], 0, 127) * 2, fr;
     uint32_t w0, w1, i, b = deq_beat, d, inc = m->inc, inc2, ds;
     const uint8_t *vw = MT_VW[clamp(p[P_E7], 0, 9)];
     int32_t c1, c2, ic1 = v->s[0], ic2 = v->s[1], jc1 = v->s[4], jc2 = v->s[5], hold = v->s[6];
@@ -83,8 +93,8 @@ static void mutant_render(track_t *t, voice_t *v, int32_t *out, uint32_t n, cons
     md = mt_curve((uint32_t)v->s[2], sp, pat, am);
     c1 = MT_F[vw[0]][0] + ((MT_F[vw[1]][0] - MT_F[vw[0]][0]) * md >> 15);   /* (F1 and F2 from the one vowel to the other) */
     c2 = MT_F[vw[0]][1] + ((MT_F[vw[1]][1] - MT_F[vw[0]][1]) * md >> 15);
-    tsvf_coef_k(&f1, c1, 1300);                          /* (F1: a resonant low pass, the body under it) */
-    tsvf_coef_k(&f2, c2, 1000);                          /* (F2: a narrower band pass) */
+    tsvf_coef_k(&f1, c1, 800);                           /* (F1: a resonant low pass, the body under it) */
+    tsvf_coef_k(&f2, c2, 600);                           /* (F2: a narrower band pass) */
     /* (V10.9.35, the owner: "extremadamente ruidoso") the wave, MORPH and the hit's class ramped through the block
      * sample by sample (they stepped a block at a time: a 689 Hz zipper, the FM's index jumping) */
     wb = clamp(p[P_E0], 0, 127) * (MT_NW - 1) * 256 / 127;
@@ -96,11 +106,14 @@ static void mutant_render(track_t *t, voice_t *v, int32_t *out, uint32_t n, cons
      * aliased against the note: the bytebeat-like crackle); 0 off */
     ds = dv > 64 ? 128u - (uint32_t)((dv - 64) * md >> 15) * 120u / 63u : 0u;
     if (ds >= 120u) ds = 0;
-    cq = dv > 64 ? (uint32_t)((dv - 64) * md >> 15) * 10u / 63u : 0u;   /* (the bitcrush: bits off, up to 10 of 16,
+    cq = dv > 64 ? (uint32_t)((dv - 64) * md >> 15) * 6u / 63u : 0u;    /* (the bitcrush: bits off, up to 6 of 16 (was 10),
                                                          * DRIVE past 64 times the gesture) */
-    dg = 4096 + dv * 64;                                  /* (the drive after the peaks: gentler, was dv * 160) */
+    dg = 4096 + dv * 320;                                 /* (V10.9.38: the drive after the peaks hard, the reference's
+                                                         * loud flat wall; the peaks before it what it shapes) */
+    gt = mt_gate((uint32_t)v->s[2] - d, sp, pat) << 8;   /* (the chop: its ramp through the block, Q23) */
+    dgt = ((mt_gate((uint32_t)v->s[2], sp, pat) << 8) - gt) / (int32_t)(n ? n : 1u);
     for (i = 0; i < n; i++) {
-        int32_t wq = (wv >> 8) & (MT_NW * 256 - 1), mi = mb + ((127 - mb) * (mo >> 7) >> 15), x, y, j0 = jc1;
+        int32_t wq = (wv >> 8) & (MT_NW * 256 - 1), mi = mb + ((127 - mb) * (mo >> 7) >> 15), x, y, j0 = jc1, i0 = ic1;
         fr = wq & 255; w0 = (uint32_t)wq >> 8; w1 = (w0 + 1u) & (MT_NW - 1u);
         x = mt_mix(w0, w1, fr, v->ph[0], v->ph[1], mi);
         if (cg) {                                         /* (V10.9.37, the owner: "comb afinado") COMB: the wave less
@@ -113,17 +126,23 @@ static void mutant_render(track_t *t, voice_t *v, int32_t *out, uint32_t n, cons
         }
         wv += dw; mo += dm;
         x = softclip(x * drv >> 12) >> 1;
+        /* (V10.9.38, the owner's reference growl: bright, dense to the top, the vowels peaks in it, not a low pass
+         * closing) the whole band, the two formants' band passes on it ((ic1 before + after) / 2) */
         y = tsvf_lp(&f1, x, &ic1, &ic2);
         (void)tsvf_lp(&f2, x, &jc1, &jc2);
-        y += (jc1 + j0) >> 1;                             /* (F2: the band pass, (ic1 before + after) / 2) */
+        y = ((x - y) >> 2) + (y >> 2) + ((ic1 + i0) >> 1) + ((jc1 + j0) >> 1);   /* (above F1 twice: the reference's
+                                                         * highs; under it half: the sub's room) */
         if (!ds) sh = y;
         else { uint32_t sg = ((v->ph[0] >> 20) * ds) >> 12;   /* (the cycle's step) */
                if (sg != dclk) dclk = sg, sh = y; }
-        hold += (sh - hold) >> 2;                         /* (.. and smoothed: ~7 kHz, its steps' fizz off) */
-        if (cq) hold = hold >> cq << cq;                  /* (V10.9.37, the owner: "un bitcrush ayuda al yoy") */
-        y = softclip(hold * dg >> 12) >> 1;
+        y = cq ? sh >> cq << cq : sh;                     /* (V10.9.37, the owner: "un bitcrush ayuda al yoy") */
+        y = softclip(clamp(y, -200000, 200000) * dg >> 12) >> 1;
+        hold += (y - hold) >> 2;                          /* (V10.9.38: after the drive, a low pass ~1.7 kHz of it .. */
+        y = (y >> 2) + (y - hold) * 3;                    /* .. the highs over it 13x: the reference's bright wall, the
+                                                         * clip's flat 1/k spectrum tilted up) */
         y += SINE[v->ph[2] >> 22] * sub >> 15;
-        v->ph[0] += inc; v->ph[1] += inc2; v->ph[2] += inc >> 1;
+        y = clamp(y, -60000, 60000) * (gt >> 8) >> 15; gt += dgt;   /* (the chop, the sub with it; 32-bit) */
+        v->ph[0] += inc; v->ph[1] += inc2; v->ph[2] += inc;
         out[i] += voice_amp(y >> 1, m, i) << 1;
     }
     v->s[0] = ic1; v->s[1] = ic2; v->s[4] = jc1; v->s[5] = jc2; v->s[6] = hold;
@@ -134,9 +153,9 @@ static const char *const N_MTSPD[6] = {"1/2", "1/4", "1/8", "1/8T", "1/16", "1/3
 static const char *const N_MTVW[10] = {"YOY", "YAH", "WOW", "OI", "YEA", "WAH", "YOU", "EOW", "AYE", "OUI"};
 /* {WAVE, MORPH, DRIVE, SUB, PATTERN, SPEED, AMOUNT, VOWEL}, {A D S R}, fenv, mono */
 static const preset_t MUTANT_PRESETS[] = {
-    {"YOY", {42, 60, 70, 0, 0, 2, 110, 0}, {0, 64, 127, 20}, 0, 1 | TAG(BASS), FX(0, 0, 0, 0), PAT(2)},
-    {"WUB", {0, 50, 50, 0, 0, 1, 100, 2}, {0, 64, 127, 20}, 0, 1 | TAG(BASS), FX(0, 0, 0, 0), PAT(2)},
-    {"GROWL", {85, 90, 100, 70, 2, 4, 110, 5}, {0, 64, 127, 20}, 0, 1 | TAG(BASS), FX(0, 0, 0, 0), PAT(2)},
+    {"YOY", {42, 70, 100, 0, 0, 2, 110, 0}, {0, 64, 127, 20}, 0, 1 | TAG(BASS), FX(0, 0, 0, 0), PAT(2)},
+    {"WUB", {0, 90, 90, 0, 0, 1, 100, 2}, {0, 64, 127, 20}, 0, 1 | TAG(BASS), FX(0, 0, 0, 0), PAT(2)},
+    {"GROWL", {85, 90, 100, 50, 2, 4, 110, 5}, {0, 64, 127, 20}, 0, 1 | TAG(BASS), FX(0, 0, 0, 0), PAT(2)},
     {"RIDDIM", {127, 40, 90, 40, 3, 3, 120, 1}, {0, 64, 127, 20}, 0, 1 | TAG(BASS), FX(0, 0, 0, 0), PAT(2)},
     {"METAL", {42, 70, 80, 110, 0, 2, 120, 7}, {0, 64, 127, 20}, 0, 1 | TAG(BASS), FX(0, 0, 0, 0), PAT(2)},   /* (V10.9.37) */
     {"CRUSH", {85, 60, 124, 0, 1, 2, 120, 8}, {0, 64, 127, 20}, 0, 1 | TAG(BASS), FX(0, 0, 0, 0), PAT(2)},
