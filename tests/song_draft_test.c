@@ -136,14 +136,12 @@ int main(void)
   song_index_load();song_index_boot();
   assert(song_cur==2&&autosave_boot(1)&&trk[0].step[0].note[0]==69);
   puts("restore: after a draft saved elsewhere, RESTORE LAST gives the newest music (was: the one before GEN)");
-  /* SAVE + C4 over a part with music asks first (OVERWRITE A?), the part kept until YES */
+  /* (V10.9.47) a part kept (SAVE + OCT+, PLAY + a key: part_keep), GLO + G4 gives it back */
   memcpy(draft_before,proj_slot,sizeof draft_before);
-  assert(project_used(0));ui.confirm=0;trk[0].step[0].note[0]=91;section_ask(0);
-  assert(ui.confirm==CF_STORE_SECT&&!memcmp(draft_before,proj_slot,sizeof draft_before));
-  ui.confirm=0;sv_ok|=1u;section_ask(0);assert(ui.confirm==0&&memcmp(draft_before,proj_slot,sizeof proj_slot[0]));
+  assert(project_used(0));ui.confirm=0;trk[0].step[0].note[0]=91;live.cur=0;part_keep();
+  assert(ui.confirm==0&&memcmp(draft_before,proj_slot,sizeof proj_slot[0]));
   assert(!undo_do()&&!memcmp(draft_before,proj_slot,sizeof draft_before));
-  assert(!song_erase_parts(song_cur,8u)&&!project_used(3));section_ask(3);assert(ui.confirm==0&&project_used(3));
-  puts("save: SAVE + C4 over music asks OVERWRITE A? once; GLO + G4 gives the part back");
+  puts("save: a part kept as it is now; GLO + G4 gives the part back");
  }
  return 0;
 }

@@ -8946,9 +8946,7 @@ static int test_song_layer(void)
     bad += check("  playing: G3 asks for B, it goes in on the next bar, every track from step 0", ok);
     trk[0].step[0].note[0] = 99;                        /* an edit of what plays */
     btn_down(B_SAVE); frame(); press(B_OCTUP); btn_up(B_SAVE); frame();
-    ok = ui.confirm == CF_STORE_SECT && !(live.dirty & 2u);   /* (V10.8.52) B has music: OVERWRITE B? first */
-    press(B_OCTUP); frame();
-    ok &= !ui.confirm && (live.dirty & 2u) && live.cur == 1 && msg_is("SAVED B");
+    ok = !ui.confirm && (live.dirty & 2u) && live.cur == 1 && msg_is("SAVED B");   /* (V10.9.47: its own part, no ask) */
     project_load(1);                                    /* (stopped by it: the slot holds the stored edit) */
     ok &= trk[0].step[0].note[0] == 99 && !song.playing;
     song_poll();
@@ -13141,17 +13139,17 @@ static int test_lz_glo(void)
         bad += check("codex/djfx FX + KNOB 1: the DJ FILTER, MIXER KNOB 4's value both ways, card DJ FILT -20% as MIXER's, "
                      "M2..M4 beside it, kept when FX is let go", ok);
     }
-    {   /* (codex/djfx) the SAVE layer's keys SAVE A .. SAVE D: the letter in its place, the name ended (was "SAVE A" with
-         * the letter past it, over the end: what followed in the buffer drawn) */
+    {   /* (codex/djfx) the SAVE layer's keys PART A .. PART D (V10.9.47; SAVE A .. D before): the letter in its place,
+         * the name ended (was "SAVE A" with the letter past it, over the end: what followed in the buffer drawn) */
         char nm[16];
         uint32_t k;
         ok = 1;
         for (k = 0; k < 4u; k++) {
             memset(nm, 'x', sizeof nm);
-            (void)ly_keyname(LAYER_SAVE, 0, SK_STORE + k, nm);
-            ok &= nm[0] == 'S' && !strncmp(nm, "SAVE ", 5) && nm[5] == (char)('A' + k) && !nm[6];
+            (void)ly_keyname(LAYER_SAVE, 0, k, nm);
+            ok &= !strncmp(nm, "PART ", 5) && nm[5] == (char)('A' + k) && !nm[6];
         }
-        bad += check("codex/djfx SAVE layer: its keys SAVE A .. SAVE D, nothing after the letter", ok);
+        bad += check("codex/djfx SAVE layer: its keys PART A .. PART D, nothing after the letter", ok);
     }
     ui_power_on(); frame();
     press(B_GLO); frame();

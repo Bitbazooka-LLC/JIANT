@@ -41,7 +41,6 @@
 /* the song layer's actions (project.c: song_main.c) */
 static int section_jump(uint32_t s);
 static void section_store(uint32_t s);
-static void section_ask(uint32_t s);
 static void section_recall(void);
 static void song_rec_toggle(void);
 static int song_select(uint32_t n);
@@ -614,7 +613,7 @@ static void rec_key(uint32_t p)
 }
 
 /* SAVE, the song layer (song_chain.c): white key p. 1..4 (F3..B3) part A..D as PLAY + F3..B3 (V10.9.47: the quick
- * chain gone, the song tapped in its place: E5), 5..8 (C4..F4) store the music into A..D, 13 (D5) LOOP / SONG (what PLAY
+ * chain gone, the song tapped in its place: E5; C4..F4's stores gone, the parts keep themselves), 13 (D5) LOOP / SONG (what PLAY
  * plays), 14 (E5) SONG REC, 16 (G5) the SONG page */
 #define SK_PLAY 0u                                       /* the song layer's keys (white key places) */
 #define SK_STORE 4u
@@ -627,8 +626,6 @@ static void song_key(uint32_t p)
     uint32_t k;
     if (p < SK_STORE) {                                 /* (V10.9.47) as PLAY + F3..B3: the part (the one left kept) */
         play_part(p);
-    } else if (p < SK_STORE + 4u) {
-        section_ask(p - SK_STORE);
     } else if (p == SK_MODE) {
         live.mode ^= 1u;
         ui_message(live.mode ? "PLAY: THE SONG" : "PLAY: THE PART");
@@ -919,7 +916,7 @@ static uint32_t layer_oct(uint32_t pressed, uint32_t oct)
         if (live.cur < 0)
             ui_message("PLAY A PART FIRST");
         else
-            section_ask((uint32_t)live.cur);
+            section_keep((uint32_t)live.cur);
     }
     if (lys.l == LAYER_SAVE && (mine & 1u))             /* SAVE + OCT-: RECALL it as it was stored */
         section_recall();
@@ -971,7 +968,7 @@ static uint32_t layer_leds(uint32_t *br)
         } else if (l == LAYER_SAVE && !b) {             /* the section playing lit, the saved ones and the */
             on = (p < SK_STORE && live.cur == (int8_t)p) || (p == SK_REC && ar_rec) ||   /* actions breathe */
                  (p == SK_MODE && live.mode);
-            can = p < SK_STORE ? project_used(p) : p < SK_STORE + 4u || p == SK_MODE || p == SK_REC || p == SK_PAGE;
+            can = p < SK_STORE ? 1 : p == SK_MODE || p == SK_REC || p == SK_PAGE;   /* (V10.9.47: an empty part too) */
         } else if (l == LAYER_REC && !b && p < 4u) {   /* the click on: lit, else it breathes; CLEAR: */
             on = (p == 1u && rp_get(RP_CLICK) != 0u) || (p == 3u && !TSEL->p[P_HRQ]);    /* something to clear, not while a song plays */
             can = p == 2u ? !chain_busy() && undo_ok : p ? 1u : !chain_busy() && rec_clearable();
@@ -1130,11 +1127,6 @@ static uint32_t ly_keyname(uint32_t l, int blk, uint32_t p, char *nm)
             str_cpy(nm, "PART A", 12);
             nm[5] = (char)('A' + p);
             return !project_used(p) ? LS_DIM : live.req == (int8_t)p ? LS_WAIT : live.cur == (int8_t)p ? LS_SEL : LS_OFF;
-        }
-        if (p < SK_STORE + 4u) {
-            str_cpy(nm, "SAVE A", 12);
-            nm[5] = (char)('A' + p - SK_STORE);
-            return (live.dirty >> (p - SK_STORE)) & 1u ? LS_WAIT : LS_OFF;
         }
         str_cpy(nm, p == SK_MODE ? (live.mode ? "SONG" : "PART") : p == SK_REC ? "SONG REC" : p == SK_PAGE ? "ARRANGE" :
                     p == SK_NAME ? "NAME" : "", 12);
