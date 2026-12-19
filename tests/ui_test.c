@@ -283,6 +283,7 @@ static void ui_power_on(void)
     kb_asleep = 0;
     panel_moved = 0;
     memset(&lv, 0, sizeof lv);                          /* (p2) no LIVE modifier, no key on MANO (seq_live.c) */
+    rp_put(RP_CLICK, 0); rp_put(RP_COUNTIN, 0);    /* (V10.9.47: REC and 1 BAR by default; the tests: OFF, as before) */
 }
 /* card slot drawn with MOTION's mark (ui_draw.c card_mot: its icon, or a long label in the theme colour) */
 static int card_motion(uint32_t slot) { return (card_mot >> slot) & 1u; }
@@ -4000,10 +4001,8 @@ static int test_product_ux(void)
         if (SONG_CLIPS(&PAGES[i])) {                   /* (V10.6s) CLIPS: REC is SONG REC (the launches as rows) */
             ok &= song.rec == 0 && !transport_req && live.srec == 1u && msg_is("JAM REC: PLAY");   /* (V10.8.1: the JAM take) */
             live.srec = 0;
-        } else if (PAGES[i].graph == GR_SONG) {        /* (V10.9.47) ARRANGE: REC the song tapped in (no PLAY) */
-            ok &= song.rec == 0 && !transport_req && ar_rec == 1u && msg_is("SONG: TAP F3-B3 THE PARTS");
-            ar_rec = 0;
-        }
+        } else if (PAGES[i].graph == GR_SONG)          /* (V10.9.47: ARRANGE's REC gone, REC + F3..B3 the song) */
+            ok &= song.rec == 0 && !transport_req && msg_is("[SEQ] TO RECORD");
         else if (PAGES[i].graph == GR_ROLL)            /* #133: STEP's roll arms step recording, stopped */
             ok &= song.rec == 1 && !transport_req && ui.page == i && !ui.home;
         else ok &= song.rec == 1 && transport_req == 0 && ui.page == i && !ui.home;
@@ -8794,6 +8793,12 @@ static void sl_steps(uint32_t base)                 /* every track: step 1 holds
         trk[i].step[0] = (step_t){{(uint8_t)(base + i), 0, 0, 0}, 1, ST_NOTE, 0, 96, 0, 0};
     }
 }
+static void pl_key(uint32_t w)                      /* (V10.9.47) PLAY held, a white key tapped, PLAY let go */
+{
+    btn_down(B_PLAY); frame();
+    key_down(white(w)); frame(); key_up(white(w)); frame();
+    btn_up(B_PLAY); frame();
+}
 static void sl_key(uint32_t w)                      /* SAVE held, a white key tapped, SAVE let go */
 {
     btn_down(B_SAVE); frame();
@@ -8928,16 +8933,16 @@ static int test_song_layer(void)
     ok &= !ui.home && cur_page()->fam == FAM_SAVE;      /* (a tap: the SAVE pages, as before) */
     bad += check("SONG LAYER: SAVE held opens it ([SAVE] SONG); SAVE tapped opens the SAVE pages", ok);
     go_home();
-    sl_key(0);                                          /* F3: section A, stopped: at once */
-    bad += check("  stopped: F3 loads section A at once (its steps, the song's rows kept)",
-                 live.cur == 0 && trk[0].step[0].note[0] == 60 && trk[3].step[0].note[0] == 63 && !song.playing);
-    sl_key(2);                                          /* A3: section C is empty */
-    ok = msg_is("NEW PART C") && live.cur == 2 && project_used(2) && !song.playing && !transport_req;
-    sl_key(0); memset(&proj_slot[2], 0, sizeof proj_slot[2]);
-    bad += check("  an empty part (V10.9.47): it becomes the music now (NEW PART C), stopped as it was", ok && live.cur == 0);
-    transport_req = 1; sl_play(256);
+    transport_req = 1; sl_play(256);                    /* (V10.9.47) PART: the music now plays, no part stored for it */
     bar = chain_bar();
-    sl_key(1);                                          /* G3: section B on the next bar */
+    ok = song.playing && trk[0].step[0].note[0] == 80;
+    pl_key(0);                                          /* PLAY + F3: section A on the next bar */
+    sl_play(bar);
+    bad += check("  PLAY + F3: section A on the bar (its steps, the song's rows kept)",
+                 ok && live.cur == 0 && trk[0].step[0].note[0] == 60 && trk[3].step[0].note[0] == 63 && song.playing);
+    pl_key(2);                                          /* A3: section C is empty */
+    bad += check("  an empty part: it says so, nothing changes", msg_is("C IS EMPTY") && live.cur == 0 && song.playing);
+    pl_key(1);                                          /* G3: section B on the next bar */
     ok = live.req == 1 && sec_stage.ready && sec_stage.row == SEC_LIVE && trk[0].step[0].note[0] == 60;
     sl_play(bar);
     ok &= live.cur == 1 && live.req < 0 && trk[0].step[0].note[0] == 70 && song.playing;
@@ -8953,44 +8958,42 @@ static int test_song_layer(void)
     ok &= !FELUCCA_FLASH || !(live.dirty & 2u);         /* (stopped: in flash too; no flash: RAM only) */
     bad += check("  SAVE + OCT+ stores the music into the section playing (RAM at once, flash once stopped)", ok);
     transport_req = 1; sl_play(256);
-    live.cur = 1;                                       /* (V10.9.47: SAVE + OCT-'s RECALL gone, the parts keep themselves) */
-    sl_key(1);                                          /* (V10.9.47: the quick chain gone) B, as PLAY + G3 */
+    pl_key(1);                                          /* (V10.9.47: SAVE + OCT-'s RECALL gone) B as captured */
     sl_play(bar);
-    bad += check("  SAVE + G3: part B on the next bar (as PLAY + G3)",
+    bad += check("  PLAY + G3: part B as stored, on the next bar",
                  !chain.running && live.cur == 1 && trk[0].step[0].note[0] == 99);
-    {   /* (V10.9.47) E5: the song tapped in (ARRANGE shown): D4 empty, F3..B3 a pass each, C4 the last away */
-        sl_key(13);
-        ok = ar_rec == 1u && str_eq(cur_page()->title, "ARRANGE") && chain.running == 0;
-        tl_keys(1u << white(5)); frame();               /* D4: empty */
-        ok &= chain_config.count == 0;
-        tl_keys(1u << white(1)); tl_keys(1u << white(1)); tl_keys(1u << white(0));
+    {   /* (V10.9.47, the owner) REC + F3..B3: the song, a pass of each part; C4 the last away, D4 empty */
+        btn_down(B_REC); frame();
+        key_down(white(5)); frame(); key_up(white(5)); frame();          /* D4: empty */
+        ok = chain_config.count == 0;
+        for (i = 0; i < 4u; i++) {                      /* B B A A */
+            uint32_t w = i < 2u;
+            key_down(white(w)); frame(); key_up(white(w)); frame();
+        }
         ok &= chain_config.count == 2u && chain_config.row[0].slot == 1u && chain_config.row[0].bars == 2u &&
-              chain_config.row[1].slot == 0u && chain_config.row[1].bars == 1u;
-        tl_keys(1u << white(4));                        /* C4: the A away */
-        ok &= chain_config.count == 1u && msg_is("LAST PASS AWAY");
-        tl_keys(1u << white(0)); tl_keys(1u << white(0)); frame();
-        ok &= chain_config.count == 2u && chain_config.row[1].bars == 2u;
-        live.mode = 0;
-        sl_key(13);
-        ok &= !ar_rec && live.mode == 1u && msg_is("SONG READY: PLAY");
-        bad += check("  E5 SONG REC (V10.9.47): the song tapped in, B B A, C4 the last away, A A: B 2 bars, A 2", ok);
+              chain_config.row[1].slot == 0u && chain_config.row[1].bars == 2u && ui.layer == LAYER_REC;
+        key_down(white(4)); frame(); key_up(white(4)); frame();          /* C4: the last A away */
+        ok &= chain_config.count == 2u && chain_config.row[1].bars == 1u && msg_is("LAST PASS AWAY");
+        btn_up(B_REC); frame();
+        ok &= !song.rec && !ui.layer && song.playing;
+        bad += check("  REC + F3..B3 (V10.9.47): the song a pass at a time (B B A A), C4 the last away, D4 empty", ok);
     }
-    {   /* (V10.9.47, the owner: the OP-Z's parts) PLAY + F3: part A on the bar, B's edit kept; PLAY alone stops at
-         * the let go */
+    {   /* (V10.9.47) PLAY + F3: part A on the bar (the edit not kept: SAVE + a key captures); PLAY alone stops at the let
+         * go */
         project_t *q = &proj_scratch;
         live.mode = 0;
         ok = song.playing && live.cur == 1;
-        trk[0].step[0].note[0] = 77;                    /* an edit on B */
+        trk[0].step[0].note[0] = 77;                    /* an edit on B, not captured */
         btn_down(B_PLAY); frame();
         ok &= song.playing && transport_req != 2u;
         key_down(white(0)); frame(); key_up(white(0)); frame();
-        ok &= !gates();
+        ok &= !gates() && !ui.layer;
         btn_up(B_PLAY); frame();
         ok &= transport_req != 2u && live.req == 0;
         sl_play(bar); frame();
         ok &= song.playing && live.cur == 0 && trk[0].step[0].note[0] == 60;
-        ok &= proj_import(q, &proj_slot[1], sizeof(project_store_t)) && q->t[0].step[0].note[0] == 77;
-        bad += check("  PLAY + F3 (V10.9.47): A on the next bar, silent keys, B kept as it was edited", ok);
+        ok &= proj_import(q, &proj_slot[1], sizeof(project_store_t)) && q->t[0].step[0].note[0] == 99;
+        bad += check("  PLAY + F3 (V10.9.47): A on the next bar, silent keys, B as captured", ok);
         btn_down(B_PLAY); frame();
         ok = transport_req != 2u;
         btn_up(B_PLAY); frame();
@@ -9003,20 +9006,25 @@ static int test_song_layer(void)
         btn_up(B_PLAY); frame();
         sl_play(256); frame(); frame(); sl_play(256); frame();
         bad += check("  PLAY + G3 stopped (V10.9.47): PLAY at once, then part B from the top",
-                     ok && song.playing && live.cur == 1 && trk[0].step[0].note[0] == 77);
-        trk[0].step[0].note[0] = 99;
+                     ok && song.playing && live.cur == 1 && trk[0].step[0].note[0] == 99);
+        trk[0].step[0].note[0] = 44;
         ok = !project_used(2);
-        btn_down(B_PLAY); frame(); key_down(white(2)); frame(); key_up(white(2)); frame(); btn_up(B_PLAY); frame();
-        ok &= project_used(2) && live.cur == 2 && msg_is("NEW PART C") && song.playing;
-        ok &= proj_import(q, &proj_slot[2], sizeof(project_store_t)) && q->t[0].step[0].note[0] == 99;
-        bad += check("  PLAY + A3 on an empty part (V10.9.47): the music now becomes C (the OP-XY's copy)", ok);
-        btn_down(B_PLAY); frame(); press(B_REC); btn_up(B_PLAY); frame();
-        ok = ar_rec == 1u && song.playing && !song.rec && str_eq(cur_page()->title, "ARRANGE");
-        btn_down(B_PLAY); frame(); press(B_REC); btn_up(B_PLAY); frame();
-        bad += check("  PLAY + REC (V10.9.47): the song tapped in, again: done; the music plays on",
-                     ok && !ar_rec && song.playing && !song.rec);
+        btn_down(B_SAVE); frame(); key_down(white(2)); frame(); key_up(white(2)); frame(); btn_up(B_SAVE); frame();
+        ok &= project_used(2) && live.cur == 2 && msg_is("SAVED C") && song.playing;
+        ok &= proj_import(q, &proj_slot[2], sizeof(project_store_t)) && q->t[0].step[0].note[0] == 44;
+        trk[0].step[0].note[0] = 45;                    /* editing on: the capture stays */
+        ok &= proj_import(q, &proj_slot[2], sizeof(project_store_t)) && q->t[0].step[0].note[0] == 44;
+        bad += check("  SAVE + A3 (V10.9.47): the music now captured into C, editing on leaves it", ok);
         transport_req = 2; sl_play(256); frame();
+        btn_down(B_SAVE); frame(); press(B_REC); btn_up(B_SAVE); frame();
+        bad += check("  SAVE + REC (V10.9.47): the parts and the song into flash (ALL SAVED)",
+                     msg_is("ALL SAVED") && !song.rec && !live.dirty);
+        btn_down(B_SAVE); frame(); turn(EN_K3, 1); frame(); btn_up(B_SAVE); frame();
+        ok = live.mode == 1u;
+        btn_down(B_SAVE); frame(); turn(EN_K3, -1); frame(); btn_up(B_SAVE); frame();
+        bad += check("  SAVE + KNOB 3 (V10.9.47): PLAY plays the SONG, back: the PART", ok && live.mode == 0u);
         live.mode = 0; memset(&proj_slot[2], 0, sizeof proj_slot[2]);   /* (as the tests below had it) */
+        trk[0].step[0].note[0] = 99;
     }
     chain_config.count = 2;                             /* (the rows E5 recorded before V10.8.1: B 2 bars, A 1) */
     chain_config.row[0] = (chain_row_t){1, 2}; chain_config.row[1] = (chain_row_t){0, 1};
@@ -9736,110 +9744,17 @@ static int test_rec_layer(void)
     btn_up(B_GLO); frame();
     bad += check("  a song playing: STOP TO RECORD; REC in another layer still arms / disarms", ok);
 
-    /* F3 CLEAR: no dialog (no undo); an empty track: NOTHING TO CLEAR; a song playing: STOP TO EDIT */
+    /* (V10.9.47) the REC layer's keys are the song's (test_song_layer); KNOB 1 CLICK, as MENU > AUDIO steps it */
     ui_power_on();
-    song.sel = 1;
-    my_steps(&trk[1]);
-    go_page(GR_ROLL); frame();
-    memcpy(before, trk[1].step, sizeof before);
-    rec_down(); frame();
-    key_down(white(0)); frame();                        /* a combo: the map at once, cleared */
-    ok = ui.layer == LAYER_REC && seq_is_empty(&trk[1]) && !ui.confirm && msg_is("T2 CLEARED") && !gates();   /* (V10.8.31: its SEQ+REC hint gone for the flash) */
-    key_up(white(0)); frame();
-    rec_up();
-    ok &= !ui.layer && song.rec == 0u && !transport_req && seq_is_empty(&trk[1]);
-    bad += check("REC + F3: CLEAR T2's sequence at once (no dialog, the key silent), nothing armed", ok);
-    frames(400);
-    (void)before;
-    track_defaults_steps(&trk[1]);
-    rec_down(); frame(); key_down(white(0)); frame();
-    ok = msg_is("NOTHING TO CLEAR");
-    key_up(white(0)); frame(); rec_up();
-    my_steps(&trk[1]);
-    chain.running = 1;
-    rec_down(); frame(); key_down(white(0)); frame();
-    ok &= msg_is("SONG PLAYS: STOP IT TO EDIT") && !seq_is_empty(&trk[1]);
-    key_up(white(0)); frame(); rec_up();
-    chain.running = 0;
-    song.playing = 1; song.rec = 2u;                    /* recording live: a retake, the arming and PLAY stay */
-    rec_down(); frame(); key_down(white(0)); frame();
-    ok &= seq_is_empty(&trk[1]) && song.rec == 2u && song.playing;
-    key_up(white(0)); frame(); rec_up();
-    song.playing = 0;
-    bad += check("  empty: NOTHING TO CLEAR; a song playing: STOP TO EDIT; armed and playing: clears, records on", ok);
-
-    /* G3: CLICK, the next value each press, MENU > AUDIO's values; KNOB 1 (TONIC: COUNT-IN and LEVEL in MENU only) */
-    ui_power_on();
-    ui_rec_prefs = 0;
-    rp_apply();
-    ok = 1;
+    rp_put(RP_CLICK, 0);
     rec_down(); frames(512);
-    {
-        static const char *const NM[3] = {"CLICK REC", "CLICK ON", "CLICK OFF"};
-        static const uint32_t WANT[3] = {1, 2, 0};
-        for (i = 0; i < 3u; i++) {
-            key_down(white(1)); frame(); key_up(white(1)); frame();
-            ok &= menu_rec(0) == WANT[i] && msg_is(NM[i]) && !gates() &&
-                  str_eq(menu_vname(MI_CLICK, menu_rec(0)), rl_name(0, rp_get(RL_F[0])));
-        }
-        /* A3 UNDO and B3 REC Q are covered by rec_workflow_test.c. */
-    }
-    ok &= ui_rec_prefs == 0u;                           /* (round: as it was; A3 B3 changed nothing) */
-    bad += check("REC + G3 CLICK OFF>REC>ON: MENU values (COUNT-IN, LEVEL: MENU)", ok);
-    key_down(white(1)); frame(); key_up(white(1)); frame();        /* CLICK REC */
-    ok = click_mode == 1u && lys.rp_dirty;
+    turn(EN_K1, 1);                                     /* CLICK OFF -> REC */
+    turn(EN_K1, 5);                                     /* (stops at the end: ON) */
+    turn(EN_K3, -5); turn(EN_K4, 3);                  /* nothing */
+    ok = menu_get(MI_CLICK) == 2u && ui.home && lys.rp_dirty;
     rec_up();
     ok &= !ui.layer && !lys.rp_dirty;                  /* (closed: settings_save) */
-    {
-        persist_t p = {0};
-        uint8_t was = ui_rec_prefs;
-        p.magic = PERSIST_MAGIC; p.panel = panel;
-        settings_export(&p); ui_rec_prefs = 0;
-        ok &= settings_import(&p, sizeof p) && ui_rec_prefs == was && menu_get(MI_CLICK) == 1u;
-    }
-    bad += check("  applied at once (click.c), saved when the layer closes, kept with the settings", ok);
-    rec_down(); frames(512);
-    turn(EN_K1, 1);                                     /* CLICK REC -> ON */
-    turn(EN_K1, 5);                                     /* (stops at the end) */
-    turn(EN_K3, -5); turn(EN_K4, 3);                  /* nothing */
-    ok = menu_get(MI_CLICK) == 2u && menu_get(MI_COUNTIN) == 0u && ui.home;
-    rec_up();
-    bad += check("  KNOB 1 CLICK, stopping at the end; KNOB 3..4 nothing; the page untouched", ok);
-
-    /* OCT- puts nothing back (TONIC: no undo) */
-    ui_power_on();
-    ui_rec_prefs = 0; rp_apply();
-    song.sel = 1;
-    my_steps(&trk[1]);
-    memcpy(before, trk[1].step, sizeof before);
-    rec_down(); frames(512);
-    key_down(white(1)); frame(); key_up(white(1)); frame();
-    key_down(white(0)); frame(); key_up(white(0)); frame();
-    ok = seq_is_empty(&trk[1]) && click_mode == 1u;
-    press(B_OCTDN);
-    ok &= seq_is_empty(&trk[1]) && click_mode == 1u && !msg_is("REC PUT BACK") && song.octave == 0 &&
-          ui.layer == LAYER_REC;
-    rec_up();
-    bad += check("  OCT- puts nothing back (CLICK and the clear stay); no octave shift", ok);
-
-    /* the LEDs: CLEAR breathes when there is something; CLICK lit when on, else breathing */
-    ui_power_on();
-    ui_rec_prefs = 0; rp_apply();
-    my_steps(TSEL);
-    rec_down(); frames(512);
-    {
-        uint32_t a = leds_at(0), b = leds_at(250), w0 = 1u << white(0), w1 = 1u << white(1);
-        ok = ((a ^ b) & (w0 | w1)) == (w0 | w1) && !((a & b) & (w0 | w1));
-        rp_put(RP_CLICK, 2);
-        a = leds_at(0); b = leds_at(250);
-        ok &= ((a & b) & (w0 | w1)) == w1 && ((a ^ b) & (w0 | w1)) == w0;
-        track_defaults_steps(TSEL);
-        a = leds_at(0); b = leds_at(250);
-        ok &= !((a | b) & w0);
-    }
-    rec_up();
-    bad += check("  LEDs: CLEAR breathes (dark when empty), CLICK lit when on", ok);
-
+    bad += check("  KNOB 1 CLICK, stopping at the end, saved when the layer closes; KNOB 3..4 nothing", ok);
     return bad;
 }
 
@@ -10772,16 +10687,18 @@ static int test_click_menu(void)
     int bad = 0, ok;
     uint32_t i;
     ui_power_on();
+    ui_rec_prefs = 0;                                   /* (the defaults: new settings, older ones) */
     frame();
-    ok = !ui_rec_prefs && click_mode == CLICK_OFF && click_lvl == 1u && !cin_bars &&
+    ok = click_mode == CLICK_REC && click_lvl == 1u && cin_bars == 1u &&
          str_eq(str_nth(MI_NAME, MI_CLICK), "CLICK") && str_eq(str_nth(MI_NAME, MI_CLKLVL), "CLICK LEVEL") && str_eq(str_nth(MI_NAME, MI_COUNTIN), "COUNT-IN") &&
          MI_TAB[MI_CLICK] == MTAB_AUDIO && MI_TAB[MI_CLKLVL] == MTAB_AUDIO && MI_TAB[MI_COUNTIN] == MTAB_AUDIO &&
-         menu_get(MI_CLICK) == 0u && menu_get(MI_CLKLVL) == 1u && menu_get(MI_COUNTIN) == 0u;
+         menu_get(MI_CLICK) == 1u && menu_get(MI_CLKLVL) == 1u && menu_get(MI_COUNTIN) == 1u;
     for (i = 0; i < 3u; i++)
         ok &= str_eq(menu_vname(MI_CLICK, i), (const char *[]){"OFF", "REC", "ON"}[i]) &&
               str_eq(menu_vname(MI_CLKLVL, i), (const char *[]){"LOW", "MID", "HIGH"}[i]) &&
               str_eq(menu_vname(MI_COUNTIN, i), (const char *[]){"OFF", "1 BAR", "2 BARS"}[i]);
-    bad += check("MENU > AUDIO: CLICK OFF / REC / ON, CLICK LEVEL LOW / MID / HIGH, COUNT-IN OFF / 1 BAR / 2 BARS; OFF MID OFF by default", ok);
+    bad += check("MENU > AUDIO: CLICK OFF / REC / ON, CLICK LEVEL LOW / MID / HIGH, COUNT-IN OFF / 1 BAR / 2 BARS; REC MID 1 BAR by default (V10.9.47)", ok);
+    rp_put(RP_CLICK, 0); rp_put(RP_COUNTIN, 0);        /* (the steps below from OFF) */
     hold(B_HOME);
     ui.menu_sel = MI_LOWCUT; ui.force = 1; ui_draw();
     turn(EN_SELECT, 1); turn(EN_SELECT, 1);
@@ -11097,17 +11014,17 @@ static int test_click_menu(void)
         settings_export(&p);
         ui_rec_prefs = 0; frame();
         ok = settings_import(&p, (int)sizeof p) == 1 && (frame(), click_mode == CLICK_ON && click_lvl == 2u && cin_bars == 2u);
-        p.favorites.factory[15][28] = 3u | 3u << 2 | 1u << 4;   /* CLICK and LEVEL no value, COUNT-IN 1 BAR */
+        p.favorites.factory[15][28] = 3u | 3u << 2 | 1u << 4;   /* CLICK and LEVEL no value, COUNT-IN stored 1: 2 BARS */
         ok &= settings_import(&p, (int)sizeof p) == 1 && p.favorites.factory[15][28] == 1u << 4;
         frame();
-        ok &= click_mode == CLICK_OFF && click_lvl == 1u && cin_bars == 1u;
+        ok &= click_mode == CLICK_REC && click_lvl == 1u && cin_bars == 2u;   /* (V10.9.47: a step round, REC the default) */
         memset(&p.favorites, 0, sizeof p.favorites);   /* settings from before the favorites (PER3): the defaults */
         p.magic = 0x50455233u;
         ok &= settings_import(&p, (int)(sizeof p - sizeof p.favorites)) == 2 && !ui_rec_prefs;
         frame();
-        ok &= click_mode == CLICK_OFF && click_lvl == 1u && !cin_bars;
+        ok &= click_mode == CLICK_REC && click_lvl == 1u && cin_bars == 1u;
     }
-    bad += check("CLICK / CLICK LEVEL / COUNT-IN saved and read back; a stored 3 the default; older settings OFF / MID / OFF", ok);
+    bad += check("CLICK / CLICK LEVEL / COUNT-IN saved and read back; a stored 3 the default; older settings REC / MID / 1 BAR", ok);
 
     /* the count-in from the UI (0.8.5: read at the cells' row 40, where the roll's lens page is one colour across; seq2b: the page back read at x 28, 84, inside the roll past its keys) */
     ui_power_on();
@@ -13142,9 +13059,9 @@ static int test_lz_glo(void)
         for (k = 0; k < 4u; k++) {
             memset(nm, 'x', sizeof nm);
             (void)ly_keyname(LAYER_SAVE, 0, k, nm);
-            ok &= !strncmp(nm, "PART ", 5) && nm[5] == (char)('A' + k) && !nm[6];
+            ok &= !strncmp(nm, "SAVE ", 5) && nm[5] == (char)('A' + k) && !nm[6];
         }
-        bad += check("codex/djfx SAVE layer: its keys PART A .. PART D, nothing after the letter", ok);
+        bad += check("codex/djfx SAVE layer: its keys SAVE A .. SAVE D, nothing after the letter", ok);
     }
     ui_power_on(); frame();
     press(B_GLO); frame();

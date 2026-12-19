@@ -1026,7 +1026,7 @@ static void setup(int s)
 {
     memset(kb_on, 0, sizeof kb_on);               /* no key held (roll_playing holds one) */
     memset(clay, 0, sizeof clay); memset(form_st, 0, sizeof form_st); memset(form_lit, 0, sizeof form_lit);   /* (V10.8.95: CLAY off) */
-    live.req = live.cur = -1; live.mode = live.srec = live.dirty = 0; ar_rec = 0;   /* (the song layer: off) */
+    live.req = live.cur = -1; live.mode = live.srec = live.dirty = 0;   /* (the song layer: off) */
     memset(clip_now, 0, sizeof clip_now); memset(clip_go, 0, sizeof clip_go);   /* (V10.6s: CLIPS, nothing known) */
     trk_live = NTRK;                              /* (the six awake but on *_tracks4) */
     if (s >= S_TOAST_ENV && s < S_CLAY) {                       /* (0.9.5) a toast over a page with words to its foot: the pill keeps clear
@@ -1492,7 +1492,7 @@ static void setup(int s)
     case S_LAYER_LOCK: go_title("ENV"); ui.layer = LAYER_EDIT; break;   /* (TONIC: no lock; the map as held) */
     case S_LAYER_LOCK_FX: go_title("ENV"); ui.layer = LAYER_FX; break;
     /* JIANT: the song layer, section B playing, SONG mode, SONG REC on; (V10.9.47: the quick chain gone) a jump asked */
-    case S_LAYER_SONG: go_home(); ui.layer = LAYER_SAVE; live.cur = 1; live.mode = 1; ar_rec = 1; live.dirty = 4; break;
+    case S_LAYER_SONG: go_home(); ui.layer = LAYER_SAVE; live.cur = 1; live.mode = 1; live.dirty = 4; break;
     case S_LAYER_SONG_CHAIN:
         go_home(); ui.layer = LAYER_SAVE; live.cur = 0; live.req = 2;
         break;

@@ -138,7 +138,7 @@ int main(void)
   puts("restore: after a draft saved elsewhere, RESTORE LAST gives the newest music (was: the one before GEN)");
   /* (V10.9.47) a part kept (SAVE + OCT+, PLAY + a key: part_keep), GLO + G4 gives it back */
   memcpy(draft_before,proj_slot,sizeof draft_before);
-  assert(project_used(0));ui.confirm=0;trk[0].step[0].note[0]=91;live.cur=0;part_keep();
+  assert(project_used(0));ui.confirm=0;trk[0].step[0].note[0]=91;live.cur=0;section_keep(0);
   assert(ui.confirm==0&&memcmp(draft_before,proj_slot,sizeof proj_slot[0]));
   assert(!undo_do()&&!memcmp(draft_before,proj_slot,sizeof draft_before));
   puts("save: a part kept as it is now; GLO + G4 gives the part back");

@@ -45,7 +45,7 @@ static int undo_do(void);                       /* .. back (and again: forward) 
 static uint8_t undo_ok;                         /* (V10.8.52) 2: undo_st[0] is part undo_sv & 3's stored music before
                                                  * SAVE + C4 (bit 7 a draft, 2..6 the project) */
 static void section_store(uint32_t s);
-static void part_keep(void);                  /* (V10.9.47, song_main.c) */
+static void save_all(void);                   /* (V10.9.47, song_main.c) */
 static void section_keep(uint32_t s);           /* (song_main.c) */
 static uint8_t undo_sv __attribute__((section(".pool")));
 static int project_used(uint32_t slot);
@@ -253,11 +253,15 @@ static void prefs_update(void)
 enum { RP_CLICK, RP_LEVEL, RP_COUNTIN };
 #define MO_ROW (&favorites.factory[15][4])          /* (V10.9.18) GLO > MIDI OUT: 6 bytes of engine 15's row no star reaches (INPUT
                                                 * has 12 presets: bytes 0, 1), 0 in every older setting */
+/* (V10.9.47, the owner: CLICK and COUNT-IN on by default) CLICK and COUNT-IN stored a step round from the value, so 0
+ * (new settings, and older ones never set) is CLICK REC (while recording) and COUNT-IN 1 bar */
+#define RP_N(f) ((f) == RP_COUNTIN ? 4u : 3u)
 static uint32_t rp_get(uint32_t f)                     /* a field as the MENU steps it: 0..2 */
 {
     uint32_t v = (ui_rec_prefs >> (2u * f)) & 3u;
     v = v == 3u && f != RP_COUNTIN ? 0u : v;           /* (V10.9.29: COUNT-IN 3, FREE) */
-    return f == RP_LEVEL ? (v == 0u ? 1u : v == 1u ? 0u : 2u) : v;   /* (LEVEL: LOW MID HIGH, MID stored as 0) */
+    return f == RP_LEVEL ? (v == 0u ? 1u : v == 1u ? 0u : 2u) : (v + 1u) % RP_N(f);   /* (LEVEL: LOW MID HIGH, MID
+                                                        * stored as 0) */
 }
 static void rp_apply(void)                             /* the settings into click.c / seq.c (every frame: ui_input) */
 {
@@ -288,7 +292,7 @@ static void load_put(uint32_t v)
 }
 static void rp_put(uint32_t f, uint32_t v)
 {
-    uint32_t st = f == RP_LEVEL ? (v == 1u ? 0u : v == 0u ? 1u : 2u) : v % (f == RP_COUNTIN ? 4u : 3u);
+    uint32_t st = f == RP_LEVEL ? (v == 1u ? 0u : v == 0u ? 1u : 2u) : (v % RP_N(f) + RP_N(f) - 1u) % RP_N(f);
     ui_rec_prefs = (uint8_t)((ui_rec_prefs & ~(3u << (2u * f))) | st << (2u * f));
     rp_apply();
 }
@@ -913,10 +917,8 @@ static uint32_t song_end_row(void) { return chain_config.count < CHAIN_ROWS ? ch
  * T1..T6 (the part each plays in that bar, or silent; its variation), 7 the rows' scenes */
 static uint16_t ar_bar, ar_w0;
 static uint8_t ar_k;
-static uint8_t ar_rec;                                  /* (V10.9.47) the song tapped in (PLAY + REC: ui_input.c) */
 static uint32_t quick_bars(uint32_t s);                 /* (song_main.c) */
-static void ar_rec_tap(void);
-static void song_key(uint32_t p);                       /* (ui_layer.c: PLAY held, the song layer's keys) */
+static void song_tap(uint32_t p);                       /* (V10.9.47) REC + F3..D4: the song (ui_input.c) */
 static uint32_t ar_start(uint32_t r)                    /* row r's first bar (r = count: the bar past the song) */
 {
     uint32_t i, t = 0;
@@ -1004,7 +1006,6 @@ static void page_entered(void)
 {
     const page_t *pg = cur_page();
     br_armed = 0;
-    if (pg->graph != GR_SONG || pg->title[0] != 'A') ar_rec = 0;   /* (V10.9.47) the song tapped in: ARRANGE's only */
     if (pg->graph == GR_SLOTS && !song_draft) song_save_target = song_cur;   /* (PROJECTS: this project picked first) */
     ui.knob_ms = fm1_ms;                         /* (0.9.0) HUD: the knob row whole again on a new page */
     lz_hint_ms = fm1_ms;                         /* (V10.8.54) its OCT+ gestures said in the footer */
@@ -1240,7 +1241,7 @@ static const char SFX_NM[16][13] = {"STUTTER", "STUTTER /2", "STUTTER /4", "RATC
                                     "RATCHET x8", "ARP UP", "ARP DOWN", "ARP UP-DOWN", "OCTAVE UP", "OCTAVE DOWN", "RANDOM",
                                     "TRANSPOSE +2", "CHORD", "MUTE"};
 /* (V10.6o) PARTS, TIMELINE: the keys are the page's (silent): F3..B3 the parts; T1..T6's mutes, F4..B4 a track's FROM */
-static int skeys_on(void) { return keys_pg(GR_SONG) && (cur_page()->title[0] != 'A' || ar_k - 1u < NTRK || ar_rec); }   /* (V10.9.23: ARRANGE's track lanes, F3..B3 paint) */
+static int skeys_on(void) { return keys_pg(GR_SONG) && (cur_page()->title[0] != 'A' || ar_k - 1u < NTRK); }   /* (V10.9.23: ARRANGE's track lanes, F3..B3 paint) */
 static void step_clear(step_t *st)
 {
     st->n = 0;
