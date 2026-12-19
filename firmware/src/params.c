@@ -1199,7 +1199,11 @@ static const param_desc_t *page_desc(const page_t *pg, uint32_t slot, int16_t **
                                                          * DRIVE off the panel: SENDS's DIST) */
         static const param_desc_t GLUE_DESC = {"GLUE", F_INT, 0, 15, 0, 0};
         if (id == P_E1) { *valp = &TSEL->p[P_E5]; return track_desc(TSEL, P_E5); }
-        if (id == P_E5) { *valp = &TSEL->p[P_E6]; return track_desc(TSEL, P_E6); }
+        static const param_desc_t ROLL_DESC = {"ROLL", F_INT, 0, 8, 0, 0}, KOTT_DESC = {"OTT", F_PCT, 0, 100, 0, 0};
+        if (id == P_E5) { *valp = &TSEL->p[P_E6]; return &ROLL_DESC; }   /* (V10.9.46, the owner: "los rolls en los
+                                                         * claps") BODY's room (P_E6): the CLAP's claps, 3 + ROLL */
+        if (id == P_E7) { *valp = &ott_v[song.sel % NTRK][OT_DEPTH]; return &KOTT_DESC; }   /* (V10.9.46: "el OTT como
+                                                         * parámetro de kit") GAIN's empty slot: the track's OTT DEPTH */
         if (id != P_E6) { *valp = 0; return 0; }        /* (V10.8.49, the owner: "two GAINs on DRUM-X") KIT 2's GAIN off
                                                          * the panel: LEVEL's the one; a kit's stored gain still plays */
         *valp = &dx_glue;

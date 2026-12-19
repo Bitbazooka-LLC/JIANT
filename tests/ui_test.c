@@ -1683,13 +1683,18 @@ static int test_dx_glue(void)
     ok = dx_glue == 15;
     for (k = 0; k < 7u; k++) { turn(EN_K3, -1); frame(); }
     ok &= dx_glue == 8 && dx_hands == 0u;
-    {                                                   /* (V10.8.49, the owner: "two GAINs on DRUM-X") KNOB 4 empty */
+    {                                                   /* (V10.8.49: no GAIN) (V10.9.46) KNOB 4 the track's OTT DEPTH,
+                                                         * KNOB 2 ROLL (the CLAP's, P_E6) */
         int16_t *hv, g = dx_gain;
-        ok &= !page_desc(cur_page(), 3, &hv);
+        const param_desc_t *d4 = page_desc(cur_page(), 3, &hv), *d2;
+        ok &= d4 && str_eq(d4->label, "OTT") && hv == &ott_v[song.sel % NTRK][OT_DEPTH];
         turn(EN_K4, 3); frame();
-        ok &= dx_gain == g;
+        ok &= dx_gain == g && ott_v[song.sel % NTRK][OT_DEPTH] == 3;
+        d2 = page_desc(cur_page(), 1, &hv);
+        ok &= d2 && str_eq(d2->label, "ROLL") && hv == &TSEL->p[P_E6];
+        turn(EN_K4, -3); frame();
     }
-    bad += check("DRUM-X GLUE on KIT 2 KNOB 3 (V10.7.63): 0 .. 15, the other knobs untouched; V10.8.49 no GAIN on KNOB 4", ok);
+    bad += check("DRUM-X GLUE on KIT 2 KNOB 3 (V10.7.63): 0 .. 15; V10.9.46 OTT on KNOB 4 (the track's), ROLL on KNOB 2", ok);
     project_capture(&before);
     ok = proj_pack(&a, &before) && proj_import(&after, &a, sizeof a) && after.dx_hands >> 4 == 8u;
     dx_glue = 0;

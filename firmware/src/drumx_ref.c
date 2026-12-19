@@ -69,7 +69,7 @@ static __attribute__((noinline)) void dr_lines(uint32_t m, const dr_par_t *P, ui
                 e10 = dr_ev(a, P->p3 * dk >> 8), mm = a >= FS / 15u ? 32768 : (int32_t)(a * 15u * 32768u / FS);
         mm = mm * dr_sqrt15(mm) >> 15;
         k[0] = (int32_t)((dr_cube(e40) / 3 + ((e5 * e5 >> 15) * mm >> 15)) * P->nz >> 6);
-        k[1] = (e10 * e10 >> 15) * 55706 >> 15;
+        k[1] = (e10 * e10 >> 15) * 65535 >> 15;   /* (V10.9.46: x2, was x1.7: the body) */
         e50 = e50 * e50 >> 15; e50 = dr_cube(e50);
         k[2] = (int32_t)dr_inc(((uint32_t)((int32_t)P->p0 * e50 + 200 * (e25 * e25 >> 15)) >> 7) + P->p1 * 256u, ratio);
     } else {                                             /* REF02: (band - low + (n - low) .2) (e(S,30)^4 / 2 + e(S,3)^2.25
@@ -83,15 +83,17 @@ static __attribute__((noinline)) void dr_lines(uint32_t m, const dr_par_t *P, ui
         e3 = (e3 * e3 >> 15) * dr_sqrt15(dr_sqrt15(e3)) >> 15;
         mm = mm * dr_sqrt15(mm) >> 15;
         k[0] = (int32_t)(((e30 >> 1) + (e3 * mm >> 15)) * P->nz >> 6);
-        x = dr_ev(a, 80u * dk >> 8); k[1] = x * x >> 15;
+        x = dr_ev(a, 60u * dk >> 8); k[1] = (x * x >> 15) * 3 >> 1;   /* (V10.9.46: x1.5, ~33 % longer: the body) */
     }
 }
 /* the references' parameters (alien_smp.c XA_SONGS: REF06's kick and snare, REF02's) and a tom of KICK 1's */
-static const uint16_t DR_P[DR_N][4] = {{3000, 12, 45, 112}, {1000, 70, 50, 80}, {2000, 100, 80, 160}, {2500, 150, 0, 0},
+static const uint16_t DR_P[DR_N][4] = {{3000, 12, 45, 112}, {1000, 70, 50, 80}, {2000, 185, 80, 110}, {2500, 185, 0, 0},   /* (V10.9.46, the owner:
+                                         * "snares con una capa de tono bajo medio con envelope al pitch": their tone ~185 Hz
+                                         * under the sweep, was 100 / 150; SNARE 1's ~45 % longer) */
                                        {700, 6, 130, 40}};
 /* each voice's level (Q8) in the kit: the kicks about the old ones', the snares and the tom under (louder than the
  * old over their first quarter second, and GEN's mix is tuned to the old kit: tests/gen_test.c's mix pass) */
-static const uint8_t DR_G[DR_N] = {190, 165, 82, 65, 70};   /* (V10.9.40: under, for the front's added energy) */
+static const uint8_t DR_G[DR_N] = {182, 158, 68, 54, 70};   /* (V10.9.40: under, for the front's added energy) */
 static __attribute__((noinline)) void dx_ref(const dx_lane_t *L, dx_voice_t *v, uint32_t m, int32_t morph, int32_t tune16,
                                              int32_t dofs, int32_t *y, uint32_t n)
 {

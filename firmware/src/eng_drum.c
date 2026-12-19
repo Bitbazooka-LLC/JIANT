@@ -527,6 +527,7 @@ static void drum_render(track_t *t, voice_t *v, int32_t *out, uint32_t n, const 
     vmod_t ml;                                           /* (only its amplitude ramp is read: voice_amp) */
     if (!L)
         return;
+    dx_roll = (uint8_t)clamp(p[P_E6], 0, 8);            /* (V10.9.46: KIT 2's ROLL, the CLAP's) */
     if (dx_lane_muted((uint32_t)v->s[0]) || L->mg < DXG_FADE) {   /* its group muted:
                                                           * fading (to the end, if unmuted meanwhile), then ended */
         uint32_t g0 = L->mg;
@@ -692,9 +693,10 @@ static __attribute__((noinline)) void drum_glue(uint32_t ti, int32_t *out, uint3
         g0 = g1;
         dg = 0;
     }
-    mk = 4096 + ((((x * x) >> 8) * x >> 8) * 2458 >> 8);   /* the makeup, Q12: 1 + 0.6 x^3 (the middle's peaks no
-                                                         * higher, the top's limit loud) */
-    kn = 24000 - x * 8000 / 256;
+    mk = 4096 + ((((x * x) >> 8) * x >> 8) * 6554 >> 8);   /* (V10.9.46, the owner: "el GLUE con mucho más power y
+                                                         * clipping") the makeup, Q12: 1 + 1.6 x^3 (was 0.6 x^3: x2.6 at
+                                                         * the top, the middle's x1.2) .. */
+    kn = 24000 - x * 15000 / 256;                       /* .. into a knee coming down to 9000 (was 16000): a clipper */
     for (i = 0; i < n; i++) {
         int32_t s = out[i] >> 1, gm = ((g0 + dg * (int32_t)(i + 1u)) * mk) >> 12;   /* Q15, < 2^16 */
         int32_t y = soft_knee((clamp(s, -65535, 65535) * (gm >> 1)) >> 14, kn);
@@ -791,7 +793,7 @@ static const engine_t ENG_DRUM = {
         {"SNAP", F_PCT, 0, 127, 0, 0},              /* (V10.7.63, the owner: KIT's KNOB 2, TUNE's place; was FM ENV; V10.7.64
                                                          * SNAP, was ATTACK: the hit's click) */             /* (JIANT: was ACC; 0.6.36: was FM, a fixed FM: the FM struck
                                                          * with the hit, gone with the pitch envelope) */
-        {"-", F_PCT, 0, 127, 0, 0},                 /* (V10.9.31: BODY gone, its room WHEEL's spectra; was FOLD, WARP) */
+        {"ROLL", F_INT, 0, 8, 0, 0},                /* (V10.9.46: the CLAP's roll, 3 + ROLL claps; V10.9.31 BODY gone) */
         {"DRIVE", F_PCT, 0, 127, 0, 0},
     },
     .presets = DRUM_PRESETS,

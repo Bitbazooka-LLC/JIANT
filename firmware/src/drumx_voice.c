@@ -211,7 +211,7 @@ static uint8_t dx_tone;
  * mute groups' low nibble: 0 in older projects, off): 1..15 more hands on the CLAP, each the hit's noise struck again
  * at a moment of its own (~3 .. 45 ms after it, the dice thrown again each hit: no tempo in it) and at a level of its
  * own, then dying as the hit does: a few people clapping, then a crowd. 0: the clap as it was */
-static uint8_t dx_hands;
+static uint8_t dx_hands, dx_roll;                       /* (V10.9.46) dx_roll: the CLAP's claps 3 + it (KIT 2's ROLL) */
 static dx_lane_t dx_kit[8] __attribute__((section(".data.dx_kit")));                              /* (the music's kit: DX_KITS below; V10.6o: no initializer, the
                                                           * power-on and a project set it) */
 /* (JIANT 0.6.49) EDIT > LAYER, each sound's (the kit's: project.c keeps it, FUNC's 'D' 'L' block; 0 before it): low
@@ -233,7 +233,7 @@ static __attribute__((noinline)) int32_t dx_hands_step(dx_voice_t *v, uint32_t n
     uint32_t k, nh = dx_hands ? 1u + (uint32_t)dx_hands * 5u / 15u : 0u, span = 60u + (uint32_t)dx_hands * 60u, p0 = v->hpos;
     int32_t s0 = v->hsum, s = s0, w = 2 * 23 / (int32_t)(2u * nh + 1u);   /* (V10.6q: the more hands the softer each: the
                                                           * crowd about as loud as a few, was +10.6 dB at 15) */
-    if (p0 < 768u) {                                     /* (V10.6q) the 808's: three claps 11.6 ms apart, each a falling
+    if (p0 < 256u * (3u + dx_roll)) {   /* (V10.9.46: ROLL more claps before the tail) */                                     /* (V10.6q) the 808's: three claps 11.6 ms apart, each a falling
                                                           * saw (squared) on the noise, then the tail */
         int32_t a = 256 - (int32_t)(p0 & 255u), b = 255 - (int32_t)((p0 + n - 1u) & 255u);
         a = (a * a >> 8) * a >> 8; b = (b * b >> 8) * b >> 8;   /* (V10.9.40, the owner: "mejorá los claps": each clap a
@@ -243,7 +243,7 @@ static __attribute__((noinline)) int32_t dx_hands_step(dx_voice_t *v, uint32_t n
                                                           * claps from the first, its long decay under them (~0.3), the
                                                           * fourth strike the tail's onset; was silent between them) */
         gn = (gn >> 8) * a;
-        if (p0 + n < 768u)
+        if (p0 + n < 256u * (3u + dx_roll))
             *g1 = (*g1 >> 8) * b;
     }
     for (k = 0; k < nh && p0 < 1200u; k++) {             /* (all in by ~54 ms: then the sum alone) */
@@ -408,7 +408,7 @@ static __attribute__((noinline)) void dx_run_fx(const dx_lane_t *L, dx_voice_t *
     gn = mulq15(ng >> 3, v->en >> 15) << 11;             /* the noise's (ng up to x8: >> 3) */
     {
         int32_t g1 = mulq15(ng >> 3, en1 >> 15) << 11;
-        if (ln == DV_CLAP && (v->hpos < 1200u || v->hsum))   /* (V10.6q) the 808's claps; (0.7.9) HANDS: more hands */
+        if (ln == DV_CLAP && (v->hpos < 1200u + 256u * dx_roll || v->hsum))   /* (V10.6q) the 808's claps; (0.7.9) HANDS: more hands */
             gn = dx_hands_step(v, n, gn, &g1, en1);
         dgn = (g1 - gn) / (int32_t)n;
     }

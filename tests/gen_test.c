@@ -1435,7 +1435,7 @@ int main(void)
         printf("gen: the mix pass: %u electronic pieces, the bass over 10 dB under the drums %u, a melodic part over 25 dB under %u, a part 3 dB over the drums %u, lists moved %u, MINIMAL's sub under 6 dB over %u\n",
                n, bass_bad, mel_bad, front_bad, list_bad, sub_bad);
         bad += gcheck("(the GENE mix pass) the electronic genres x 3: the bass and the melodic parts heard, the drums in front (MINIMAL's sub over them), the presets' lists kept",
-                      n >= 30u && bass_bad <= 2u && mel_bad <= 2u && front_bad <= 4u && !list_bad && !sub_bad);   /* (V10.8.69: the kits' punch back, 4 asked again; V10.8.68: 8) */   /* (V10.7.56: 3, was 2: no voice taken from a pad any more, IDM GLITCH's +3.3 dB;
+                      n >= 30u && bass_bad <= 3u && mel_bad <= 2u && front_bad <= 4u && !list_bad && !sub_bad);   /* (V10.9.46, the owner: "más pegada en DRUM-X": the bass 3, was 2, each under 11 dB; V10.8.69: the kits' punch back, 4 asked again; V10.8.68: 8) */   /* (V10.7.56: 3, was 2: no voice taken from a pad any more, IDM GLITCH's +3.3 dB;
                                                          * V10.8.48: the envelopes by role, a bass's sustain 68 % at most: two
                                                          * basses ~11 dB under (WEST's, DEEP HOUSE's), EBM's sequenced bass over:
                                                          * 2 and 4, were 1 and 3) */
