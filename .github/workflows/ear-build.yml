@@ -52,7 +52,7 @@ jobs:
         shell: bash
         run: |
           set -o pipefail
-          FELUCCA_REPIN=1 python3 tools/build.py 2>&1 | tee out/build-noir.log || { "$JIELI_TOOLCHAIN/common/bin/objdump" -t build/felucca.elf | awk '$4 ~ /text|rodata/ {print strtonum("0x"$5), $6}' | sort -rn | head -150 > out/biggest.txt; cat out/biggest.txt; exit 1; }
+          FELUCCA_REPIN=1 python3 tools/build.py 2>&1 | tee out/build-noir.log || { "$JIELI_TOOLCHAIN/common/bin/objdump" -t build/felucca.elf | python3 -c "import sys; r=[(int(p[-2],16),p[-1]) for p in (l.split() for l in sys.stdin) if len(p)>=6 and ('text' in p[-3] or 'rodata' in p[-3])]; [print(n,s) for n,s in sorted(r,reverse=True)[:200]]" > out/biggest.txt; cat out/biggest.txt; exit 1; }
           cp build/felucca.fwsc out/felucca-EAR-noir.fwsc
       - uses: mymindstorm/setup-emsdk@v14
       - name: Emulators
