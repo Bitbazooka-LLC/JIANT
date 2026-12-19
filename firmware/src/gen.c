@@ -3621,7 +3621,7 @@ C2_IN static __attribute__((noinline)) void gen_make(void)   /* (the second code
     song.g[G_RWIDE] = (int16_t)grr(40, 100);
     song.g[G_RDAMP] = (int16_t)grr(55, 100);
     song.g[G_RFILT] = (int16_t)grr(-40, -8);
-    song.g[G_RMOD] = (int16_t)grr(0, g->rtype == 2 ? 40 : 60);   /* (GEN3: SHIMMER's at most 40: at 57, SIZE ~100,
+    song.g[G_RMOD] = (int16_t)(g->rtype == 2 ? grr(80, 104) : grr(0, 60));   /* (V10.9.32: SHIMMER a GRAIN past the middle) */   /* (GEN3: SHIMMER's at most 40: at 57, SIZE ~100,
                                                          * its octave loop ran away, the mix +15 dBFS: tests/gen_peak.c) */
     song.g[G_RPRE] = (int16_t)(g->rtype == 3 ? grr(0, 4) : g->rtype == 2 || g->rtype == 4 ? grr(-12, 0) : grr(0, 30));
     song.g[G_CRATE] = (int16_t)grr(10, 60);

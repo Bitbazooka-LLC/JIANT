@@ -1388,7 +1388,13 @@ static void cl_spawn(int32_t gap, int32_t wd, uint32_t ar)
     fx.cl_next = gap / 2 + (int32_t)(cl_rand() % (uint32_t)gap);
     for (k = 0; k < cap && cl_g[k].len; k++) {}
     if (k < cap) {
-        uint32_t pk = cl_rand() % 100u < (uint32_t)song.g[G_RMOD] * 3u / 4u ? 1u + cl_rand() % 3u : 0u;
+        /* (V10.9.32, the owner: "CLOUD se llama GRAIN y va entre cloud y shimmer con un control") SHIM (G_RMOD,
+         * 0 .. 127): up to the middle the cloud as before (that share of the grains up, down or a fifth up); past it
+         * the octave up takes over (all of them at the top) and the tail goes back into the line (rev_cloud: fb),
+         * each pass an octave higher: the shimmer. One random draw as before: the clock's sequence kept */
+        uint32_t sm = (uint32_t)clamp(song.g[G_RMOD], 0, 127), r = cl_rand() % 128u;
+        uint32_t pk = sm <= 64u ? (r < sm * 96u / 128u ? 1u + r % 3u : 0u)
+                                : (r < sm ? (r < (sm - 64u) * 2u ? 1u : 1u + r % 3u) : 0u);
         int32_t pan = (int32_t)(cl_rand() % 257u) - 128;   /* -128 .. 128, times WIDE */
         pan = pan * wd >> 7;
         uint32_t inc = (uint32_t)(umul64(PITCH[pk] >> 1, ar) >> 16), back;
@@ -1451,7 +1457,8 @@ static __attribute__((noinline)) void rev_cloud(const int32_t *rev_in, int32_t *
     int32_t gap = 1700 - song.g[G_RRATE] * 11, dk = 32767 - GFX(GF_RDAMP) * 220, wd = song.g[G_RWIDE], air = rev_air();
     uint32_t ar = semi_q16(air);                         /* (0.6.12) AIR: the grains up / down, the tone with them */
     if (air < 0) dk = clamp(dk + air * 1100, 1500, 32767);
-    int32_t fb = 0, fg = GFX(GF_RSIZE) * 110, g[CTL], t[CTL];   /* (0.6.14: the tail no more back into the line, was
+    int32_t fb = song.g[G_RMOD] > 64 ? (song.g[G_RMOD] - 64) * 150 : 0, fg = GFX(GF_RSIZE) * 110, g[CTL], t[CTL];   /* (V10.9.32:
+                                                         * fb, SHIM past the middle: the bloom back in, ~0.29 at most) */   /* (0.6.14: the tail no more back into the line, was
                                                          * SIZE x24: past SIZE ~80 the loop rang on for ever, any share
                                                          * of it sustained; now it dies out: ~5 s at 110, at 126 a
                                                          * faint wash for long, nearly the FREEZE; Q15: the grains,

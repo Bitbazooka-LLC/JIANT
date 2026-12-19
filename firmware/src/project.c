@@ -383,6 +383,7 @@ static void proj_phys_gone(project_t *q)
                                                          * it was), SPRING and RESO ROOM; then marked (idempotent) */
         uint32_t r = (uint32_t)q->g[G_RTYPE];
         q->g[G_RTYPE] = (int16_t)(r == 2u || r == 4u);
+        if (r == 2u) q->g[G_RMOD] = (int16_t)(96 + q->g[G_RMOD] / 4);   /* (SHIMMER: GRAIN's SHIM past the middle) */
         if (r == 3u) q->g[G_RPRE] = 0;                  /* (RESO's PITCH no pre-delay) */
         q->phys = PROJ_REV;
         hit = 1;

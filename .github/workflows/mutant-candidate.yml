@@ -57,6 +57,10 @@ jobs:
           /tmp/mutant
           cc -O1 -w -Wno-implicit-function-declaration -Ibuild/gen -Ifirmware/src tests/mutant_store_test.c -lm -o /tmp/mutant_store
           /tmp/mutant_store
+          cc -O1 -w -Wno-implicit-function-declaration -Ibuild/gen -Ifirmware/src -Itests tests/grain_test.c -lm -o /tmp/grain
+          /tmp/grain
+          cc -O1 -w -Wno-implicit-function-declaration -Ibuild/gen -Ifirmware/src tests/project_test.c -lm -o /tmp/project
+          /tmp/project
           for suite in loop_song song_generator song_draft gen; do
             cc -O1 -w -Wno-implicit-function-declaration -Ibuild/gen -Ifirmware/src "tests/${suite}_test.c" -lm -o "/tmp/$suite"
             timeout 120 "/tmp/$suite"
