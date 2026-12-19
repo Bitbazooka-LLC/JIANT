@@ -283,7 +283,6 @@ static void ui_power_on(void)
     kb_asleep = 0;
     panel_moved = 0;
     memset(&lv, 0, sizeof lv);                          /* (p2) no LIVE modifier, no key on MANO (seq_live.c) */
-    rp_put(RP_CLICK, 0); rp_put(RP_COUNTIN, 0);    /* (V10.9.47: REC and 1 BAR by default; the tests: OFF, as before) */
 }
 /* card slot drawn with MOTION's mark (ui_draw.c card_mot: its icon, or a long label in the theme colour) */
 static int card_motion(uint32_t slot) { return (card_mot >> slot) & 1u; }
@@ -10687,18 +10686,16 @@ static int test_click_menu(void)
     int bad = 0, ok;
     uint32_t i;
     ui_power_on();
-    ui_rec_prefs = 0;                                   /* (the defaults: new settings, older ones) */
     frame();
-    ok = click_mode == CLICK_REC && click_lvl == 1u && cin_bars == 1u &&
+    ok = !ui_rec_prefs && click_mode == CLICK_OFF && click_lvl == 1u && !cin_bars &&
          str_eq(str_nth(MI_NAME, MI_CLICK), "CLICK") && str_eq(str_nth(MI_NAME, MI_CLKLVL), "CLICK LEVEL") && str_eq(str_nth(MI_NAME, MI_COUNTIN), "COUNT-IN") &&
          MI_TAB[MI_CLICK] == MTAB_AUDIO && MI_TAB[MI_CLKLVL] == MTAB_AUDIO && MI_TAB[MI_COUNTIN] == MTAB_AUDIO &&
-         menu_get(MI_CLICK) == 1u && menu_get(MI_CLKLVL) == 1u && menu_get(MI_COUNTIN) == 1u;
+         menu_get(MI_CLICK) == 0u && menu_get(MI_CLKLVL) == 1u && menu_get(MI_COUNTIN) == 0u;
     for (i = 0; i < 3u; i++)
         ok &= str_eq(menu_vname(MI_CLICK, i), (const char *[]){"OFF", "REC", "ON"}[i]) &&
               str_eq(menu_vname(MI_CLKLVL, i), (const char *[]){"LOW", "MID", "HIGH"}[i]) &&
               str_eq(menu_vname(MI_COUNTIN, i), (const char *[]){"OFF", "1 BAR", "2 BARS"}[i]);
-    bad += check("MENU > AUDIO: CLICK OFF / REC / ON, CLICK LEVEL LOW / MID / HIGH, COUNT-IN OFF / 1 BAR / 2 BARS; REC MID 1 BAR by default (V10.9.47)", ok);
-    rp_put(RP_CLICK, 0); rp_put(RP_COUNTIN, 0);        /* (the steps below from OFF) */
+    bad += check("MENU > AUDIO: CLICK OFF / REC / ON, CLICK LEVEL LOW / MID / HIGH, COUNT-IN OFF / 1 BAR / 2 BARS; OFF MID OFF by default", ok);
     hold(B_HOME);
     ui.menu_sel = MI_LOWCUT; ui.force = 1; ui_draw();
     turn(EN_SELECT, 1); turn(EN_SELECT, 1);
@@ -11014,17 +11011,17 @@ static int test_click_menu(void)
         settings_export(&p);
         ui_rec_prefs = 0; frame();
         ok = settings_import(&p, (int)sizeof p) == 1 && (frame(), click_mode == CLICK_ON && click_lvl == 2u && cin_bars == 2u);
-        p.favorites.factory[15][28] = 3u | 3u << 2 | 1u << 4;   /* CLICK and LEVEL no value, COUNT-IN stored 1: 2 BARS */
+        p.favorites.factory[15][28] = 3u | 3u << 2 | 1u << 4;   /* CLICK and LEVEL no value, COUNT-IN 1 BAR */
         ok &= settings_import(&p, (int)sizeof p) == 1 && p.favorites.factory[15][28] == 1u << 4;
         frame();
-        ok &= click_mode == CLICK_REC && click_lvl == 1u && cin_bars == 2u;   /* (V10.9.47: a step round, REC the default) */
+        ok &= click_mode == CLICK_OFF && click_lvl == 1u && cin_bars == 1u;
         memset(&p.favorites, 0, sizeof p.favorites);   /* settings from before the favorites (PER3): the defaults */
         p.magic = 0x50455233u;
         ok &= settings_import(&p, (int)(sizeof p - sizeof p.favorites)) == 2 && !ui_rec_prefs;
         frame();
-        ok &= click_mode == CLICK_REC && click_lvl == 1u && cin_bars == 1u;
+        ok &= click_mode == CLICK_OFF && click_lvl == 1u && !cin_bars;
     }
-    bad += check("CLICK / CLICK LEVEL / COUNT-IN saved and read back; a stored 3 the default; older settings REC / MID / 1 BAR", ok);
+    bad += check("CLICK / CLICK LEVEL / COUNT-IN saved and read back; a stored 3 the default; older settings OFF / MID / OFF", ok);
 
     /* the count-in from the UI (0.8.5: read at the cells' row 40, where the roll's lens page is one colour across; seq2b: the page back read at x 28, 84, inside the roll past its keys) */
     ui_power_on();
