@@ -23,7 +23,7 @@
 #define NENGINES 16              /* the stores' engine numbers 0..15 (engines.c ENGINES[], append-only; 0.8.3: 14 ANIMAL;
                                   * 0.9.9-snd5: STRING and ADD in the retired GRAIN's 8 and SLICE's 13; V10.54: 15 INPUT) */
 #define ENGI_DIGITAL 1u          /* reserved without FELUCCA_FM4: never selectable (eng_ok), its sounds load as FM6 */
-#define NENG_SHOWN (NENGINES - !FELUCCA_FM4 - 3)   /* (V10.9.30: ADD 13 retired too) */   /* the engines one can pick: PRESETS, the EDIT layer, the editor,
+#define NENG_SHOWN (NENGINES - !FELUCCA_FM4 - 2)   /* the engines one can pick: PRESETS, the EDIT layer, the editor,
                                                 * in the display order of engines.c ENGINE_ORDER (JIANT SAMPLE 4 and
                                                 * TRIO 6: retired; PHYS 9 is WAVE's now) */
 /* (JIANT 0.6.71) the second core (hal/fm1_multicore.h; fx.c mix_block hands it some synth tracks). MC_CPU(): the core
@@ -386,6 +386,8 @@ static void params_by_count(int16_t *out, const int16_t *in, uint32_t np, const 
 #define ENGI_ANIMAL 14u          /* (JIANT 0.8.3) eng_animal.c */
 #define ENGI_STRING 8u           /* (JIANT 0.9.9-snd5) eng_string.c: Karplus-Strong (GRAIN's number, retired in JIANT) */
 #define ENGI_INPUT 15u           /* (V10.54) eng_input.c: the audio input */
+#define ENGI_MUTANT 13u          /* (V10.9.31) eng_mutant.c: MUTANT LITE (ADD's number: ADD retired in V10.9.30; a sound of
+                                  * 13 stored before MUTANT is ADD's: ANALOG's first, eng_add_old) */
 #define ENGI_ADD 13u             /* (JIANT 0.9.9-snd5) eng_add.c: additive (SLICE's number, retired in JIANT) */
 #define ENGI_PHASE 2u            /* (0.9.9: named for the power-on parts and the display order, engines.c) */
 #define ENGI_LOFI 3u
@@ -399,13 +401,16 @@ static void params_by_count(int16_t *out, const int16_t *in, uint32_t np, const 
  * set as DRUM first: drum_from_perc) */
 static inline int eng_gone(uint32_t e)
 {
-    return e == ENGI_SAMPLE || e == ENGI_TRIO || e == ENGI_ADD;   /* (V10.9.30: ADD retired, DRUM-X's REF voices' room) */   /* (0.9.9-snd5: GRAIN's 8 and SLICE's 13 are STRING and ADD; 9, PHYS's,
+    return e == ENGI_SAMPLE || e == ENGI_TRIO;   /* (0.9.9-snd5: GRAIN's 8 and SLICE's 13 are STRING and ADD; 9, PHYS's,
                                                   * WAVE's: eng_phys_old) */
 }
 /* (WAVE) engine 9 was PHYS (retired in TONIC) and is WAVE now: a record stored before WAVE that names it is PHYS's, and
  * plays as ANALOG as before (a user preset of a layout before 4: upreset.c; a project of before PROJ_WAVE: project.c);
  * one stored since is WAVE's */
 static inline int eng_phys_old(uint32_t e, int old) { return e == ENGI_PHYS && old; }
+/* (V10.9.31) engine 13 was ADD (retired in V10.9.30) and is MUTANT now: a record stored before MUTANT that names it is
+ * ADD's: ANALOG's first preset (a project of before PROJ_MUTANT: project.c proj_add_old; a user preset not UP_VER_MT) */
+static inline int eng_add_old(uint32_t e, int old) { return e == ENGI_MUTANT && old; }
 /* (JIANT 0.4) a sound stored before 0.4 -> today's E values, in place: LOFI (3) {.., SWP, VIB, ARP, TONE} -> {.., CUT
  * (its TONE), VIB, BEND 0, MASK 0}; ANALOG (0) KTR -> INT 0 (the key tracking fixed at its old default). Projects
  * (project.c: the kit's marker below 3, or an older format) and user presets (upreset.c: no UP_V04_MARK) */

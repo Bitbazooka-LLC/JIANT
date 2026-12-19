@@ -26,7 +26,8 @@ static const int8_t R_WFOLD[] = {P_GLIDE, 12, MMOD(1, PS_MODW, PD_E(0), 40), MMO
 #include "eng_animal.c"         /* (JIANT 0.8.3) ANIMAL: animal calls (CMOS PULSE WHSTL WING GLOTT) */
 #include "eng_string.c"         /* (JIANT 0.9.9-snd5) STRING: Karplus-Strong, in the COMB's lines (engine 8) */
 /* (V10.9.30, the owner: room for DRUM-X's REF voices; additive to come back as a mode of WHEEL) ADD retired: eng_add.c
- * kept in the tree, not built; its sounds play as ANALOG's first preset (core.h eng_gone) */
+ * kept in the tree, not built; (V10.9.31) its number MUTANT LITE's, its old sounds ANALOG's first (core.h eng_add_old) */
+#include "eng_mutant.c"         /* (V10.9.31) MUTANT LITE: BYTE's MUTANT, small (engine 13) */
 #include "eng_input.c"          /* (V10.54) INPUT: the audio input on a track (engine 15) */
 #include "eng_wave.c"           /* WAVE: the wavetable, JIANT BYTE's, in PHYS's 9 (its tables in the COMB's lines) */
 #include "fm4_convert.c"        /* DIGITAL's tables, and its sounds -> FM6 */
@@ -80,7 +81,7 @@ static const engine_t *const ENGINES[NENGINES] = {
     &ENG_DRUM,                   /* 10 (ENGI_DRUM) */
     &ENG_WEST,                   /* 11 */
     &ENG_FM6,                    /* 12 (ENGI_FM6) */
-    &ENG_GONE,                   /* 13: reserved (ADD, retired in V10.9.30; SLICE's before it) */
+    &ENG_MUTANT,                 /* 13 (ENGI_MUTANT, V10.9.31; ADD's, retired in V10.9.30; SLICE's before it) */
     &ENG_ANIMAL,                 /* 14 (ENGI_ANIMAL, JIANT 0.8.3) */
     &ENG_INPUT,                  /* 15 (ENGI_INPUT, V10.54) */
 };
@@ -110,7 +111,7 @@ static const uint8_t ENGINE_ORDER[NENG_SHOWN] = {
     ENGI_ANIMAL,                 /* ANIMAL */
     ENGI_LOFI, ENGI_WHEEL,       /* MATH (was LOFI) WHEEL */
     ENGI_WEST,                  /* WEST */
-    ENGI_STRING,                 /* (0.9.9-snd5) STRING (V10.9.30: ADD retired) */
+    ENGI_STRING, ENGI_MUTANT,    /* (0.9.9-snd5) STRING; (V10.9.31) MUTANT in ADD's place */
     ENGI_WAVE,                   /* the wavetable */
     ENGI_INPUT,                  /* (V10.54) the audio input */
 #if FELUCCA_FM4
@@ -129,6 +130,7 @@ static const uint8_t ENGINE_PC_ORDER[NENG_SHOWN] = {
     ENGI_STRING,                 /* (0.9.9-snd5: after ANIMAL, every number before kept; V10.9.30: ADD retired) */
     ENGI_INPUT,                  /* (V10.54) */
     ENGI_WAVE,                   /* (after INPUT: every number before kept) */
+    ENGI_MUTANT,                 /* (V10.9.31: last, every number before kept) */
 };
 
 /* the engines one can pick (engine 1 only with FELUCCA_FM4), in ENGINE_ORDER: eng_ok(e), the n-th of them

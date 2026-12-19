@@ -1,0 +1,84 @@
+# SPDX-License-Identifier: GPL-3.0-only
+name: JIANT FM V10.9.31 MUTANT candidate
+on:
+  push:
+    branches: [feature/v10.9.31-mutant]
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: pip install Pillow==12.3.0 numpy==2.3.5 fonttools==4.61.1
+      - name: JieLi toolchain cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.jieli
+            ~/fw-AC79_AIoT_SDK/cpu/wl82/tools
+          key: jieli-ac79-v1.2.1
+      - name: Toolchain and SDK
+        run: |
+          retry() { for d in 0 5 15 30; do sleep $d; "$@" && return 0; done; return 1; }
+          T=$HOME/fw-AC79_AIoT_SDK/cpu/wl82/tools
+          [ -e "$HOME/.jieli/toolchain" ] || retry sh tools/get_toolchain.sh "$HOME/.jieli"
+          if [ ! -s "$T/uboot.boot" ] || [ ! -s "$T/cfg_tool.bin" ] || [ ! -s "$T/cfg/eq_cfg_hw.bin" ]; then
+            retry git clone --filter=blob:none --no-checkout https://gitee.com/Jieli-Tech/fw-AC79_AIoT_SDK.git "$HOME/fw-AC79_AIoT_SDK"
+            cd "$HOME/fw-AC79_AIoT_SDK"
+            git sparse-checkout set --no-cone /cpu/wl82/tools/uboot.boot /cpu/wl82/tools/cfg_tool.bin /cpu/wl82/tools/cfg/eq_cfg_hw.bin
+            retry git checkout d179b4484759423312073f5fbb232501aa491047
+          fi
+          test -s "$T/uboot.boot" && test -s "$T/cfg_tool.bin" && test -s "$T/cfg/eq_cfg_hw.bin"
+      - name: Build firmware and run regressions
+        env:
+          AC79_SDK: /home/runner/fw-AC79_AIoT_SDK
+          JIELI_TOOLCHAIN: /home/runner/.jieli/toolchain
+        run: |
+          set -euo pipefail
+          python3 -c "import sys;sys.path.insert(0,'tools');import build;build.generate()"
+          for suite in test_skin test_large; do
+            cc -O1 -w -Wno-implicit-function-declaration -ffunction-sections -fdata-sections -Wl,--gc-sections -DUI_ONLY="$suite" -Ibuild/gen -Ifirmware/src tests/ui_test.c -lm -o "/tmp/$suite"
+            "/tmp/$suite"
+          done
+          python3 tests/uac_input_irq_test.py
+          for CDC in 0 1; do
+            cc -O2 -w -DHALF_FRAMES=128 -DT_CDC="$CDC" tests/uac_test.c -lm -o "/tmp/uac-$CDC"
+            "/tmp/uac-$CDC"
+          done
+          cc -O1 -w -Wno-implicit-function-declaration -Ibuild/gen -Ifirmware/src tests/free_loop_test.c -lm -o /tmp/free_loop
+          /tmp/free_loop
+          cc -O1 -w -Wno-implicit-function-declaration -Ibuild/gen -Ifirmware/src tests/drumx_ref_test.c -lm -o /tmp/drumx_ref
+          /tmp/drumx_ref
+          cc -O1 -w -Wno-implicit-function-declaration -Ibuild/gen -Ifirmware/src -Itests tests/mutant_test.c -lm -o /tmp/mutant
+          /tmp/mutant
+          cc -O1 -w -Wno-implicit-function-declaration -Ibuild/gen -Ifirmware/src tests/mutant_store_test.c -lm -o /tmp/mutant_store
+          /tmp/mutant_store
+          for suite in loop_song song_generator song_draft gen; do
+            cc -O1 -w -Wno-implicit-function-declaration -Ibuild/gen -Ifirmware/src "tests/${suite}_test.c" -lm -o "/tmp/$suite"
+            timeout 120 "/tmp/$suite"
+          done
+          FELUCCA_REPIN=keep python3 tools/build.py
+      - name: Stage firmware
+        run: |
+          mkdir -p stage/build
+          cp build/felucca.fwsc build/bt.bin build/felucca.bin stage/build/
+          if [ -f build/c2.bin ]; then cp build/c2.bin stage/build/; fi
+          sha256sum stage/build/*
+      - uses: actions/upload-artifact@v4
+        with:
+          name: JIANT-FM-V10.9.31-mutant
+          path: stage/
+          if-no-files-found: error
+      - name: Record the layout on the branch (FELUCCA_REPIN=keep's)
+        run: |
+          if ! git diff --quiet -- tools/audio_layout.txt; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898299+github-actions[bot]@users.noreply.github.com"
+            git add tools/audio_layout.txt
+            git commit -m "Record the V10.9.31 layout (FELUCCA_REPIN=keep)"
+            git push origin HEAD:${{ github.ref_name }}
+          fi

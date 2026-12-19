@@ -78,6 +78,8 @@
 #define PROJ_LT 4u                             /* the tracks of every format before FUNC */
 #define PROJ_PHYS 3u                           /* project_t.phys: PHYS without DUST and DRUM (2, see the top); (V10.7.36)
                                                 * 3: engine 11 is WEST (below: NOISE, proj_phys_gone) */
+#define PROJ_MUTANT 5u                         /* (V10.9.31) phys 5: a project with a MUTANT track (engine 13, ADD's
+                                                * number before it); 13 in a project below 5 is ADD's (proj_add_old) */
 #define PROJ_WAVE 4u                           /* (WAVE) phys 4: a project with a WAVE track (engine 9, PHYS's number
                                                 * of before 1.0): only such a project is written with it, every other
                                                 * one as before (3); engine 9 in a project below 4 is PHYS's, refused
@@ -316,6 +318,21 @@ static void proj_new_tracks(project_t *q, uint32_t from)
  * whatever format the project is: the conversion runs on every load, the stored record keeps what it holds until it
  * is saved again). Their motion events on the EDIT values or the OP ENV values go: DIGITAL's meanings do not carry
  * over to FM6's macros. Idempotent */
+/* (V10.9.31) an ADD track of before MUTANT (engine 13 in a project below PROJ_MUTANT): ANALOG's first preset, its EDIT
+ * values; the mix, the sends, the matrix and the steps stay. Idempotent */
+static __attribute__((noinline)) void proj_add_old(project_t *q)
+{
+    uint32_t k, i, hit = 0;
+    for (k = 0; k < NTRK; k++)
+        if (eng_add_old(q->t[k].engine, q->phys < PROJ_MUTANT)) {
+            q->t[k].engine = ENGI_ANALOG;
+            q->t[k].preset = 0;
+            for (i = 0; i < 8u; i++) q->t[k].p[P_E0 + i] = ENGINES[ENGI_ANALOG]->presets[0].e[i];
+            hit = 1;
+        }
+    if (hit)
+        q->sum = proj_sum(q);
+}
 static void proj_fm4(project_t *q)                    /* (V10.7.66: no conversion: FM6's first sound) */
 {
 #if !FELUCCA_FM4
@@ -405,6 +422,7 @@ static int proj_import(project_t *q, const void *b, int n)
         if (q->t[k].p[P_AMODE] == AM_ORD && !(q->t[k].p[P_AORDER] & 1))
             q->t[k].p[P_AMODE] = AM_UP;
     proj_fm4(q);
+    proj_add_old(q);                                    /* (V10.9.31) ADD's of before: ANALOG */
     proj_phys_gone(q);
     return 1;
 }
@@ -1435,7 +1453,8 @@ static void project_capture(project_t *p)
         p->t[i].preset = trk[i].preset;
         memcpy(p->t[i].step, trk[i].step, sizeof trk[i].step);
         fm6_pack(fm6_patch[i], p->fm6[i]);
-        if (p->t[i].engine == ENGI_WAVE) p->phys = PROJ_WAVE;
+        if (p->t[i].engine == ENGI_WAVE && p->phys < PROJ_WAVE) p->phys = PROJ_WAVE;
+        if (p->t[i].engine == ENGI_MUTANT) p->phys = PROJ_MUTANT;   /* (V10.9.31) */
     }
     p->motion = motion;
     memcpy(p->dx, dx_kit, sizeof p->dx);
@@ -1599,6 +1618,7 @@ static void sound_put(project_t *p, uint32_t k)
     const proj_trk_t *s;
     uint32_t i, e;
     proj_fm4(p);
+    proj_add_old(p);
     proj_phys_gone(p);
     s = &p->t[k % NTRK];
     e = s->engine;
@@ -1650,6 +1670,7 @@ static int project_restore_runtime(const project_t *input)
     if (!proj_ok(input) || !proj_engines_ok(input)) return 1;
     if (p != input) memcpy(p, input, sizeof *p);
     proj_fm4(p);                                        /* .. that had DIGITAL tracks */
+    proj_add_old(p);                                    /* (V10.9.31) .. ADD tracks of before MUTANT */
     proj_phys_gone(p);                                  /* .. or tracks of a retired engine (core.h eng_gone: ANALOG) */
     transport_req = 2;
     panic_req = (1u << NTRK) - 1u;

@@ -6465,7 +6465,7 @@ static int test_fm4_retired(void)
 {
     int bad = 0, ok = 1;
     uint32_t i, k, e, total, seen = 0, all = ((1u << NENGINES) - 1u) & ~(1u << ENGI_DIGITAL) &
-        ~(1u << ENGI_SAMPLE) & ~(1u << ENGI_TRIO) & ~(1u << ENGI_ADD);   /* (V10.9.30: ADD retired) */   /* (0.9.9-snd5: GRAIN's 8 and SLICE's 13 are STRING and ADD; WAVE 9,
+        ~(1u << ENGI_SAMPLE) & ~(1u << ENGI_TRIO);   /* (V10.9.31: 13 MUTANT's) */   /* (0.9.9-snd5: GRAIN's 8 and SLICE's 13 are STRING and ADD; WAVE 9,
                                                        * PHYS's) */
     int16_t p[P_COUNT];
     uint8_t v[FP_SIZE + 1u];
@@ -6478,8 +6478,8 @@ static int test_fm4_retired(void)
         if (e < NENGINES)
             seen |= 1u << e;
     }
-    bad += check("PRESETS: the list holds every engine's presets but the retired ones' (DIGITAL SAMPLE TRIO ADD)",
-                 seen == all && NENG_SHOWN == NENGINES - 4u);
+    bad += check("PRESETS: the list holds every engine's presets but the retired ones' (DIGITAL SAMPLE TRIO)",
+                 seen == all && NENG_SHOWN == NENGINES - 3u);
     go_page(GR_BROWSE);
     set_engine_of(TSEL, 0);
     for (i = 0, seen = 0; i < NENG_SHOWN; i++) {
@@ -6490,11 +6490,11 @@ static int test_fm4_retired(void)
                  seen == all && TSEL->eng_req == 0u && eng_step(0, 1) == ENGI_PHASE && eng_step(ENGI_FM6, 1) == ENGI_VOICE &&
                  eng_step(ENGI_FM6, -1) == ENGI_PHASE && eng_step(0, -1) == ENGI_DRUM && eng_step(ENGI_DRUM, 1) == 0u &&
                  eng_step(ENGI_VOICE, 1) == ENGI_ANIMAL && eng_step(ENGI_ANIMAL, 1) == ENGI_LOFI && eng_step(ENGI_DRUM, -1) == ENGI_INPUT && eng_step(ENGI_WEST, 1) == ENGI_STRING &&
-                 eng_step(ENGI_STRING, 1) == ENGI_WAVE && eng_step(ENGI_WAVE, 1) == ENGI_INPUT &&   /* (V10.9.30: ADD retired) */
+                 eng_step(ENGI_STRING, 1) == ENGI_MUTANT && eng_step(ENGI_MUTANT, 1) == ENGI_WAVE && eng_step(ENGI_WAVE, 1) == ENGI_INPUT &&
                  eng_step(ENGI_INPUT, 1) == ENGI_DRUM);   /* (V10.54: INPUT last; WAVE before it) */
     {   /* the display order (engines.c ENGINE_ORDER, 0.9.9): every engine one can pick once; the PRESETS list follows it
          * (was ANALOG FM6 PHASE LOFI VOICE WHEEL NOISE DRUM ANIMAL: test_engine_order_099 has PROGRAM CHANGE's) */
-        static const char *const ORDER[] = {"DRUM", "ANALOG", "PHASE", "FM6", "VOICE", "ANIMAL", "MATH", "WHEEL", "WEST", "STRING", "WAVE", "EXT"};   /* (V10.9.30: ADD retired) */
+        static const char *const ORDER[] = {"DRUM", "ANALOG", "PHASE", "FM6", "VOICE", "ANIMAL", "MATH", "WHEEL", "WEST", "STRING", "MUTANT", "WAVE", "EXT"};   /* (V10.9.31: MUTANT in ADD's place) */
         uint32_t last = 0xFFu, r = 0, n = 0;
         ok = NENG_SHOWN == NELEM(ORDER);
         for (i = 0; ok && i < NENG_SHOWN; i++)
@@ -6509,7 +6509,7 @@ static int test_fm4_retired(void)
             last = e;
             r++;
         }
-        bad += check("engines shown DRUM ANALOG PHASE FM6 VOICE ANIMAL MATH WHEEL NOISE STRING WAVE EXT (ENGINE_ORDER; V10.9.30: ADD retired); PRESETS lists them so",
+        bad += check("engines shown DRUM ANALOG PHASE FM6 VOICE ANIMAL MATH WHEEL NOISE STRING MUTANT WAVE EXT (ENGINE_ORDER; V10.9.31: MUTANT in ADD's place); PRESETS lists them so",
                      ok && r == NENG_SHOWN);
     }
     /* a user preset stored with engine 1: kept as it is, it loads as FM6 with the init patch (V10.6s) */
@@ -14151,12 +14151,12 @@ static int test_power_on_099(void)
 static int test_engine_order_099(void)
 {
     static const char *const IDX[NENGINES] = {"ANALOG", 0, "PHASE", "MATH", "-", "VOICE", "-", "WHEEL", "STRING", "WAVE", "DRUM",
-                                              "WEST", "FM6", "-", "ANIMAL"};   /* (V10.9.30: 13 ADD retired) */
+                                              "WEST", "FM6", "MUTANT", "ANIMAL"};   /* (V10.9.31: 13 MUTANT, ADD's) */
     static const char *const PC[] = {"ANALOG", "FM6",
 #if FELUCCA_FM4
                                      "DIGITAL",
 #endif
-                                     "PHASE", "MATH", "VOICE", "WHEEL", "WEST", "DRUM", "ANIMAL", "STRING", "EXT", "WAVE"};   /* (V10.54; WAVE after; V10.9.30: ADD retired) */
+                                     "PHASE", "MATH", "VOICE", "WHEEL", "WEST", "DRUM", "ANIMAL", "STRING", "EXT", "WAVE", "MUTANT"};   /* (V10.54; WAVE after; V10.9.31: MUTANT last) */
     int bad = 0, ok = 1;
     uint32_t i, e, k, n, all, seen = 0;
     project_store_t st;

@@ -40,6 +40,7 @@
 #define UP_PMAX 72u                              /* room for P_COUNT to grow */
 #define UP_USED 0xA5u
 #define UP_VER 4u                                /* 2 since 1.0; 1 is read too (PHYS MODEL 2 was DUST) */
+#define UP_VER_MT 6u                             /* (V10.9.31) UP_VER of a MUTANT sound (engine 13): any other version's 13 is ADD's */
 #define UP_VER_GRID 5u                           /* 2 with a drum grid as the pattern (see the top) */
 #define UP_BANK_MAGIC 0x31425055u                /* "UPB1" */
 #define UP_FM_AT (UP_PMAX * 2u - 1u)             /* (JIANT 0.3) packed[]'s last byte (past P_COUNT): UP_FM_MARK = DRUM's */
@@ -76,7 +77,7 @@ static up_rec_t *up_rec(uint32_t k) { return &up_bank[k / UP_PER_BANK].r[k % UP_
 
 static int up_valid(const up_rec_t *r)
 {
-    if (!(r->used == UP_USED && r->ver >= 1u && r->ver <= UP_VER_GRID && r->engine < NENGINES &&
+    if (!(r->used == UP_USED && r->ver >= 1u && r->ver <= UP_VER_MT && r->engine < NENGINES &&
           r->np >= 8u && r->np <= (r->ver >= 4u ? UP_PMAX * 2u : UP_PMAX) && r->name[0])) return 0;
     return 1;
 }
@@ -97,6 +98,8 @@ static void up_migrate(up_rec_t *r)
                                                          * plays ANALOG, eng_live) */
     if (eng_phys_old(r->engine, r->ver < 4u))           /* (WAVE) a PHYS sound of before (engine 9 is WAVE's now): a
                                                          * retired engine's, ANALOG's first preset as it was */
+        r->engine = ENGI_SAMPLE;
+    if (eng_add_old(r->engine, r->ver != UP_VER_MT))   /* (V10.9.31) an ADD sound of before (13 is MUTANT's now): the same */
         r->engine = ENGI_SAMPLE;
     if (r->ver >= 4u && r->np <= UP_VEL_AT && r->packed[UP_VEL_AT] != UP_VEL_MARK) {   /* (V10.7.6) VEL 100 % */
         if (P_TVEL + 8u < r->np && r->engine != ENGI_DIGITAL) up_set_value(r, P_TVEL, 127);   /* (DIGITAL: its OP4) */
@@ -215,8 +218,8 @@ C2_IN static __attribute__((noinline)) int up_parse(const uint8_t *a, uint32_t n
     r = &staged;
     memset(r, 0, sizeof *r);
     r->used = UP_USED;
-    r->ver = UP_VER;
     r->engine = a[1];
+    r->ver = r->engine == ENGI_MUTANT ? UP_VER_MT : UP_VER;   /* (V10.9.31) */
     r->np = P_COUNT;
     r->packed[UP_FM_AT] = UP_V04_MARK; r->packed[UP_VEL_AT] = UP_VEL_MARK; r->packed[UP_WEST_AT] = UP_WEST_MARK;
     for (i = 0; i < n; i++)
@@ -378,8 +381,8 @@ static int up_store(uint32_t k, const char *name)
     uint32_t i;
     memset(&r, 0, sizeof r);
     r.used = UP_USED;
-    r.ver = UP_VER;
     r.engine = TSEL->eng_req;
+    r.ver = r.engine == ENGI_MUTANT ? UP_VER_MT : UP_VER;   /* (V10.9.31) */
     r.np = P_COUNT;
     r.packed[UP_FM_AT] = UP_V04_MARK; r.packed[UP_VEL_AT] = UP_VEL_MARK; r.packed[UP_WEST_AT] = UP_WEST_MARK;
     up_set_name(&r, k, name);
