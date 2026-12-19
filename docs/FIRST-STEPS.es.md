@@ -174,6 +174,12 @@ efectos. **ARRANGE** es una lista de filas, y cada fila dice "esta parte, tantos
 9. Dejalo parado unos segundos. Las partes guardadas con SAVE + tecla pasan a la memoria cuando parás, y ARRANGE se
    guarda solo unos 2 segundos después de cada cambio, con la música parada.
 
+> **En la beta V10.9.47 son tres gestos.** Mantené **SAVE** y apretá **F3** para capturar la música como parte A
+> (G3–B3: B–D); seguí editando, la parte queda como la capturaste. Mantené **PLAY** y apretá **G3** para tocar la
+> parte B en el compás siguiente. Mantené **REC** y tocá las partes en orden (F3 F3 G3 F3…): cada toque suma una vuelta
+> a la canción, **C4** saca la última, **D4** la vacía, y la canción se ve grande. Después mantené **SAVE**, girá
+> **KNOB 3** a **SONG** y apretá **PLAY**. **SAVE + REC** guarda todo. (En la beta ya no está SAVE + C4…F4.)
+
 **Si no suena o te perdiste**
 
 - **PART EMPTY**: una fila apunta a una parte que no guardaste.

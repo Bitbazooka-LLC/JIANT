@@ -107,13 +107,13 @@ steps: {
   "mod.arp": { t: "ARP", d: "Touch [ARP]: the track's arpeggiator (MODE, RATE, OCT, and on ARP 2 GATE, SWING and PROB)." },
 
   "song.idea": { t: "How a song is built", d: "A project has four parts, A–D. Each stores the sounds and sequences of the tracks. ARRANGE combines them by bar." },
-  "song.sections": { t: "Store a part", d: "Stop PLAY. Touch [SAVE] and turn SELECT to PART SLOTS. KNOB 1 picks A–D; KNOB 4 right selects SAVE." },
-  "song.storea": { t: "Save A", d: "Touch [OCT+] to confirm. If occupied, confirm the overwrite. In NAME, OCT+ writes the part." },
-  "song.storeb": { t: "Make B", d: "Change a sequence or sound, stop transport, then use KNOB 1 to select B. Select SAVE with KNOB 4 and confirm with OCT+." },
+  "song.sections": { t: "Capture a part", d: "Make a loop. Hold [SAVE] and touch F3: the music becomes part A (SAVED A). Keep editing or clearing: A stays as you captured it." },
+  "song.storea": { t: "Make B, C and D", d: "Change the music, then hold [SAVE] and touch G3 (B), A3 (C) or B3 (D). GLO + G4 undoes a capture." },
+  "song.storeb": { t: "Play a part", d: "Hold [PLAY] and touch G3: part B comes in on the next bar (stopped: from the top). PLAY alone, while playing, stops when you let go." },
   "song.arrange": { t: "Open ARRANGE", d: "Touch [HOME] and turn SELECT to ARRANGE in the SONG group. KNOB 1 selects the bar." },
   "song.timeline": { t: "Choose each track's part", d: "KNOB 2 selects SONG, T1–T6 or SCENE. On a track, KNOB 3 picks A–D (past D is silent); KNOB 4 picks a variation. OCT+ copies the previous bar." },
-  "song.live": { t: "Record part changes", d: "On ARRANGE, start PLAY and touch [REC]. Play F3–B3 to write part changes as they sound. REC again or STOP ends recording." },
-  "song.projects": { t: "Save the project", d: "Stop transport. On SAVE › PROJECTS, pick the destination with KNOB 1, select SAVE with KNOB 4 and confirm with OCT+." },
+  "song.live": { t: "Write the song", d: "Hold [REC]: D4 starts it empty, then tap the parts in order, once for each pass (F3 F3 G3 F3…); C4 takes the last one away. The song is shown large. Let go, hold SAVE and turn KNOB 3 to SONG, then PLAY." },
+  "song.projects": { t: "Save everything", d: "Stop transport, hold [SAVE] and touch REC: ALL SAVED, every part and the song in flash. To keep it as another project: SAVE › PROJECTS, KNOB 1 the destination, KNOB 4 SAVE, OCT+." },
 
   "connect.menu": { t: "The MENU", d: "Hold [HOME]: the MENU. DISPLAY (skins AIR, COLORS, BOTTOM, HUD and colours), CONTROL (HOLD, MIDI OUT, MIDI MAP and LEARN), AUDIO (click, count-in, TRACKS, LOAD) and SYSTEM (USB, BLUETOOTH, calibration, ABOUT)." },
   "connect.tracks": { t: "4 or 6 tracks", d: "Tap [GLO] until SYSTEM: KNOB 1 TRACKS picks 4 (the default, lighter) or 6 tracks, and LOAD how hard the processor works." },
