@@ -626,7 +626,7 @@ static void play_top_(void)
             if (room_now == RM_EDIT || room_now == RM_GRAIN) {
                 str_cat(l, TSEL->engine == ENGI_DRUM ? "KIT" : sub, sizeof l);
                 str_cpy(r, ttl, sizeof r);
-                if (TSEL->engine == ENGI_RADIO) str_cpy(r, rdx[song.sel % NTRK].hs > 60 ? "- - -" : rd_name(&rdx[song.sel % NTRK]), sizeof r);   /* (RADIO: the style heard) */
+                if (TSEL->engine == ENGI_RADIO) str_cpy(r, rd_xc(song.sel % NTRK)->hs > 60 ? "- - -" : rd_name(rd_xc(song.sel % NTRK)), sizeof r);   /* (RADIO: the style heard) */
             }
             else { str_cat(l, ttl, sizeof l); str_cpy(r, sub[0] && (!pl_layer || ui.msg_t) ? sub : bpm, sizeof r); }   /* (beta101,
                                                          * the owner: "no muestra el bpm": a layer held, the tempo, not HOLD) */
@@ -1838,7 +1838,7 @@ static void pm_gen(void)
  * (CAPTURE's PAD) underlined */
 static void rd_strip(int32_t y, uint16_t on, uint16_t ok, uint16_t off)
 {
-    const rdx_t *R = &rdx[song.sel % NTRK];
+    const rdx_t *R = rd_xc(song.sel % NTRK);
     uint32_t k, sh = (uint32_t)clamp(ear_x(TSEL, RADIO_X, RX_PAD), 1, 16) - 1u;
     for (k = 0; k < 16u; k++) {
         pl_sq(6 + (int32_t)k * 15, y, 12, 9, R->pon == k + 1u ? on : rd_pad[k].ok ? ok : off);
@@ -1848,7 +1848,7 @@ static void rd_strip(int32_t y, uint16_t on, uint16_t ok, uint16_t off)
 /* (beta119) RADIO's line on top: what the keys do now */
 static void rd_hint(char *h, uint32_t n, uint32_t tg)
 {
-    const rdx_t *R = &rdx[song.sel % NTRK];
+    const rdx_t *R = rd_xc(song.sel % NTRK);
     if (clamp(TSEL->p[P_E3], 0, 3) == RK_PADS) {
         str_cpy(h, R->pon ? "PAD " : "PADS: WHITE KEYS", n);
         if (R->pon) fmt_cat(h, (int32_t)R->pon);
@@ -1861,7 +1861,7 @@ static void rd_hint(char *h, uint32_t n, uint32_t tg)
  * frequency and the style heard */
 static void pm_radio(void)
 {
-    const rdx_t *R = &rdx[song.sel % NTRK];
+    const rdx_t *R = rd_xc(song.sel % NTRK);
     int32_t d = R->d, s = (d + 5) / 10, hs = R->hs, lo = 0, i, f;
     int32_t yb = PL_YB - 40;
     char b[16];
@@ -4331,7 +4331,7 @@ static uint32_t slot_users(uint32_t k)
         const track_t *t = &trk[ti];
         uint32_t e = t->eng_req, s = (uint32_t)clamp(t->p[P_E0], 0, 16);
         if (((e == ENGI_SAMPLE || e == ENGI_GRAIN) && s == k) || (e == ENGI_DRUM && (k >> 3) == (s & 1u)) ||
-            (e == ENGI_RADIO && rdx[ti].k == k))
+            (e == ENGI_RADIO && rd_xc(ti)->k == k))
             m |= 1u << ti;
     }
     return m;
@@ -4595,7 +4595,7 @@ C2_FN static void pm_scene(void)
  * hiss, blocks); under it the band, a mark every station, the needle in the middle, the frequency and the style heard */
 static void pm_radio(void)
 {
-    const rdx_t *R = &rdx[song.sel % NTRK];
+    const rdx_t *R = rd_xc(song.sel % NTRK);
     int32_t d = R->d, s = (d + 5) / 10, hs = R->hs, lo = 0;
 #ifdef EAR_LED
     int32_t rows = (gm_p = 3, gm_c = 80, (ik_y1 - ik_y0) / 3), gx, gy, cam[10], i, yb = ik_y0 + rows * gm_p + 4, f;
@@ -5155,7 +5155,7 @@ static uint32_t pm_sig(uint32_t kind)
     case PM_SCALE: h += (uint32_t)last_note * 7u + scale_mask(t) * 131u + (uint32_t)t->p[P_ROOT]; break;
     case PM_HARM: h += (hm_now() + 1u) * 40503u * song.playing + (uint32_t)song.g[G_HPROG] * 977u + hm_n * 131u; break;
     case PM_SCENE: h += scn_on * 7u + sc_trk * 131u; for (k = 0; k < NTRK; k++) h = h * 7u + scn_role[k]; break;
-    case PM_RADIO: h += (uint32_t)rdx[song.sel % NTRK].d * 7u + (uint32_t)rdx[song.sel % NTRK].hs * 131u + ui.frame; break;
+    case PM_RADIO: h += (uint32_t)rd_xc(song.sel % NTRK)->d * 7u + (uint32_t)rd_xc(song.sel % NTRK)->hs * 131u + ui.frame; break;
     case PM_GEN: h += (uint32_t)gn_v[3] * 7u + trk_live * 131u + song.sel * 977u + (gn_t0 && fm1_ms - gn_t0 < 400u ? ui.frame : 0u); break;
     case PM_RING: h += steps_sig(t) + (song.playing ? seq_src(t, t->seq_idx) * 13u + ui.frame / 2u : 0u); break;
     case PM_MSEQ: h += ms_ui_step * 7u; for (k = 0; k < 16u; k++) h = h * 33u + (uint32_t)t->p[P_MS0 + k]; break;

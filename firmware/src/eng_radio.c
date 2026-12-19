@@ -109,7 +109,26 @@ typedef struct {
     uint8_t rq, rdv, cs;                                /* (beta108) the drums rolled this step (a bit a voice), in rdv parts;
                                                          * cs: the break's slice a roll goes back to */
 } rdx_t;
-static rdx_t rdx[NTRK] __attribute__((section(".pool")));
+#define RD_NI 2u                                        /* (beta119, the pool's room) two receivers: two RADIO tracks at most
+                                                         * (a third shares the second's) */
+static rdx_t rdx[RD_NI] __attribute__((section(".pool")));
+static uint8_t rd_own[RD_NI];                          /* (the track + 1 each receiver serves) */
+static rdx_t *rd_x(uint32_t ti)                         /* (the track's receiver: found, else a free one, from silence) */
+{
+    uint32_t i;
+    for (i = 0; i < RD_NI; i++) if (rd_own[i] == ti + 1u) return &rdx[i];
+    for (i = 0; i < RD_NI; i++)
+        if (!rd_own[i] || trk[(rd_own[i] - 1u) % NTRK].engine != ENGI_RADIO) {
+            rd_own[i] = (uint8_t)(ti + 1u); memset(&rdx[i], 0, sizeof rdx[i]); return &rdx[i];
+        }
+    return &rdx[RD_NI - 1u];
+}
+static const rdx_t *rd_xc(uint32_t ti)                  /* (the pages: the track's, never a claim) */
+{
+    uint32_t i;
+    for (i = 0; i < RD_NI; i++) if (rd_own[i] == ti + 1u) return &rdx[i];
+    return &rdx[0];
+}
 static volatile uint8_t rd_open;                        /* (beta80) the parts the recorder takes (smp_bank.c smp_poll) */
 static uint32_t rd_rng = 0x6A09E667u;                   /* (the songs' seeds: stirred by the clock, the noise, the mix) */
 static uint32_t rd_h(uint32_t a) { a ^= a >> 16; a *= 0x7FEB352Du; a ^= a >> 15; a *= 0x846CA68Bu; return a ^ (a >> 16); }
@@ -482,7 +501,7 @@ static const uint8_t RD_LENS[5] = {4, 8, 16, 32, 64};   /* (LEN: 16ths) */
 static void radio_note_on(struct track *t, voice_t *v)
 {
     uint32_t ti = (uint32_t)(t - trk) % NTRK;
-    rdx_t *R = &rdx[ti];
+    rdx_t *R = rd_x(ti);
     int32_t w = rd_white(v->note);
     ear_last_note[ti] = v->note; ear_fs[ti].age = 0;
     if (w < 0) return;
@@ -508,7 +527,7 @@ static void radio_render(struct track *t, voice_t *v, int32_t *out, uint32_t n, 
 static uint32_t radio_post(struct track *t, int32_t *out, uint32_t n)
 {
     uint32_t ti = (uint32_t)(t - trk) % NTRK, i, k, live = 0, h, st, c, pm, fam, sw, lb;
-    rdx_t *R = &rdx[ti];
+    rdx_t *R = rd_x(ti);
     const int16_t *p = t->p;
     const smp_t *vs[RDV_N];
     int32_t d = clamp(p[P_E0], 0, 999), keys, s, a, hs, g, wf, gt, scan, tk, ds, pt, H, Rn, lpc, dka;
