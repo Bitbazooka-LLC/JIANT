@@ -40,6 +40,18 @@ static void play(uint32_t pi, int amount, int speed, int wave, uint32_t n)   /* 
         for (i = 0; i < CTL && got < n; i++) yb[got++] = blk[i];
     }
 }
+static double frms(uint32_t f);
+static uint32_t period(uint32_t from, uint32_t to)       /* the frames' brightness's period (its autocorrelation's peak, 4 .. 40) */
+{
+    double b[128], m = 0, best = -1e30; uint32_t f, l, n = to - from, bl = 0;
+    for (f = 0; f < n; f++) { b[f] = frms(from + f); m += b[f]; }
+    m /= n;
+    double cs[41];
+    for (l = 4; l <= 40u; l++) { double c = 0; for (f = 0; f + l < n; f++) c += (b[f] - m) * (b[f + l] - m); cs[l] = c / (double)(n - l); if (cs[l] > best) best = cs[l], bl = l; }
+    for (l = 4; l < bl; l++)                             /* (the first lag nearly as high: the period, not a multiple) */
+        if (cs[l] > 0.6 * best && cs[l] >= cs[l - 1] && cs[l] >= cs[l + 1]) return l;
+    return bl;
+}
 static double band(uint32_t f, double lo, double hi)   /* a frame's energy from lo to hi Hz (its DFT's bins, 50 Hz) */
 {
     double e = 0, fq; uint32_t i;
@@ -94,7 +106,7 @@ int main(void)
             for (k = 1; k < 3u; k++)
                 for (bnd = 0; bnd < 12u; bnd++) {
                     double lo = 250.0 * pow(2.0, bnd / 3.0), hi = lo * 1.26;
-                    dd += fabs(10.0 * log10((band(k * 25u, lo, hi) + 1.0) / (band(k * 25u + 12u, lo, hi) + 1.0)));
+                    dd += fabs(10.0 * log10((band(k * 25u + 22u, lo, hi) + 1.0) / (band(k * 25u + 12u, lo, hi) + 1.0)));   /* (V10.9.43: the step's end, past its front) */
                 }
             rr[a2] = dd / 24.0;
         }
@@ -105,11 +117,11 @@ int main(void)
     {
         uint32_t w1, w4;
         pat_force = 0;                                   /* (STEADY: every step a yoy) */
-        play(2, 110, 1, 0, MN); w1 = wobbles(5, 95);   /* (WUB: one oscillator, no beating) */
-        play(2, 110, 4, 0, MN); w4 = wobbles(5, 95);
+        play(2, 110, 1, 0, MN); w1 = period(5, 95);   /* (V10.9.43: the brightness's period, autocorrelation, frames) */
+        play(2, 110, 4, 0, MN); w4 = period(5, 95);
         pat_force = -1;
-        snprintf(line, sizeof line, "SPEED 1/16 more wobbles than 1/4 at 120 BPM (%u, %u in 1.8 s)", w4, w1);
-        mok(w4 > w1 + 3u && w1 >= 2u, line);
+        snprintf(line, sizeof line, "SPEED: 1/4 a step every %u frames (25 at 120 BPM), 1/16 every %u (6)", w1, w4);
+        mok(w1 >= 22u && w1 <= 28u && w4 >= 5u && w4 <= 8u, line);
     }
     {   /* the vowels each their own: AMOUNT 0 (the first vowel held), the spectra of the four starts (i e u o) apart */
         static const uint8_t ST[4] = {0, 4, 2, 3};      /* (YOY 1.6 kHz, YEA 2.0, WOW 0.7, OI 2.5: their peaks held) */

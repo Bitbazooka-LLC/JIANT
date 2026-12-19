@@ -22,6 +22,16 @@ static const uint8_t MT_SPD[6] = {1, 2, 4, 6, 8, 16};  /* half cycles a beat: 1/
  * references'), YAH 1.2 -> 2.6, WOW 0.7 -> 1.6, OI 2.5 -> 1.6, YEA 2.0 -> 1.2, WAH 0.9 -> 1.8, YOU 2.5 -> 0.9, EOW 2.0 ->
  * 1.1, AYE 1.3 -> 2.5, OUI 0.9 -> 2.5 kHz */
 static const uint16_t MT_YP[10][2] = {{20590, 22901}, {19100, 23104}, {16309, 20590}, {22901, 20590}, {21745, 19100}, {17611, 21200}, {22901, 17611}, {21745, 18650}, {19515, 22901}, {17611, 22901}};
+/* (V10.9.43, the owner: "mutant puede usar cosas que ya tiene VOICE") each VOWEL's two vowels on VOICE's axis (A E I O U:
+ * eng_formant.c vowel_at, Hillenbrand's formants and bandwidths): their F1 a Klatt resonator (VOICE's fres_coef) beside
+ * the swept peak, the vowel's body as VOICE sings it */
+#define MT_A 0
+#define MT_E (32 << 8)
+#define MT_I (64 << 8)
+#define MT_O (96 << 8)
+#define MT_U (127 << 8)
+static const uint16_t MT_VP[10][2] = {{MT_I, MT_O}, {MT_I, MT_A}, {MT_U, MT_A}, {MT_O, MT_I}, {MT_E, MT_A}, {MT_U, MT_O},
+    {MT_I, MT_U}, {MT_E, MT_O}, {MT_A, MT_I}, {MT_U, MT_I}};
 static void mutant_note_on(track_t *t, voice_t *v)
 {
     (void)t;
@@ -84,6 +94,8 @@ static void mutant_render(track_t *t, voice_t *v, int32_t *out, uint32_t n, cons
     uint32_t dclk = (uint32_t)v->s[7] & 0xFFFFu;
     int32_t sh = v->s[7] >> 16 << 1;                     /* (the held sample, 16 bits over the clock's: s[7]) */
     tsvf_t f1;
+    fres_t r1;
+    int32_t z1 = v->s[4], z2 = v->s[5];
     if (n > CTL) n = CTL;
     /* (V10.9.36, the owner: "le falta definición a las modulaciones, parecen bytebeats random") the wobble a defined
      * gesture: SPEED cuts the note into steps (from the note's start, on the song's beats), each step one "yoy" (the
@@ -108,6 +120,11 @@ static void mutant_render(track_t *t, voice_t *v, int32_t *out, uint32_t n, cons
     yf = gt > 32767 << 8 ? ((gt >> 8) - 32767) * 16 / 9 : 0;   /* (the front, 0 .. 32767) */
     c1 += (22469 - c1) * (yf >> 1) >> 14;
     tsvf_coef_k(&f1, c1, 340);                           /* (the peak: resonant, Q ~12) */
+    {
+        int32_t vf[3], vb[3];
+        vowel_at(MT_VP[vi][0] + ((MT_VP[vi][1] - MT_VP[vi][0]) * md >> 15), vf, vb);
+        fres_coef(&r1, (uint32_t)vf[0], (uint32_t)vb[0]);   /* (F1, VOICE's) */
+    }
     /* (V10.9.35, the owner: "extremadamente ruidoso") the wave, MORPH and the hit's class ramped through the block
      * sample by sample (they stepped a block at a time: a 689 Hz zipper, the FM's index jumping) */
     wb = clamp(p[P_E0], 0, 127) * (MT_NW - 1) * 256 / 127;
@@ -132,7 +149,8 @@ static void mutant_render(track_t *t, voice_t *v, int32_t *out, uint32_t n, cons
     if (gt > 32767 << 8) gh += ((gt >> 8) - 32767) * 16 / 9;   /* (the front brighter: up to +2x its highs) */   /* (the chop: its ramp through the block, Q23) */
     dgt = ((mt_gate((uint32_t)v->s[2], sp, pat, am) << 8) - gt) / (int32_t)(n ? n : 1u);
     for (i = 0; i < n; i++) {
-        int32_t wq = (wv >> 8) & (MT_NW * 256 - 1), mi = mb + ((127 - mb) * (mo >> 7) >> 15), x, y;
+        /* (V10.9.43, YOI-BOI's articulation: the index up at the onset) a front takes MORPH half way up */
+        int32_t wq = (wv >> 8) & (MT_NW * 256 - 1), mi = mb + ((127 - mb) * (mo >> 7) >> 15) + (yf * (127 - mb) >> 16), x, y;
         fr = wq & 255; w0 = (uint32_t)wq >> 8; w1 = (w0 + 1u) & (MT_NW - 1u);
         x = mt_mix(w0, w1, fr, v->ph[0], v->ph[1], mi);
         if (cg) {                                         /* (V10.9.37, the owner: "comb afinado") COMB: the wave less
@@ -148,7 +166,12 @@ static void mutant_render(track_t *t, voice_t *v, int32_t *out, uint32_t n, cons
         x = softclip(x * drv >> 12) >> 1;
         /* (V10.9.38, the owner's reference growl: bright, dense to the top, the vowels peaks in it, not a low pass
          * closing) the whole band, the two formants' band passes on it ((ic1 before + after) / 2) */
-        y = tsvf_lp(&f1, x, &ic1, &ic2) * 3 >> 1;           /* (the resonant low pass: its peak and the body under it) */
+        y = tsvf_lp(&f1, x, &ic1, &ic2) * 3 >> 1;
+        {   /* F1: VOICE's resonator (Q30, the signal x 64 inside), its output beside the peak */
+            int32_t a = (int32_t)((mac2_64(r1.a, x << 6, r1.b, z1) + mul64(r1.c, z2) + (1 << 29)) >> 30);
+            z2 = z1; z1 = clamp(a, -(1 << 28), 1 << 28);
+            y += z1 >> 8;                                /* (a quarter: the body, the peak over it) */
+        }           /* (the resonant low pass: its peak and the body under it) */
         if (!ds) sh = y;
         else { uint32_t sg = ((v->ph[0] >> 20) * ds) >> 12;   /* (the cycle's step) */
                if (sg != dclk) dclk = sg, sh = y; }
@@ -166,7 +189,7 @@ static void mutant_render(track_t *t, voice_t *v, int32_t *out, uint32_t n, cons
         v->ph[0] += inc; v->ph[1] += inc2; v->ph[2] += inc;
         out[i] += voice_amp(y >> 1, m, i) << 1;
     }
-    v->s[0] = ic1; v->s[1] = ic2; v->s[6] = hold;
+    v->s[0] = ic1; v->s[1] = ic2; v->s[4] = z1; v->s[5] = z2; v->s[6] = hold;
     v->s[7] = (int32_t)(((uint32_t)(clamp(sh, -65536, 65534) >> 1) << 16) | dclk);
 }
 static const char *const N_MTPAT[4] = {"STEADY", "E3", "E5", "OFFBEAT"};
