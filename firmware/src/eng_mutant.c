@@ -56,6 +56,7 @@ static __attribute__((noinline)) int32_t mt_gate(uint32_t q, uint32_t sp, uint32
                                                          * reference's chops are its gaps, it is rarely quiet) */
     return f < 1024u ? (int32_t)(f << 5) : 32767;        /* (a 1/64 step's attack: no click) */
 }
+static inline uint32_t dr_hash(uint32_t x) { x *= 0x9E3779B1u; x ^= x >> 15; x *= 0x85EBCA77u; return x ^ (x >> 13); }
 /* the two neighbour waves mixed (fr: w1's share, /256) */
 static __attribute__((noinline)) int32_t mt_mix(uint32_t w0, uint32_t w1, int32_t fr, uint32_t ph, uint32_t ph2, int32_t mo)
 {
@@ -75,7 +76,7 @@ static void mutant_render(track_t *t, voice_t *v, int32_t *out, uint32_t n, cons
     int32_t wv, mo = clamp(p[P_E1] + ((m->shape - (64 << 8)) >> 8), 0, 127), am = clamp(p[P_E6], 0, 127), md, dg;
     int32_t md0, wb, dw, mb, dm;
     uint32_t pat, sp, cq;
-    int32_t gt, dgt, gh;
+    int32_t gt, dgt, gh, yf;
     int32_t dv = clamp(p[P_E2], 0, 127), drv = 4096 + dv * 240, sub = 60 * 258, cg = clamp(p[P_E3], 0, 127) * 2, fr;
     uint32_t w0, w1, i, b = deq_beat, d, inc = m->inc, inc2, ds;
     uint32_t vi = (uint32_t)clamp(p[P_E7], 0, 9);
@@ -100,6 +101,12 @@ static void mutant_render(track_t *t, voice_t *v, int32_t *out, uint32_t n, cons
      * peak, the two meeting at R / 2 and parting: the contrary-motion peaks, no second filter; clean, no hard drive)
      * the peak from the one vowel's F2 to the other's */
     c1 = MT_YP[vi][0] + ((MT_YP[vi][1] - MT_YP[vi][0]) * md >> 15);
+    /* (V10.9.42, from the owner's references, vfd-plugin-suite's YOI-BOI: its onset glides in from a "Y", F2 ~2.3 kHz,
+     * and a consonant's noise burst; the idea, its code not taken) each step's front, AMOUNT's share, the peak from
+     * 2.3 kHz into the vowel (the "y" of "yoy") and a short noise into it (the consonant) */
+    gt = mt_gate((uint32_t)v->s[2] - d, sp, pat, am) << 8;
+    yf = gt > 32767 << 8 ? ((gt >> 8) - 32767) * 16 / 9 : 0;   /* (the front, 0 .. 32767) */
+    c1 += (22469 - c1) * (yf >> 1) >> 14;
     tsvf_coef_k(&f1, c1, 340);                           /* (the peak: resonant, Q ~12) */
     /* (V10.9.35, the owner: "extremadamente ruidoso") the wave, MORPH and the hit's class ramped through the block
      * sample by sample (they stepped a block at a time: a 689 Hz zipper, the FM's index jumping) */
@@ -122,7 +129,6 @@ static void mutant_render(track_t *t, voice_t *v, int32_t *out, uint32_t n, cons
                                                          * references' clean balance; AMOUNT 0 ~0.75x) */                  /* (closed: dark with AMOUNT up, AMOUNT 0 a bright still tone) */
     gh += (int32_t)((uint32_t)md * (uint32_t)(1536 * 16 - gh) >> 15);   /* (the highs' gain, Q10 x 16: 0.2 .. 4.5, the gesture;
                                                          * per block) */
-    gt = mt_gate((uint32_t)v->s[2] - d, sp, pat, am) << 8;
     if (gt > 32767 << 8) gh += ((gt >> 8) - 32767) * 16 / 9;   /* (the front brighter: up to +2x its highs) */   /* (the chop: its ramp through the block, Q23) */
     dgt = ((mt_gate((uint32_t)v->s[2], sp, pat, am) << 8) - gt) / (int32_t)(n ? n : 1u);
     for (i = 0; i < n; i++) {
@@ -138,6 +144,7 @@ static void mutant_render(track_t *t, voice_t *v, int32_t *out, uint32_t n, cons
             x >>= 1;
         }
         wv += dw; mo += dm;
+        if (yf) x += ((int32_t)dr_hash(v->ph[0] + i) >> 17) * yf >> 15;   /* (the consonant: a hash of the phase) */
         x = softclip(x * drv >> 12) >> 1;
         /* (V10.9.38, the owner's reference growl: bright, dense to the top, the vowels peaks in it, not a low pass
          * closing) the whole band, the two formants' band passes on it ((ic1 before + after) / 2) */
