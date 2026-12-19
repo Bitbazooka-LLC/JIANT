@@ -83,5 +83,6 @@ jobs:
           set -e
           git config user.name "EAR build"; git config user.email "ear-build@users.noreply.github.com"
           rm -rf /tmp/o && mkdir /tmp/o && cp out/*.fwsc out/*.wasm out/SHA256SUMS out/SOURCE_COMMIT /tmp/o/
-          if git fetch --depth 1 origin ear-out/beta119; then git checkout -q -B ob FETCH_HEAD; else git checkout -q --orphan ob; git rm -rqf .; fi
-          git rm -rqf --ignore-unmatch . ; cp /tmp/o/* . ; git add -A ; git commit -qm "EAR beta119 build of $GITHUB_SHA" ; git push -q origin ob:ear-out/beta119
+          git fetch --depth 1 origin ear-out/beta119
+          git worktree add -f /tmp/ob FETCH_HEAD
+          cd /tmp/ob && git rm -rqf --ignore-unmatch . && cp /tmp/o/* . && git add -A && git commit -qm "EAR build of $GITHUB_SHA" && git push -q origin HEAD:ear-out/beta119
