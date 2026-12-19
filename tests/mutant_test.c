@@ -138,21 +138,18 @@ int main(void)
         snprintf(line, sizeof line, "the vowels each their own spectrum, held (the nearest two %.1f dB a band apart)", mn);
         mok(mn > 1.5, line);
     }
-    {   /* (V10.9.37) COMB: held (AMOUNT 0) the wave less itself half a cycle on: the even harmonics out */
-        double e2[2], e3[2]; uint32_t c2, k;
-        for (c2 = 0; c2 < 2u; c2++) {
-            double re2 = 0, im2 = 0, re3 = 0, im3 = 0;
-            comb_force = c2 ? 127 : 0;
-            play(0, 0, -1, 42, MN);
-            for (k = FS / 2u; k < FS; k++) {
-                double a = 2.0 * M_PI * 65.406 * k / FS, h = 0.5 - 0.5 * cos(2.0 * M_PI * (k - FS / 2u) / (FS / 2u)), y = yb[k] * h;
-                re2 += y * cos(2 * a); im2 += y * sin(2 * a); re3 += y * cos(3 * a); im3 += y * sin(3 * a);   /* (Hann) */
-            }
-            e2[c2] = hypot(re2, im2); e3[c2] = hypot(re3, im3);
+    {   /* (V10.9.45) ATTACK: T a consonant, a noise burst at the note's start (its first 10 ms brighter than OFF's) */
+        double h[2]; uint32_t a2, k;
+        for (a2 = 0; a2 < 2u; a2++) {
+            double e = 0;
+            comb_force = a2 ? 1 : 0;                     /* (P_E3: ATTACK, OFF / T) */
+            play(0, 0, -1, 0, MN);
+            for (k = 1; k < FS / 100u; k++) { double dd = (double)yb[k] - yb[k - 1]; e += dd * dd; }
+            h[a2] = e;
         }
         comb_force = -1;
-        snprintf(line, sizeof line, "COMB: its 2nd harmonic out (%.0f -> %.0f), the 3rd kept (%.0f -> %.0f)", e2[0], e2[1], e3[0], e3[1]);
-        mok(e2[1] * 8.0 < e2[0] && e3[1] * 2.0 > e3[0], line);
+        snprintf(line, sizeof line, "ATTACK T: the note's first 10 ms brighter (%.3g, OFF %.3g)", h[1], h[0]);
+        mok(h[1] > 1.5 * h[0], line);
     }
     {   /* (V10.9.31) WHEEL's spectra: BARS 16 HARM (every harmonic), 17 ODD (the odd ones only) */
         double h2[2], h3[2];

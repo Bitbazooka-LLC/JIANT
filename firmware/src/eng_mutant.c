@@ -18,27 +18,35 @@ static uint32_t deq_beat;                               /* (fx.c) */
 enum { MT_WUB, MT_SAW, MT_GRL, MT_SQR, MT_NW };
 static const uint16_t MT_PATM[4] = {0x0000u, 0x4949u, 0x1249u, 0x4444u};   /* the 1/16 hits: none, E3 x2, E5, offbeats */
 static const uint8_t MT_SPD[6] = {1, 2, 4, 6, 8, 16};  /* half cycles a beat: 1/2 1/4 1/8 1/8T 1/16 1/32 */
-/* (V10.9.41) each VOWEL's peak, from (the gesture closed) to (open), as tsvf cutoffs: YOY 1.6 -> 2.5 kHz (the clean
- * references'), YAH 1.2 -> 2.6, WOW 0.7 -> 1.6, OI 2.5 -> 1.6, YEA 2.0 -> 1.2, WAH 0.9 -> 1.8, YOU 2.5 -> 0.9, EOW 2.0 ->
- * 1.1, AYE 1.3 -> 2.5, OUI 0.9 -> 2.5 kHz */
-static const uint16_t MT_YP[10][2] = {{20590, 22901}, {19100, 23104}, {16309, 20590}, {22901, 20590}, {21745, 19100}, {17611, 21200}, {22901, 17611}, {21745, 18650}, {19515, 22901}, {17611, 22901}};
-/* (V10.9.43, the owner: "mutant puede usar cosas que ya tiene VOICE") each VOWEL's two vowels on VOICE's axis (A E I O U:
- * eng_formant.c vowel_at, Hillenbrand's formants and bandwidths): their F1 a Klatt resonator (VOICE's fres_coef) beside
- * the swept peak, the vowel's body as VOICE sings it */
-#define MT_A 0
-#define MT_E (32 << 8)
-#define MT_I (64 << 8)
-#define MT_O (96 << 8)
-#define MT_U (127 << 8)
-static const uint16_t MT_VP[10][2] = {{MT_E, MT_A}, {MT_I, MT_A}, {MT_U, MT_A}, {MT_O, MT_I}, {MT_E, MT_A}, {MT_U, MT_O},
-    {MT_I, MT_U}, {MT_E, MT_O}, {MT_A, MT_I}, {MT_U, MT_I}};
+/* (V10.9.45, the owner: "la sesión de JIANT BYTE llegó a un resultado bastante satisfactorio": BYTE's MUTANT V9 TALK,
+ * YOI-BOI's technique, not its code; here the only mouth, its SIZE and RESO fixed at BYTE's middle, ATTACK on COMB's
+ * knob) three formants, band passes in parallel, from a table of vowels (F1 F2 F3 as tsvf cutoffs, their gains x the
+ * bands' weights .72 1.28 1.10 / 1.41, /256): EE EH AH OH OO, and the onsets' mouths W and Y */
+static const struct { uint16_t c[3]; uint8_t g[3]; } MT_VW[7] = {
+    {{11922, 22355, 23930}, {131, 193, 86}},             /* EE  300 2250 3050 Hz */
+    {{14567, 21341, 23394}, {131, 186, 88}},             /* EH  500 1850 2750 */
+    {{16527, 19633, 23003}, {131, 174, 96}},             /* AH  730 1330 2550 */
+    {{14966, 18052, 22689}, {131, 195, 86}},             /* OH  540  980 2400 */
+    {{12570, 17315, 22355}, {131, 172, 72}},             /* OO  340  850 2250 */
+    {{11922, 15597, 22120}, {131, 163, 60}},             /* W   300  610 2150 */
+    {{11377, 22446, 23862}, {131, 186, 90}},             /* Y   270 2290 3010 */
+};
+/* each VOWEL's two vowels, (closed) -> (open): YOY i-o, YAH i-a, WOW u-a, OI o-i, YEA e-a, WAH u-o, YOU i-u, EOW e-o, AYE
+ * a-i, OUI u-i */
+static const uint8_t MT_VP[10][2] = {{0, 3}, {0, 2}, {4, 2}, {3, 0}, {1, 2}, {4, 3}, {0, 4}, {1, 3}, {2, 0}, {4, 0}};
+/* ATTACK's consonants (T K CH: a noise burst's band and decay) */
+static const uint16_t MT_CC[3] = {26693, 21480, 24789}, MT_CK[3] = {2731, 1638, 4551}, MT_CD[3] = {247, 165, 59};
+enum { MT_NONE, MT_T, MT_K, MT_CH, MT_W, MT_Y };
+#define MT_KQ 561                                        /* (RESO at BYTE's 80: k = 40960 / (28 + 80 x 72 / 127)) */
 /* (V10.9.44, the owner: "these sounds have three OTTs, a compressor, a clipper, an EQ: inside the engine, one compact
  * formula that gives that chain's feel") the CHAIN: the voice split in three bands (two one-poles: ~150 Hz, ~2.5 kHz),
  * each band's level followed (its mean, a block's: up fast, down ~25 ms) and brought towards its own target (the
  * EQ: the body's mids the loudest), the gain 2^(p (log2 T - log2 e)), p up to 0.9 (three OTTs stacked: near a full
  * levelling), up to x8 / x1/8; then a clipper. Its state a track's (MUTANT is mono): .eu_keep, set at the note */
-static int32_t mt_ch[NTRK][5] __attribute__((section(".eu_keep.mt")));   /* l1 l2 (the splits), e0 e1 e2 (the bands') */
-static const int32_t MT_CT[3] = {2600, 7000, 9000};     /* (the bands' targets, their mean |x|: low, mid (the body), high) */
+/* a track's (MUTANT is mono): the CHAIN's l1 l2 (the splits) e0 e1 e2 (the bands'), TALK's formants' states, the
+ * consonant's filter, its envelope (Q15), the note's age (samples, to 70 ms), the noise */
+static struct { int32_t ch[5], f[6], c[2]; uint16_t be, age; uint32_t ns; } mt_mx[NTRK] __attribute__((section(".eu_keep.mt")));
+static const int32_t MT_CT[3] = {4200, 7000, 9000};     /* (the bands' targets, their mean |x|: low, mid (the body), high) */
 static __attribute__((noinline)) int32_t mt_log2(uint32_t u)   /* log2 u, Q12 (~0.01 octave) */
 {
     int32_t n = 31 - __builtin_clz(u | 1u), f = (int32_t)(((u << (31 - n)) >> 19) & 0xFFFu);
@@ -48,7 +56,15 @@ static void mutant_note_on(track_t *t, voice_t *v)
 {
     if (!v->env) {
         v->ph[0] = v->ph[1] = v->ph[2] = 0;
-        memset(mt_ch[(uint32_t)(t - trk) % NTRK], 0, sizeof mt_ch[0]);   /* (the CHAIN from rest) */
+        memset(&mt_mx[(uint32_t)(t - trk) % NTRK], 0, sizeof mt_mx[0]);   /* (the CHAIN, the formants from rest) */
+    }
+    {                                                    /* TALK: its onset and its consonant from each note */
+        __typeof__(&mt_mx[0]) X = &mt_mx[(uint32_t)(t - trk) % NTRK];
+        uint32_t k = (uint32_t)clamp(t->p[P_E3], 0, 5);
+        X->c[0] = X->c[1] = 0;
+        X->age = 0;
+        X->be = k - 1u < 3u ? 32767 : 0;                 /* (T K CH) */
+        if (!X->ns) X->ns = 0x9E3779B9u;
     }
     v->s[2] = 0;                                         /* (the gesture from the note's start: its beats) */
     v->s[3] = (int32_t)deq_beat;
@@ -80,7 +96,6 @@ static __attribute__((noinline)) int32_t mt_gate(uint32_t q, uint32_t sp, uint32
                                                          * reference's chops are its gaps, it is rarely quiet) */
     return f < 1024u ? (int32_t)(f << 5) : 32767;        /* (a 1/64 step's attack: no click) */
 }
-static inline uint32_t dr_hash(uint32_t x) { x *= 0x9E3779B1u; x ^= x >> 15; x *= 0x85EBCA77u; return x ^ (x >> 13); }
 /* the two neighbour waves mixed (fr: w1's share, /256) */
 static __attribute__((noinline)) int32_t mt_mix(uint32_t w0, uint32_t w1, int32_t fr, uint32_t ph, uint32_t ph2, int32_t mo)
 {
@@ -94,28 +109,53 @@ static __attribute__((noinline)) int32_t mt_curve(uint32_t q, uint32_t sp, uint3
     if (pat && !((pat >> ((pos >> 16) & 15u)) & 1u)) return 0;
     return (int32_t)((uint32_t)am * ((uint32_t)(32768 - SINE[((pos >> 6) + 256u) & 1023u]) >> 1) >> 7);
 }
+/* a band pass on the trapezoidal SVF (dsp.c tsvf_lp's, its band output) */
+static inline int32_t mt_bp(const tsvf_t *c, int32_t in, int32_t *st)
+{
+    int32_t v3 = in - st[1], v1 = (c->a1 * st[0] + c->a2 * v3) >> 13, v2 = st[1] + ((c->a2 * st[0] + c->a3 * v3) >> 13);
+    st[0] = clamp(2 * v1 - st[0], -150000, 150000);
+    st[1] = clamp(2 * v2 - st[1], -150000, 150000);
+    return v1;
+}
+/* the three formants at the gesture g (Q15): the vowel pair's closed -> open, the onset's mouth (W Y) for its first 70
+ * ms; their coefficients and gains (Q8) */
+static __attribute__((noinline)) void mt_pose(uint32_t vi, int32_t g, uint32_t at, uint32_t age, tsvf_t *f, int32_t *gn)
+{
+    uint32_t i, a = MT_VP[vi][0], b = MT_VP[vi][1];
+    int32_t w = 0, gw;
+    if ((at == MT_W || at == MT_Y) && age < 3087u) {    /* (the onset: smoothstep from W or Y's mouth) */
+        int32_t q = (int32_t)(age * 10870u >> 10);      /* (Q15: age / 3087) */
+        w = 32768 - ((q * q >> 15) * (98304 - 2 * q) >> 15);
+    }
+    gw = 32768 - w;
+    for (i = 0; i < 3u; i++) {
+        int32_t c = MT_VW[a].c[i] + ((MT_VW[b].c[i] - MT_VW[a].c[i]) * g >> 15);
+        int32_t gg = MT_VW[a].g[i] + ((MT_VW[b].g[i] - MT_VW[a].g[i]) * g >> 15);
+        if (w) {
+            uint32_t o = at == MT_W ? 5u : 6u;
+            c = (c * gw + MT_VW[o].c[i] * w) >> 15;
+            gg = (gg * gw + MT_VW[o].g[i] * w) >> 15;
+        }
+        tsvf_coef_k(&f[i], c, MT_KQ);
+        gn[i] = gg;
+    }
+}
 static void mutant_render(track_t *t, voice_t *v, int32_t *out, uint32_t n, const vmod_t *m)
 {
     const int16_t *p = t->p;
-    int32_t wv, mo = clamp(p[P_E1] + ((m->shape - (64 << 8)) >> 8), 0, 127), am = clamp(p[P_E6], 0, 127), md, dg;
-    int32_t md0, wb, dw, mb, dm;
-    uint32_t pat, sp, cq;
-    int32_t gt, dgt, gh, yf, cgn[3], *ch;
-    uint32_t ea[3];
-    int32_t dv = clamp(p[P_E2], 0, 127), drv = 4096 + dv * 240, sub = 60 * 258, cg = clamp(p[P_E3], 0, 127) * 2, fr;
-    uint32_t w0, w1, i, b = deq_beat, d, inc = m->inc, inc2, ds;
-    uint32_t vi = (uint32_t)clamp(p[P_E7], 0, 9);
-    int32_t c1, ic1 = v->s[0], ic2 = v->s[1], hold = v->s[6];
+    int32_t mo = clamp(p[P_E1] + ((m->shape - (64 << 8)) >> 8), 0, 127), am = clamp(p[P_E6], 0, 127), md, dg;
+    int32_t md0, wb, mb, dm, gt, dgt, cgn[3], gn[3], fr;
+    uint32_t pat, sp, cq, ea[3], w0, w1, i, b = deq_beat, d, inc = m->inc, inc2, ds;
+    int32_t dv = clamp(p[P_E2], 0, 127), drv = 4096 + dv * 240, sub = 60 * 258;
+    uint32_t vi = (uint32_t)clamp(p[P_E7], 0, 9), at = (uint32_t)clamp(p[P_E3], 0, 5);
     uint32_t dclk = (uint32_t)v->s[7] & 0xFFFFu;
     int32_t sh = v->s[7] >> 16 << 1;                     /* (the held sample, 16 bits over the clock's: s[7]) */
-    tsvf_t f1;
-    fres_t r1;
-    int32_t z1 = v->s[4], z2 = v->s[5];
+    tsvf_t fx[3], fc = {0, 0, 0};
+    __typeof__(&mt_mx[0]) X = &mt_mx[(uint32_t)(t - trk) % NTRK];
+    int32_t *ch = X->ch;
     if (n > CTL) n = CTL;
-    /* (V10.9.36, the owner: "le falta definición a las modulaciones, parecen bytebeats random") the wobble a defined
-     * gesture: SPEED cuts the note into steps (from the note's start, on the song's beats), each step one "yoy" (the
-     * curve 0 -> 1 -> 0, (1 - cos) / 2 of the step), PATTERN which steps say it (STEADY all; E3 E5 OFFBEAT theirs, the
-     * others closed). No doubled speed, no wave mutating on a hit: the same gesture each time */
+    /* the gesture: SPEED cuts the note into steps (from the note's start, on the song's beats), each step one "yoy"
+     * (the curve 0 -> 1 -> 0, (1 - cos) / 2 of the step), PATTERN which steps say it */
     d = b - (uint32_t)v->s[3];                           /* (the song's beats this block, Q16) */
     v->s[3] = (int32_t)b;
     pat = MT_PATM[clamp(p[P_E4], 0, 3)];
@@ -123,91 +163,59 @@ static void mutant_render(track_t *t, voice_t *v, int32_t *out, uint32_t n, cons
     md0 = mt_curve((uint32_t)v->s[2], sp, pat, am);
     v->s[2] += (int32_t)d;                               /* (the note's beats, Q16) */
     md = mt_curve((uint32_t)v->s[2], sp, pat, am);
-    /* (V10.9.41, the owner's clean references, "el formante suena claro": measured, a yoi there is one resonant low
-     * pass's peak swept (~1.6 -> 2.5 kHz) and the sample rate held near 5 kHz, its image R - f moving against the
-     * peak, the two meeting at R / 2 and parting: the contrary-motion peaks, no second filter; clean, no hard drive)
-     * the peak from the one vowel's F2 to the other's */
-    c1 = MT_YP[vi][0] + ((MT_YP[vi][1] - MT_YP[vi][0]) * md >> 15);
-    /* (V10.9.42, from the owner's references, vfd-plugin-suite's YOI-BOI: its onset glides in from a "Y", F2 ~2.3 kHz,
-     * and a consonant's noise burst; the idea, its code not taken) each step's front, AMOUNT's share, the peak from
-     * 2.3 kHz into the vowel (the "y" of "yoy") and a short noise into it (the consonant) */
-    gt = mt_gate((uint32_t)v->s[2] - d, sp, pat, am) << 8;
-    yf = gt > 32767 << 8 ? ((gt >> 8) - 32767) * 16 / 9 : 0;   /* (the front, 0 .. 32767) */
-    c1 += (22469 - c1) * (yf >> 1) >> 14;
-    tsvf_coef_k(&f1, c1, 560);                           /* (the peak: resonant, Q ~12) */
-    {
-        int32_t vf[3], vb[3];
-        vowel_at(MT_VP[vi][0] + ((MT_VP[vi][1] - MT_VP[vi][0]) * md >> 15), vf, vb);
-        fres_coef(&r1, (uint32_t)vf[0], (uint32_t)vb[0]);   /* (F1, VOICE's) */
-    }
-    /* (V10.9.35, the owner: "extremadamente ruidoso") the wave, MORPH and the hit's class ramped through the block
-     * sample by sample (they stepped a block at a time: a 689 Hz zipper, the FM's index jumping) */
-    wb = clamp(p[P_E0], 0, 127) * (MT_NW - 1) * 256 / 127;
-    wv = wb << 8; dw = 0;                                 /* (V10.9.36: the wave where WAVE puts it) */
-    mb = mo; mo = (md0 << 7) & ~127; dm = ((md - md0) << 7) / (int32_t)(n ? n : 1u);   /* (md, Q22 .. a ramp) */
-    inc2 = inc + (inc >> 12) * (uint32_t)(2 + (mb + ((127 - mb) * md >> 15)) / 8);   /* (the twin: up to ~0.4%, was 3%) */
-    /* (V10.9.36) the downsampler on the note's own cycle: ds steps a cycle (128 .. 8 as DRIVE past 64 and the gesture
-     * rise), a sample held from one step to the next, so what it adds stays the note's harmonics (a free-running clock
-     * aliased against the note: the bytebeat-like crackle); 0 off */
-    /* (V10.9.41) the sample rate R held from 9 kHz (DRIVE 16) to ~3.3 kHz (127), on the note's cycle (ds steps a
-     * cycle, R / f0: its images stay harmonics); under DRIVE 16 off */
-    ds = dv >= 8 ? 5080u * 97391u / (inc | 1u) : 0u;    /* (V10.9.44: R at the references' ~5 kHz, DRIVE the CHAIN's) */
+    if (at - 1u < 3u && X->be)                           /* (the consonant's band) */
+        tsvf_coef_k(&fc, MT_CC[at - 1u], MT_CK[at - 1u]);
+    wb = clamp(p[P_E0], 0, 127) * (MT_NW - 1) * 256 / 127;   /* (the wave where WAVE puts it) */
+    fr = wb & 255; w0 = (uint32_t)wb >> 8; w1 = (w0 + 1u) & (MT_NW - 1u);
+    mb = mo; mo = md0 << 7; dm = ((md - md0) << 7) / (int32_t)(n ? n : 1u);   /* (the gesture, Q22: a ramp) */
+    inc2 = inc + (inc >> 12) * (uint32_t)(2 + (mb + ((127 - mb) * md >> 15)) / 8);   /* (the twin: up to ~0.4 %) */
+    /* the hold at the references' ~5 kHz on the note's cycle (ds steps a cycle, R / f0: its images stay harmonics) */
+    ds = dv >= 8 ? 5080u * 97391u / (inc | 1u) : 0u;
     ds = ds > 1024u ? 1024u : ds < 4u && ds ? 4u : ds;
-    cq = dv > 64 ? (uint32_t)((dv - 64) * md >> 15) * 6u / 63u : 0u;    /* (the bitcrush: bits off, up to 6 of 16 (was 10),
-                                                         * DRIVE past 64 times the gesture) */
-    dg = 4096 + dv * 96;                                  /* (V10.9.44: the clipper, DRIVE's) */
+    cq = dv > 64 ? (uint32_t)((dv - 64) * md >> 15) * 6u / 63u : 0u;   /* (the bitcrush: up to 6 bits off) */
+    dg = 4096 + dv * 96;                                 /* (the CHAIN's clipper) */
     {   /* the CHAIN's gains for this block, from its bands' levels (p: DRIVE's, three OTTs at the top) */
         uint32_t j;
-        ch = mt_ch[(uint32_t)(t - trk) % NTRK];
         for (j = 0; j < 3u; j++) {
-            int32_t o = (dv * 115 >> 7) * (mt_log2((uint32_t)MT_CT[j]) - mt_log2((uint32_t)ch[2 + j] + 16u)) >> 7;   /* (p ~ 0 .. 0.9) */
+            int32_t o = (dv * 115 >> 7) * (mt_log2((uint32_t)MT_CT[j]) - mt_log2((uint32_t)ch[2 + j] + 16u)) >> 7;
             cgn[j] = (int32_t)(dx_pow2((uint32_t)(16384 + clamp(o, -3 * 4096, 3 * 4096))) >> 8);   /* (Q12) */
             ea[j] = 0;
         }
     }
-    gh = (127 - am) * 6 * 16;                           /* (V10.9.41: the highs over the low pass 0 closed .. 1.5x open, the
-                                                         * references' clean balance; AMOUNT 0 ~0.75x) */                  /* (closed: dark with AMOUNT up, AMOUNT 0 a bright still tone) */
-    gh += (int32_t)((uint32_t)md * (uint32_t)(1536 * 16 - gh) >> 15);   /* (the highs' gain, Q10 x 16: 0.2 .. 4.5, the gesture;
-                                                         * per block) */
-    if (gt > 32767 << 8) gh += ((gt >> 8) - 32767) * 16 / 9;   /* (the front brighter: up to +2x its highs) */   /* (the chop: its ramp through the block, Q23) */
-    dgt = ((mt_gate((uint32_t)v->s[2], sp, pat, am) << 8) - gt) / (int32_t)(n ? n : 1u);
+    gt = mt_gate((uint32_t)v->s[2] - d, sp, pat, am) << 8;
+    dgt = ((mt_gate((uint32_t)v->s[2], sp, pat, am) << 8) - gt) / (int32_t)(n ? n : 1u);   /* (the chop's ramp, Q23) */
     for (i = 0; i < n; i++) {
-        /* (V10.9.43, YOI-BOI's articulation: the index up at the onset) a front takes MORPH half way up */
-        int32_t wq = (wv >> 8) & (MT_NW * 256 - 1), mi = mb + ((127 - mb) * (mo >> 7) >> 15) + (yf * (127 - mb) >> 16), x, y;
-        fr = wq & 255; w0 = (uint32_t)wq >> 8; w1 = (w0 + 1u) & (MT_NW - 1u);
+        int32_t mi = mb + ((127 - mb) * (mo >> 7) >> 15), x, y, xi, sm;
         x = mt_mix(w0, w1, fr, v->ph[0], v->ph[1], mi);
-        if (cg) {                                         /* (V10.9.37, the owner: "comb afinado") COMB: the wave less
-                                                         * itself a fraction of its cycle on (a comb tuned to the note,
-                                                         * no line: the wave's own phase), the fraction from 1/2 (the
-                                                         * even harmonics out: hollow) to 1/8 on the gesture (metal) */
-            uint32_t of = 0x80000000u - (uint32_t)(mo >> 7) * 49152u;
-            x -= mt_mix(w0, w1, fr, v->ph[0] + of, v->ph[1] + of, mi) * cg >> 8;
-            x >>= 1;
-        }
-        wv += dw; mo += dm;
-        if (yf) x += ((int32_t)dr_hash(v->ph[0] + i) >> 17) * yf >> 15;   /* (the consonant: a hash of the phase) */
+        mo += dm;
         x = softclip(x * drv >> 12) >> 1;
-        /* (V10.9.38, the owner's reference growl: bright, dense to the top, the vowels peaks in it, not a low pass
-         * closing) the whole band, the two formants' band passes on it ((ic1 before + after) / 2) */
-        y = tsvf_lp(&f1, x, &ic1, &ic2) * 3 >> 1;
-        {   /* F1: VOICE's resonator (Q30, the signal x 64 inside), its output beside the peak */
-            int32_t a = (int32_t)((mac2_64(r1.a, x << 6, r1.b, z1) + mul64(r1.c, z2) + (1 << 29)) >> 30);
-            z2 = z1; z1 = clamp(a, -(1 << 28), 1 << 28);
-            y += z1 >> 6;                                /* (V10.9.44: whole: the body, the references' 400 .. 700 Hz) */
-        }           /* (the resonant low pass: its peak and the body under it) */
+        /* TALK: the three formants, each its band x k (its peak 1) x its gain, over a little of the source (.4) */
+        xi = x >> 2;
+        if (!(i & 15u))                                  /* (the pose every 16 samples, the gesture's ramp) */
+            mt_pose(vi, (mo >> 7) > 32767 ? 32767 : mo >> 7, at, X->age, fx, gn);
+        sm = ((mt_bp(&fx[0], xi, &X->f[0]) * MT_KQ >> 12) * gn[0] + (mt_bp(&fx[1], xi, &X->f[2]) * MT_KQ >> 12) * gn[1] +
+              (mt_bp(&fx[2], xi, &X->f[4]) * MT_KQ >> 12) * gn[2]) >> 8;
+        y = (x * 102 >> 8) + (sm * 14304 >> 8);
+        if (X->be && at - 1u < 3u) {                     /* (ATTACK T K CH: band-limited noise, ~0.5 ms in, decaying) */
+            int32_t nz = (int32_t)noise32((int32_t *)&X->ns) >> 18, bb = mt_bp(&fc, nz, X->c) * MT_CK[at - 1u] >> 12;
+            int32_t ea0 = X->age < 22u ? (int32_t)X->be * (int32_t)X->age / 22 : X->be;
+            y += (bb * ea0 >> 15) * 5;
+            X->be = (uint16_t)(X->be - ((X->be * MT_CD[at - 1u]) >> 16) - 1u);
+            if (X->be > 32767u) X->be = 0;
+        }
+        if (X->age < 65535u) X->age++;
         if (!ds) sh = y;
         else { uint32_t sg = ((v->ph[0] >> 20) * ds) >> 12;   /* (the cycle's step) */
                if (sg != dclk) dclk = sg, sh = y; }
-        y += (sh - y) * 5 >> 3;                           /* (V10.9.41: the hold 5/8 in: its images ~-8 dB, the clean
-                                                         * references') */
-        y = cq ? y >> cq << cq : y;                     /* (V10.9.37, the owner: "un bitcrush ayuda al yoy") */
+        y += (sh - y) * 5 >> 3;                          /* (the hold 5/8 in: its images ~-8 dB) */
+        y = cq ? y >> cq << cq : y;
         y = clamp(y, -200000, 200000) >> 1;
         {   /* the CHAIN: three bands, each to its target, then the clipper */
             int32_t lo, mi2, hi;
             ch[0] += (y - ch[0]) * 700 >> 15; ch[1] += (y - ch[1]) * 11000 >> 15;
             lo = ch[0]; mi2 = ch[1] - ch[0]; hi = y - ch[1];
             ea[0] += (uint32_t)(lo < 0 ? -lo : lo); ea[1] += (uint32_t)(mi2 < 0 ? -mi2 : mi2); ea[2] += (uint32_t)(hi < 0 ? -hi : hi);
-            y = (lo * cgn[0] + mi2 * cgn[1] + hi * cgn[2] + ((y * 0) )) >> 12;
+            y = (lo * cgn[0] + mi2 * cgn[1] + hi * cgn[2]) >> 12;
             y = softclip(clamp(y, -120000, 120000) * dg >> 12) >> 1;   /* (the clipper) */
         }
         y += SINE[v->ph[2] >> 22] * sub >> 15;
@@ -222,20 +230,26 @@ static void mutant_render(track_t *t, voice_t *v, int32_t *out, uint32_t n, cons
             *e += mn > *e ? (mn - *e) >> 1 : (mn - *e) >> 4;
         }
     }
-    v->s[0] = ic1; v->s[1] = ic2; v->s[4] = z1; v->s[5] = z2; v->s[6] = hold;
     v->s[7] = (int32_t)(((uint32_t)(clamp(sh, -65536, 65534) >> 1) << 16) | dclk);
 }
 static const char *const N_MTPAT[4] = {"STEADY", "E3", "E5", "OFFBEAT"};
 static const char *const N_MTSPD[6] = {"1/2", "1/4", "1/8", "1/8T", "1/16", "1/32"};
+static const char *const N_MTAT[6] = {"OFF", "T", "K", "CH", "W", "Y"};
 static const char *const N_MTVW[10] = {"YOY", "YAH", "WOW", "OI", "YEA", "WAH", "YOU", "EOW", "AYE", "OUI"};
 /* {WAVE, MORPH, DRIVE, SUB, PATTERN, SPEED, AMOUNT, VOWEL}, {A D S R}, fenv, mono */
 static const preset_t MUTANT_PRESETS[] = {
-    {"YOY", {42, 70, 88, 0, 0, 2, 127, 0}, {0, 64, 127, 20}, 0, 1 | TAG(BASS), FX(0, 0, 0, 0), PAT(2)},
-    {"WUB", {0, 90, 90, 0, 0, 1, 127, 2}, {0, 64, 127, 20}, 0, 1 | TAG(BASS), FX(0, 0, 0, 0), PAT(2)},
-    {"GROWL", {85, 90, 100, 50, 2, 4, 127, 5}, {0, 64, 127, 20}, 0, 1 | TAG(BASS), FX(0, 0, 0, 0), PAT(2)},
-    {"RIDDIM", {127, 40, 90, 40, 3, 3, 127, 1}, {0, 64, 127, 20}, 0, 1 | TAG(BASS), FX(0, 0, 0, 0), PAT(2)},
-    {"METAL", {42, 70, 80, 110, 0, 2, 127, 7}, {0, 64, 127, 20}, 0, 1 | TAG(BASS), FX(0, 0, 0, 0), PAT(2)},   /* (V10.9.37) */
+    {"YOY", {42, 70, 88, 5, 0, 2, 127, 0}, {0, 64, 127, 20}, 0, 1 | TAG(BASS), FX(0, 0, 0, 0), PAT(2)},   /* (ATTACK Y) */
+    {"WUB", {0, 90, 90, 4, 0, 1, 127, 2}, {0, 64, 127, 20}, 0, 1 | TAG(BASS), FX(0, 0, 0, 0), PAT(2)},   /* (W) */
+    {"GROWL", {85, 90, 100, 2, 2, 4, 127, 5}, {0, 64, 127, 20}, 0, 1 | TAG(BASS), FX(0, 0, 0, 0), PAT(2)},   /* (K) */
+    {"RIDDIM", {127, 40, 90, 1, 3, 3, 127, 1}, {0, 64, 127, 20}, 0, 1 | TAG(BASS), FX(0, 0, 0, 0), PAT(2)},   /* (T) */
+    {"METAL", {42, 70, 80, 3, 0, 2, 127, 7}, {0, 64, 127, 20}, 0, 1 | TAG(BASS), FX(0, 0, 0, 0), PAT(2)},   /* (CH) */
     {"CRUSH", {85, 60, 124, 0, 1, 2, 127, 8}, {0, 64, 127, 20}, 0, 1 | TAG(BASS), FX(0, 0, 0, 0), PAT(2)},
+    /* (V10.9.45) BYTE V9's TALK presets (their SIZE and RESO here BYTE's middle) */
+    {"TALKER", {42, 70, 40, 5, 0, 2, 127, 0}, {0, 64, 127, 20}, 0, 1 | TAG(BASS), FX(0, 0, 0, 0), PAT(2)},
+    {"YOI", {85, 80, 60, 1, 0, 1, 127, 0}, {0, 64, 127, 20}, 0, 1 | TAG(BASS), FX(0, 0, 0, 0), PAT(2)},
+    {"WAH", {127, 50, 30, 4, 0, 2, 120, 5}, {0, 64, 127, 20}, 0, 1 | TAG(BASS), FX(0, 0, 0, 0), PAT(2)},
+    {"SQUELCH", {42, 90, 80, 2, 3, 4, 127, 4}, {0, 64, 127, 20}, 0, 1 | TAG(BASS), FX(0, 0, 0, 0), PAT(2)},
+    {"OI BOI", {60, 60, 50, 3, 2, 3, 127, 3}, {0, 64, 127, 20}, 0, 1 | TAG(BASS), FX(0, 0, 0, 0), PAT(2)},
 };
 static const engine_t ENG_MUTANT = {
     .name = "MUTANT",
@@ -244,7 +258,7 @@ static const engine_t ENG_MUTANT = {
         {"WAVE", F_PCT, 0, 127, 0, 0},
         {"MORPH", F_PCT, 0, 127, 60, 0},
         {"DRIVE", F_PCT, 0, 127, 70, 0},               /* (V10.9.44: the CHAIN's depth too: three OTTs, the clipper) */
-        {"COMB", F_PCT, 0, 127, 0, 0},                /* (V10.9.37: was SUB, the sub now fixed) */
+        {"ATTACK", F_ENUM, 0, 5, 0, N_MTAT},          /* (V10.9.45: OFF, T K CH a consonant, W Y an onset's mouth; was COMB) */
         {"PATTERN", F_ENUM, 0, 3, 0, N_MTPAT},
         {"SPEED", F_ENUM, 0, 5, 2, N_MTSPD},
         {"AMOUNT", F_PCT, 0, 127, 110, 0},
