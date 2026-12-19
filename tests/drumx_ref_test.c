@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
 /* Copyright (C) 2026 Juan Ignacio Antonucci (Juan Jiant) */
+/* (the CI: tests/drumx_ref_test.c in .github/workflows/drumx-candidate.yml, before the build) */
 /* (V10.9.30) DRUM-X's REF voices (src/drumx_ref.c, BYTE's radio drums) through dx_run_fx, a lane each at its knobs'
  * 64 (the reference's): sounding, ending (live 0 before 2 s), its peak in range; TUNE up a higher tone, DECAY down a
  * shorter hit, MORPH to B (its harder patch) louder or brighter; a kit (DRUM-X's) loads them on KICK SNARE TOM.
