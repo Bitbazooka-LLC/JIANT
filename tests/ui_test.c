@@ -8774,7 +8774,7 @@ static int test_seq_tools(void)
 
 
 /* JIANT: the song layer (SAVE held, ui_layer.c song_key; song_chain.c): sections A..D on the next bar (stopped: at once),
- * STORE (RAM at once, flash once stopped), RECALL, a quick chain, SONG REC, LOOP / SONG; SAVE tapped: its pages */
+ * STORE (RAM at once, flash once stopped), the parts (as PLAY + F3..B3), SONG REC, LOOP / SONG; SAVE tapped: its pages */
 static void sl_play(uint32_t samples)               /* the audio and the main loop, as on the device */
 {
     uint32_t done;
@@ -8953,12 +8953,7 @@ static int test_song_layer(void)
     ok &= !FELUCCA_FLASH || !(live.dirty & 2u);         /* (stopped: in flash too; no flash: RAM only) */
     bad += check("  SAVE + OCT+ stores the music into the section playing (RAM at once, flash once stopped)", ok);
     transport_req = 1; sl_play(256);
-    live.cur = 1;
-    trk[0].step[0].note[0] = 55;                        /* played with, then RECALL */
-    btn_down(B_SAVE); frame(); press(B_OCTDN); btn_up(B_SAVE); frame();
-    ok = live.req == 1;
-    sl_play(bar);
-    bad += check("  SAVE + OCT- RECALLs the section as stored, on the next bar", ok && trk[0].step[0].note[0] == 99);
+    live.cur = 1;                                       /* (V10.9.47: SAVE + OCT-'s RECALL gone, the parts keep themselves) */
     sl_key(1);                                          /* (V10.9.47: the quick chain gone) B, as PLAY + G3 */
     sl_play(bar);
     bad += check("  SAVE + G3: part B on the next bar (as PLAY + G3)",
@@ -8970,7 +8965,7 @@ static int test_song_layer(void)
         ok &= chain_config.count == 0;
         tl_keys(1u << white(1)); tl_keys(1u << white(1)); tl_keys(1u << white(0));
         ok &= chain_config.count == 2u && chain_config.row[0].slot == 1u && chain_config.row[0].bars == 2u &&
-              chain_config.row[1].slot == 0u && chain_config.row[1].bars == 1u && msg_is("A +1 BAR");
+              chain_config.row[1].slot == 0u && chain_config.row[1].bars == 1u;
         tl_keys(1u << white(4));                        /* C4: the A away */
         ok &= chain_config.count == 1u && msg_is("LAST PASS AWAY");
         tl_keys(1u << white(0)); tl_keys(1u << white(0)); frame();

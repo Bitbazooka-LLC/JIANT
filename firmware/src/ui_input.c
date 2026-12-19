@@ -1447,14 +1447,10 @@ static void ar_rec_tap(void)
 static void ar_rec_key(uint32_t p)
 {
     uint32_t n = chain_config.count, b;
-    char m[16] = "A +";
-    if (p < 4u) {
-        if (!project_used(p)) { m[1] = 0; m[0] = (char)('A' + p); ui_say(m, " IS EMPTY"); return; }
-        b = quick_bars(p);
-        if (arr_put(p, b)) return;
-        m[0] = (char)('A' + p);
-        fmt_int(m + 3, (int32_t)b);
-        ui_say(m, b > 1u ? " BARS" : " BAR");
+    char m[2] = {(char)('A' + p), 0};
+    if (p < 4u) {                                       /* (the grid shows the rows) */
+        if (!project_used(p)) { ui_say(m, " IS EMPTY"); return; }
+        if (arr_put(p, quick_bars(p))) return;
     } else if (p == 4u && n) {
         chain_row_t *r = &chain_config.row[n - 1u];
         b = quick_bars(r->slot);

@@ -540,16 +540,6 @@ static void section_store(uint32_t s)
     live.dirty |= (uint8_t)(1u << s);
     ui_say("SAVED ", b);
 }
-/* RECALL: the section playing back as it was stored */
-static void section_recall(void)
-{
-    if (live.cur < 0) {
-        ui_message("NO PART YET");
-        return;
-    }
-    if (!section_jump((uint32_t)live.cur))
-        str_cpy(ui.msg2, "RECALL", sizeof ui.msg2);
-}
 /* (V10.8) the songs' JAM takes in flash (OBJ_JAM: NSONG takes of JAM_N events), the current one in live.jam */
 #ifndef OBJ_JAM
 #define OBJ_JAM 65u                            /* (storage.c's) */
