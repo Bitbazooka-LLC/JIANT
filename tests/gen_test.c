@@ -774,11 +774,12 @@ int main(void)
     {
         gen_reset();
         gen_with(G_HOUSE, 5, 50, 0);                          /* HOUSE (a drum track) */
-        if (dx_kit[DV_SNARE].a[DXP_NOISE] < 100u) printf("  snare: noise %u / %u, decay %u, lay %02x\n", dx_kit[DV_SNARE].a[DXP_NOISE], dx_kit[DV_SNARE].b[DXP_NOISE], dx_kit[DV_SNARE].a[DXP_DECAY], dx_lay[DV_SNARE]);
-        bad += gcheck("the generated snare: NOISE >= 100 both ends, DECAY under the factory kit's, FEEDBK 2..4, LAYER kept",
-                      dx_kit[DV_SNARE].a[DXP_NOISE] >= 100u && dx_kit[DV_SNARE].b[DXP_NOISE] >= 100u &&
-                      dx_kit[DV_SNARE].a[DXP_DECAY] < DX_KIT_DEF[DV_SNARE].a[DXP_DECAY] && DX_LAY_FB(dx_lay[DV_SNARE]) >= 2u &&
-                      DX_LAY_FB(dx_lay[DV_SNARE]) <= 4u && DX_LAY_L(dx_lay[DV_SNARE]) == DX_LAY_L(DX_LAY_DEF[DV_SNARE]));
+        /* (V10.9.30, the owner: "snare and toms terrible") the generated snare BYTE's radio's (a REF voice), its knobs
+         * round the reference's 64, its DECAY no longer than it; the kick and the tom REF ones too */
+        bad += gcheck("the generated snare a REF voice (SNARE 1 or 2), its knobs near the reference's, DECAY no longer; the TOM REF, the kick GEN's own",
+                      dx_fml[DV_SNARE] >= DR_BASE + DR_SNARE1 && dx_fml[DV_SNARE] <= DR_BASE + DR_SNARE2 &&
+                      dx_kit[DV_SNARE].a[DXP_NOISE] >= 56u && dx_kit[DV_SNARE].a[DXP_NOISE] <= 72u &&
+                      dx_kit[DV_SNARE].a[DXP_DECAY] <= 70u && dx_fml[DV_KICK] < DR_BASE && dx_fml[DV_TOM] == DR_BASE + DR_TOM);
         bad += gcheck("the generated hats: a band-pass (not the factory HP), COLOR >= 120, NOISE >= 112, the kick and clap as the kit's",
                       ((dx_kit[DV_HATC].mode >> 2) & 3u) == DXF_BP && ((dx_kit[DV_HATO].mode >> 2) & 3u) == DXF_BP &&
                       dx_kit[DV_HATC].a[DXP_COLOR] >= 120u && dx_kit[DV_HATO].b[DXP_COLOR] >= 120u &&
@@ -1795,11 +1796,11 @@ int main(void)
         for (s = 0; s < 24u; s++) {
             gen_with(genre_of("DUBSTEP"), 900u + 13u * s, 60, 0);
             mb += gs.trk_of[RL_BASS] < NTRK && trk_eng(&trk[gs.trk_of[RL_BASS]]) == ENGI_LOFI;
-            for (l = 0, nf = 0; l < 8u; l++) nf += dx_fml[l] != 0;
+            for (l = 0, nf = 0; l < 8u; l++) nf += dx_fml[l] != 0 && dx_fml[l] < DR_BASE;   /* (V10.9.30: a REF voice no formula) */
             kf += nf != 0;
         }
         gen_with(genre_of("HOUSE"), 77u, 60, 0);
-        for (l = 0, nf = 0; l < 8u; l++) nf += dx_fml[l] != 0;
+        for (l = 0, nf = 0; l < 8u; l++) nf += dx_fml[l] != 0 && dx_fml[l] < DR_BASE;   /* (V10.9.30: a REF voice no formula) */
         printf("gen: DUBSTEP x 24: %u MATH basses, %u kits with formulas; HOUSE's kit %u\n", mb, kf, nf);
         bad += gcheck("V10.7.79 DUBSTEP's bass MATH some throws, its kit MATH formulas some; HOUSE's none", mb >= 2u && mb <= 16u && kf >= 4u && !nf);
     }

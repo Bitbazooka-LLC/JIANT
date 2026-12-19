@@ -1756,8 +1756,8 @@ static BTAPP_FN __attribute__((noinline)) void gkit_math(void)
     for (l = 0; l < 8u; l++) {                          /* (V10.7.79, the owner: MATH in more places) DUBSTEP, the
                                                          * industrial and click kits, EXPLORE: a sound in four (never the
                                                          * kick) its FM a MATH formula's table, the MOD AMT under 80 */
-        uint32_t x = l && (gx.on || gs.g->kit == KIT_INDUS || gs.g->kit == KIT_CLICK || gs.g->snd[GP_BASS] == SR_WOW) && gch(25);
-        dx_fml[l] = (uint8_t)(x ? grr(1, 48) : 0);
+        uint32_t x = l && dx_fml[l] < DR_BASE && (gx.on || gs.g->kit == KIT_INDUS || gs.g->kit == KIT_CLICK || gs.g->snd[GP_BASS] == SR_WOW) && gch(25);
+        dx_fml[l] = (uint8_t)(x ? grr(1, 48) : dx_fml[l] >= DR_BASE ? dx_fml[l] : 0);   /* (V10.9.30: a REF voice kept) */
         if (x) {                                        /* (the dice only here: the other genres' throws as they were) */
             dx_frt[l] = (uint8_t)grr(0, 23);
             dx_kit[l].mode = (uint8_t)((dx_kit[l].mode & ~3u) | DXW_FM);
@@ -1765,6 +1765,29 @@ static BTAPP_FN __attribute__((noinline)) void gkit_math(void)
             dx_kit[l].b[DXP_COLOR] = (uint8_t)(dx_kit[l].b[DXP_COLOR] * 5u / 8u);
         }
     }
+}
+/* (V10.9.30, the owner: "snare and toms terrible") the kick, the snare, the tom the REF voices (eng_drum.c dx_ref_set:
+ * BYTE's radio drums), a heavy or a hot genre's the harder ones (KICK 2, SNARE 2); the genre's shorter DECAY (the
+ * snare's and the tom's shorter still) and a little of the dice on each; a tom the LATIN kit's (reggaeton's) kept */
+static __attribute__((noinline)) void gkit_ref(void)
+{
+    /* (no dice drawn here: the rest of the piece's throws as they were; its choices and offsets the seed's hash) */
+    uint32_t h = (gp.seed + 7u) * 2654435761u, hard = (gs.g->spec & GSP_HEAVY) || gs.energy >= 70u, l, i;
+    for (l = 0; l < 8u; l++)                            /* (the last piece's REF voices gone: only this one's below) */
+        if (dx_fml[l] >= DR_BASE) dx_fml[l] = 0;
+    dx_lane_t k = dx_kit[DV_KICK];                     /* (the kick GEN's own: every genre's mix is tuned to it) */
+    dx_ref_set(hard | (hard || (h >> 7) % 3u == 0u) << 1 | (memcmp(&dx_kit[DV_TOM], &DX_KITS[DXK_LATIN].lane[DV_TOM], sizeof dx_kit[0]) ? 0u : 4u));
+    dx_kit[DV_KICK] = k;
+    dx_fml[DV_KICK] = 0;
+    for (l = 0; l < 8u; l++)
+        if (dx_fml[l] >= DR_BASE)
+            for (i = 0; i < DXP_N; i++) {
+                int32_t j = ((int32_t)((h >> ((l * 5u + i) % 28u)) & 15u) - 8) * (int32_t)gs.complex / 150 -
+                            (i == DXP_DECAY ? DX_SHORT(l) + (l == DV_TOM ? 24 : l ? 10 : 0) : 0);   /* (the genre's shorter DECAY whole, the
+                                                         * snare's and the tom's 10 more: their ring under the bass) */
+                dx_kit[l].a[i] = (uint8_t)clamp(dx_kit[l].a[i] + j, 0, 127);
+                dx_kit[l].b[i] = (uint8_t)clamp(dx_kit[l].b[i] + j, 0, 127);
+            }
 }
 C2_IN static __attribute__((noinline)) void gen_kit(track_t *t)
 {
@@ -1820,11 +1843,14 @@ C2_IN static __attribute__((noinline)) void gen_kit(track_t *t)
         memset(&dx_lay[lo], 0, hi - lo);
         if (hi - lo == 5u) dx_kit[DV_HATC].a[DXP_PMOD] = (uint8_t)grr(96, 116);   /* (CUMBIA: the guiro's SCRAPE) */
     }
+    gkit_ref();
     gkit_math();
     {   /* (V10.8.39, the study's stage 3) the kick tuned: its PITCH (3/4 of a semitone a step, 0 at C1) moved to the key's
          * tonic or its fifth, the nearer (3.5 semitones at most), both patches alike */
         dx_lane_t *K = &dx_kit[DV_KICK];
-        int32_t d0 = (((int32_t)gs.root * 16 - 384 - K->a[DXP_PITCH] * 12) % 192 + 288) % 192 - 96, d1 = (d0 + 112 + 96) % 192 - 96;
+        int32_t pv = K->a[DXP_PITCH] - (dx_fml[DV_KICK] == DR_BASE + DR_KICK1 ? 57 : dx_fml[DV_KICK] == DR_BASE + DR_KICK2 ? 54 : 0);   /* (V10.9.30:
+                                                         * a REF kick's 64 its reference's, ~F1 / G1: as the old PITCH's) */
+        int32_t d0 = (((int32_t)gs.root * 16 - 384 - pv * 12) % 192 + 288) % 192 - 96, d1 = (d0 + 112 + 96) % 192 - 96;
         if ((d1 < 0 ? -d1 : d1) < (d0 < 0 ? -d0 : d0)) d0 = d1;
         d0 = (d0 + (d0 < 0 ? -6 : 6)) / 12;
         K->a[DXP_PITCH] = (uint8_t)clamp(K->a[DXP_PITCH] + d0, 0, 127);

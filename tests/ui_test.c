@@ -1472,6 +1472,7 @@ static int test_dxlay(void)
     project_store_t st;
     ui_power_on();
     memcpy(dx_kit, DX_KIT_DEF, sizeof dx_kit);
+    memset(dx_fml, 0, sizeof dx_fml);                   /* (V10.9.30: the old voices, LAYER theirs; a REF voice has none) */
     ok &= dxlay_hash(DV_SNARE, 0) == dxlay_hash(DV_SNARE, 0);
     ok &= dxlay_hash(DV_SNARE, 12) != dxlay_hash(DV_SNARE, 0) && dxlay_hash(DV_BELL, 0x30) == dxlay_hash(DV_BELL, 0);
     ok &= dxlay_hash(DV_HATC, 15) != dxlay_hash(DV_HATC, 6);
@@ -5353,7 +5354,8 @@ static int test_quick_layers(void)
     press(B_OCTUP);
     bad += check("  F3 INIT (dialog, closes the layer, no tap; OCT+): the engine's first preset, the factory kit", ok &&
                  !ui.confirm && msg_is("SOUND INIT") && TSEL->p[P_E0] == ENG_DRUM.presets[0].e[0] &&
-                 dx_kit[1].a[DXP_PITCH] == DX_KIT_DEF[1].a[DXP_PITCH] && !memcmp(TSEL->step, before.step, sizeof before.step));
+                 dx_kit[1].a[DXP_PITCH] == 64 && dx_fml[1] == DR_BASE + DR_SNARE1 &&   /* (V10.9.30: the factory snare REF's) */
+                 !memcmp(TSEL->step, before.step, sizeof before.step));
     set_engine_of(TSEL, 0);
     TSEL->p[P_E1] = (int16_t)(TSEL->p[P_E1] + 7);
     btn_down(B_EDIT); frame(); key_down(white(0)); frame(); key_up(white(0)); btn_up(B_EDIT); frame();
@@ -8877,8 +8879,9 @@ static int test_dx_sound(void)
         uint32_t ix;
         go_title("SOUND 3");
         for (ix = 0; ix < 60u; ix++) turn(EN_K2, 1);    /* (a step a detent; V10.7.63: WAVE, FILTER, P.ENV each its knob) */
-        ok = dx_fml[2] == 48u && (dx_kit[2].mode & 3u) == DXW_FM;   /* (V10.7.74: past BELL the formulas, F48 the last, the FM's) */
-        for (ix = 0; ix < 48u; ix++) turn(EN_K2, -1);   /* (back to BELL) */
+        ok = dx_fml[2] == DR_BASE + DR_N - 1u && (dx_kit[2].mode & 3u) == DXW_FM;   /* (V10.7.74: past BELL the formulas,
+                                                         * F48, then (V10.9.30) the REF voices, TOM the last) */
+        for (ix = 0; ix < 48u + DR_N; ix++) turn(EN_K2, -1);   /* (back to BELL) */
         for (ix = 0; ix < 40u; ix++) turn(EN_K3, 1);
         ok &= !dx_fml[2] && ((dx_kit[2].mode >> 2) & 3u) == DXF_GR && (dx_kit[2].mode & 3u) == DXW_BELL && ((dx_kit[2].mode >> 4) & 1u) &&
              dx_kit_ok(dx_kit);
@@ -10226,6 +10229,15 @@ static int test_browse_no_pattern(void)
 /* (0.7.2) DRUM's presets are factory kits: browsing to 909 CLUB on a DRUM track loads its sounds, LAYERs and SENDs into
  * the section's kit; an engine switch and INIT SOUND keep the section's kit (apply_preset_to alone); the DRUM-X preset
  * browsed brings the factory kit back; the generator and a project load leave it to their own */
+/* (V10.9.30) the kit is K, but for its REF voices' lanes (eng_drum.c dx_ref_set: KICK SNARE TOM, their knobs the
+ * reference's) */
+static int kit_is(const dx_lane_t *K)
+{
+    uint32_t l;
+    for (l = 0; l < 8u; l++)
+        if (dx_fml[l] < DR_BASE && memcmp(&dx_kit[l], &K[l], sizeof K[l])) return 0;
+    return 1;
+}
 static int test_drum_kits(void)
 {
     int bad = 0, ok;
@@ -10238,26 +10250,25 @@ static int test_drum_kits(void)
     for (i = 0; i < NTRK; i++)                          /* (0.8.1: this track the only DRUM one: the kit is its to load) */
         if (&trk[i] != TSEL && trk[i].eng_req == ENGI_DRUM) set_engine_of(&trk[i], ENGI_ANALOG);
     set_engine(ENGI_DRUM);
-    ok = k909 == 1u && ENG_DRUM.npresets == 13u && DX_NKIT == 12u && TSEL->preset == 0 &&   /* (V10.7.8: LATIN PERC; V10.7.79 GLITCH FM, MATH LAB) */
-         dx_kit[DV_KICK].a[DXP_PMOD] == DX_KIT_DEF[DV_KICK].a[DXP_PMOD];
+    ok = k909 == 1u && ENG_DRUM.npresets == 13u && DX_NKIT == 12u && TSEL->preset == 0;   /* (V10.7.8: LATIN PERC; V10.7.79 GLITCH FM, MATH LAB) */
     TSEL->preset = (uint8_t)(k909 - 1u);
     turn(EN_PRESET, 1);                                 /* browsing (HOME): 909 CLUB */
-    ok &= TSEL->preset == k909 && !memcmp(dx_kit, DX_KITS[k909].lane, sizeof dx_kit) && !memcmp(dx_lay, DX_KITS[k909].lay, sizeof dx_lay) &&
+    ok &= TSEL->preset == k909 && kit_is(DX_KITS[k909].lane) && !memcmp(dx_lay, DX_KITS[k909].lay, sizeof dx_lay) &&
           !memcmp(dx_snd, DX_KITS[k909].snd, sizeof dx_snd) && dx_snd[DV_SNARE] == DX_KITS[k909].snd[DV_SNARE] &&
-          dx_kit[DV_KICK].a[DXP_PMOD] == DX_KIT_DEF[DV_KICK].a[DXP_PMOD] + 20 && (dx_kit[DV_KICK].mode & DX_DRIVE);
-    bad += check("DRUM presets: 909 CLUB browsed on a DRUM track loads its kit (sounds, LAYERs, SENDs: the kick driven, +20 PMOD)", ok);
+          dx_fml[DV_KICK] == DR_BASE + DR_KICK2 && dx_fml[DV_SNARE] == DR_BASE + DR_SNARE2;   /* (V10.9.30: its REF voices) */
+    bad += check("DRUM presets: 909 CLUB browsed on a DRUM track loads its kit (sounds, LAYERs, SENDs; V10.9.30: KICK 2, SNARE 2)", ok);
     set_engine(ENGI_ANALOG);
     set_engine(ENGI_DRUM);                              /* an engine switch (preset 0 applied): the section's kit stays */
-    ok = TSEL->preset == 0 && !memcmp(dx_kit, DX_KITS[k909].lane, sizeof dx_kit);
+    ok = TSEL->preset == 0 && kit_is(DX_KITS[k909].lane);
     init_sound_of(TSEL, ENGI_DRUM);                     /* INIT SOUND: the knobs, the kit as the section has it */
-    ok &= !memcmp(dx_kit, DX_KITS[k909].lane, sizeof dx_kit);
+    ok &= kit_is(DX_KITS[k909].lane);
     for (i = 1; i < ENG_DRUM.npresets; i++) {           /* every kit loads whole and differs from the factory one */
         apply_preset(i);
-        ok &= TSEL->preset == i && (i > DXK_GLFM || !memcmp(dx_kit, DX_KITS[i].lane, sizeof dx_kit)) && memcmp(dx_kit, DX_KIT_DEF, sizeof dx_kit) != 0 &&
+        ok &= TSEL->preset == i && (i > DXK_GLFM || kit_is(DX_KITS[i].lane)) && memcmp(dx_kit, DX_KIT_DEF, sizeof dx_kit) != 0 &&
               dx_kit_ok(dx_kit);                        /* (every value in range: the project would take it; MATH LAB DRUM-X's, FM) */
     }
     apply_preset(0);
-    ok &= !memcmp(dx_kit, DX_KIT_DEF, sizeof dx_kit);
+    ok &= kit_is(DX_KIT_DEF);
     bad += check("  an engine switch and INIT SOUND keep the section's kit; the eight other kits each their own, DRUM-X browsed: the factory", ok);
     {   /* (0.8.1, reported) T4 plays DRUM-X; browsing T5's sounds past the DRUM kits leaves T4's kit alone */
         uint32_t t4 = 3u, t5 = 4u;
@@ -10270,7 +10281,7 @@ static int test_drum_kits(void)
         set_engine(ENGI_ANALOG);
         ok &= dx_kit[DV_SNARE].a[DXP_PMOD] == 7;
         song.sel = (uint8_t)t4; apply_preset(4u);       /* on T4 itself: the kit is its own to change */
-        ok &= !memcmp(dx_kit, DX_KITS[4].lane, sizeof dx_kit);
+        ok &= kit_is(DX_KITS[4].lane);
         bad += check("  T4 on DRUM-X: T5 browsing past the kits keeps T4's kit (KIT OF T4 KEPT); on T4 itself a kit loads", ok);
     }
     return bad;

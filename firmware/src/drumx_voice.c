@@ -268,6 +268,7 @@ static __attribute__((noinline)) int dx_scrape(dx_voice_t *v, int32_t *y, uint32
         v->hpos = (uint16_t)(sp + n);
     return ((sp + n) * sinc) >> 16 > kl;
 }
+#include "drumx_ref.c"                                   /* (V10.9.30) the REF voices: BYTE's radio drums */
 static __attribute__((noinline)) void dx_run_fx(const dx_lane_t *L, dx_voice_t *v, int32_t morph, int32_t tune16,
                                              int32_t dofs, int32_t cofs, int32_t nofs, int32_t warp, int32_t fm, int32_t *y,
                                              uint32_t n, uint32_t feedback)
@@ -281,6 +282,10 @@ static __attribute__((noinline)) void dx_run_fx(const dx_lane_t *L, dx_voice_t *
                                                           * the kit's, the sound's, a hit's; LAYER off the panel, a kit's own) */
     (void)feedback;
     dx_cur_ln = (uint8_t)ln;                             /* (V10.7.74) dx_layer: the sound's MATH formula */
+    if (dx_fml[ln] >= DR_BASE && dx_fml[ln] < DR_BASE + DR_N && L == dx_kit + ln) {   /* (V10.9.30) a REF voice */
+        dx_ref(L, v, dx_fml[ln] - DR_BASE, morph, tune16, dofs, y, nf);
+        return;
+    }
     if (!v->live && !v->trig) {
         for (i = 0; i < n; i++)
             y[i] = 0;

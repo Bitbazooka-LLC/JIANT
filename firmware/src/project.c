@@ -1220,7 +1220,7 @@ static int proj_unpack_c(project_t *q, const uint8_t *b)
     }
     memset(q->dx_fml, 0, sizeof q->dx_fml);            /* (V10.7.74) DRUM-X's MATH modulators: as saved, else none */
     if (proj_at(b, pos, room, 18u, PB('D', 'F'))) {
-        for (i = 0; i < 16u; i++) q->dx_fml[i] = b[pos + 2u + i] <= (i < 8u ? 48u : 23u) ? b[pos + 2u + i] : 0u;
+        for (i = 0; i < 16u; i++) q->dx_fml[i] = b[pos + 2u + i] <= (i < 8u ? DR_BASE + DR_N - 1u : 23u) ? b[pos + 2u + i] : 0u;   /* (V10.9.30: the REF voices) */
         pos += 18u;
     }
     memset(q->clay, 0, sizeof q->clay);                 /* (V10.8.21) DRONE CLAY: as saved, else off */
@@ -1816,6 +1816,7 @@ static __attribute__((noinline)) void system_init(void)   /* (snd8: out of its c
     memset(dx_snd, 0, sizeof dx_snd);
     memcpy(dx_lay, DX_LAY_DEF, sizeof dx_lay);
     memset(dx_fml, 0, sizeof dx_fml); memset(dx_frt, 0, sizeof dx_frt);   /* (V10.7.74, V10.7.75) */
+    dx_ref_set(DX_KREF[0]);                             /* (V10.9.30) the factory kit's KICK SNARE TOM: the REF voices */
     memset(fg_set, 0, sizeof fg_set);                   /* (0.6.52) no FUGUE */
     live_reset();                                       /* (p2) no LIVE modifier (seq_live.c) */
     dx_mute_set(0);

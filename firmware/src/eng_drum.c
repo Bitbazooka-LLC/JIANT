@@ -739,6 +739,22 @@ static const preset_t DRUM_PRESETS[] = {                /* (0.7.2) one a factory
     {"MATH LAB", {64, 64, 70, 60, 60, 0, 20, 20}, {0, 100, 127, 100}, 0, TAG(DRUM), FX(0, 0, 10, 24), PAT(12), .mod = R_KIT},   /* (V10.7.79: DRUM-X's kit) */
 };
 _Static_assert(sizeof DRUM_PRESETS / sizeof DRUM_PRESETS[0] == DX_NKIT + 1u, "a DRUM preset a kit (MATH LAB DRUM-X's)");
+/* (V10.9.30, the owner: "snare and toms terrible, the kick could be better") a factory kit's KICK, SNARE and TOM the
+ * REF voices (drumx_ref.c: BYTE's radio drums), their knobs at the reference's (64) and MORPH's B a harder hit:
+ * bit 0 KICK 2 (else KICK 1), bit 1 SNARE 2 (else SNARE 1), bit 7 the kit's own (LATIN PERC: congas, a guiro; the MATH
+ * kits) */
+static const uint8_t DX_KREF[DXK_GLFM] = {0, 3, 0, 0, 3, 2, 0, 3, 1, 0, 0x80};
+/* the REF voices on KICK SNARE TOM (r: bit 0 KICK 2, 1 SNARE 2, 2 the TOM kept, 7 none), their knobs the reference's */
+static __attribute__((noinline)) void dx_ref_set(uint32_t r)
+{
+    static const uint8_t LN[3] = {DV_KICK, DV_SNARE, DV_TOM}, B[DXP_N] = {64, 78, 56, 70, 82};
+    uint32_t i, j;
+    for (i = 0; !(r & 0x80u) && i < 3u - ((r >> 2) & 1u); i++) {
+        uint32_t l = LN[i];
+        dx_fml[l] = (uint8_t)(DR_BASE + (i == 0u ? (r & 1u) : i == 1u ? DR_SNARE1 + ((r >> 1) & 1u) : DR_TOM));
+        for (j = 0; j < DXP_N; j++) { dx_kit[l].a[j] = 64; dx_kit[l].b[j] = B[j]; }
+    }
+}
 /* (0.7.2) a factory kit into the section's: the sounds, their LAYERs, their SENDs (the project saves them) */
 static void dx_kit_load(uint32_t k)
 {
@@ -760,6 +776,7 @@ static void dx_kit_load(uint32_t k)
             dx_kit[l].b[DXP_COLOR] = (uint8_t)(dx_kit[l].b[DXP_COLOR] * 5u / 8u);
         }
     }
+    dx_ref_set(k < DXK_GLFM ? DX_KREF[k] : 0x80u);
 }
 
 static const engine_t ENG_DRUM = {
