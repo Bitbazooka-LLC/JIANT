@@ -15,7 +15,7 @@ static void mok(int c, const char *w) { printf("mutant: %-96s %s\n", w, c ? "ok"
 #define MN (FS * 2u)
 #define FR 882u                                          /* (20 ms frames) */
 static int32_t yb[MN];
-static int cut_force = -1, vowel_force = -1, pat_force = -1, comb_force = -1;
+static int cut_force = -1, vowel_force = -1, pat_force = -1, comb_force = -1, drive_force = -1;
 static void play(uint32_t pi, int amount, int speed, int wave, uint32_t n)   /* (-1: the preset's) */
 {
     static int32_t blk[CTL];
@@ -32,6 +32,7 @@ static void play(uint32_t pi, int amount, int speed, int wave, uint32_t n)   /* 
     if (vowel_force >= 0) t->p[P_E7] = (int16_t)vowel_force;
     if (pat_force >= 0) t->p[P_E4] = (int16_t)pat_force;
     if (comb_force >= 0) t->p[P_E3] = (int16_t)comb_force;
+    if (drive_force >= 0) t->p[P_E2] = (int16_t)drive_force;
     trk_note_on(t, 36, 110);
     while (got < n) {
         track_render(t, blk, CTL);
@@ -44,7 +45,7 @@ static double band(uint32_t f, double lo, double hi)   /* a frame's energy from 
     double e = 0, fq; uint32_t i;
     for (fq = lo; fq <= hi; fq += 50.0) {
         double re = 0, im = 0;
-        for (i = 0; i < FR; i++) { double a = 2.0 * M_PI * fq * i / FS, x = yb[f * FR + i]; re += x * cos(a); im += x * sin(a); }
+        for (i = 0; i < FR; i++) { double a = 2.0 * M_PI * fq * i / FS, x = yb[f * FR + i] * (0.5 - 0.5 * cos(2.0 * M_PI * i / FR)); re += x * cos(a); im += x * sin(a); }   /* (Hann) */
         e += re * re + im * im;
     }
     return e;
@@ -111,7 +112,7 @@ int main(void)
         mok(w4 > w1 + 3u && w1 >= 2u, line);
     }
     {   /* the vowels each their own: AMOUNT 0 (the first vowel held), the spectra of the four starts (i e u o) apart */
-        static const uint8_t ST[4] = {0, 4, 2, 3};      /* (YOY i, YEA e, WOW u, OI o) */
+        static const uint8_t ST[4] = {0, 4, 2, 3};      /* (YOY 1.6 kHz, YEA 2.0, WOW 0.7, OI 2.5: their peaks held) */
         double sp4[4][12], mn = 1e9; uint32_t v6, q, bnd, f;
         for (v6 = 0; v6 < 4u; v6++) {
             vowel_force = ST[v6]; play(0, 0, -1, 42, MN);
@@ -122,7 +123,7 @@ int main(void)
             double dd = 0; for (bnd = 0; bnd < 12u; bnd++) dd += fabs(sp4[v6][bnd] - sp4[q][bnd]);
             if (dd / 12.0 < mn) mn = dd / 12.0;
         }
-        snprintf(line, sizeof line, "the vowels i e u o each their own spectrum (the nearest two %.1f dB a band apart)", mn);
+        snprintf(line, sizeof line, "the vowels each their own spectrum, held (the nearest two %.1f dB a band apart)", mn);
         mok(mn > 1.5, line);
     }
     {   /* (V10.9.37) COMB: held (AMOUNT 0) the wave less itself half a cycle on: the even harmonics out */

@@ -239,6 +239,9 @@ static __attribute__((noinline)) int32_t dx_hands_step(dx_voice_t *v, uint32_t n
         a = (a * a >> 8) * a >> 8; b = (b * b >> 8) * b >> 8;   /* (V10.9.40, the owner: "mejorá los claps": each clap a
                                                           * cube, was a square: a sharper snap, the gap between them
                                                           * clearer) */
+        a = 77 + (a * 179 >> 8); b = 77 + (b * 179 >> 8);   /* (V10.9.41, the 808's own: its "reverb" VCA runs beside the
+                                                          * claps from the first, its long decay under them (~0.3), the
+                                                          * fourth strike the tail's onset; was silent between them) */
         gn = (gn >> 8) * a;
         if (p0 + n < 768u)
             *g1 = (*g1 >> 8) * b;
@@ -544,7 +547,7 @@ static const dx_kit_t DX_KITS[] = {
         {
             {DX_MODE(DXW_SINE, DXF_LP, 1), {9, 70, 72, 4, 20}, {14, 100, 88, 10, 60}},   /* KICK */
             {DX_MODE(DXW_FM, DXF_BP, 0), {40, 30, 52, 80, 90}, {46, 18, 64, 104, 70}},   /* SNARE */
-            {DX_MODE(DXW_SINE, DXF_BP, 0), {60, 0, 46, 127, 84}, {54, 0, 58, 127, 76}},   /* CLAP */
+            {DX_MODE(DXW_SINE, DXF_BP, 0), {60, 0, 58, 127, 70}, {54, 0, 63, 127, 70}},   /* CLAP (V10.9.41: every kit's band ~0.6x lower, toward the 808's 1 kHz; its tail longer, DECAY + 12 up to 63, GEN's rule) */
             {DX_MODE(DXW_METAL, DXF_HP, 0), {100, 0, 22, 96, 116}, {108, 0, 14, 112, 122}},   /* HAT CL */
             {DX_MODE(DXW_METAL, DXF_HP, 0), {100, 0, 62, 96, 112}, {108, 0, 74, 112, 118}},   /* HAT OP */
             {DX_MODE(DXW_SINE, DXF_HP, 1), {30, 40, 66, 14, 54}, {36, 60, 76, 20, 74}},   /* TOM */
@@ -557,7 +560,7 @@ static const dx_kit_t DX_KITS[] = {
         {
             {DX_MODE(DXW_SINE, DXF_LP, 1) | DX_DRIVE, {7, 90, 68, 4, 50}, {12, 120, 84, 10, 90}},   /* KICK */
             {DX_MODE(DXW_FM, DXF_BP, 0), {40, 34, 60, 92, 104}, {46, 22, 72, 116, 84}},   /* SNARE */
-            {DX_MODE(DXW_SINE, DXF_BP, 0), {60, 0, 52, 127, 88}, {54, 0, 64, 127, 80}},   /* CLAP */
+            {DX_MODE(DXW_SINE, DXF_BP, 0), {60, 0, 63, 127, 74}, {54, 0, 64, 127, 70}},   /* CLAP */
             {DX_MODE(DXW_METAL, DXF_HP, 0), {106, 0, 16, 96, 126}, {114, 0, 8, 112, 127}},   /* HAT CL */
             {DX_MODE(DXW_METAL, DXF_HP, 0), {106, 0, 66, 96, 122}, {114, 0, 78, 112, 127}},   /* HAT OP */
             {DX_MODE(DXW_SINE, DXF_HP, 1), {32, 54, 66, 14, 68}, {38, 74, 76, 20, 88}},   /* TOM */
@@ -570,7 +573,7 @@ static const dx_kit_t DX_KITS[] = {
         {
             {DX_MODE(DXW_SINE, DXF_LP, 1) | DXM_LONG << 5, {3, 40, 102, 0, 6}, {8, 70, 118, 6, 46}},   /* KICK */
             {DX_MODE(DXW_SINE, DXF_BP, 0), {36, 18, 46, 90, 66}, {42, 6, 58, 114, 46}},   /* SNARE */
-            {DX_MODE(DXW_SINE, DXF_BP, 0), {56, 0, 50, 127, 70}, {50, 0, 62, 127, 62}},   /* CLAP */
+            {DX_MODE(DXW_SINE, DXF_BP, 0), {56, 0, 62, 127, 70}, {50, 0, 63, 127, 62}},   /* CLAP */
             {DX_MODE(DXW_METAL, DXF_HP, 0), {92, 0, 14, 96, 118}, {100, 0, 6, 112, 124}},   /* HAT CL */
             {DX_MODE(DXW_METAL, DXF_HP, 0), {92, 0, 60, 96, 114}, {100, 0, 72, 112, 120}},   /* HAT OP */
             {DX_MODE(DXW_SINE, DXF_HP, 1) | DXM_LONG << 5, {24, 26, 82, 14, 42}, {30, 46, 92, 20, 62}},   /* TOM */
@@ -583,7 +586,7 @@ static const dx_kit_t DX_KITS[] = {
         {
             {DX_MODE(DXW_SINE, DXF_LP, 1), {11, 78, 58, 14, 0}, {16, 108, 74, 20, 40}},   /* KICK */
             {DX_MODE(DXW_FM, DXF_BP, 1), {44, 30, 36, 104, 68}, {50, 18, 48, 127, 48}},   /* SNARE */
-            {DX_MODE(DXW_SINE, DXF_BP, 0), {62, 0, 36, 127, 60}, {56, 0, 48, 127, 52}},   /* CLAP */
+            {DX_MODE(DXW_SINE, DXF_BP, 0), {62, 0, 48, 127, 60}, {56, 0, 60, 127, 52}},   /* CLAP */
             {DX_MODE(DXW_METAL, DXF_BP, 0), {104, 0, 12, 96, 124}, {112, 0, 4, 112, 127}},   /* HAT CL */
             {DX_MODE(DXW_METAL, DXF_BP, 0), {104, 0, 48, 96, 120}, {112, 0, 60, 112, 126}},   /* HAT OP */
             {DX_MODE(DXW_SINE, DXF_HP, 1), {32, 40, 52, 20, 34}, {38, 60, 62, 30, 54}},   /* TOM */
@@ -596,7 +599,7 @@ static const dx_kit_t DX_KITS[] = {
         {
             {DX_MODE(DXW_FM, DXF_LP, 1) | DX_DRIVE, {7, 104, 80, 18, 64}, {12, 127, 96, 24, 104}},   /* KICK */
             {DX_MODE(DXW_METAL, DXF_HP, 0), {42, 54, 64, 102, 124}, {48, 42, 76, 126, 104}},   /* SNARE */
-            {DX_MODE(DXW_SINE, DXF_BP, 0), {60, 0, 54, 127, 108}, {54, 0, 66, 127, 100}},   /* CLAP */
+            {DX_MODE(DXW_SINE, DXF_BP, 0), {60, 0, 63, 127, 94}, {54, 0, 66, 127, 86}},   /* CLAP */
             {DX_MODE(DXW_METAL, DXF_HP, 0), {100, 0, 32, 106, 127}, {108, 0, 24, 122, 127}},   /* HAT CL */
             {DX_MODE(DXW_METAL, DXF_HP, 0), {100, 0, 76, 106, 127}, {108, 0, 88, 122, 127}},   /* HAT OP */
             {DX_MODE(DXW_SINE, DXF_HP, 1) | DX_DRIVE, {30, 64, 76, 20, 88}, {36, 84, 86, 30, 108}},   /* TOM */
@@ -609,7 +612,7 @@ static const dx_kit_t DX_KITS[] = {
         {
             {DX_MODE(DXW_SINE, DXF_LP, 1), {9, 60, 64, 12, 0}, {14, 90, 80, 18, 34}},   /* KICK */
             {DX_MODE(DXW_BELL, DXF_BP, 0), {38, 30, 56, 98, 74}, {44, 18, 68, 122, 54}},   /* SNARE */
-            {DX_MODE(DXW_SINE, DXF_BP, 0), {58, 0, 48, 127, 66}, {52, 0, 60, 127, 58}},   /* CLAP */
+            {DX_MODE(DXW_SINE, DXF_BP, 0), {58, 0, 60, 127, 66}, {52, 0, 63, 127, 58}},   /* CLAP */
             {DX_MODE(DXW_METAL, DXF_HP, 0), {96, 0, 18, 96, 116}, {104, 0, 10, 112, 122}},   /* HAT CL */
             {DX_MODE(DXW_METAL, DXF_HP, 0), {96, 0, 66, 96, 112}, {104, 0, 78, 112, 118}},   /* HAT OP */
             {DX_MODE(DXW_BELL, DXF_HP, 1), {28, 28, 70, 20, 8}, {34, 48, 80, 30, 28}},   /* TOM */
@@ -622,7 +625,7 @@ static const dx_kit_t DX_KITS[] = {
         {
             {DX_MODE(DXW_SINE, DXF_LP, 1) | DXM_LONG << 5, {3, 58, 92, 4, 0}, {8, 88, 108, 10, 38}},   /* KICK */
             {DX_MODE(DXW_FM, DXF_BP, 0), {34, 30, 64, 88, 80}, {40, 18, 76, 112, 60}},   /* SNARE */
-            {DX_MODE(DXW_SINE, DXF_BP, 0), {58, 0, 52, 127, 72}, {52, 0, 64, 127, 64}},   /* CLAP */
+            {DX_MODE(DXW_SINE, DXF_BP, 0), {58, 0, 63, 127, 72}, {52, 0, 64, 127, 64}},   /* CLAP */
             {DX_MODE(DXW_METAL, DXF_HP, 0), {98, 0, 20, 96, 122}, {106, 0, 12, 112, 127}},   /* HAT CL */
             {DX_MODE(DXW_METAL, DXF_HP, 0), {98, 0, 68, 96, 118}, {106, 0, 80, 112, 124}},   /* HAT OP */
             {DX_MODE(DXW_SINE, DXF_HP, 1), {26, 40, 76, 14, 44}, {32, 60, 86, 20, 64}},   /* TOM */
@@ -635,7 +638,7 @@ static const dx_kit_t DX_KITS[] = {
         {
             {DX_MODE(DXW_FM, DXF_LP, 1) | DX_DRIVE, {7, 96, 74, 10, 56}, {12, 126, 90, 16, 96}},   /* KICK */
             {DX_MODE(DXW_FM, DXF_HP, 0), {40, 40, 46, 102, 110}, {46, 28, 58, 126, 90}},   /* SNARE */
-            {DX_MODE(DXW_SINE, DXF_BP, 0), {60, 0, 48, 127, 94}, {54, 0, 60, 127, 86}},   /* CLAP */
+            {DX_MODE(DXW_SINE, DXF_BP, 0), {60, 0, 60, 127, 80}, {54, 0, 63, 127, 72}},   /* CLAP */
             {DX_MODE(DXW_METAL, DXF_HP, 0), {104, 0, 14, 100, 127}, {112, 0, 6, 116, 127}},   /* HAT CL */
             {DX_MODE(DXW_METAL, DXF_HP, 0), {104, 0, 62, 100, 127}, {112, 0, 74, 116, 127}},   /* HAT OP */
             {DX_MODE(DXW_METAL, DXF_HP, 1), {30, 52, 68, 16, 46}, {36, 72, 78, 26, 66}},   /* TOM */
@@ -648,7 +651,7 @@ static const dx_kit_t DX_KITS[] = {
         {
             {DX_MODE(DXW_SINE, DXF_LP, 1), {11, 78, 68, 12, 32}, {16, 108, 84, 18, 72}},   /* KICK */
             {DX_MODE(DXW_FM, DXF_BP, 1), {42, 38, 54, 96, 112}, {48, 26, 66, 120, 92}},   /* SNARE */
-            {DX_MODE(DXW_SINE, DXF_BP, 0), {60, 0, 48, 127, 94}, {54, 0, 60, 127, 86}},   /* CLAP */
+            {DX_MODE(DXW_SINE, DXF_BP, 0), {60, 0, 60, 127, 80}, {54, 0, 63, 127, 72}},   /* CLAP */
             {DX_MODE(DXW_METAL, DXF_BP, 0), {100, 0, 26, 102, 116}, {108, 0, 18, 118, 122}},   /* HAT CL */
             {DX_MODE(DXW_METAL, DXF_BP, 0), {100, 0, 70, 102, 112}, {108, 0, 82, 118, 118}},   /* HAT OP */
             {DX_MODE(DXW_SINE, DXF_HP, 1), {32, 48, 66, 18, 66}, {38, 68, 76, 28, 86}},   /* TOM */
@@ -662,7 +665,7 @@ static const dx_kit_t DX_KITS[] = {
         {
             {DX_MODE(DXW_SINE, DXF_LP, 1), {6, 84, 74, 8, 26}, {10, 112, 90, 16, 62}},   /* KICK */
             {DX_MODE(DXW_FM, DXF_BP, 1), {38, 34, 62, 106, 82}, {44, 22, 76, 124, 62}},   /* SNARE */
-            {DX_MODE(DXW_SINE, DXF_BP, 0), {58, 0, 42, 127, 76}, {52, 0, 54, 127, 66}},   /* CLAP */
+            {DX_MODE(DXW_SINE, DXF_BP, 0), {58, 0, 54, 127, 70}, {52, 0, 63, 127, 66}},   /* CLAP */
             {DX_MODE(DXW_METAL, DXF_BP, 0), {98, 0, 12, 96, 116}, {106, 0, 6, 112, 122}},   /* HAT CL */
             {DX_MODE(DXW_METAL, DXF_BP, 0), {98, 0, 54, 96, 110}, {106, 0, 66, 112, 116}},   /* HAT OP */
             {DX_MODE(DXW_SINE, DXF_HP, 1), {26, 36, 70, 14, 40}, {32, 56, 80, 20, 60}},   /* TOM */
@@ -690,7 +693,7 @@ static const dx_kit_t DX_KITS[] = {
         {
             {DX_MODE(DXW_FM, DXF_LP, 1) | DX_DRIVE, {6, 100, 50, 0, 40}, {10, 127, 64, 6, 80}},   /* KICK */
             {DX_MODE(DXW_FM, DXF_BP, 0), {52, 50, 30, 60, 90}, {60, 30, 40, 90, 120}},   /* SNARE */
-            {DX_MODE(DXW_FM, DXF_HP, 0), {72, 20, 24, 100, 80}, {80, 0, 34, 120, 110}},   /* CLAP */
+            {DX_MODE(DXW_FM, DXF_HP, 0), {72, 20, 36, 100, 70}, {80, 0, 46, 120, 96}},   /* CLAP */
             {DX_MODE(DXW_FM, DXF_HP, 0), {116, 0, 8, 70, 100}, {124, 0, 4, 90, 127}},   /* HAT CL */
             {DX_MODE(DXW_FM, DXF_BP, 0), {110, 30, 40, 70, 96}, {118, 60, 54, 90, 120}},   /* HAT OP */
             {DX_MODE(DXW_FM, DXF_LP, 1), {24, 90, 40, 6, 70}, {30, 120, 50, 10, 100}},   /* TOM */
