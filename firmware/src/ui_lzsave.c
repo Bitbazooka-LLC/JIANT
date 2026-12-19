@@ -484,12 +484,8 @@ static void graph_arr(void)
             fmt_int(v + str_len(v), (int32_t)r + 1);
             k = str_len(v); v[k++] = '/'; fmt_int(v + k, (int32_t)n);
         }
-        if (ar_rec) {                                   /* (V10.9.23) REC: red, the part sounding, the bars so far */
-            str_cpy(v, "REC  ", sizeof v);
-            k = str_len(v);
-            v[k++] = ar_part >= 0 ? (char)('A' + ar_part) : '-';
-            v[k] = 0;
-            str_cat(v, "  \xB7  F3-B3: NEXT PART", sizeof v - str_len(v));
+        if (ar_rec) {                                   /* (V10.9.47) the song tapped in: red, its keys */
+            str_cpy(v, "F3-B3 \xB7 C4 UNDO \xB7 D4 CLEAR", sizeof v);
             cv_rrect(0, H - 16, 236, 13, 6, T_REC, cv_bg);
             cv_text_on(6, H - 16 + CAP_IN(X, 13), &AF_X, v, T_INK, T_REC);
             return;

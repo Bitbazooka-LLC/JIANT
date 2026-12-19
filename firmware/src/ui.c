@@ -45,6 +45,7 @@ static int undo_do(void);                       /* .. back (and again: forward) 
 static uint8_t undo_ok;                         /* (V10.8.52) 2: undo_st[0] is part undo_sv & 3's stored music before
                                                  * SAVE + C4 (bit 7 a draft, 2..6 the project) */
 static void section_store(uint32_t s);
+static void part_keep(void);                  /* (V10.9.47, song_main.c) */
 static void section_keep(uint32_t s);           /* (song_main.c) */
 static uint8_t undo_sv __attribute__((section(".pool"))), sv_ok __attribute__((section(".pool")));                  /* sv_ok: the parts said YES to (OVERWRITE A?) in this project */
 static int project_used(uint32_t slot);
@@ -912,10 +913,8 @@ static uint32_t song_end_row(void) { return chain_config.count < CHAIN_ROWS ? ch
  * T1..T6 (the part each plays in that bar, or silent; its variation), 7 the rows' scenes */
 static uint16_t ar_bar, ar_w0;
 static uint8_t ar_k;
-static uint8_t ar_rec;                                  /* (V10.9.23) REC on ARRANGE: 1 asked (PLAY to come), 2 recording */
-static int8_t ar_part;                                  /* .. the part sounding (-1 none yet) */
-static uint16_t ar_r0;                                  /* .. the bar its row began */
-static uint32_t ar_gl;                                  /* .. the last 16th seen playing */
+static uint8_t ar_rec;                                  /* (V10.9.47) the song tapped in (PLAY + REC: ui_input.c) */
+static uint32_t quick_bars(uint32_t s);                 /* (song_main.c) */
 static void ar_rec_tap(void);
 static uint32_t ar_start(uint32_t r)                    /* row r's first bar (r = count: the bar past the song) */
 {
@@ -1004,6 +1003,7 @@ static void page_entered(void)
 {
     const page_t *pg = cur_page();
     br_armed = 0;
+    if (pg->graph != GR_SONG || pg->title[0] != 'A') ar_rec = 0;   /* (V10.9.47) the song tapped in: ARRANGE's only */
     if (pg->graph == GR_SLOTS && !song_draft) song_save_target = song_cur;   /* (PROJECTS: this project picked first) */
     ui.knob_ms = fm1_ms;                         /* (0.9.0) HUD: the knob row whole again on a new page */
     lz_hint_ms = fm1_ms;                         /* (V10.8.54) its OCT+ gestures said in the footer */

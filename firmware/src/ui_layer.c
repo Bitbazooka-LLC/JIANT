@@ -153,7 +153,7 @@ static void layer_masks(void)
 {
     uint32_t m = !layer_allowed() || (ui.ly && (ui.ly_t0 & LY_DEAD)) ? 0u
                : ui.ly ? ly_bit(ui.ly) : layer_bits() & ~fm1_in.buttons;
-    kb_mask = m;
+    kb_mask = m | (layer_allowed() && !ui.ly ? 1u << panel.btn[B_PLAY] : 0u);   /* (V10.9.47) PLAY held: F3..B3 the parts */
     perf_mask = m & ly_bit(LAYER_FX);
     if (pk.magic != PK_MAGIC)                           /* (V10.7.65) the punch-in keys: the slot played (once) */
         pk_load();
@@ -647,10 +647,7 @@ static void song_key(uint32_t p)
     } else if (p == SK_MODE) {
         live.mode ^= 1u;
         ui_message(live.mode ? "PLAY: THE SONG" : "PLAY: THE PART");
-    } else if (p == SK_REC) {                           /* (V10.9.23) SONG REC: ARRANGE's REC (JAM's take gone) */
-        for (k = 0; k < NPAGES && !(PAGES[k].graph == GR_SONG && PAGES[k].title[0] == 'A'); k++)
-            ;
-        if (k < NPAGES) { ui.home = 0; ui.page = (uint8_t)k; page_entered(); }
+    } else if (p == SK_REC) {                           /* (V10.9.47) SONG REC: the song tapped in (ARRANGE shown) */
         ar_rec_tap();
     } else if (p == SK_NAME) {                          /* (0.9.2) SAVE + C5: USER's slot, PROJECT's project or section */
         if (!ui.home && (cur_page()->graph == GR_USER || cur_page()->graph == GR_SLOTS))

@@ -516,6 +516,22 @@ static void section_keep(uint32_t s)
     }
     section_store(s);
 }
+/* (V10.9.47, the owner: the OP-Z's parts) PLAY + F3..B3: the part playing kept as it is now (RAM, flash once
+ * stopped; GLO + G4 UNDO its stored one), when it changed */
+static void part_keep(void)
+{
+    uint32_t s = (uint32_t)live.cur;
+    if (s > 3u) return;
+    project_capture(&proj_scratch);
+    if (!proj_pack(&proj_wire, &proj_scratch) || !memcmp(&proj_wire, &proj_slot[s], sizeof proj_wire)) return;
+    undo_st[0] = proj_slot[s];
+    undo_ok = 2;
+    undo_sv = (uint8_t)(song_draft << 7 | song_cur << 2 | s);
+    proj_wire_gen++;
+    memcpy(&proj_slot[s], &proj_wire, sizeof proj_slot[s]);
+    dice_secs &= (uint8_t)~(1u << s);
+    live.dirty |= (uint8_t)(1u << s);
+}
 static void section_store(uint32_t s)
 {
     char b[8] = "A";

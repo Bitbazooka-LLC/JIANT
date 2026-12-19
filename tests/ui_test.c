@@ -4000,9 +4000,9 @@ static int test_product_ux(void)
         if (SONG_CLIPS(&PAGES[i])) {                   /* (V10.6s) CLIPS: REC is SONG REC (the launches as rows) */
             ok &= song.rec == 0 && !transport_req && live.srec == 1u && msg_is("JAM REC: PLAY");   /* (V10.8.1: the JAM take) */
             live.srec = 0;
-        } else if (PAGES[i].graph == GR_SONG) {        /* (V10.9.23) ARRANGE: REC the parts (PLAY asked) */
-            ok &= song.rec == 0 && transport_req == 1u && ar_rec == 1u && msg_is("REC: F3-B3 THE PARTS");
-            ar_rec = 0; transport_req = 0;
+        } else if (PAGES[i].graph == GR_SONG) {        /* (V10.9.47) ARRANGE: REC the song tapped in (no PLAY) */
+            ok &= song.rec == 0 && !transport_req && ar_rec == 1u && msg_is("SONG: TAP F3-B3 THE PARTS");
+            ar_rec = 0;
         }
         else if (PAGES[i].graph == GR_ROLL)            /* #133: STEP's roll arms step recording, stopped */
             ok &= song.rec == 1 && !transport_req && ui.page == i && !ui.home;
@@ -8976,18 +8976,65 @@ static int test_song_layer(void)
     sl_play(bar);
     bad += check("  a single section tapped ends the quick chain (that section on the next bar)",
                  !chain.running && live.cur == 1 && trk[0].step[0].note[0] == 99);
-    {   /* (V10.9.23) E5: REC on ARRANGE (JAM's take gone): F3..B3 the parts, each a row as long as it sounded */
-        uint32_t n0 = chain_config.count;
+    {   /* (V10.9.47) E5: the song tapped in (ARRANGE shown): D4 empty, F3..B3 a pass each, C4 the last away */
         sl_key(13);
-        ok = ar_rec == 2u && str_eq(cur_page()->title, "ARRANGE") && ar_part == 1;
-        sl_play(bar);                                   /* B */
-        tl_keys(1u << 0); frame();                      /* F3: A on the next bar */
+        ok = ar_rec == 1u && str_eq(cur_page()->title, "ARRANGE") && chain.running == 0;
+        tl_keys(1u << white(5)); frame();               /* D4: empty */
+        ok &= chain_config.count == 0;
+        tl_keys(1u << white(1)); tl_keys(1u << white(1)); tl_keys(1u << white(0));
+        ok &= chain_config.count == 2u && chain_config.row[0].slot == 1u && chain_config.row[0].bars == 2u &&
+              chain_config.row[1].slot == 0u && chain_config.row[1].bars == 1u && msg_is("A +1 BAR");
+        tl_keys(1u << white(4));                        /* C4: the A away */
+        ok &= chain_config.count == 1u && msg_is("LAST PASS AWAY");
+        tl_keys(1u << white(0)); tl_keys(1u << white(0)); frame();
+        ok &= chain_config.count == 2u && chain_config.row[1].bars == 2u;
+        live.mode = 0;
+        sl_key(13);
+        ok &= !ar_rec && live.mode == 1u && msg_is("SONG READY: PLAY");
+        bad += check("  E5 SONG REC (V10.9.47): the song tapped in, B B A, C4 the last away, A A: B 2 bars, A 2", ok);
+    }
+    {   /* (V10.9.47, the owner: the OP-Z's parts) PLAY + F3: part A on the bar, B's edit kept; PLAY alone stops at
+         * the let go */
+        project_t *q = &proj_scratch;
+        live.mode = 0;
+        ok = song.playing && live.cur == 1;
+        trk[0].step[0].note[0] = 77;                    /* an edit on B */
+        btn_down(B_PLAY); frame();
+        ok &= song.playing && transport_req != 2u;
+        key_down(white(0)); frame(); key_up(white(0)); frame();
+        ok &= !gates();
+        btn_up(B_PLAY); frame();
+        ok &= transport_req != 2u && live.req == 0;
         sl_play(bar); frame();
-        sl_play(bar / 2u); frame();                     /* A, half a bar (the main loop sees where it is) */
-        transport_req = 2; sl_play(128); frame();       /* STOP: the last row on its bar line */
-        ok &= !ar_rec && chain_config.count == n0 + 2u && chain_config.row[n0].slot == 1u &&
-              chain_config.row[n0 + 1u].slot == 0u && chain_config.row[n0 + 1u].bars >= 1u && msg_is("SONG RECORDED");
-        bad += check("  E5 REC (V10.9.23): ARRANGE's REC, the parts played the song's rows (B, then A), STOP the last", ok);
+        ok &= song.playing && live.cur == 0 && trk[0].step[0].note[0] == 60;
+        ok &= proj_import(q, &proj_slot[1], sizeof(project_store_t)) && q->t[0].step[0].note[0] == 77;
+        bad += check("  PLAY + F3 (V10.9.47): A on the next bar, silent keys, B kept as it was edited", ok);
+        btn_down(B_PLAY); frame();
+        ok = transport_req != 2u;
+        btn_up(B_PLAY); frame();
+        ok &= transport_req == 2u;
+        sl_play(256); frame();
+        bad += check("  PLAY alone, playing (V10.9.47): it stops when let go", ok && !song.playing);
+        btn_down(B_PLAY); frame();                      /* stopped: PLAY starts at once; then B from the top */
+        ok = transport_req == 1u;
+        key_down(white(1)); frame(); key_up(white(1)); frame();
+        btn_up(B_PLAY); frame();
+        sl_play(256); frame(); frame(); sl_play(256); frame();
+        bad += check("  PLAY + G3 stopped (V10.9.47): PLAY at once, then part B from the top",
+                     ok && song.playing && live.cur == 1 && trk[0].step[0].note[0] == 77);
+        trk[0].step[0].note[0] = 99;
+        ok = !project_used(2);
+        btn_down(B_PLAY); frame(); key_down(white(2)); frame(); key_up(white(2)); frame(); btn_up(B_PLAY); frame();
+        ok &= project_used(2) && live.cur == 2 && msg_is("NEW PART C") && song.playing;
+        ok &= proj_import(q, &proj_slot[2], sizeof(project_store_t)) && q->t[0].step[0].note[0] == 99;
+        bad += check("  PLAY + A3 on an empty part (V10.9.47): the music now becomes C (the OP-XY's copy)", ok);
+        btn_down(B_PLAY); frame(); press(B_REC); btn_up(B_PLAY); frame();
+        ok = ar_rec == 1u && song.playing && !song.rec && str_eq(cur_page()->title, "ARRANGE");
+        btn_down(B_PLAY); frame(); press(B_REC); btn_up(B_PLAY); frame();
+        bad += check("  PLAY + REC (V10.9.47): the song tapped in, again: done; the music plays on",
+                     ok && !ar_rec && song.playing && !song.rec);
+        transport_req = 2; sl_play(256); frame();
+        live.mode = 0; memset(&proj_slot[2], 0, sizeof proj_slot[2]);   /* (as the tests below had it) */
     }
     chain_config.count = 2;                             /* (the rows E5 recorded before V10.8.1: B 2 bars, A 1) */
     chain_config.row[0] = (chain_row_t){1, 2}; chain_config.row[1] = (chain_row_t){0, 1};

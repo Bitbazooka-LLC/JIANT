@@ -1414,17 +1414,9 @@ static void ar_paint(uint32_t p)
     if (ar_bar < ar_max()) ar_bar++;
     ar_sync();
 }
-/* (V10.9.23, the owner: "JAM RECORDING lo pondria como un modo de recording, facil de ver, que actúe sobre la pagina
- * de arrangement") REC on ARRANGE: PLAY (if stopped), then F3..B3 jump to a part on the next bar (the SAVE layer's live
- * jump); each part as long as it sounded a row at the song's end (64 bars a row at most); REC again or STOP: the last */
-static uint32_t ar_now(void)
-{
-    uint32_t g;
-    fm1_irq_off();
-    g = gl_step_at(0);
-    fm1_irq_on();
-    return g;
-}
+/* (V10.9.47, the owner: the OP-Z's song) PLAY + REC (or REC on ARRANGE, SAVE + E5): the song tapped in as a phone
+ * number, ARRANGE shown: F3..B3 a pass more of part A..D (its longest pattern's bars, quick_bars), C4 the last pass
+ * away, D4 the song empty; REC again (or PLAY + REC) ends it, PLAY then plays the song */
 static int arr_put(uint32_t s, uint32_t bars)
 {
     while (bars) {
@@ -1440,46 +1432,42 @@ static int arr_put(uint32_t s, uint32_t bars)
     song_idx_touch();
     return 0;
 }
-static void ar_rec_end(uint32_t g)
-{
-    uint32_t b = (g + 15u) >> 4;
-    if (ar_part >= 0 && b > ar_r0) (void)arr_put((uint32_t)ar_part, b - ar_r0);
-    ar_rec = 0;
-    ar_bar = (uint16_t)ar_max();
-    ar_sync();
-    ui_message("SONG RECORDED");
-}
 static void ar_rec_tap(void)
 {
+    uint32_t k;
+    if (!ar_rec && chain.running && !chain.loop) { ui_message("STOP THE SONG FIRST"); return; }
+    ar_rec ^= 1u;
     if (ar_rec) {
-        ar_rec_end(song.playing ? ar_now() : ar_gl);
-        return;
-    }
-    if (chain.running && !chain.loop) { ui_message("STOP THE SONG FIRST"); return; }
-    ar_part = live.cur;
-    ar_gl = 0;
-    if (!song.playing) {
-        transport_req = 1;
-        ar_r0 = 0;
-        ar_rec = 1;
-    } else {
-        ar_r0 = (uint16_t)((ar_now() >> 4) + 1u);
-        ar_rec = 2;
-    }
-    ui_message(ar_part >= 0 ? "REC: F3-B3 THE PARTS" : "REC: F3-B3 A PART");
+        for (k = 0; k < NPAGES && !(PAGES[k].graph == GR_SONG && PAGES[k].title[0] == 'A'); k++)
+            ;
+        if (k < NPAGES) { ui.home = 0; ui.page = (uint8_t)k; page_entered(); }
+    } else live.mode = 1;
+    ui_message(ar_rec ? "SONG: TAP F3-B3 THE PARTS" : "SONG READY: PLAY");
 }
 static void ar_rec_key(uint32_t p)
 {
-    uint32_t b;
-    if ((int8_t)p == ar_part || section_jump(p))
-        return;
-    b = song.playing ? (ar_now() >> 4) + 1u : ar_r0;
-    if (ar_part >= 0 && b > ar_r0 && arr_put((uint32_t)ar_part, b - ar_r0)) {
-        ar_rec = 0;
-        return;
-    }
-    ar_r0 = (uint16_t)b;
-    ar_part = (int8_t)p;
+    uint32_t n = chain_config.count, b;
+    char m[16] = "A +";
+    if (p < 4u) {
+        if (!project_used(p)) { m[1] = 0; m[0] = (char)('A' + p); ui_say(m, " IS EMPTY"); return; }
+        b = quick_bars(p);
+        if (arr_put(p, b)) return;
+        m[0] = (char)('A' + p);
+        fmt_int(m + 3, (int32_t)b);
+        ui_say(m, b > 1u ? " BARS" : " BAR");
+    } else if (p == 4u && n) {
+        chain_row_t *r = &chain_config.row[n - 1u];
+        b = quick_bars(r->slot);
+        if (r->bars > b) r->bars = (uint8_t)(r->bars - b);
+        else chain_config.count = n - 1u;
+        ui_message("LAST PASS AWAY");
+    } else if (p == 5u) {
+        chain_config.count = 0;
+        ui_message("SONG EMPTY");
+    } else return;
+    song_idx_touch();
+    ar_bar = (uint16_t)ar_max();
+    ar_sync();
 }
 static void fr_poll(void)                               /* (V10.9.29, each frame) COUNT-IN FREE's take: what came of it */
 {
@@ -1495,13 +1483,6 @@ static void fr_poll(void)                               /* (V10.9.29, each frame
     fmt_int(m, song.g[G_BPM]);
     ui_say("LOOP SET: BPM ", m);
     ui.force = 1;
-}
-static void ar_rec_poll(void)                           /* (each frame) STOP ends it */
-{
-    if (ar_rec == 1u && song.playing) ar_rec = 2;
-    if (ar_rec != 2u) return;
-    if (song.playing) ar_gl = ar_now();
-    else ar_rec_end(ar_gl);
 }
 /* OCT+ on a track lane: the bar before's cell (its part, its variation); OCT-: the row's own part, no variation */
 static void ar_oct(int up)
@@ -1539,6 +1520,31 @@ static void parts_audition(uint32_t s)
     if (!section_jump(s) && !song.playing && !transport_busy())
         transport_req = 1;
 }
+/* (V10.9.47, the owner: "seleccionás la parte presionando play y una tecla, cada tecla guarda una versión") PLAY +
+ * F3..B3: part s, the one playing kept as it is (part_keep); an empty one becomes the music now (the OP-XY's: a copy
+ * to go on from); the music that PLAY just started: from the top, in part s (pl_go) */
+static uint8_t pl_st, pl_go;                            /* PLAY: bit 0 held, 1 its stop at the let go, 2 it started the
+                                                         * music, 3 used (a key, REC), 4 its keys said; pl_go: part + 1 once stopped */
+static void play_part(uint32_t s)
+{
+    char b[2] = {(char)('A' + s), 0};
+    if (pl_st & 4u) {
+        pl_st &= (uint8_t)~4u;
+        transport_req = 2;
+        pl_go = (uint8_t)(s + 1u);
+        return;
+    }
+    if (chain.running && !chain.loop) { ui_message("STOP THE SONG FIRST"); return; }
+    part_keep();
+    if (!project_used(s)) {
+        section_store(s);
+        ui_say("NEW PART ", b);
+        live.mode = 0;
+        if (!song.playing) transport_req = 1;
+        return;
+    }
+    parts_audition(s);
+}
 /* OCT-: the song again, from the row picked of the part (its first: KNOB 2) */
 static void parts_song(void)
 {
@@ -1572,7 +1578,7 @@ static __attribute__((noinline)) void tl_keys(uint32_t pressed)
         if (!((pressed >> k) & 1u) || key_black(k))
             continue;
         p = key_place(k);
-        if (p < 4u && ar_rec)                           /* (V10.9.23) REC: the part on the next bar, recorded */
+        if (p < 6u && ar_rec)                           /* (V10.9.47) the song tapped in: F3..B3, C4, D4 */
             ar_rec_key(p);
         else if (p < 4u && ar_k - 1u < NTRK)            /* (V10.9.23) ARRANGE's track lanes: paint the cell */
             ar_paint(p);
@@ -2854,10 +2860,41 @@ static void ui_input_frame(void)
     rec = btn_hold(&ui.rec_t0, B_REC, now, 0);          /* (a tap; held, the REC layer: ui_layer.c) */
     seq = btn_hold(&ui.seq_t0, B_SEQ, now, !ui.menu && !dlg_on());
     save = btn_hold(&ui.save_t0, B_SAVE, now, 0);       /* (a tap; held, the song layer: ui_layer.c) */
-    if (btn_hold(&play_t0, B_PLAY, now, 1) == BT_HOLD) {   /* (stuck notes) PLAY held: PANIC (seq.c panic_do), stopped */
-        panic_all = 1;
-        transport_req = 2;
-        ui_message("PANIC: ALL NOTES OFF");
+    {   /* (V10.9.47, the owner: the OP-Z's parts) PLAY held: F3..B3 part A..D (play_part, below), REC the song tapped
+         * in (ar_rec_tap); playing, it stops when let go alone; held 0.7 s alone: PANIC (seq.c panic_do), stopped */
+        uint32_t pb = 1u << panel.btn[B_PLAY], rb = 1u << panel.btn[B_REC];
+        if ((pressed & pb) && !ui.ly && layer_allowed()) {
+            play_t0 = now | 1u;
+            pl_st = (uint8_t)(1u | (!song.playing && !chain_busy() && !seq_counting()) << 2);
+            if (!(pl_st & 4u) && !seq_free()) { pl_st |= 2u; pressed &= ~pb; }   /* (FREE's loop closes at once) */
+        }
+        if (pl_st && (fm1_in.buttons & pb)) {
+            if (!(pl_st & 24u) && now - (play_t0 & ~1u) > 250u * 1000u * FM1_TICKS_PER_US) {
+                char b[8] = "PART -";                   /* (held: its keys said) */
+                if (live.cur >= 0) b[5] = (char)('A' + live.cur);
+                pl_st |= 16u;
+                ui_say(b, " \xB7 F3-B3 PARTS \xB7 REC SONG");
+            }
+            if (pressed & rb) {
+                pressed &= ~rb;
+                ui.rec_t0 |= 2u;
+                pl_st |= 8u;
+                ar_rec_tap();
+            }
+        } else if (pl_st) {
+            if (!(pl_st & 8u) && now - (play_t0 & ~1u) > 700u * 1000u * FM1_TICKS_PER_US) {
+                panic_all = 1;
+                transport_req = 2;
+                ui_message("PANIC: ALL NOTES OFF");
+            } else if ((pl_st & 10u) == 2u)
+                pressed |= pb;                          /* (let go alone: PLAY's stop now) */
+            pl_st = 0;
+        }
+        if (pl_go && !transport_busy() && !chain.ended) {   /* (stopped, the music before a song back) */
+            uint32_t g = pl_go - 1u;
+            pl_go = 0;
+            play_part(g);
+        }
     }
     layer_arm(pressed, now);
     if (((pressed >> panel.btn[B_REC]) & 1u) && ui.ly == LAYER_REC)
@@ -2965,6 +3002,14 @@ static void ui_input_frame(void)
     if (lay)
         lkeys |= notes & ~fm1_in.notes;                 /* (tapped and let go already) */
     notes &= ~kb_layer;
+    if (pl_st && !lay) {                                /* (V10.9.47) PLAY held: its keys F3..B3, the rest silent */
+        for (k = 0; k < 27u; k++)
+            if ((lkeys >> k) & 1u && !key_black(k) && key_place(k) < 4u) {
+                pl_st |= 8u;
+                play_part(key_place(k));
+            }
+        lkeys = 0;
+    }
     if (lay) {                                          /* a layer's button held: keys, knobs and buttons are combos */
         combo |= (pressed & ~ly_bit(ui.ly) &            /* (REC + PLAY: PLAY plays and REC let go soon is still */
                   ~(ui.ly == LAYER_REC ? 1u << panel.btn[B_PLAY] : 0u)) != 0u;   /* a tap, it arms: as before) */
@@ -3355,7 +3400,6 @@ static void ui_input_frame(void)
         else
             go_home();
     }
-    if (ar_rec) ar_rec_poll();                          /* (V10.9.23) REC on ARRANGE */
     fr_poll();                                          /* (V10.9.29) COUNT-IN FREE */
     song.grid = (uint8_t)keys_mode();                 /* (seq.c: the keys are the grid's) */
     seq_fill = (uint8_t)((fm1_in.buttons >> panel.btn[B_FX]) & 1u);   /* (0.6.42) FILL steps: FX held */
