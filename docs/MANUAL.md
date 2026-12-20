@@ -1,7 +1,7 @@
 # JIANT FM — User Manual
 
-**JIANT FM V10.9.26 · BIO Synthetic System, for the M-VAVE FM-1** (public release; the beta V10.9.50 is in
-[New in the beta V10.9.50](#new-in-the-beta-v10950-since-v10926), what changed since V10.9.20 is in
+**JIANT FM V10.9.26 · BIO Synthetic System, for the M-VAVE FM-1** (public release; the beta V10.9.51 is in
+[New in the beta V10.9.51](#new-in-the-beta-v10951-since-v10926), what changed since V10.9.20 is in
 [New in V10.9.26](#new-in-v10926-since-v10925), since V10.9.07 in
 [New in V10.9.20](#new-in-v10920-since-v10907), since V10.9.03 in
 [New in V10.9.07](#new-in-v10907-since-v10903), since V10.9.02 in
@@ -54,10 +54,16 @@ public version) or earlier: [What's new in this version](#whats-new-in-this-vers
 
 ## What's new in this version
 
-### New in the beta V10.9.50 (since V10.9.26)
+### New in the beta V10.9.51 (since V10.9.26)
 
-The beta V10.9.50 (the installer's beta and the site's emulator) brings everything from the betas V10.9.28 to V10.9.50.
+The beta V10.9.51 (the installer's beta and the site's emulator) brings everything from the betas V10.9.28 to V10.9.51.
 
+- **ANALOG ACID, fixed** (V10.9.51): the filter is now the 303's. It was held open for the whole note (the voice's
+  accent and the key tracking counted twice) and whistled at a high cutoff; now its loop is solved in the sample, the
+  envelope sweeps it in octaves (**ENV MOD**, **DECAY**), an accent's decay is the short one (~200 ms) and accents in a
+  row climb higher (the squelch). RES at the top still sits on the edge.
+- **GEN ACID HOUSE** (V10.9.51): a new genre, the 909 house beat under the 303's line (accents, slides, octaves) on
+  ANALOG ACID; every acid bass of the generator (BREAKBEAT's too) now plays on ACID. 30 genres.
 - **MUTANT** (V10.9.50, from JIANT BYTE's MUTANT V10): **WAVE** over six, with **FM 3:1** (a bell's growl) and
   **DROP** (FM an octave under) after SQR (a project of before keeps its wave); **PATTERN** **WOW** (open → closed),
   **YOYO** (two yoys a step), **STUTTER** (four, each cut), **RISE** (closed → open); **VOWEL** **YER WAE IHA UHI**
@@ -1342,7 +1348,7 @@ before loads as it was. PROGRAM CHANGE keeps 0.9.8's numbers (see [14](#14-midi-
   (V10.8.49) DRUM-X's KIT 2 no longer has a GAIN of its own: LEVEL's is the one. A kit or project saved with that
   gain still sounds as it did.
 - **ANALOG**: two oscillators. WAVE: SAW, SQR, TRI, SIN, PWM, SYNC, RING, SAW3, **PLS3** (beta V10.9.48: SAW3 and PLS3
-  are replaced by **ACID**, a TB-303-style voice, see [New in the beta](#new-in-the-beta-v10950-since-v10926)) (V10.22: three pulses, oscillator 3 detuned the other way;
+  are replaced by **ACID**, a TB-303-style voice, see [New in the beta](#new-in-the-beta-v10951-since-v10926)) (V10.22: three pulses, oscillator 3 detuned the other way;
   MORPH sets the pulse width). Since V10.7.21 it has one page, **OSC**: WAVE, DETUNE, MIX and **INT**, oscillator 2's interval (±24 semitones); in **SAW3** and **PLS3** (V10.7.22) the page is WAVE, INT, **INT 3** (oscillator 3's own interval, V10.39; no noise in those two WAVEs) and DETUNE. CUT and RES are on FILTER, NOISE, DRIVE (and MIX in SAW3 / PLS3) on FOCUS, MORPH and DRIFT on MORE, GAIN on LEVEL (V10.8.44). A random choice (GEN, the dice) keeps INT and INT 3 at 0, a fourth, a fifth or an octave
   (V10.38). Its filter is per voice.
 - **FM6**: a six-operator FM engine (Dexed's msfa), 32 algorithms drawn on screen, four voices per track. The knobs of its two pages, **ALGO** (ALG, FEEDBK, MOD, RATIO) and **PATCH** (SLOT, MOD ENV, VEL MOD, SPREAD), are macros over the patch. **SLOT**: the factory patches F1–F8, OWN (an edited or imported patch) and B1–B32
@@ -2739,7 +2745,7 @@ map, groove) **of one of the genre's last eight throws**: it tries other seeds f
 The genres, as KNOB 1 turns them after EXPLORE and RANDOM (V10.6n: the owner's list, in its order):
 MINIMAL TECHNO, HARD TECHNO, HARD BASS, HOUSE, DEEP HOUSE, TECH HOUSE, TRIBAL, CUMBIA, REGGAETON, DEMBOW, ELECTRO,
 BREAKBEAT, DRUM & BASS, IDM GLITCH, IDM AMBIENT, IDM WEIRD, KRAUT, EBM, NEO CLASSIC, ELECTRO METAL, TECHNO ROCK,
-DREAM POP, PHONK, BAILE FUNK, JAZZ, HIP HOP, DUBSTEP, SHOEGAZE, METALCORE — 29 since V10.8.41, when FUGA went
+DREAM POP, PHONK, BAILE FUNK, JAZZ, HIP HOP, DUBSTEP, SHOEGAZE, METALCORE (beta V10.9.51: + ACID HOUSE) — 29 since V10.8.41, when FUGA went
 (V10.6w: HIP HOP's throws each one of trap, drill, pluggnb, boom bap
 or lofi; TECHNO ROCK's techno rock, rock or synth 80s; JAZZ in swung eighths, its BPM the half of the felt tempo). Each one knows its tempo
 range, its scales and chord progressions, its drum map and kit, its bass archetypes and register, how its chords, arp

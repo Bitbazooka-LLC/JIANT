@@ -647,6 +647,8 @@ recipes: [
 
 // ------------------------------------------------------------------------------------------- what's new (README's changelog, digested)
 news: [
+  {v: "V10.9.51 (beta)", items: [
+    ["ANALOG ACID ahora suena a 303: el filtro ya no queda abierto, barre en octavas con ENV MOD y DECAY, el acento corto y los acentos seguidos suben (squelch). GEN suma el género ACID HOUSE (30).", "ANALOG ACID now sounds like a 303: the filter no longer held open, it sweeps in octaves with ENV MOD and DECAY, a short accent and accents in a row climbing (squelch). GEN adds the ACID HOUSE genre (30)."]]},
   {v: "V10.9.50 (beta)", items: [
     ["MUTANT trae lo del V10 de BYTE: WAVE con seis ondas (FM 3:1, DROP), PATTERN WOW YOYO STUTTER RISE, VOWEL YER WAE IHA UHI y los presets WOW YOYO STUTTER DROP BELL RISE.", "MUTANT brings BYTE's V10: WAVE over six (FM 3:1, DROP), PATTERN WOW YOYO STUTTER RISE, VOWEL YER WAE IHA UHI and the presets WOW YOYO STUTTER DROP BELL RISE."]]},
   {v: "V10.9.49 (beta)", items: [

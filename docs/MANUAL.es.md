@@ -1,7 +1,7 @@
 # JIANT FM — Manual de usuario
 
-**JIANT FM V10.9.26 · BIO Synthetic System, para el M-VAVE FM-1** (versión pública; la beta V10.9.50 está en
-[Lo nuevo en la beta V10.9.50](#lo-nuevo-en-la-beta-v10950-desde-v10926), lo que cambió desde la V10.9.20
+**JIANT FM V10.9.26 · BIO Synthetic System, para el M-VAVE FM-1** (versión pública; la beta V10.9.51 está en
+[Lo nuevo en la beta V10.9.51](#lo-nuevo-en-la-beta-v10951-desde-v10926), lo que cambió desde la V10.9.20
 está en [Lo nuevo en V10.9.26](#lo-nuevo-en-v10926-desde-v10925), desde la V10.9.07 en [Lo nuevo en V10.9.20](#lo-nuevo-en-v10920-desde-v10907), desde la V10.9.03 en [Lo nuevo en V10.9.07](#lo-nuevo-en-v10907-desde-v10903), desde la V10.9.02 en [Lo nuevo en V10.9.03](#lo-nuevo-en-v10903-desde-v10902), desde la V10.8.99 en [Lo nuevo en V10.9.02](#lo-nuevo-en-v10902-desde-v10899), desde la V10.8.96 en [Lo nuevo en V10.8.99](#lo-nuevo-en-v10899-desde-v10896), lo que cambió desde la V10.8.82 en
 [Lo nuevo en V10.8.96](#lo-nuevo-en-v10896-desde-v10882); lo que cambió desde la V10.8.48 está en
 [Lo nuevo en V10.8.72](#lo-nuevo-en-v10872-desde-v10848); la V10.8.73 suma la zona extrema del OTT, DEPTH 85–100, la
@@ -49,10 +49,16 @@ versión pública) o de antes: [Qué hay de nuevo en esta versión](#qué-hay-de
 
 ## Qué hay de nuevo en esta versión
 
-### Lo nuevo en la beta V10.9.50 (desde V10.9.26)
+### Lo nuevo en la beta V10.9.51 (desde V10.9.26)
 
-La beta V10.9.50 (la beta del instalador y el emulador del sitio) trae todo lo de las betas V10.9.28 a V10.9.50.
+La beta V10.9.51 (la beta del instalador y el emulador del sitio) trae todo lo de las betas V10.9.28 a V10.9.51.
 
+- **ANALOG ACID, arreglado** (V10.9.51): el filtro ahora es el de la 303. Quedaba abierto toda la nota (el acento de la
+  voz y el seguimiento de teclado contados dos veces) y silbaba con el corte alto; ahora su lazo se resuelve en la
+  muestra, la envolvente lo barre en octavas (**ENV MOD**, **DECAY**), el acento tiene su decay corto (~200 ms) y los
+  acentos seguidos suben cada vez más (el squelch). RES arriba sigue al borde.
+- **GEN ACID HOUSE** (V10.9.51): un género nuevo, el beat de house con 909 bajo la línea de 303 (acentos, slides,
+  octavas) en ANALOG ACID; todos los bajos acid del generador (también los de BREAKBEAT) suenan en ACID. 30 géneros.
 - **MUTANT** (V10.9.50, del MUTANT V10 de JIANT BYTE): **WAVE** con seis ondas, **FM 3:1** (un growl de campana) y
   **DROP** (FM una octava abajo) después de SQR (un proyecto de antes conserva su onda); **PATTERN** **WOW** (abierto →
   cerrado), **YOYO** (dos yoys por paso), **STUTTER** (cuatro, cada uno cortado), **RISE** (cerrado → abierto);
@@ -1389,7 +1395,7 @@ click; las notas siguen.
   de ANALOG y de PHASE ya no. (V10.8.49) El KIT 2 de DRUM-X ya no tiene un GAIN propio: el de LEVEL es el único. Un
   kit o un proyecto guardado con ese gain suena igual que antes.
 - **ANALOG**: dos osciladores. WAVE: SAW, SQR, TRI, SIN, PWM, SYNC, RING, SAW3, **PLS3** (beta V10.9.48: SAW3 y PLS3
-  se reemplazan por **ACID**, una voz estilo TB-303, ver [Lo nuevo en la beta](#lo-nuevo-en-la-beta-v10950-desde-v10926)) (V10.22: tres pulsos, el oscilador 3 desafinado al revés;
+  se reemplazan por **ACID**, una voz estilo TB-303, ver [Lo nuevo en la beta](#lo-nuevo-en-la-beta-v10951-desde-v10926)) (V10.22: tres pulsos, el oscilador 3 desafinado al revés;
   MORPH fija el ancho de pulso). Desde V10.7.21 tiene una sola página, **OSC**: WAVE, DETUNE, MIX e **INT**, el intervalo del oscilador 2 (±24 semitonos); en **SAW3** y **PLS3** (V10.7.22) la página es WAVE, INT, **INT 3** (el intervalo propio del oscilador 3, V10.39; sin ruido en esas dos formas de onda) y DETUNE. CUT y RES están en FILTER, NOISE, DRIVE (y MIX en SAW3 / PLS3) en FOCUS, MORPH y DRIFT en MORE, GAIN en LEVEL (V10.8.44). Una elección al azar (GEN, los dados) deja INT e INT 3 en
   0, cuarta, quinta u octava (V10.38). Su filtro es por voz.
 - **FM6**: un motor FM de seis operadores (msfa, de Dexed), 32 algoritmos dibujados en pantalla, cuatro voces por
@@ -2712,7 +2718,7 @@ se completan las partes que quedaron en **AUTO** (primero BASS, después CHORDS)
 
 | Página | KNOB 1 | KNOB 2 | KNOB 3 | KNOB 4 |
 |---|---|---|---|---|
-| GENERATOR 1 | **GENRE**: **EXPLORE** (ningún género, todas las reglas rotas, ver abajo), RANDOM (la mitad de sus tiradas son mutantes de dos géneros, con nombre A+B) o uno de los 29 géneros (abajo), en ese orden | **SEED** 0000–9999 | **ENERGY** 0–100 % | **FORM**: LOOP, PARTS, SONG, MY LOOP |
+| GENERATOR 1 | **GENRE**: **EXPLORE** (ningún género, todas las reglas rotas, ver abajo), RANDOM (la mitad de sus tiradas son mutantes de dos géneros, con nombre A+B) o uno de los 29 géneros (abajo; beta V10.9.51: 30, con ACID HOUSE), en ese orden | **SEED** 0000–9999 | **ENERGY** 0–100 % | **FORM**: LOOP, PARTS, SONG, MY LOOP |
 | GENERATOR 2 | **DRUMS** | **BASS** | **CHORDS** | **ARP** — cada una OFF, 10–100 %, o **AUTO** (la del género); OFF queda apagada (V10.8) |
 | GENERATOR 3 | **LEAD** (igual) | **COMPLEX** 0–100 % | **SWING** AUTO o 0–100 % | **HUMAN** 0–100 % |
 | GENERATOR 4 | **KEY**: NEW o KEEP | **ENTRY**: ALL o BUILD | **RADIO**: OFF u ON (V10.8.39) | **MOOD**: CALM … MID … DANCE (V10.8.39) |
