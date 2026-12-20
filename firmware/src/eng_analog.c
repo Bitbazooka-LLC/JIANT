@@ -232,7 +232,7 @@ static __attribute__((noinline)) void analog_acid(track_t *t, voice_t *v, int32_
     cut = clamp(cut, 0, 126 << 8);
     g = SVF_G[cut >> 8] + (((SVF_G[(cut >> 8) + 1] - SVF_G[cut >> 8]) * (cut & 255)) >> 8);
     G = (g << 15) / (4096 + g);                         /* (the one-pole's g / (1 + g), Q15) */
-    env -= (int32_t)((int64_t)env * n / (uint32_t)(1300 + p[P_E1] * p[P_E1] * 7));   /* (DECAY 0: ~30 ms .. 127: ~2.6 s) */
+    env -= (int32_t)((uint32_t)env * n / (uint32_t)(1300 + p[P_E1] * p[P_E1] * 7));   /* (32 bits: env <= 32767, n a block) */   /* (DECAY 0: ~30 ms .. 127: ~2.6 s) */
     for (i = 0; i < n; i++) {
         int32_t x = osc_saw(ph, inc), y;
         if (sq) x += mulq15(osc_pulse(ph, inc, 0x80000000u) - x, sq);
