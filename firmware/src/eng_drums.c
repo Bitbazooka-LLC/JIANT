@@ -207,34 +207,42 @@ static inline int32_t ds_read(ear_v_t *ev, uint32_t k, const smp_t *s, uint32_t 
 /* (beta121) SYNTH on the hit's sample x at its age: the front, then the lane's own; s the amount (Q15); b0 b1 the KICK's
  * or TOM's body at rest and its sweep (phase steps); the body's phase in ev->inc, the noise's filters in ev->lo ev->hi
  * (none of them DRUM-S's) */
+#ifndef DSY_KB
+#define DSY_KB 56                                       /* (beta122: the body x3.5 in 16ths, as loud as the kick it was) */
+#define DSY_KR 16000                                    /* (the sample's lows given way: half, Q15) */
+#define DSY_SF 16384                                    /* (the body under the front: down by half at 127, Q15) */
+#define DSY_SW 40                                       /* (the wires, 16ths) */
+#define DSY_WL 3528u                                    /* (their length: 80 ms) */
+#endif
 static __attribute__((noinline)) int32_t ds_synth(ear_v_t *ev, int32_t x, int32_t s, uint32_t b0, uint32_t b1, uint32_t ti)
 {
     uint32_t ag = ev->age, l = ev->lane;
     int32_t y = 0, nz = (int32_t)(ear_rand(ti) & 0xFFFFu) - 32768, f, a;
-    if (ag < 1102u) {                                   /* the front: x1.7 at the hit, falling as a square over 25 ms */
-        f = (int32_t)(1102u - ag) * 29;
+    {   /* the front: the first 25 ms as they are, the body under them down (by DSY_SF at SYNTH 127): the hit x1.7 against
+         * it without its peak into PUNCH's knee (boosted, the knee flattened it again) */
+        f = ag < 1102u ? (int32_t)(1102u - ag) * 29 : 0;
         f = f * f >> 15;
-        x += mulq15(mulq15(x, f), mulq15(22937, s));
+        x = mulq15(x, 32767 - mulq15(mulq15(DSY_SF, s), 32767 - f));
     }
     if (l == DV_KICK || l == DV_TOM) {
         a = ag < 2646u ? (int32_t)(2646u - ag) * 12 : 0;   /* (the sweep: 60 ms, as a square) */
         a = a * a >> 15;
         ev->inc += b0 + (uint32_t)(((uint64_t)(b1 * 2u) * (uint32_t)a) >> 15);
         a = ag < 13230u ? (int32_t)(13230u - ag) * 2 : 0;  /* (its own decay: 300 ms, as a square, under the hit's) */
-        y = mulq15(sine_i(ev->inc), a * a >> 15) * 3 >> 1;   /* (x1.5: as loud as the lows it takes) */
+        y = mulq15(sine_i(ev->inc), a * a >> 15) * DSY_KB >> 4;   /* (x1.5: as loud as the lows it takes) */
         if (ag < 132u) y += mulq15(nz, (int32_t)(132u - ag) * 124);   /* the click, 3 ms */
         {   /* (the sample's own lows, ~150 Hz, given way to the body: added on them, the two cancelled each other) */
             int32_t lp = (int16_t)ev->lo;
             lp += (clamp(x, -32767, 32767) - lp) * 700 >> 15;
             ev->lo = (uint16_t)(int16_t)lp;
-            x -= mulq15(lp, s);
+            x -= mulq15(lp, mulq15(s, DSY_KR));
         }
     } else if (l == DV_SNARE || l == DV_RIM) {
         int32_t lp = (int16_t)ev->lo;
         lp += (nz - lp) >> 2;
         ev->lo = (uint16_t)(int16_t)lp;
-        a = ag < 7056u ? (int32_t)(7056u - ag) * 4 : 0;    /* the wires: high noise, 160 ms, as a square */
-        y = mulq15((nz - lp) >> 1, a * a >> 15);
+        a = ag < DSY_WL ? (int32_t)(DSY_WL - ag) * (int32_t)(32000u / DSY_WL) : 0;   /* the wires: high noise, as a square */
+        y = mulq15((nz - lp) >> 1, a * a >> 15) * DSY_SW >> 4;
         if (ag < 132u) y += mulq15(nz, (int32_t)(132u - ag) * 248);   /* the crack, 3 ms */
     } else if (l == DV_CLAP) {
         int32_t l1 = (int16_t)ev->lo, l2 = (int16_t)ev->hi, g;
