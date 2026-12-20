@@ -2421,7 +2421,7 @@ static __attribute__((noinline)) void stem_slicer_bus(uint32_t n)
     stem_sl = 0;
     if (slicer_on())
         for (k = 0; k < NPART; k++)
-            if (song.g[G_SLT1 + k] && !((mix_skip >> k) & 1u))
+            if (!((mix_skip >> k) & 1u))
                 stem_sl |= (uint8_t)(1u << k);
     if (slicer_fx())                                    /* FX ON: the returns through it (kept for the FX return) */
         for (i = 0; i < n; i++) {

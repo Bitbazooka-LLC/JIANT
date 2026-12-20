@@ -61,6 +61,14 @@ static const param_desc_t DRUMS_X[EAR_NX] = {
  * a key or a pad played, stopped, picks it too) */
 enum { DL_TUNE, DL_DEC, DL_LVL, DL_PAN, DL_TONE, DL_SLOT, DL_N };
 static int16_t ds_le[NTRK][DV_NLANE][DL_N];
+/* (beta121, the owner: "quiero que los samples se resampleen, y se puedan llevar a lo que está haciendo JIANT FM y JIANT
+ * BYTE con el kick, snare y claps", "con un parámetro que sea SYNTHESIZE") EDIT > SOUND 3: each sound's SYNTH, 0 the
+ * sample as it is; up, the hit rebuilt on it as JIANT FM V10.9.40's DRUM-X: every hit a front (up to x1.7 the first
+ * 25 ms, falling as a square); KICK and TOM a sine body swept down (KICK ~160 -> 50 Hz, TOM ~260 -> 110, over 60 ms;
+ * TUNE moves it) and a click; SNARE and RIM a crack of noise (3 ms) and the wires (high noise, ~160 ms); CLAP the 808's
+ * three claps 11.6 ms apart (each a falling cube on the sample and on a ~1 kHz band of noise, its "reverb" under them
+ * at ~0.3) and the tail. Kept with the project ('D' 'S'; absent: 0) */
+static int16_t ds_syn[NTRK][DV_NLANE];
 static volatile uint8_t ds_hit[NTRK];                   /* the lane last hit + 1 (the UI follows it, stopped) */
 static int32_t ds_lane_any(uint32_t ti, uint32_t k)     /* lane values k of part ti: any set */
 {
@@ -196,6 +204,56 @@ static inline int32_t ds_read(ear_v_t *ev, uint32_t k, const smp_t *s, uint32_t 
     ev->pos[k] += ta;
     return x;
 }
+/* (beta121) SYNTH on the hit's sample x at its age: the front, then the lane's own; s the amount (Q15); b0 b1 the KICK's
+ * or TOM's body at rest and its sweep (phase steps); the body's phase in ev->inc, the noise's filters in ev->lo ev->hi
+ * (none of them DRUM-S's) */
+static __attribute__((noinline)) int32_t ds_synth(ear_v_t *ev, int32_t x, int32_t s, uint32_t b0, uint32_t b1, uint32_t ti)
+{
+    uint32_t ag = ev->age, l = ev->lane;
+    int32_t y = 0, nz = (int32_t)(ear_rand(ti) & 0xFFFFu) - 32768, f, a;
+    if (ag < 1102u) {                                   /* the front: x1.7 at the hit, falling as a square over 25 ms */
+        f = (int32_t)(1102u - ag) * 29;
+        f = f * f >> 15;
+        x += mulq15(mulq15(x, f), mulq15(22937, s));
+    }
+    if (l == DV_KICK || l == DV_TOM) {
+        a = ag < 2646u ? (int32_t)(2646u - ag) * 12 : 0;   /* (the sweep: 60 ms, as a square) */
+        a = a * a >> 15;
+        ev->inc += b0 + (uint32_t)(((uint64_t)(b1 * 2u) * (uint32_t)a) >> 15);
+        a = ag < 13230u ? (int32_t)(13230u - ag) * 2 : 0;  /* (its own decay: 300 ms, as a square, under the hit's) */
+        y = mulq15(sine_i(ev->inc), a * a >> 15) * 3 >> 1;   /* (x1.5: as loud as the lows it takes) */
+        if (ag < 132u) y += mulq15(nz, (int32_t)(132u - ag) * 124);   /* the click, 3 ms */
+        {   /* (the sample's own lows, ~150 Hz, given way to the body: added on them, the two cancelled each other) */
+            int32_t lp = (int16_t)ev->lo;
+            lp += (clamp(x, -32767, 32767) - lp) * 700 >> 15;
+            ev->lo = (uint16_t)(int16_t)lp;
+            x -= mulq15(lp, s);
+        }
+    } else if (l == DV_SNARE || l == DV_RIM) {
+        int32_t lp = (int16_t)ev->lo;
+        lp += (nz - lp) >> 2;
+        ev->lo = (uint16_t)(int16_t)lp;
+        a = ag < 7056u ? (int32_t)(7056u - ag) * 4 : 0;    /* the wires: high noise, 160 ms, as a square */
+        y = mulq15((nz - lp) >> 1, a * a >> 15);
+        if (ag < 132u) y += mulq15(nz, (int32_t)(132u - ag) * 248);   /* the crack, 3 ms */
+    } else if (l == DV_CLAP) {
+        int32_t l1 = (int16_t)ev->lo, l2 = (int16_t)ev->hi, g;
+        l1 += (nz - l1) * 4650 >> 15;                   /* (a band ~350 Hz .. 1 kHz) */
+        l2 += (l1 - l2) * 1600 >> 15;
+        ev->lo = (uint16_t)(int16_t)l1; ev->hi = (uint16_t)(int16_t)l2;
+        if (ag < 1536u) {                               /* the three claps, 11.6 ms apart, each a falling cube */
+            g = (int32_t)(512u - (ag & 511u)) * 64;
+            g = mulq15(mulq15(g, g), g);
+            g = 9830 + mulq15(g, 22937);                /* (its "reverb" under them: ~0.3) */
+        } else {                                        /* the tail: ~200 ms, as a square */
+            g = ag < 1536u + 8820u ? (int32_t)(1536u + 8820u - ag) * 3 : 0;
+            g = mulq15(g * g >> 15, 9830);
+        }
+        x += mulq15(mulq15(x, g) - x, s);               /* (the sample through the claps) */
+        y = mulq15((l1 - l2) * 3, g);
+    }
+    return clamp(x + mulq15(y, s), -65535, 65535);
+}
 static void drums_render(struct track *t, voice_t *v, int32_t *out, uint32_t n, const vmod_t *m)
 {
     ear_v_t *ev = EV(t, v);
@@ -289,6 +347,13 @@ static void drums_render(struct track *t, voice_t *v, int32_t *out, uint32_t n, 
         for (b = 0; b < 4u; b++)
             sw[b] = clamp(mo * 4 - (int32_t)b * 32768, 0, 32767);
     }
+    int32_t sa = ds_syn[(uint32_t)(t - trk) % NTRK][ev->lane & 7u] * 258;   /* (beta121) SYNTH, Q15 */
+    uint32_t sb0 = 0, sb1 = 0;
+    if (sa && (ev->lane == DV_KICK || ev->lane == DV_TOM)) {   /* (the body: its two ends, TUNE on them; Hz x 97391) */
+        uint32_t r = ear_ratio((clamp(p[P_E1], -24, 24) + ds_le[(uint32_t)(t - trk) % NTRK][ev->lane & 7u][DL_TUNE]) * 16);
+        sb0 = (uint32_t)(umul64((ev->lane == DV_KICK ? 50u : 110u) * 97391u, r) >> 16);
+        sb1 = (uint32_t)(umul64((ev->lane == DV_KICK ? 55u : 75u) * 97391u, r) >> 16);   /* (x2 at the hit: 160, 260 Hz) */
+    }
     if (ts && ts->fr)                                   /* T.SRC: its rate as the hit's */
         it = ear_rate_st(ts, st16);
     else
@@ -368,6 +433,8 @@ static void drums_render(struct track *t, voice_t *v, int32_t *out, uint32_t n, 
             ev->gp[0][1] += it;
             x = xt + (((x - xt) * (int32_t)ev->age * 74) >> 15);   /* (74: 32768 / 441) */
         }
+        if (sa)                                         /* (beta121) SYNTH: the hit rebuilt (above) */
+            x = ds_synth(ev, x, sa, sb0, sb1, (uint32_t)(t - trk) % NTRK);
         if (ct)                                         /* CONTRAST: the level followed (fast up, ~12 ms down) */
             x = ear_ct(ev, x, &cg, cgd);
         if (ev->age < 0xFFFFu)

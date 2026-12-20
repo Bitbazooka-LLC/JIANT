@@ -51,7 +51,7 @@ static const nv_t CE_HOME[] = {NV(0, "TRACKS", 0, 0), NV(0, "LIFE", 0, 0), NV(0,
                                                          * rows, then a row's tracks (JAM, TAKE gone) */
 static const ng_t CG_HOME[] = {{"TRACKS", 0}, {"TRACK", 0}, {"SONG", 0}};
 static const nv_t CE_SYN[] = {NV("EDIT 1", 0, 0, 0), NV("TUNE", 0, 0, 0), NV("PUNCH", 0, 0, 0), NV("UNISON", 0, 0, 0), NV("EDIT 4", 0, 0, 0), NV("EDIT 2", 0, 0, 0),   /* (beta80) SAMPLER LOOP by its SAMPLE */
-                               NV("SOUND", 0, 0, 0), NV("SOUND 2", 0, 0, 0),   /* (beta84: PUNCH second, every engine's) (beta36)
+                               NV("SOUND", 0, 0, 0), NV("SOUND 2", 0, 0, 0), NV("SOUND 3", 0, 0, 0),   /* (beta84: PUNCH second, every engine's) (beta36)
                                                          * DRUM-S: each sound of the kit */
                               NV("EDIT 5", 0, 0, 0), NV("EDIT 6", 0, 0, 0),   /* (EAR) SHAPE, TEXTURE */
                               NV("EDIT 3", 0, 0, 0), NV("MORPH", 0, 0, 0),
@@ -92,15 +92,13 @@ enum { FXL_TRACK, FXL_BUSES, FXL_EFFECT };
 static const nv_t CE_FX[] = {NV("FX", "SENDS", 0, FXL_TRACK), NV("CHORUS", 0, 0, FXL_EFFECT), NV("DIST", 0, 1, FXL_TRACK),
                              NV("DLY", "DELAY", 2, FXL_EFFECT), NV("DLY 2", "DELAY 2", 2, FXL_EFFECT), NV("DLY 3", "DELAY 3", 2, FXL_EFFECT),
                              NV("REVERB", "SPACE", 3, FXL_EFFECT), NV("REVERB 2", "SPACE 2", 3, FXL_EFFECT), NV("GATE", 0, 3, FXL_EFFECT),
-                             NV("SLICER", "STUTTER", 4, FXL_EFFECT), NV("SL STEP", "STEPS", 4, FXL_EFFECT),
-                             NV("SL STEP 2", "STEPS 2", 4, FXL_EFFECT), NV("SL BUS", "TRACKS", 4, FXL_EFFECT),
-                             NV("SL BUS 2", "TRACKS 2", 4, FXL_EFFECT), NV("SL PITCH", "PITCH", 4, FXL_EFFECT),
-                             NV("MASTER", 0, 5, FXL_EFFECT), NV("EQ", 0, 5, FXL_EFFECT), NV("TAPE", 0, 5, FXL_EFFECT)};   /* (beta46:
+                             NV("MASTER", 0, 4, FXL_EFFECT), NV("EQ", 0, 4, FXL_EFFECT), NV("TAPE", 0, 4, FXL_EFFECT)};   /* (beta121:
+                                                         * the SLICER gone, its GATE and STUTTER punch-in keys) */   /* (beta46:
                                                          * the SLICER back, STUT: its SEQ, the stutter on the mix) */   /* (JIANT EAR:
                                                          * SENDS DIST DELAY SPACE MASTER; the buses, the slicer, punch-in,
                                                          * auto pan, OTT out of the chain) */   /* (p9: the master's EQ) */   /* (0.9.9-snd2: MASTER last, the
                                                          * end of the chain; snd8: its TAPE) */
-static const ng_t CG_FX[] = {{"SENDS", 0}, {"DIST", 0}, {"DELAY", 0}, {"SPACE", 0}, {"STUTTER", "STUT"}, {"MASTER", "MST"}};
+static const ng_t CG_FX[] = {{"SENDS", 0}, {"DIST", 0}, {"DELAY", 0}, {"SPACE", 0}, {"MASTER", "MST"}};
 static const nv_t CE_GLO[] = {NV("MIXER", "MIX", 0, 0), NV("SENDS", 0, 1, 0),
                               NV("GLOBAL", 0, 2, 1), NV("SYSTEM", 0, 2, 2), NV("KEY SPLIT", 0, 2, 2), NV("KEY SPLIT 2", 0, 2, 2), NV("MIDI OUT", 0, 2, 2),
                               NV("GLOBAL ENVELOPE", 0, 2, 1)};   /* (JIANT EAR: the mix, its sends, the system; PADS out) */   /* (V10.8.89, the owner) every track's ENV scaled: a tab of

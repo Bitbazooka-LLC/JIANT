@@ -612,10 +612,11 @@ _Static_assert(P_COUNT < ID_GE0 && ID_GE0 + 4u <= 0xC0u, "GLOBAL ENV's ids past 
 _Static_assert(ID_GE0 + 4u <= ID_DL0 && ID_DL0 + 7u <= 0xC0u, "the sounds' ids between GLOBAL ENV's and GEN's");
 static int16_t dl_lane;                                 /* the sound KNOB 1 picked (0 KICK .. 7 PERC) */
 static const char *const N_DL_LANE[] = {"KICK", "SNARE", "CLAP", "CHAT", "OHAT", "TOM", "RIM", "PERC", 0};
-static const param_desc_t DL_DESC[7] = {
+static const param_desc_t DL_DESC[8] = {
     {"SOUND", F_ENUM, 0, 7, 0, N_DL_LANE}, {"TUNE", F_SEMI, -24, 24, 0, 0}, {"DECAY", F_BIPCT, -64, 63, 0, 0},
     {"LEVEL", F_BIPCT, -64, 63, 0, 0}, {"PAN", F_BIPCT, -64, 63, 0, 0}, {"TONE", F_BIPCT, -64, 63, 0, 0},
     {"SLOT", F_ENUM, 0, 16, 0, N_DS_TO},
+    {"SYNTH", F_PCT, 0, 127, 0, 0},                     /* (beta121) SOUND 3: the hit rebuilt (eng_drums.c ds_syn) */
 };
 /* (beta42) EDIT > TRIM on the engines that record (a REC page: SAMPLER GRAIN DRUM-S INPUT): the slot's START and END (% of
  * it), SLOT (THIS: the one the track's REC records into), DO (OCT+: CUT keeps START .. END, SAVE the bank); UI's own, the
@@ -987,13 +988,13 @@ static const page_t PAGES[] = {
                                                          * on REVERB / DLY still turns them */
     {"CHORUS", FAM_FX, SC_GLOBAL, GR_NONE, {G_CRATE, G_CDEPTH, G_CSTER, ID_CMIX}},   /* (V10.8.36) MIX */   /* (0.6.9: STEREO) */
     /* (0.6.81) the SLICER after the buses, before MASTER: DELAY, REVERB and CHORUS nearer at hand */
-    {"SLICER", FAM_FX, SC_GLOBAL, GR_SLCR, {G_SLMODE, G_SLPAT, G_SLRATE, G_SLDEP}},   /* (0.6.3) one, on a bus */
-    {"SL STEP", FAM_FX, SC_GLOBAL, GR_SLCR, {ID_SQ0, ID_SQ0 + 1u, ID_SQ0 + 2u, ID_SQ0 + 3u}},   /* (JIANT EAR beta46) SEQ's
+    {"" /* SLICER (beta121: the punch-in keys GATE STUTTER) */, FAM_FX, SC_GLOBAL, GR_SLCR, {G_SLMODE, G_SLPAT, G_SLRATE, G_SLDEP}},   /* (0.6.3) one, on a bus */
+    {"" /* SL STEP (beta121: the punch-in keys GATE STUTTER) */, FAM_FX, SC_GLOBAL, GR_SLCR, {ID_SQ0, ID_SQ0 + 1u, ID_SQ0 + 2u, ID_SQ0 + 3u}},   /* (JIANT EAR beta46) SEQ's
                                                          * steps (only in SEQ: ui.c page_visible) */
-    {"SL STEP 2", FAM_FX, SC_GLOBAL, GR_SLCR, {ID_SQ0, ID_SQ0 + 4u, ID_SQ0 + 5u, ID_SQ0 + 6u}},
-    {"SL BUS", FAM_FX, SC_GLOBAL, GR_SLCR, {G_SLT1, G_SLT1 + 1, G_SLT1 + 2, G_SLT1 + 3}},   /* what goes in */
-    {"SL BUS 2", FAM_FX, SC_GLOBAL, GR_SLCR, {G_SLT1 + 4, G_SLT6, G_SLFX, 0xFF}},
-    {"SL PITCH", FAM_FX, SC_GLOBAL, GR_SLPIT, {0xFF, G_SLP0, G_SLPLEN, G_SLPQ}},   /* KNOB 1 the step (sl_ui_step) */
+    {"" /* SL STEP 2 (beta121: the punch-in keys GATE STUTTER) */, FAM_FX, SC_GLOBAL, GR_SLCR, {ID_SQ0, ID_SQ0 + 4u, ID_SQ0 + 5u, ID_SQ0 + 6u}},
+    {"" /* SL BUS (beta121: the punch-in keys GATE STUTTER) */, FAM_FX, SC_GLOBAL, GR_SLCR, {G_SLT1, G_SLT1 + 1, G_SLT1 + 2, G_SLT1 + 3}},   /* what goes in */
+    {"" /* SL BUS 2 (beta121: the punch-in keys GATE STUTTER) */, FAM_FX, SC_GLOBAL, GR_SLCR, {G_SLT1 + 4, G_SLT6, G_SLFX, 0xFF}},
+    {"" /* SL PITCH (beta121: the punch-in keys GATE STUTTER) */, FAM_FX, SC_GLOBAL, GR_SLPIT, {0xFF, G_SLP0, G_SLPLEN, G_SLPQ}},   /* KNOB 1 the step (sl_ui_step) */
     {"PUNCH IN", FAM_FX, SC_GLOBAL, GR_PUNCH, {0xFF, 0xFF, 0xFF, 0xFF}},   /* (V10.7.66, the owner) KNOB 1..4 the MACROS M1..M4
                                                          * (ui_input.c, ui_draw.c), OCT+ the punch-in editor */
     {"SCL", FAM_SCL, SC_TRACK, GR_SCALE, {P_ROOT, P_SCALE, P_QUANT, ID_ALLTR}},   /* (JIANT: ROOT, SCALE every melodic track's;
@@ -1167,6 +1168,7 @@ static const page_t PAGES[] = {
      * CLOUD: the part's TRANS (every note, the keys and the sequence alike, +-3 octaves), FORMANT (EDIT 5's), GLIDE
      * (PLAY's), DETUNE (EDIT 2's) */
     {"TUNE", FAM_EDIT, SC_TRACK, GR_NONE, {P_TRANS, P_DXIMG, P_GLIDE, P_E6}},
+    {"SOUND 3", FAM_EDIT, SC_TRACK, GR_NONE, {ID_DL0, ID_DL0 + 7u, 0xFF, 0xFF}},   /* (beta121) DRUM-S: a sound's SYNTH */
 };
 #define SPLIT_PAGE(pg) ((uint32_t)((pg)->graph - GR_SPLIT) < 2u)
 #define FIT_PAGE(pg) ((pg)->graph == GR_STEPS && (pg)->id[1] == 0xFFu)   /* RHYTHM (BAR: KNOB 2 LEN) */
@@ -1365,8 +1367,9 @@ static const param_desc_t *page_desc(const page_t *pg, uint32_t slot, int16_t **
         return sc_desc(id - ID_SC0, valp);
     if (id >= ID_GN0 && id < ID_GN0 + 4u)            /* (JIANT EAR) GEN's */
         return gn_desc(id - ID_GN0, valp);
-    if (id - ID_DL0 < 7u) {                           /* (beta36) DRUM-S: the sound picked, its values */
-        *valp = id == ID_DL0 ? &dl_lane : &ds_le[song.sel % NTRK][dl_lane & 7][id - ID_DL0 - 1u];
+    if (id - ID_DL0 < 8u) {                           /* (beta36) DRUM-S: the sound picked, its values; (beta121) SYNTH */
+        *valp = id == ID_DL0 ? &dl_lane : id == ID_DL0 + 7u ? &ds_syn[song.sel % NTRK][dl_lane & 7] :
+                &ds_le[song.sel % NTRK][dl_lane & 7][id - ID_DL0 - 1u];
         return &DL_DESC[id - ID_DL0];
     }
     if (id - ID_PK0 < 4u) {                           /* (beta42) DRUM-S's PUNCH */

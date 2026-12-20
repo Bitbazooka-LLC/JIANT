@@ -1659,7 +1659,8 @@ static void apply_preset_to(track_t *t, uint32_t pi)
         t->p[P_TVEL] = 0;                             /* every note at 100, its ACCENTs still 127 */
     if (e == &ENG_DRUM) {                             /* (DRUM-S, a kit: its KEY MAP kept) */
         t->p[P_LRTRG] = km;
-        memset(ds_le[trk_slot(t)], 0, sizeof ds_le[0]);   /* (beta36) its sounds as the kit has them */
+        memset(ds_le[trk_slot(t)], 0, sizeof ds_le[0]);
+        memset(ds_syn[trk_slot(t)], 0, sizeof ds_syn[0]);   /* (beta121) SYNTH: off */   /* (beta36) its sounds as the kit has them */
     }
     memset(mo_v[trk_slot(t)], 0, sizeof mo_v[0]);      /* (beta44) MORPH off */
     memset(ds_pk[trk_slot(t)], 0, sizeof ds_pk[0]);    /* (beta42; beta84 every engine's) PUNCH off */

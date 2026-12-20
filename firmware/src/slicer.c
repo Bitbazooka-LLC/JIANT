@@ -68,6 +68,12 @@ typedef struct {
 } sl_t;
 static sl_t sl;
 static uint8_t sl_lent;          /* perform.c has borrowed sl_buf: STUT plays live, records nothing */
+/* (JIANT EAR beta121, the owner: "sacaría el slicer y lo pondría como algo mucho más minimal en los punch in") the
+ * SLICER's page, its buses, its PITCH and its SEQ gone: two punch-in keys play it, fixed, on the whole mix (every track
+ * and the returns): GATE (RPT 1/32's key) a 1/16 gate x.x., STUTTER (STRETCH's key) a 1/16 caught and repeated x...
+ * (perform.c sets sl_pk: 1 GATE, 2 STUTTER) */
+static volatile uint8_t sl_pk;
+#define SL_MODE ((uint32_t)(sl_pk == 1u ? SL_GATE : sl_pk == 2u ? SL_STUT : SL_OFF))
 static int32_t sl_l[CTL], sl_r[CTL];   /* the bus, a block (fx.c mix_block) */
 
 /* (JIANT EAR beta46, the owner: "una especie de grossbeat, un secuenciador de stutters, cada paso puede definir una
@@ -167,32 +173,16 @@ static void slicer_drop(void)    /* the recording dropped (perform.c takes the b
     sl.rec = sl.loop = sl.rec_on = 0;
 }
 
-static uint32_t sl_pattern(void) { return SL_PAT[(uint32_t)(song.g[G_SLPAT] - 1) % SL_NPAT]; }
+static uint32_t sl_pattern(void) { return sl_pk == 2u ? 0x1111u : 0x5555u; }   /* (beta121) STUTTER x... GATE x.x. */
 /* running or still fading: the routed tracks go through it */
-static int slicer_on(void) { return sys_load != LOAD_ECO && (song.g[G_SLMODE] != SL_OFF || sl.gc || sl.w); }   /* (0.6.30: LOAD ECO
+static int slicer_on(void) { return sys_load != LOAD_ECO && (SL_MODE != SL_OFF || sl.gc || sl.w); }   /* (0.6.30: LOAD ECO
                                                                                                             * none) */
-static int slicer_routes(uint32_t k) { return k < NTRK && song.g[G_SLT1 + k] && slicer_on(); }
-static int slicer_fx(void) { return song.g[G_SLFX] && slicer_on(); }
+static int slicer_routes(uint32_t k) { return k < NTRK && slicer_on(); }   /* (beta121: every track, the returns too) */
+static int slicer_fx(void) { return slicer_on(); }
 
 static uint32_t scale_mask(const track_t *t);           /* seq.c */
 /* the pitch step of pattern step i: semitones (QNT SCL: the nearest of the song's scale, the first melodic track's) */
-static int32_t sl_pitch(uint32_t i)
-{
-    uint32_t len = (uint32_t)clamp(song.g[G_SLPLEN], 1, 16), k, mask = 0xFFFu;
-    int32_t s = clamp(song.g[G_SLP0 + i % len], -24, 24), d;
-    if (!song.g[G_SLPQ] || !s)
-        return s;
-    for (k = 0; k < NTRK; k++)
-        if (ENGINES[eng_idx(trk[k].eng_req)] != &ENG_DRUM) {
-            mask = scale_mask(&trk[k]) & 0xFFFu;
-            break;
-        }
-    for (d = 0; d < 12 && mask; d++) {             /* (a tie: the lower) */
-        if ((mask >> (uint32_t)((s - d + 120) % 12)) & 1u) return clamp(s - d, -24, 24);
-        if ((mask >> (uint32_t)((s + d + 120) % 12)) & 1u) return clamp(s + d, -24, 24);
-    }
-    return s;
-}
+static int32_t sl_pitch(uint32_t i) { (void)i; return 0; }   /* (beta121: SL PITCH gone) */
 
 /* (beta46) SEQ enters step abs (the steps counted on the grid), len samples long, at sample pos of it */
 static __attribute__((noinline)) void sq_enter(uint32_t abs, uint32_t len, uint32_t pos, uint32_t pidx)
@@ -227,7 +217,7 @@ static __attribute__((noinline)) void sq_enter(uint32_t abs, uint32_t len, uint3
  * pairs two steps: their pair from the grid, the step in it */
 static __attribute__((noinline)) void sl_enter(sl_t *s, uint32_t at)
 {
-    uint32_t mode = (uint32_t)song.g[G_SLMODE], den = SL_DEN[(uint32_t)song.g[G_SLRATE] % 6u], abs = sq.step + 1u;
+    uint32_t mode = SL_MODE, den = SL_DEN[1], abs = sq.step + 1u;
     int32_t sw;
     s->idx = (uint8_t)((s->idx + 1u) & 15u);
     s->base = (uint32_t)FS * 60u / (uint32_t)song.g[G_BPM] / den;
@@ -258,8 +248,6 @@ static __attribute__((noinline)) void sl_enter(sl_t *s, uint32_t at)
     if (s->pos >= s->len)
         s->pos = s->len - 1u;
     s->bit = (uint8_t)((sl_pattern() >> s->idx) & 1u);
-    if (mode == SL_SEQ)
-        sq_enter(abs, s->len, s->pos, s->idx);
     s->rp = s->rq = 0;
     s->loop = 0;
     s->rec_on = 0;
@@ -286,8 +274,8 @@ static int32_t sl_tg[CTL], sl_tl[CTL], sl_tr[CTL];
 static inline __attribute__((always_inline)) void sl_seg_x(sl_t *s, int32_t *bl, int32_t *br, uint32_t m, int tr,
                                                           int32_t *tgp, int32_t *tlp, int32_t *trp)
 {
-    uint32_t mode = (uint32_t)song.g[G_SLMODE], j, nbit = (sl_pattern() >> ((s->idx + 1u) & 15u)) & 1u;
-    int32_t depth = song.g[G_SLDEP] * 258;          /* Q15, 0..32766 */
+    uint32_t mode = SL_MODE, j, nbit = (sl_pattern() >> ((s->idx + 1u) & 15u)) & 1u;
+    int32_t depth = 127 * 258;          /* Q15, 0..32766 */
     int32_t tc = mode == SL_GATE && !s->bit ? depth : 0;           /* gate closure of this step */
     int32_t tn = mode == SL_GATE && !nbit ? depth : 0;             /* .. of the next one */
     int32_t tw = mode == SL_STUT && s->loop ? depth : 0;           /* repeat level */
@@ -375,7 +363,7 @@ static __attribute__((noinline)) void sq_seg(sl_t *s, int32_t *bl, int32_t *br, 
                                              int32_t *trp)
 {
     uint32_t j, rec = !sl_lent, md = sq.m, sp = 65536u;
-    int32_t tw = sq.fx && rec ? song.g[G_SLDEP] * 258 : 0, alf = SQ_LPF[(s->pos << 4) / (s->len | 1u) & 15u];
+    int32_t tw = sq.fx && rec ? 127 * 258 : 0, alf = SQ_LPF[(s->pos << 4) / (s->len | 1u) & 15u];
     if (md & (1u << SQM_HALF)) sp >>= 1;
     for (j = 0; j < m; j++) {
         int32_t xl = bl[j], xr = br[j], yl = xl, yr = xr, t = tw;
@@ -498,7 +486,7 @@ static __attribute__((noinline)) void slicer_bus(int32_t *bl, int32_t *br, uint3
 {
     uint32_t i = 0;
     int act = slicer_on();
-    if (song.g[G_SLMODE] != SL_SEQ)
+    if (SL_MODE != SL_SEQ)
         sq.w = 0;                                       /* (beta46: SEQ off) */
     while (i < n) {
         uint32_t m;
@@ -507,8 +495,6 @@ static __attribute__((noinline)) void slicer_bus(int32_t *bl, int32_t *br, uint3
         m = sl.len - sl.pos;
         if (m > n - i)
             m = n - i;
-        if (act && song.g[G_SLMODE] == SL_SEQ)
-            sq_seg(&sl, bl + i, br + i, m, 0, 0, 0);
         else if (act)
             sl_seg(&sl, bl + i, br + i, m);
         sl.pos += m;
@@ -521,7 +507,7 @@ static __attribute__((noinline)) void slicer_bus_tr(int32_t *bl, int32_t *br, ui
 {
     uint32_t i = 0;
     int act = slicer_on();
-    if (song.g[G_SLMODE] != SL_SEQ)
+    if (SL_MODE != SL_SEQ)
         sq.w = 0;                                       /* (beta46: SEQ off) */
     while (i < n) {
         uint32_t m;
@@ -530,8 +516,6 @@ static __attribute__((noinline)) void slicer_bus_tr(int32_t *bl, int32_t *br, ui
         m = sl.len - sl.pos;
         if (m > n - i)
             m = n - i;
-        if (act && song.g[G_SLMODE] == SL_SEQ)
-            sq_seg(&sl, bl + i, br + i, m, sl_tg + i, sl_tl + i, sl_tr + i);
         else if (act)
             sl_seg_tr(&sl, bl + i, br + i, m, i);
         sl.pos += m;

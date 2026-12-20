@@ -969,7 +969,7 @@ static uint32_t layer_leds(uint32_t *br)
  * the Felucca map.) The keys and knobs do what they did: only the drawing is new */
 static const char PF_NAME[] =   /* (V10.8.69: packed, str_nth) */ /* the audio ones
                                                          * (perform.c; V10.7.59: REVERSE FREEZE, were LPF HPF) */
-    "RPT 1/8\0" "RPT 1/16\0" "RPT 1/32\0" "REVERSE\0" "FREEZE\0" "OCT-\0" "OCT+\0" "1/2 TEMPO\0" "DEC-\0"
+    "RPT 1/8\0" "RPT 1/16\0" "GATE\0" "REVERSE\0" "FREEZE\0" "OCT-\0" "OCT+\0" "1/2 TEMPO\0" "DEC-\0"
     "DEC+\0" "STUT 1/8\0" "STUT 1/16\0" "ATK+\0" "ARP\0" "RANDOM";
   /* the MIDI ones (pfx.c) */
 static const char W_NOTE[16] = {'F', 'G', 'A', 'B', 'C', 'D', 'E', 'F', 'G', 'A', 'B', 'C', 'D', 'E', 'F', 'G'};
@@ -1217,7 +1217,7 @@ static void pk_load(void)                               /* the slot played, from
     for (s = 0; s < PK_KEYS; s++)
         if ((pk.e[s] & 31u) > PK_N || (pk.e[s] > 31u && (pk.e[s] & 31u) != PK_MOD + 1u)) pk.e[s] = 0;   /* (unknown: the
                                                          * map's own; bit 5 a PARAM key's HOW only) */
-        else if (pk.e[s] && pk.e[s] <= PF_R32 + 1u && (pk.o[s] & 0x20u))
+        else if (pk.e[s] && pk.e[s] <= PF_R16 + 1u && (pk.o[s] & 0x20u))
             pk.o[s] &= (uint8_t)~0x30u;                 /* (V10.8.86, the owner) a REPEAT key's QUANT plays as HOLD: REPEAT
                                                          * starts on the beat itself (perform.c perf_q); QUANT's wait
                                                          * (pk_step, the block after the beat) put it a beat late. The
@@ -1236,8 +1236,8 @@ static const char PD_NM[PD_N][9] = {"M1", "M2", "M3", "M4", "CUT", "FILTER", "PI
                                     "REV SIZE", "REV DAMP", "CHO RATE", "CHO DPTH"};
 static void pk_name(uint32_t e, uint32_t o, char *nm)
 {
-    static const char BN[] = "LOOP 3\0" "PITCH UP\0" "PITCH DN\0" "TAPE STOP\0" "STRETCH";   /* (V10.8.71: packed, str_nth) */
-    str_cpy(nm, e < PF_M1 ? str_nth(PF_NAME, e) : e < PF_M1 + NTRK ? "MUTE T1" : e == PF_STR ? "STRETCH" : e >= PF_LP3 && e <= PF_TAPE ?
+    static const char BN[] = "LOOP 3\0" "PITCH UP\0" "PITCH DN\0" "TAPE STOP\0" "STUTTER";   /* (V10.8.71: packed, str_nth) */
+    str_cpy(nm, e < PF_M1 ? str_nth(PF_NAME, e) : e < PF_M1 + NTRK ? "MUTE T1" : e == PF_STR ? "STUTTER" : e >= PF_LP3 && e <= PF_TAPE ?
             str_nth(BN, (unsigned)(e - PF_LP3)) : e == PF_CLR ? "CLR AUTO" : e == PK_MOD ? PD_NM[PK_DST(o)] : "-", 12);
     if (e >= PF_M1 && e < PF_M1 + NTRK) nm[6] = (char)('1' + e - PF_M1);
 }
@@ -1545,7 +1545,7 @@ static __attribute__((noinline)) void layer_state(uint32_t l)
     lst_n = 0;
     if (l == LAYER_FX) {                                /* the lock, the tracks, the latch, the effects held */
         uint32_t held = perf_kill ? 0u : perf_held | perf_latched;
-        static const char *const BN[5] = {"LOOP 3", "TAPE STOP", "PITCH UP", "PITCH DN", "STRETCH"};
+        static const char *const BN[5] = {"LOOP 3", "TAPE STOP", "PITCH UP", "PITCH DN", "STUTTER"};
         static const uint8_t BE[5] = {PF_LP3, PF_TAPE, PF_PUP, PF_PDN, PF_STR};
         lst_chip("LOCK", 0, fx_lock);
         lst_chip("FX LATCH", perf_latch_on ? "ON" : "OFF", perf_latch_on);

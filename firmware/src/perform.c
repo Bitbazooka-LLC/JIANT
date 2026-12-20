@@ -42,9 +42,9 @@ enum { PF_R8, PF_R16, PF_R32, PF_REV, PF_FRZ,
        PF_N, PF_CLR = PF_N + 1 };                          /* PF_CLR: G5, erases the punch-in lane (pfx.c) */
 _Static_assert(PF_N == 26 && PF_CLR == 27 && PF_STR == 21 && PF_PDN == 24, "PF bits: the lane, the scenes, the PUNCH push");
 #define PF_BIT(e) (1u << (e))
-#define PF_REPEAT 0x7u                                         /* the three REPEAT rates */
+#define PF_REPEAT 0x3u                                         /* the REPEAT rates (beta121: two; RPT 1/32's key the slicer's GATE) */
 #define PF_PITCH (PF_BIT(PF_PUP) | PF_BIT(PF_PDN))
-#define PF_Q (PF_REPEAT | PF_BIT(PF_REV) | PF_BIT(PF_TAPE) | PF_BIT(PF_STR))   /* start on the 1/16 (REPEAT: the beat) */
+#define PF_Q (PF_REPEAT | PF_BIT(PF_REV) | PF_BIT(PF_TAPE))   /* (beta121: STRETCH's key the slicer's STUTTER) */   /* start on the 1/16 (REPEAT: the beat) */
 #define PF_BUF (PF_Q | PF_PITCH)                               /* the buffer effects (the last pressed plays) */
 #define PF_LOOPS PF_BIT(PF_LP3)                                /* (snd2) on the sequencer (pfx.c), as the MIDI ones */
 #define PF_MUTE (((1u << NTRK) - 1u) << PF_M1)
@@ -145,12 +145,12 @@ static struct {
 
 /* the loop length of a REPEAT at the tempo, 44.1 kHz samples; 0 = not one */
 static const uint8_t PF_DEN[PF_R32 + 1] = {2, 4, 8};
-static uint32_t perf_len(uint32_t e) { return e <= PF_R32 ? beat_samples() / PF_DEN[e] : 0u; }
+static uint32_t perf_len(uint32_t e) { return e <= PF_R16 ? beat_samples() / PF_DEN[e] : 0u; }
 /* the effects that can run at the tempo: a REPEAT longer than the loop cannot */
 static uint32_t perf_avail(void)
 {
     uint32_t e, m = ~0u, b = beat_samples();
-    for (e = PF_R8; e <= PF_R32; e++)
+    for (e = PF_R8; e <= PF_R16; e++)
         if (b > 2u * PB_MAX * PF_DEN[e])   /* (V10.59: longer than the loop: at 11 kHz, pf.q 2) */
             m &= ~PF_BIT(e);
     return m;
@@ -200,8 +200,8 @@ static uint32_t perf_pick(uint32_t a)
 
 static __attribute__((noinline)) void perf_buf_start(uint32_t e)
 {
-    static const uint8_t BM[PF_N] = {[PF_R8] = BM_LOOP, [PF_R16] = BM_LOOP, [PF_R32] = BM_LOOP, [PF_REV] = BM_REV,
-                                     [PF_TAPE] = BM_TAPE, [PF_PUP] = BM_PIT, [PF_PDN] = BM_PIT, [PF_STR] = BM_STR};
+    static const uint8_t BM[PF_N] = {[PF_R8] = BM_LOOP, [PF_R16] = BM_LOOP, [PF_REV] = BM_REV,
+                                     [PF_TAPE] = BM_TAPE, [PF_PUP] = BM_PIT, [PF_PDN] = BM_PIT};
     if (!sl_lent) {
         sl_lent = 1;
         perf_drop_slicer();
@@ -231,10 +231,6 @@ static __attribute__((noinline)) void perf_buf_start(uint32_t e)
         pf.u.r.d = (e == PF_PUP ? PT_LO + 512u : PT_LO) << 16;
         pf.u.r.v = 65536;
         pf.u.r.k = e == PF_PDN;                   /* (down) */
-    } else if (pf.mode == BM_STR) {       /* STRETCH: half a beat recorded (as much as the loop holds), then played */
-        uint32_t b = beat_samples() / 2u;
-        pf.len = b < PB_MAX - 1024u ? (b > 4u * ST_G ? b : 4u * ST_G) : PB_MAX - 1024u;
-        pf.u.r.k = ST_G / 2u;                     /* (the second grain half a grain on) */
     }
 }
 
@@ -253,7 +249,7 @@ static void perf_buf_select(uint32_t e)
 {
     if (e == pf.src && pf.next == PF_N)
         return;
-    if (e != PF_N && pf.mode == BM_LOOP && pf.state && e <= PF_R32 && pf.src != PF_N &&
+    if (e != PF_N && pf.mode == BM_LOOP && pf.state && e <= PF_R16 && pf.src != PF_N &&
         perf_len(e) <= pf.wr << pf.q) {
         pf.xrp = pf.rp;
         pf.xlen = pf.len;
@@ -334,7 +330,7 @@ static __attribute__((noinline)) void perf_q(uint32_t q, uint32_t bnd)
         if (bnd >= n)
             return;
         if ((clk_pos != CLK_START ? clk_n + (clk_pos + bnd) / pf.P : (pf.ph - n + bnd) / pf.P) & 3u)   /* (not a beat) */
-            for (e = PF_R8; e <= PF_R32; e++)
+            for (e = PF_R8; e <= PF_R16; e++)
                 if (!(pf.mode == BM_LOOP && pf.state && pf.src != PF_N && perf_len(e) <= pf.wr << pf.q))
                     q &= ~PF_BIT(e);
         if (!q)
@@ -352,6 +348,7 @@ static __attribute__((noinline)) int perf_begin(uint32_t n)
         pf.sync = 0;
         perf_act = 0;
         trk_hush = 0;
+        sl_pk = 0;
         return 0;
     }
     {                                               /* (codex/djfx) the FILTER's table, never read, kept in its place */
@@ -372,6 +369,7 @@ static __attribute__((noinline)) int perf_begin(uint32_t n)
     pf.ph += n;
     pf.act &= held;                                 /* let go: at once */
     pf.act |= held & ~PF_Q;
+    sl_pk = (uint8_t)(pf.act >> PF_STR & 1u ? 2u : pf.act >> PF_R32 & 1u ? 1u : 0u);   /* (beta121) STUTTER, GATE */
     pf.act0 = pf.act;
     q = held & PF_Q & ~pf.act;
     pf.split = n;
@@ -519,48 +517,9 @@ static __attribute__((noinline)) void pb_ring_f(uint32_t s, int32_t *l, int32_t 
 static uint32_t semi_q16(int32_t st);              /* fx.c: 2^(st / 12), Q16 */
 
 /* ------------------------------------------- REVERSE, TAPE STOP, PITCH, STRETCH --- */
-/* (V10.7.36, the owner) REVERSE: each window the one before it, backwards; TAPE STOP: the read slowing to a stop, then
- * silence; PITCH: the mix's pitch ramping 12 semitones over a bar (a crossfaded delay line), then staying. (V10.7.59)
- * STRETCH: half a beat recorded, then played twice as slow at its own pitch (two grains of ST_G, each half a grain on,
- * triangles that sum to one), round and round while held. The buffer recording on (pb_rec) for all but STRETCH's play */
-static __attribute__((noinline)) int perf_str(int32_t l, int32_t r)
-{
-    uint32_t t, k, L = pf.len, a, b;
-    int32_t xl, xr, yl, yr;
-    if (!pf.state) {                              /* (recording its half a beat) */
-        pf.wr = pb_rec(pf.wr, l, r);
-        if (++pf.rp >= L) {
-            pf.state = 1;
-            pf.rp = 0;
-        }
-        return 0;
-    }
-    t = pf.u.r.t;
-    for (k = 0; k < 2u; k++) {                    /* each grain at its end starts again where the play is */
-        uint32_t *g = k ? &pf.u.r.k : &pf.u.r.s0, age = (t + k * (ST_G / 2u)) % ST_G;
-        if (!age)
-            *g = (pf.u.r.d >> 16) % L;
-    }
-    a = t % ST_G;
-    b = (t + ST_G / 2u) % ST_G;
-    pb_loop((pf.u.r.s0 + a) % L, L, pf.wr, &xl, &xr);
-    pb_loop((pf.u.r.k + b) % L, L, pf.wr, &yl, &yr);
-    a = a < ST_G / 2u ? a : ST_G - a;             /* (the triangles, 0 .. ST_G / 2) */
-    b = ST_G / 2u - a;
-    pf.yl = (int32_t)(((int64_t)xl * a + (int64_t)yl * b) >> 10);
-    pf.yr = (int32_t)(((int64_t)xr * a + (int64_t)yr * b) >> 10);
-    pf.u.r.t = t + 1u;
-    pf.u.r.d += 32768u;                           /* (half a sample a sample: twice as long) */
-    if ((pf.u.r.d >> 16) >= L)
-        pf.u.r.d -= L << 16;
-    return 1;
-}
-_Static_assert(ST_G == 2048u, "STRETCH: the triangles' sum is ST_G / 2 = 1 << 10");
 static __attribute__((noinline)) int perf_rtp(int32_t l, int32_t r)
 {
     uint32_t g0, t = pf.u.r.t, L = pf.u.r.len, g = 32768u;
-    if (pf.mode == BM_STR)
-        return perf_str(l, r);
     pf.wr = pb_rec(pf.wr, l, r);
     g0 = 2u * pf.wr + pf.odd;
     if (pf.mode == BM_REV) {
