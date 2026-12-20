@@ -1119,9 +1119,9 @@ int main(void)
                     if (gs.ba == BA_ACID && !strcmp(GENRE[g].name, "BREAKBEAT")) {   /* (V10.6n: the 303's genre now) */
                         const track_t *d = dr < NTRK ? &trk[dr] : 0;
                         acid_n++;
-                        acid_ok += b->eng_req == EG_A && b->p[P_FTYPE] == 0 && b->p[P_E5] >= 90 && b->p[P_E4] <= 60 && b->p[P_ED_FLT] >= 40 &&
+                        acid_ok += b->eng_req == EG_A && b->p[P_FTYPE] == 0 && b->p[P_E5] >= 90 && b->p[P_E4] <= 60 && !b->p[P_ED_FLT] && b->p[P_E3] >= 80 &&   /* (V10.9.51: WAVE ACID, its own envelope ENV MOD) */
                                    b->p[P_GLIDE] >= 24 && b->p[P_GLIDE] <= 26 && b->p[P_GLMODE] == 1 && b->p[P_SUS] >= 40 && b->p[P_SUS] <= 55 &&
-                                   b->p[P_DEC] >= 80 && b->p[P_DEC] <= 95 && !b->p[P_E3] && b->p[P_VOICE] == V_LEGATO && b->p[P_E2] == 0 && (b->p[P_E0] == 0 || b->p[P_E0] == 1) &&
+                                   b->p[P_DEC] >= 80 && b->p[P_DEC] <= 95 && b->p[P_VOICE] == V_LEGATO && b->p[P_E0] == 7 &&
                                    slid >= 1u && acc >= 2u && oct >= 1u;
                         (void)d;
                     }
@@ -1136,7 +1136,7 @@ int main(void)
         bad += gcheck("(0.9.9-gen1) archetypes: every genre's bass and lead on its engine, its filter type and wave", !eng_bad && !flt_bad && !wave_bad);
         bad += gcheck("  the grammar: DRUM-X GLUE as the genre has it; 4/4 kick, 2/4 clap in house and techno",
                       !glue_bad && !mut_bad && !kit_bad && four_ok == four_n && four_n);
-        bad += gcheck("  BREAKBEAT's 303: ANALOG saw/square, LP, RES >= 90, CUT low, ENV high, short over a sustain, LEGATO, glide TIME ~55 ms, slides ..",
+        bad += gcheck("  BREAKBEAT's 303: ANALOG ACID, LP, RES >= 90, CUT low, ENV MOD high, short over a sustain, LEGATO, glide TIME ~55 ms, slides ..",
                       acid_n && acid_ok + 1u >= acid_n);   /* (V10.6n: one in its seeds may miss an accent, the 303's dice) */
         bad += gcheck("  REGGAETON's 808 (a sine, long, gliding), EBM's resonant LP driven (V10.8.35: the MS20 gone)", trap_ok && !ebm_ok && wob_ok);
     }
@@ -1287,7 +1287,7 @@ int main(void)
                             printf("  %s lead: SUS %d, LFO PITCH %d FILTER %d RATE %d, ENV>FILTER %d\n", GENRE[g].name, t->p[P_SUS],
                                    t->p[P_LD_PIT], t->p[P_LD_FLT], t->p[P_LRATE], t->p[P_ED_FLT]);
                         }
-                    } else if (r == RL_BASS && t->p[P_FTYPE] != 7 && t->p[P_ED_FLT] <= 0) bass_bad++;
+                    } else if (r == RL_BASS && t->p[P_FTYPE] != 7 && t->p[P_ED_FLT] <= 0 && !(t->eng_req == EG_A && t->p[P_E0] == 7)) bass_bad++;   /* (V10.9.51: ACID's own) */
                     else if ((r == RL_ARP || (r == RL_PAD && GSTAB(gs.g->pads))) && (t->p[P_SUS] > 47 || t->p[P_ATK] > 7)) short_bad++;
                 }
             }

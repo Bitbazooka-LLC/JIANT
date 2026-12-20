@@ -499,7 +499,8 @@ static const grecipe_t RECIPE[SR_N] = {
      * octaves more: voice.c), its decay short (400..900 ms to the end: the filter's sweep) and a sustain under it
      * (ANALOG's one envelope is the level's too: the note's body), LEGATO, the SLIDEs gliding in TIME (gen_sound:
      * ~55 ms, no retrigger), driven after (DIST) */
-    [SR_ACID]     = {{{EG_A, 4}, {EG_A, 2}, NO_}, GR(0, 7), GR(80, 88), GR(40, 48), GR(16, 31), GR(32, 40), GR(104, 112), GR4(52, 60), GFT(0, 24), GWV(0, 1, 1), 0, GDC(24, 0), V_LEGATO},
+    [SR_ACID]     = {{{EG_A, 4}, {EG_A, 26}, NO_},   /* (V10.9.51: ACID and 303 SQUARE, WAVE ACID's) */
+                    GR(0, 7), GR(80, 88), GR(40, 48), GR(16, 31), GR(32, 40), GR(104, 112), GR4(52, 60), GFT(0, 24), GWV(7, 7, 0), 0, GDC(24, 0), V_LEGATO},   /* (V10.9.51: WAVE ACID) */
     [SR_REESE]    = {{{EG_A, 16}, {EG_A, 14}, {EG_LO, 4}}, GR(0, 7), GR(72, 95), GR(104, 119), GR(32, 47), GR(40, 55), GR(16, 31), GR4(0, 11), GFT(0, 16), GNOWV, GLFO(12, 1), GDC(20, 28), V_LEGATO},
     /* (V10.8.42, PR #241's idea) hard bass's DONK: PHASE's resonant saw, its DCW's envelope the metallic knock (gen.c
      * gen_sound: WAVE RESO, the DCW low and its ENV high, the SUB under it), short, mono, dry */
@@ -916,6 +917,13 @@ static const ggenre_t GENRE[] = {
      {BA_GALLOP, BA_PUNK16, BA_ROCK8}, 28, KM_DOUBLE, 50, {PR_PHRY, PR_I_VI, PR_EPIC}, 2, CS_CHUG, VM_POWER,
      {AP_OCTAVES, AP_PULSE}, LD_OSTINATO, AMT(100, 95, 100, 20, 45), {KIT_BREAKS, SR_ROCKBASS, SR_DIST, SR_STAB, SR_LEAD}, SR_NOISE,
      0, 2, 20, DT(0, FXS_METAL), FM_PARTS, 15, HF_LOOP, GSP_HEAVY},
+    /* (V10.9.51, the owner: "reemplazar algún género por acid en el generador, o agregarlo si hay espacio") Phuture (Acid
+     * Tracks), DJ Pierre, Armando, Hardfloor: a 909 house beat, the 303's line (ANALOG ACID: its accents, slides and
+     * octaves, gen_acid), its cutoff and resonance swept, one chord at most, little else */
+    {"ACID HOUSE", 120, 128, 12, {SC_MIN, SC_PHRY, SC_DOR, SC_MIN}, DM_HOUSE, 100, KIT_909, 1, HC_HOUSE, FL_ROLL, 0,
+     {BA_ACID, BA_ACID, BA_ACID}, 33, KM_INTERLOCK, 50, {PR_ONE, PR_ONE, PR_I_VII}, 4, CS_SPARSE, VM_PLANE,
+     {AP_SEQ, AP_PULSE}, LD_NONE, AMT(100, 100, 20, 15, 0), {KIT_909, SR_ACID, SR_STAB, SR_PLUCK, SR_LEAD}, SR_NOISE,
+     0, 1, 30, DT(0, FXS_NONE), FM_CLUB, 0, HF_LOOP, 0},
 };
 #define NGENRE (sizeof GENRE / sizeof GENRE[0])
 /* (0.9.9-gen1) each genre's PATTERN GRAMMAR past its maps and archetypes (GENRE's order): on the bass, how many ACCENTs
@@ -945,6 +953,7 @@ static const uint16_t GGRAM[] = {   /* (gen3: + LIFT, 2 = none; V10.6n: the owne
     GG(0, 1, 0, 0, 0, 1, 2), GG(1, 2, 0, 2, 1, 0, 5), GG(2, 1, 0, 2, 0, 0, 4),   /* DREAM POP PHONK BAILE FUNK */
     GG(0, 0, 0, 0, 0, 0, 4), GG(1, 2, 0, 1, 1, 0, 5),   /* JAZZ HIP HOP */
     GG(1, 2, 1, 1, 0, 0, 6), GG(0, 0, 0, 0, 0, 1, 3), GG(2, 0, 0, 2, 0, 0, 6),   /* (V10.7.63) DUBSTEP SHOEGAZE METALCORE */
+    GG(3, 3, 2, 1, 0, 0, 6),   /* (V10.9.51) ACID HOUSE: the 303's accents, slides and octaves */
 };
 _Static_assert(sizeof GGRAM / sizeof GGRAM[0] == NGENRE, "GGRAM: a grammar a genre");
 /* (V10.8.39, the owner: "every genre its character") a genre's traits, two bits each (0 none .. 3; gen.c gchr, after the
@@ -967,6 +976,7 @@ static const uint16_t GCHAR[] = {
     GC(0, 1, 0, 0, 0, 1, 0, 0), GC(3, 0, 0, 0, 1, 0, 1, 0), GC(0, 0, 2, 0, 1, 0, 0, 0),   /* DREAM POP PHONK BAILE FUNK */
     GC(0, 3, 0, 0, 0, 0, 0, 0), GC(2, 2, 0, 0, 0, 0, 0, 0),   /* JAZZ HIP HOP */
     GC(2, 0, 0, 0, 0, 2, 2, 0), GC(0, 1, 0, 0, 0, 1, 0, 0), GC(0, 1, 0, 0, 0, 0, 2, 0),   /* DUBSTEP SHOEGAZE METALCORE */
+    GC(1, 1, 0, 0, 0, 2, 1, 0),   /* (V10.9.51) ACID HOUSE: the line's hits locked */
     GC(0, 1, 1, 0, 1, 2, 1, 3),   /* (V10.8.41) EXPLORE: touches, placed ratchets, hits locked, the arp's notes walking (a melody that evolves) */
 };
 _Static_assert(sizeof GCHAR / sizeof GCHAR[0] == NGENRE + 1u, "GCHAR: its traits a genre, EXPLORE's last");
@@ -993,7 +1003,7 @@ static const uint8_t GMIX[][3] = {
                                                          * and the arp under them, the pad under the arp) */
     GMX(-3, -4, -2, 7, 7, 4),   /* DEMBOW (V10.8.41: the bass under the drums) (V10.7.2: the marimba's riff and the chants' arp up: phonk's levels) */
     GMX(-3, 0, 1, 7, 7, 5),   /* ELECTRO */
-    GMX(-2, -1, -2, 5, 6, 5),   /* BREAKBEAT (V10.8.41, the owner: "the bass far too loud": 4.5 dB down) (V10.7.2: the bass +1.5, z10's ~1.8 under) */
+    GMX(-2, 1, -2, 5, 6, 5),   /* BREAKBEAT (V10.9.51: its 303 ACID now, 3 dB up) (V10.8.41, the owner: "the bass far too loud": 4.5 dB down) (V10.7.2: the bass +1.5, z10's ~1.8 under) */
     GMX(-3, -3, 0, 6, 5, 6),   /* DRUM & BASS */
     GMX(4, 0, 1, 7, 4, 3),   /* IDM GLITCH (V10.8.41: the drums 9 dB up: their touches left them 12 under the parts) (V10.8.39: the bass and the melody up) */
     GMX(-3, 0, 0, 3, 3, 4),   /* IDM AMBIENT */
@@ -1012,6 +1022,7 @@ static const uint8_t GMIX[][3] = {
     GMX(2, 5, -3, 6, 4, 3),   /* (V10.7.63) DUBSTEP (V10.8.41: its drums clean now, 6 dB up): the wobble up front (V10.8.36: the lead and the arp +6 dB) */
     GMX(-1, -5, 2, 3, 3, 2),   /* SHOEGAZE (the bass under the drums) (V10.8.41: the wall back, the arpeggio and the hook up) */
     GMX(0, -2, 0, 3, -2, 1),   /* METALCORE: as ELECTRO METAL */
+    GMX(-1, 3, -3, 0, 4, 0),   /* (V10.9.51) ACID HOUSE: the 303 up front, as HOUSE's drums */
 };
 _Static_assert(sizeof GMIX / sizeof GMIX[0] == NGENRE, "GMIX: a mix a genre");
 /* (V10.6z10, the owner: "every throw of a genre the same song") each genre's groove DNA (GENRE's order, EXPLORE last):
@@ -1051,6 +1062,7 @@ static const uint16_t GDNA[NGENRE + 1u] = {
     GD(3, 11, 0), GD(3, 13, GPL_OH | GPL_RS | GPL_CB),   /* JAZZ (its bombs) HIP HOP */
     GD(6, 10, GPL_HAT | GPL_RS), GD(3, 14, GPL_HAT | GPL_OH | GPL_TM), GD(5, 9, GPL_HAT | GPL_OH | GPL_TM),   /* (V10.7.63)
                                                          * DUBSTEP SHOEGAZE METALCORE */
+    GD(7, 15, GPL_ALL) | GPL_SWAP,   /* (V10.9.51) ACID HOUSE: as HOUSE */
     GD(6, 11, GPL_ALL) | GPL_SWAP,   /* EXPLORE */
 };
 /* (V10.6z10) the IDM throws' breaks (GSP_EDIT 1 .. 3: AMBIENT, WEIRD, GLITCH): half the throws one of three others */

@@ -1728,8 +1728,9 @@ C2_IN static __attribute__((noinline)) void gen_sound(track_t *t, uint32_t role,
     t->p[P_GLIDE] = gnear((int32_t)(r->ft >> 3) * 4, 6);
     t->p[P_VOICE] = (int16_t)r->voice;
     if (ri == SR_ACID && e == EG_A) {                   /* (0.9.9-gen2) the 303: no noise, a fixed ~55 ms slide (TIME:
-                                                         * any interval as long, as the 303's RC) */
-        t->p[P_E3] = 0;
+                                                         * any interval as long, as the 303's RC); (V10.9.51) WAVE ACID: its
+                                                         * own envelope on the cutoff (ENV MOD: P_E3), the voice's off */
+        t->p[P_E3] = (int16_t)grr(80, 112); t->p[P_E1] = (int16_t)grr(28, 60); t->p[P_ED_FLT] = 0;
         t->p[P_GLMODE] = 1; t->p[P_GLIDE] = (int16_t)grr(24, 26);
     }
     t->p[P_DETUNE] = (int16_t)(ri == SR_REESE || ri == SR_WALL || ri == SR_HOOVER ? grr(30, 60) : gnear(t->p[P_DETUNE], 6));   /* (V10.6z10:
@@ -1963,7 +1964,7 @@ BTAPP_FN static void gmix_more(track_t *t, uint32_t r)   /* (the Bluetooth segme
  * under -1 dBFS (were up to +13 dBFS, the leveler at its floor and the limiter taking the rest: the distortion); the
  * LEVELER (fx.c lev_block) brings the whole back to its loudness. The last EXPLORE's (V10.8.69: HARD BASS and KRAUT 1 dB more, the kits' punch back: their DANCE pieces -0.1 and -0.6 dBFS) */
 static const uint8_t GTRIM[] BTAPP_RO = {29, 31, 32, 21, 21, 31, 29, 14, 21, 20, 24, 23, 16, 12, 15, 19, 16, 26, 20, 19, 12, 18,
-                                         31, 24, 21, 16, 24, 17, 21, 21};   /* (GEN3: HARD BASS 2 dB more, HARD TECHNO and BREAKBEAT 1 dB: their
+                                         31, 24, 21, 16, 24, 17, 21, 21, 21};   /* (V10.9.51: + ACID HOUSE, as HOUSE) */   /* (GEN3: HARD BASS 2 dB more, HARD TECHNO and BREAKBEAT 1 dB: their
                                                          * coloured chords' and arp's peaks; GEN2: BREAKBEAT and METALCORE 1 dB more: their
                                                          * arp and chug under the higher lead; V10.8.70: HOUSE 0.5 dB, METALCORE 1 dB more: grich's throws; V10.8.72: GEN's
                                          * OTT under -1 dBFS with these, its tracks' LEVEL taken back: gen_ott) */
@@ -2137,7 +2138,7 @@ static const uint8_t GOTT[NGENRE + 1u] BTAPP_RO = {
     GOT(2, 1, 0, 1), 0, 0, 0, GOT(7, 1, 1, 1), 0,   /* IDM GLITCH IDM AMBIENT IDM WEIRD KRAUT EBM NEO CLASSIC */
     GOT(5, 1, 1, 0), GOT(2, 1, 1, 1), 0,   /* ELECTRO METAL TECHNO ROCK (its synth 80s) DREAM POP */
     GOT(10, 1, 1, 1), GOT(7, 1, 1, 1), 0, GOT(5, 1, 1, 1),   /* PHONK BAILE FUNK JAZZ HIP HOP (trap, drill, pluggnb) */
-    GOT(10, 1, 1, 1), 0, 0, 0,   /* DUBSTEP SHOEGAZE METALCORE EXPLORE */
+    GOT(10, 1, 1, 1), 0, 0, GOT(2, 1, 1, 1), 0,   /* DUBSTEP SHOEGAZE METALCORE ACID HOUSE (V10.9.51) EXPLORE */
 };
 _Static_assert(sizeof GOTT == NGENRE + 1u, "GOTT: a genre each, EXPLORE last");
 static const int8_t GOR[3][4] BTAPP_RO = {{-4, -16, 8, 12}, {4, 0, -11, 28}, {0, 0, 18, 40}};   /* (DRUM BASS LEAD or FX: TIME
