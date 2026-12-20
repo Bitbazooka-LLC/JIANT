@@ -2171,6 +2171,9 @@ C2_FN static void pl_chain(void)
 static uint8_t fl_gk = 255;
 static uint32_t fl_gt;
 static int fl_gon(void) { return fl_gk != 255u && fm1_ms - fl_gt <= 1800u; }
+#ifdef EAR_NOIR
+C2_FN
+#endif
 static int fl_grid(uint32_t k)
 {
     uint32_t j, i;
@@ -4460,7 +4463,7 @@ static void ik_post(int32_t c) { int32_t y; for (y = 4; y < gm_n - 8; y++) gm_se
 #endif
 /* EDIT REC: the take growing as it records (the head a post), the slot's waveform when it is in; where from, large */
 static const char *const FL_SRC[] = {"USB", "MAIN", "USB+MAIN", "T1", "T2", "T3", "T4", "T5", "T6", "THIS"};
-static void pm_rec(void)
+C2_FN static void pm_rec(void)
 {
     uint32_t i, st = srec.st, k = st != RQ_OFF ? srec.slot : (uint32_t)clamp(rs_v[2], 0, 15), upto = 60u;
     uint32_t src = st != RQ_OFF ? srec.src : (uint32_t)clamp(rs_v[0], 0, 9), rate = (uint32_t)clamp(rs_v[3], 0, 5);
