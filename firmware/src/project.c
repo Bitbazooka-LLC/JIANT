@@ -380,15 +380,14 @@ static void proj_phys_gone(project_t *q)
         q->phys = PROJ_PHYS;
         hit = 1;
     }
-    for (k = 0; q->phys < 7u && k < NTRK; k++)          /* (V10.9.48) ANALOG's SAW3 / PLS3 gone: SAW, two saws as near (their
-                                                         * INT 3 no noise) */
-        if (q->t[k].engine == ENGI_ANALOG && q->t[k].p[P_E0] >= 7) {
+    for (k = 0; q->phys < 8u && k < NTRK; k++)          /* (one loop: the slot) */
+        if (q->phys < 7u && q->t[k].engine == ENGI_ANALOG && q->t[k].p[P_E0] >= 7) {   /* (V10.9.48) ANALOG's SAW3 / PLS3
+                                                         * gone: SAW, two saws as near (their INT 3 no noise) */
             q->t[k].p[P_E0] = 0;
             q->t[k].p[P_E3] = 0;
-        }
-    for (k = 0; q->phys < 8u && k < NTRK; k++)          /* (V10.9.50) MUTANT's WAVE over six (+ FM 3:1, DROP): x 3 / 5, the
-                                                         * same wave */
-        if (q->t[k].engine == ENGI_MUTANT) q->t[k].p[P_E0] = (int16_t)((q->t[k].p[P_E0] * 3 + 2) / 5);
+        } else if (q->t[k].engine == ENGI_MUTANT)       /* (V10.9.50) MUTANT's WAVE over six (+ FM 3:1, DROP): x 3 / 5,
+                                                         * the same wave */
+            q->t[k].p[P_E0] = (int16_t)((q->t[k].p[P_E0] * 3 + 2) / 5);
     if (q->phys < 6u) {                                 /* (V10.9.31) the reverbs of before: SHIMMER and CLOUD CLOUD (AIR as
                                                          * it was), SPRING and RESO ROOM; then marked (idempotent) */
         uint32_t r = (uint32_t)q->g[G_RTYPE];
