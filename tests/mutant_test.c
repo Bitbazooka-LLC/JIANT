@@ -176,6 +176,40 @@ int main(void)
         snprintf(line, sizeof line, "WHEEL BARS HARM: its 2nd harmonic (%.0f); ODD: none (%.0f), its 3rd (%.0f)", h2[0], h2[1], h3[1]);
         mok(h2[0] > 20.0 * h2[1] + 1.0 && h3[1] > 20.0 * h2[1] + 1.0, line);
     }
+    {   /* (V10.9.50, BYTE's MUTANT V10) the six waves, PATTERN's four shapes, VOWEL's four new: each its own sound */
+        static int32_t ref[MN / 4];
+        uint32_t w, q, k, ok = 1;
+        double dd[8];
+        int ws[2] = {102, 127};                           /* (FM 3:1, DROP: WAVE over six) */
+        for (w = 0; w < 2u; w++) {
+            play(0, 127, -1, 76, MN / 4); memcpy(ref, yb, sizeof ref);   /* (SQUARE) */
+            play(0, 127, -1, ws[w], MN / 4);
+            dd[w] = 0; for (k = 0; k < MN / 4; k++) dd[w] += fabs((double)yb[k] - ref[k]);
+            ok &= dd[w] > 1e6;
+        }
+        snprintf(line, sizeof line, "V10.9.50 MUTANT WAVE FM 3:1 and DROP sound their own (%.0f %.0f)", dd[0], dd[1]);
+        mok(ok, line);
+        ok = 1;
+        for (q = 4; q < 8u; q++) {
+            pat_force = 0; play(0, 127, 2, -1, MN / 4); memcpy(ref, yb, sizeof ref);
+            pat_force = (int)q; play(0, 127, 2, -1, MN / 4);
+            dd[q - 4] = 0; for (k = 0; k < MN / 4; k++) dd[q - 4] += fabs((double)yb[k] - ref[k]);
+            ok &= dd[q - 4] > 1e6;
+        }
+        pat_force = -1;
+        snprintf(line, sizeof line, "V10.9.50 MUTANT PATTERN WOW YOYO STUTTER RISE each its gesture (%.0f %.0f %.0f %.0f)", dd[0], dd[1], dd[2], dd[3]);
+        mok(ok, line);
+        ok = 1;
+        for (q = 10; q < 14u; q++) {
+            vowel_force = 0; play(0, 127, 2, -1, MN / 4); memcpy(ref, yb, sizeof ref);
+            vowel_force = (int)q; play(0, 127, 2, -1, MN / 4);
+            dd[q - 10] = 0; for (k = 0; k < MN / 4; k++) dd[q - 10] += fabs((double)yb[k] - ref[k]);
+            ok &= dd[q - 10] > 1e6;
+        }
+        vowel_force = -1;
+        snprintf(line, sizeof line, "V10.9.50 MUTANT VOWEL YER WAE IHA UHI each its mouth (%.0f %.0f %.0f %.0f)", dd[0], dd[1], dd[2], dd[3]);
+        mok(ok, line);
+    }
     printf(bad ? "mutant: %d FAILED\n" : "mutant: all passed\n", bad);
     return bad != 0;
 }
