@@ -1,7 +1,7 @@
 # JIANT EAR — User Manual
 
-**JIANT EAR beta111 for the M-VAVE FM-1** (a test release; the installer's package and the emulator in JIANT Studio
-are both beta111). The device reports itself as **JIANT EAR V10.8.89**: the JIANT FM version it was built from.
+**JIANT EAR beta127 for the M-VAVE FM-1** (a test release; the installer's package and the emulator in JIANT Studio
+are both beta127). The device reports itself as **JIANT EAR V10.8.89**: the JIANT FM version it was built from.
 
 > *Versión en español: [MANUAL-EAR.es.md](MANUAL-EAR.es.md).*
 
@@ -137,7 +137,7 @@ SELECT walks every page.
 | **EDIT** | **SOUND**: the engine's pages and **REC** (RADIO: **CAPTURE**) — **TONE**: LEVEL · FILTER — **FOCUS** (SAMPLER, GRAIN) — **PLAY** (SAMPLER, GRAIN) | See [5](#5-the-five-engines). LEVEL: GAIN, LEVEL, PAN. FILTER: TYPE, CUT, RES, IMAGE (the page draws the response: LP, HP, BP, COMB). FOCUS: PARAM, its value, SRC, AMT (a MOD slot aimed at it). PLAY: POLY, GLIDE, UNISON, VEL. |
 | **ENV** | **AMP** | ATTACK, DECAY, SUSTAIN, RELEASE. |
 | **LFO** | **LFO** · LFO 2 · LFO DEST — **MOD** — **MOD SEQ** · MOD SEQ 2 | LFO: RATE, WAVE, MODE, FADE; then PHASE; DEST: PITCH, FILTER, SHAPE, AMP. MOD: SLOT, SRC, DEST, AMT. MOD SEQ: STEP, LEVEL, LEN, SLEW; then DIV. |
-| **FX** | **SENDS** · CHORUS — **DIST** — **DELAY** (three pages) — **SPACE** (three pages) — **STUT** — **MST** (MASTER, EQ, TAPE) | See [12](#12-effects-modulation-and-the-mix). |
+| **FX** | **SENDS** · CHORUS — **DIST** — **DELAY** (three pages) — **SPACE** (three pages) — **MST** (MASTER, EQ, TAPE) | See [12](#12-effects-modulation-and-the-mix). |
 | **SEQ** | **STEP** (four pages) — **EUCLID** (two) — **FUGUE** — **AUTO** (two) — **GEN** | STEP: STEP, LANE (DRUM-S) / NOTE, HIT, ACC; LEN, DIV, SWING, GATE; SPAN, FIT; PITCH, CHANCE, HUMAN, REC GRID. EUCLID: DENS, STEPS, ROTATE, LANE; ACCENT, GHOST, RATCHET, VARY. FUGUE: HEAD, RATE, DIR, INTVL. AUTO: PLAY, EVENT, LOCK, CLEAR; ROW, STEP, PARAM, VALUE. GEN: STYLE, DENS, SWING, SEED. |
 | **SCL** | **KEY** — **CHORD** — **PROG** — **SCENE** | KEY: ROOT, SCALE, QUANT, ALL TRK. CHORD: CHORD, VOICING, STRUM, TRANS. PROG: PROG, LENGTH, EVOLVE, SKIP. SCENE: LEADER, TRACK, ROLE, CHORD. |
 | **ARP** | **ARP** · ARP 2 | MODE, RATE, OCT, GATE; SWING, PROB, HOLD, ORDER. |
@@ -190,6 +190,14 @@ OPEN HAT, TOM, RIM, PERC, and again from the middle G; the black keys, the same 
   **LEVEL** (at minimum it is muted). SOUND 2: **PAN**, **TONE**, **SLOT** (KIT is its own; 1–16 puts any other sample
   on that hit). The drawing shows the eight hits, the selected one big, each as big as its LEVEL, a dot on the edited
   ones. Saved with the project; loading another kit preset resets them.
+- **SOUND 3** (beta121–123): **SYNTH** and **FREEZE** for the selected hit.
+  - **SYNTH** 0–127 takes the sample toward JIANT FM's and JIANT BYTE's sound. On KICK and TOM it adds a swept sine
+    body with its click and replaces half the sample's lows. On SNARE and RIM it adds crack and wires. On CLAP it builds
+    the three 808 hits with their tail.
+  - **FREEZE** 0–127 freezes the hit at 60 ms and stretches it forever with its texture, like Koala Sampler's stretch.
+    The value is the frozen tail's length, in place of DECAY.
+- **Pads on Noir** (beta126): KIT, TONE and the SOUND pages show the eight hits as named pads, the selected one white,
+  each hit filling it from the bottom. On SOUND each pad shows the slot it plays and its waveform.
 - **PUNCH** (kits only): PUNCH boosts the attack and body, SNAP the click, BOOM the lows, DRIVE saturates. At 0 the kit
   stays as it was.
 - **MORPH**: each hit goes from sound A (its kit's) to B, as far as MORPH says. **TO** picks B: KIT is the same sound in
@@ -225,7 +233,7 @@ OPEN HAT, TOM, RIM, PERC, and again from the middle G; the black keys, the same 
 
 | Page | KNOB 1 | KNOB 2 | KNOB 3 | KNOB 4 |
 | --- | --- | --- | --- | --- |
-| **SAMPLE** | SLOT (1–16) | START | LENGTH | MODE (ONE, GATE, LOOP, PING, REV, SLICE) |
+| **SAMPLE** | SLOT (1–16) | START | LENGTH | MODE (ONE, GATE, LOOP, PING, REV, SLICE, FREEZE) |
 | **WARP** | TUNE (±24) | FEEDBK | TONE | DESTROY |
 | **SHAPE** | XFADE | STRETCH | SHIFT | CONTRAST |
 | **KEYS** | KEYS (PITCH, FIXED, SLOTS) | SLICES | SPREAD | CHOKE |
@@ -301,7 +309,7 @@ RADIO's chops stay in key: the BEAT's toms and percs as recorded, the voices by 
 | **AIR** | DIAL | EXTREME | GAIN | KEYS (GATE, AIR, SEEK) |
 | **PROCESS** | FEEDBK | TONE | DESTROY | PARTS |
 | **STATION** | PITCH | SCAN | WEIRD | TARGET |
-| **CAPTURE** | LOOP | START | SONG | RATE |
+| **CAPTURE** | PAD | LEN | START | RATE |
 
 - **DIAL** 0–999: the band, 87.50 to 107.48 MHz; each detent is a station. On HOME, a RADIO track's KNOB 1 is the DIAL.
 - **KEYS**: **GATE** the air only while a note is held; **AIR** all the time; **SEEK** a note tunes away while held.
@@ -439,17 +447,13 @@ until **Save to flash**.
 | **DIST** | DIST, TYPE, TONE, NOISE. |
 | **DELAY** | TIME, FEEDBK, TONE, MIX — WIDE, PITCH, SCATTER, MOD — TYPE, PING, DRIVE, RIGHT. |
 | **SPACE** | TYPE, SIZE, DAMP, PRE — DIFF, RATE, FILT, WIDE — the gates: SPACE, DELAY. |
-| **STUT** | The stutter sequencer: STEPS (STEP, RPT, MOD 1–4), LOAD, LEN, MIX, TRACKS. |
 | **MST** | CLIP, PUNCH, DUCK, D.REL — EQ: LOW, LO MID, HI MID, HIGH — TAPE, WOW. |
 
 - **One reverb, SPACE** (JIANT FM's ROOM, renamed); projects that used SPRING, SHIMMER, RESO or CLOUD play with SPACE.
 - The delay line is half JIANT FM's (16,384 samples: up to about 0.37 s at full rate), to leave room for recording.
-- **The stutter sequencer (FX › STUT)**: set the SLICER to MODE **SEQ**. It records the real mix and repeats each step
-  in time, like Gross Beat. **STEP** picks the step and **RPT** how many times it repeats (OFF, 2, 3, 4, 6, 8, 12 or
-  16); **MOD 1–4** stack up to four modifiers: HALF, STOP, REV, SCR, SPD, CHOP, GATE, DEC, LPF, PAN and CRU. **LOAD +
-  OCT+** loads one of 8 patterns: ROLL, HALF, STOP, REV, SCRATCH, GATE, GATE RPT or STACK. **LEN** sets how many steps
-  play and **MIX** how much effect goes over the mix. **TRACKS**: T1 to T6 and FX choose which tracks go in (leave the
-  kick out and everything else stutters over it).
+- **GATE and STUTTER** (beta121): the SLICER and its stutter sequencer (FX › STUT) are gone. On the FX layer, the key
+  that was **RPT 1/32** is now **GATE** (cuts the mix at 1/16) and the one that was **STRETCH** (F#5) is **STUTTER**
+  (repeats each quarter bar), while held, over every track.
 - **Sidechain (DUCK) and PUNCH** (FX › MASTER): each KICK hit on a DRUM-S track ducks the other tracks (not the DRUM-S
   ones). **DUCK** sets how much (100 = −30 dB) and **D.REL** how long it takes to come back (40 to 600 ms). **PUNCH**
   fattens DRUM-S hits: more body, without pushing the peak or the tail. The KICK is the kit's first sound (slot 1 in
@@ -479,6 +483,22 @@ until **Save to flash**.
 
 What each beta brought, newest first (the firmware's own changes; the site and Studio changed alongside).
 
+- **beta127**: Noir: the knob cards with a bigger name and the value doubled; the page list on page turns is gone.
+- **beta126**: Noir keeps its LED screen and animations; only the knob cards, DRUM-S's pads and the slot grid are drawn
+  crisp. A knob's value no longer shows over the picture: it is in its card.
+- **beta124–125**: on SAMPLES and TRIM, turning SLOT shows the **grid of the 16 slots** (number, name, waveform and
+  where each lives); on DRUM-S each pad shows its slot.
+- **beta123**: **FREEZE**, the infinite stretch, in SAMPLER (MODE FREEZE) and DRUM-S (SOUND 3).
+- **beta121–122**: DRUM-S **SYNTH** per hit (SOUND 3: SYNTH, FREEZE) takes the sample toward JIANT FM's and BYTE's
+  kick, snare and clap; the SLICER and FX › STUT are gone; on the FX layer, **GATE** and **STUTTER** replace RPT 1/32
+  and STRETCH.
+- **beta120**: from JIANT FM V10.9.29: **COUNT-IN FREE** (the free loop: the tempo comes from the first pass), **IN
+  KEY** on diatonic chords, and a project opens in LOOP.
+- **beta119**: RADIO **pads**: hold OCT+ and play a white key to catch what is on the air into one of 16 pads (no
+  audio: the song, start and length, saved with the project); KEYS → PADS plays them; CAPTURE: PAD, LEN, START, RATE.
+  Songs with a synth bass, cleaner chords, kick ducking and a building intro; up to two RADIO tracks.
+- **beta112–beta118**: a clearer Noir UI, GLO › MIDI OUT (each track's channel), a clean piano roll, and ARRANGE as a
+  grid of bars × tracks with REC on ARRANGE and the OCTAVE knob.
 - **beta111**: PUNCH KEYS from SEQ: on a SEQ page, SEQ held + FX switches it.
 - **beta110**: **PUNCH KEYS** (MENU › AUDIO › PUNCH KEYS): the punch-in keys act on the selected track while held.
 - **beta107–beta109**: RADIO's songs back to songs; WEIRD frantic (IDM); samples tuned to their note (the editor and
