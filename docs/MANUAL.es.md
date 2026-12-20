@@ -1,7 +1,7 @@
 # JIANT FM — Manual de usuario
 
-**JIANT FM V10.9.26 · BIO Synthetic System, para el M-VAVE FM-1** (versión pública; la beta V10.9.47 está en
-[Lo nuevo en la beta V10.9.47](#lo-nuevo-en-la-beta-v10947-desde-v10926), lo que cambió desde la V10.9.20
+**JIANT FM V10.9.26 · BIO Synthetic System, para el M-VAVE FM-1** (versión pública; la beta V10.9.48 está en
+[Lo nuevo en la beta V10.9.48](#lo-nuevo-en-la-beta-v10948-desde-v10926), lo que cambió desde la V10.9.20
 está en [Lo nuevo en V10.9.26](#lo-nuevo-en-v10926-desde-v10925), desde la V10.9.07 en [Lo nuevo en V10.9.20](#lo-nuevo-en-v10920-desde-v10907), desde la V10.9.03 en [Lo nuevo en V10.9.07](#lo-nuevo-en-v10907-desde-v10903), desde la V10.9.02 en [Lo nuevo en V10.9.03](#lo-nuevo-en-v10903-desde-v10902), desde la V10.8.99 en [Lo nuevo en V10.9.02](#lo-nuevo-en-v10902-desde-v10899), desde la V10.8.96 en [Lo nuevo en V10.8.99](#lo-nuevo-en-v10899-desde-v10896), lo que cambió desde la V10.8.82 en
 [Lo nuevo en V10.8.96](#lo-nuevo-en-v10896-desde-v10882); lo que cambió desde la V10.8.48 está en
 [Lo nuevo en V10.8.72](#lo-nuevo-en-v10872-desde-v10848); la V10.8.73 suma la zona extrema del OTT, DEPTH 85–100, la
@@ -49,10 +49,22 @@ versión pública) o de antes: [Qué hay de nuevo en esta versión](#qué-hay-de
 
 ## Qué hay de nuevo en esta versión
 
-### Lo nuevo en la beta V10.9.47 (desde V10.9.26)
+### Lo nuevo en la beta V10.9.48 (desde V10.9.26)
 
-La beta V10.9.47 (la beta del instalador y el emulador del sitio) trae todo lo de las betas V10.9.28 a V10.9.47.
+La beta V10.9.48 (la beta del instalador y el emulador del sitio) trae todo lo de las betas V10.9.28 a V10.9.48.
 
+- **ANALOG ACID** (V10.9.48): **WAVE 7 es ACID**, una voz de bajo estilo TB-303, en lugar de SAW3 y PLS3. Una
+  sierra (**SQUARE**, en FOCUS en el lugar de MIX, la lleva hacia la cuadrada), un filtro de cuatro polos con la
+  resonancia fina del 303 (CUT y RES de FILTER; RES arriba queda al borde de la autooscilación), los graves cortados
+  después y su propia envolvente sobre el corte: **EDIT 1 es WAVE · INT · ENV MOD · DECAY**. Una nota fuerte
+  (velocidad 100 o más) es el **ACCENT**: barrido más alto y más volumen. PLAY › GLIDE es su slide, DRIVE va después.
+  Presets **ACID** y **303 SQUARE**. Un proyecto con SAW3 o PLS3 los toca como SAW; REESE, HOOVER y FAT BASS ahora
+  son SAW.
+- **DRUM-X** (V10.9.48): las voces que no son REF (claps, hats, rim, cowbell…) unos 4 dB más fuertes con un drive
+  suave, al lado de los kicks, snares y toms REF (sin cambios). La pista de batería de GEN 5 más abajo para que sus
+  mezclas queden como estaban.
+- **Arreglo** (V10.9.48): GLO › PADS en una pista de batería ya no escribe ni borra pasos de la grilla (sus teclas
+  son solo los pads).
 - **La canción en tres gestos** (V10.9.47), todos con un botón mantenido y las teclas blancas F3–B3 (partes A–D):
   - **SAVE + F3–B3** **captura** la música tal como está en la parte A–D (**SAVED A**). Seguí editando o borrando: la
     parte queda como la capturaste hasta que vuelvas a capturar. GLO + G4 deshace una captura.
@@ -1117,7 +1129,7 @@ PHASE −1, como desde 0.6.51: todo proyecto abre como estaba.
 | Página | KNOB 1 | KNOB 2 | KNOB 3 | KNOB 4 | Aparece en |
 | --- | --- | --- | --- | --- | --- |
 | las dos páginas del motor (EDIT 1, EDIT 2) | E1 | E2 | E3 | E4, y después E5–E8 (V10.8.38: en la primera página, con OCT+ mantenido, el KNOB 4 es **GAIN**, 0–12 dB) | todos los motores, con su propio nombre (ver [4](#4-motores)); ANALOG, FM6 y el kit son distintos: abajo |
-| OSC | WAVE | DETUNE | MIX | INT (SAW3 / PLS3: WAVE, INT, INT 3, DETUNE) | ANALOG (su única página acá: CUT y RES son de FILTER) |
+| OSC | WAVE | DETUNE | MIX | INT (SAW3 / PLS3: WAVE, INT, INT 3, DETUNE; beta V10.9.48 ACID: WAVE, INT, ENV MOD, DECAY) | ANALOG (su única página acá: CUT y RES son de FILTER) |
 | LEVEL (V10.8.44) | GAIN (0–12 dB, el de la pista) | LEVEL | PAN | — | todos los motores, después de las páginas del motor (DRUM: después de KIT 2) |
 | ALGO | ALG | FEEDBK | MOD | RATIO | FM6 |
 | PATCH | SLOT | MOD ENV | VEL MOD | SPREAD | FM6 |
@@ -1350,7 +1362,7 @@ click; las notas siguen.
 
 | Motor | EDIT 1 (su nombre en pantalla) | EDIT 2 (su nombre en pantalla) | Perillas de HOME |
 | --- | --- | --- | --- |
-| **ANALOG** | **OSC**: WAVE, DETUNE, MIX, INT (SAW3 / PLS3: WAVE, INT, INT 3, DETUNE) | no tiene (V10.7.21): CUT y RES en FILTER, NOISE y DRIVE en FOCUS | CUT, RES, ATK, REL |
+| **ANALOG** | **OSC**: WAVE, DETUNE, MIX, INT (SAW3 / PLS3: WAVE, INT, INT 3, DETUNE; beta V10.9.48 ACID: WAVE, INT, ENV MOD, DECAY) | no tiene (V10.7.21): CUT y RES en FILTER, NOISE y DRIVE en FOCUS | CUT, RES, ATK, REL |
 | **FM6** | **ALGO**: ALG, FEEDBK, MOD, RATIO | **PATCH**: SLOT, MOD ENV, VEL MOD, SPREAD | MOD, RATIO, MOD ENV, SLOT |
 | **PHASE** | **WAVES**: WAVE, WAVE2, BRIGHT, ENV | **SHAPE**: DETUNE, LINE, SUB, FEEDBK | BRIGHT, ENV, DETUNE, REL |
 | **MATH** (V10.6e) | **FORMULA**: CHIP (FLOAT: ALGO B), WAVE (BYTE / FLOAT / SYNC), ALGO, VARIANT | **MOTION**: MOTION, GRIT (FLOAT: FEEDBK), BEND (FLOAT: MORPH), LOOP (SYNC: OFF, 4 BAR … 1/32) | WAVE, ALGO, VARIANT, REL |
@@ -1370,7 +1382,8 @@ click; las notas siguen.
   motores, con el **LEVEL** y el **PAN** de la pista (los del mixer) al lado. WHEEL lo tiene también en COLOR; el MORE
   de ANALOG y de PHASE ya no. (V10.8.49) El KIT 2 de DRUM-X ya no tiene un GAIN propio: el de LEVEL es el único. Un
   kit o un proyecto guardado con ese gain suena igual que antes.
-- **ANALOG**: dos osciladores. WAVE: SAW, SQR, TRI, SIN, PWM, SYNC, RING, SAW3, **PLS3** (V10.22: tres pulsos, el oscilador 3 desafinado al revés;
+- **ANALOG**: dos osciladores. WAVE: SAW, SQR, TRI, SIN, PWM, SYNC, RING, SAW3, **PLS3** (beta V10.9.48: SAW3 y PLS3
+  se reemplazan por **ACID**, una voz estilo TB-303, ver [Lo nuevo en la beta](#lo-nuevo-en-la-beta-v10948-desde-v10926)) (V10.22: tres pulsos, el oscilador 3 desafinado al revés;
   MORPH fija el ancho de pulso). Desde V10.7.21 tiene una sola página, **OSC**: WAVE, DETUNE, MIX e **INT**, el intervalo del oscilador 2 (±24 semitonos); en **SAW3** y **PLS3** (V10.7.22) la página es WAVE, INT, **INT 3** (el intervalo propio del oscilador 3, V10.39; sin ruido en esas dos formas de onda) y DETUNE. CUT y RES están en FILTER, NOISE, DRIVE (y MIX en SAW3 / PLS3) en FOCUS, MORPH y DRIFT en MORE, GAIN en LEVEL (V10.8.44). Una elección al azar (GEN, los dados) deja INT e INT 3 en
   0, cuarta, quinta u octava (V10.38). Su filtro es por voz.
 - **FM6**: un motor FM de seis operadores (msfa, de Dexed), 32 algoritmos dibujados en pantalla, cuatro voces por
@@ -2871,7 +2884,7 @@ dejar de ser ese sonido. Algunos:
 | **EBM BASS** | EBM, ELECTRO METAL | ANALOG cuadrada por el filtro **LP** con resonancia (V10.8.35; antes el MS20), corto, envolvente, drive |
 | **808** | REGGAETON, DEMBOW, PHONK, BAILE FUNK, HIP HOP | el bum largo de un seno, glide 30+, con drive |
 | **WOBBLE** | DUBSTEP | sierras gordas, LP resonante movido por un LFO **a tempo** (1/8) |
-| **REESE** | DRUM & BASS | SAW3 desafinada, un LFO lento en el filtro, chorus |
+| **REESE** | DRUM & BASS | SAW3 desafinada (beta V10.9.48: SAW), un LFO lento en el filtro, chorus |
 | **BAJO DE OCTAVAS** | ELECTRO | ANALOG sierra o cuadrada pulsada por la envolvente del filtro |
 | **CONTRABAJO** | JAZZ | un triángulo, corto y pulsado |
 | **SUB** | MINIMAL TECHNO, DEEP HOUSE, IDM AMBIENT, DREAM POP | un seno, LP bajo |

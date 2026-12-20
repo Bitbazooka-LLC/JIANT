@@ -2247,11 +2247,11 @@
   "ANALOG": {
    "WAVE": {
     "es": {
-     "what": "La onda de los osciladores: SAW, SQR, TRI, SIN, PWM, SYNC, RING, SAW3 o PLS3 (tres sierras o tres pulsos).",
+     "what": "La onda de los osciladores: SAW, SQR, TRI, SIN, PWM, SYNC, RING, SAW3 o PLS3 (tres sierras o tres pulsos; en la beta V10.9.48 ACID, una voz estilo TB-303, en su lugar).",
      "how": "SAW para bajos y leads brillantes, SQR y PWM huecos, SIN y TRI suaves; SAW3 para pads enormes."
     },
     "en": {
-     "what": "The oscillators' wave: SAW, SQR, TRI, SIN, PWM, SYNC, RING, SAW3 or PLS3 (three saws or three pulses).",
+     "what": "The oscillators' wave: SAW, SQR, TRI, SIN, PWM, SYNC, RING, SAW3 or PLS3 (three saws or three pulses; in the beta V10.9.48 ACID, a TB-303-style voice, in their place).",
      "how": "SAW for bright basses and leads, SQR and PWM hollow, SIN and TRI soft; SAW3 for huge pads."
     },
     "learn": "analog"

@@ -174,7 +174,7 @@ effects. **ARRANGE** is a list of rows, and each row says "this part, for this m
 9. Leave it stopped for a few seconds. Parts saved with SAVE + a key go to memory once you stop, and ARRANGE saves
    itself about 2 seconds after each change, while stopped.
 
-> **In the beta V10.9.47 it takes three gestures.** Hold **SAVE** and press **F3** to capture the music as part A
+> **In the beta (since V10.9.47) it takes three gestures.** Hold **SAVE** and press **F3** to capture the music as part A
 > (G3–B3: B–D); keep editing, the part stays as captured. Hold **PLAY** and press **G3** to play part B on the next
 > bar. Hold **REC** and tap the parts in order (F3 F3 G3 F3…): each tap adds one pass to the song, **C4** takes the
 > last one away, **D4** empties it, and the song is shown large. Then hold **SAVE**, turn **KNOB 3** to **SONG** and

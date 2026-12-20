@@ -116,7 +116,7 @@ Each engine's EDIT values as its preset 1 shows them (a mode may rename one: DES
 
 | engine | CC98 | parameter | range | default | values |
 | --- | --- | --- | --- | --- | --- |
-| ANALOG 0 | 115 | WAVE | 0..8 | 0 | SAW SQR TRI SIN PWM SYNC RING SAW3 PLS3 |
+| ANALOG 0 | 115 | WAVE | 0..8 | 0 | SAW SQR TRI SIN PWM SYNC RING SAW3 PLS3 (beta V10.9.48: 0..7, 7 ACID) |
 | ANALOG 0 | 116 | DETUNE | 0..127 | 10 | |
 | ANALOG 0 | 117 | MIX | 0..127 | 64 | |
 | ANALOG 0 | 118 | NOISE | 0..127 | 0 | |

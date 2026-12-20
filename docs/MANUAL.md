@@ -1,7 +1,7 @@
 # JIANT FM — User Manual
 
-**JIANT FM V10.9.26 · BIO Synthetic System, for the M-VAVE FM-1** (public release; the beta V10.9.47 is in
-[New in the beta V10.9.47](#new-in-the-beta-v10947-since-v10926), what changed since V10.9.20 is in
+**JIANT FM V10.9.26 · BIO Synthetic System, for the M-VAVE FM-1** (public release; the beta V10.9.48 is in
+[New in the beta V10.9.48](#new-in-the-beta-v10948-since-v10926), what changed since V10.9.20 is in
 [New in V10.9.26](#new-in-v10926-since-v10925), since V10.9.07 in
 [New in V10.9.20](#new-in-v10920-since-v10907), since V10.9.03 in
 [New in V10.9.07](#new-in-v10907-since-v10903), since V10.9.02 in
@@ -54,10 +54,20 @@ public version) or earlier: [What's new in this version](#whats-new-in-this-vers
 
 ## What's new in this version
 
-### New in the beta V10.9.47 (since V10.9.26)
+### New in the beta V10.9.48 (since V10.9.26)
 
-The beta V10.9.47 (the installer's beta and the site's emulator) brings everything from the betas V10.9.28 to V10.9.47.
+The beta V10.9.48 (the installer's beta and the site's emulator) brings everything from the betas V10.9.28 to V10.9.48.
 
+- **ANALOG ACID** (V10.9.48): **WAVE 7 is ACID**, a TB-303-style bass voice, in place of SAW3 and PLS3. A saw
+  (**SQUARE**, on FOCUS in MIX's place, turns it toward the square), a four-pole filter with the 303's thin resonance
+  (FILTER's CUT and RES; RES at the top sits on the edge of oscillation), the lows cut after it, and its own envelope
+  on the cutoff: **EDIT 1 is WAVE · INT · ENV MOD · DECAY**. A hard note (velocity 100 or more) is the **ACCENT**: a
+  higher sweep and louder. PLAY › GLIDE is its slide, DRIVE comes after. Presets **ACID** and **303 SQUARE**. A
+  project with SAW3 or PLS3 plays them as SAW; REESE, HOOVER and FAT BASS are now SAW.
+- **DRUM-X** (V10.9.48): the voices that are not REF (claps, hats, rim, cowbell…) about 4 dB louder through a soft
+  drive, next to the REF kicks, snares and toms (unchanged). GEN's drum track 5 lower so its mixes stay as they were.
+- **Fix** (V10.9.48): GLO › PADS on a drum track no longer writes or erases steps of the drum grid (its keys are the
+  pads only).
 - **The song in three gestures** (V10.9.47), all with a button held and the white keys F3–B3 (parts A–D):
   - **SAVE + F3–B3** **captures** the music as it is now into part A–D (**SAVED A**). Keep editing or clearing: the
     part stays as you captured it until you capture it again. GLO + G4 undoes a capture.
@@ -1080,7 +1090,7 @@ since 0.6.51: every project opens as it was.
 | Page | KNOB 1 | KNOB 2 | KNOB 3 | KNOB 4 | Shown on |
 | --- | --- | --- | --- | --- | --- |
 | the engine's two pages (EDIT 1, EDIT 2) | E1 | E2 | E3 | E4, then E5–E8 (V10.8.38: on the first page, with OCT+ held, KNOB 4 is **GAIN**, 0–12 dB) | every engine, by their own names (see [4](#4-engines)); ANALOG, FM6 and the kit differ: below |
-| OSC | WAVE | DETUNE | MIX | INT (SAW3 / PLS3: WAVE, INT, INT 3, DETUNE) | ANALOG (its only page here: CUT and RES are FILTER's) |
+| OSC | WAVE | DETUNE | MIX | INT (SAW3 / PLS3: WAVE, INT, INT 3, DETUNE; beta V10.9.48 ACID: WAVE, INT, ENV MOD, DECAY) | ANALOG (its only page here: CUT and RES are FILTER's) |
 | LEVEL (V10.8.44) | GAIN (0–12 dB, the track's) | LEVEL | PAN | — | every engine, after the engine's pages (DRUM: after KIT 2) |
 | ALGO | ALG | FEEDBK | MOD | RATIO | FM6 |
 | PATCH | SLOT | MOD ENV | VEL MOD | SPREAD | FM6 |
@@ -1305,7 +1315,7 @@ before loads as it was. PROGRAM CHANGE keeps 0.9.8's numbers (see [14](#14-midi-
 
 | Engine | EDIT 1 (its name on screen) | EDIT 2 (its name on screen) | HOME knobs |
 | --- | --- | --- | --- |
-| **ANALOG** | **OSC**: WAVE, DETUNE, MIX, INT (SAW3 / PLS3: WAVE, INT, INT 3, DETUNE) | none (V10.7.21): CUT and RES on FILTER, NOISE and DRIVE on FOCUS | CUT, RES, ATK, REL |
+| **ANALOG** | **OSC**: WAVE, DETUNE, MIX, INT (SAW3 / PLS3: WAVE, INT, INT 3, DETUNE; beta V10.9.48 ACID: WAVE, INT, ENV MOD, DECAY) | none (V10.7.21): CUT and RES on FILTER, NOISE and DRIVE on FOCUS | CUT, RES, ATK, REL |
 | **FM6** | **ALGO**: ALG, FEEDBK, MOD, RATIO | **PATCH**: SLOT, MOD ENV, VEL MOD, SPREAD | MOD, RATIO, MOD ENV, SLOT |
 | **PHASE** | **WAVES**: WAVE, WAVE2, BRIGHT, ENV | **SHAPE**: DETUNE, LINE, SUB, FEEDBK | BRIGHT, ENV, DETUNE, REL |
 | **MATH** (V10.6e) | **FORMULA**: CHIP (FLOAT: ALGO B), WAVE (BYTE / FLOAT / SYNC), ALGO, VARIANT | **MOTION**: MOTION, GRIT (FLOAT: FEEDBK), BEND (FLOAT: MORPH), LOOP (SYNC: OFF, 4 BAR … 1/32) | WAVE, ALGO, VARIANT, REL |
@@ -1325,7 +1335,8 @@ before loads as it was. PROGRAM CHANGE keeps 0.9.8's numbers (see [14](#14-midi-
   **LEVEL** and **PAN** (the mixer's) beside it. WHEEL also has it on COLOR; ANALOG's and PHASE's MORE no longer do.
   (V10.8.49) DRUM-X's KIT 2 no longer has a GAIN of its own: LEVEL's is the one. A kit or project saved with that
   gain still sounds as it did.
-- **ANALOG**: two oscillators. WAVE: SAW, SQR, TRI, SIN, PWM, SYNC, RING, SAW3, **PLS3** (V10.22: three pulses, oscillator 3 detuned the other way;
+- **ANALOG**: two oscillators. WAVE: SAW, SQR, TRI, SIN, PWM, SYNC, RING, SAW3, **PLS3** (beta V10.9.48: SAW3 and PLS3
+  are replaced by **ACID**, a TB-303-style voice, see [New in the beta](#new-in-the-beta-v10948-since-v10926)) (V10.22: three pulses, oscillator 3 detuned the other way;
   MORPH sets the pulse width). Since V10.7.21 it has one page, **OSC**: WAVE, DETUNE, MIX and **INT**, oscillator 2's interval (±24 semitones); in **SAW3** and **PLS3** (V10.7.22) the page is WAVE, INT, **INT 3** (oscillator 3's own interval, V10.39; no noise in those two WAVEs) and DETUNE. CUT and RES are on FILTER, NOISE, DRIVE (and MIX in SAW3 / PLS3) on FOCUS, MORPH and DRIFT on MORE, GAIN on LEVEL (V10.8.44). A random choice (GEN, the dice) keeps INT and INT 3 at 0, a fourth, a fifth or an octave
   (V10.38). Its filter is per voice.
 - **FM6**: a six-operator FM engine (Dexed's msfa), 32 algorithms drawn on screen, four voices per track. The knobs of its two pages, **ALGO** (ALG, FEEDBK, MOD, RATIO) and **PATCH** (SLOT, MOD ENV, VEL MOD, SPREAD), are macros over the patch. **SLOT**: the factory patches F1–F8, OWN (an edited or imported patch) and B1–B32
@@ -2759,7 +2770,7 @@ filter, each with a small random range so two seeds differ but stay the sound. S
 | **EBM BASS** | EBM, ELECTRO METAL | ANALOG square through the resonant **LP** filter (V10.8.35; the MS20 before), short, envelope, drive |
 | **808** | REGGAETON, DEMBOW, PHONK, BAILE FUNK, HIP HOP | a sine's long boom, glide 30+, driven |
 | **WOBBLE** | DUBSTEP | fat saws, resonant LP moved by an LFO **on the beat** (1/8) |
-| **REESE** | DRUM & BASS | SAW3 detuned, a slow LFO on the filter, chorus |
+| **REESE** | DRUM & BASS | SAW3 detuned (beta V10.9.48: SAW), a slow LFO on the filter, chorus |
 | **OCTAVE BASS** | ELECTRO | ANALOG saw or square plucked by the filter envelope |
 | **UPRIGHT** | JAZZ | a triangle, short and plucked |
 | **SUB** | MINIMAL TECHNO, DEEP HOUSE, IDM AMBIENT, DREAM POP | a sine, LP low |
