@@ -66,8 +66,8 @@ presets (as PHYS, 9, was until WAVE took its number); a sound of theirs that arr
 ANALOG's first preset, a SAMPLE PERC sound (SET 4) as DRUM's kit. The factory samples left the firmware.
 
 **WAVE (engine 9):** JIANT BYTE's wavetable synth, in PHYS's number (retired in TONIC, named `-` until now). EDIT:
-A (enum 0..21: 0..15 the factory tables SINE FM2 FMR TRISY SAWSQ DRIVE RING FOLD ODD PULSE STEP BITS FORMT NOISE SINTR
-SATUR, 16..21 the user tables U1..U6, see "1.7"; 22 and 23, U7 and U8 before 1.7, play SINE), POS (0..127, eight frames), WARP (0 OFF, 1 SYNC, 2 BEND, 3 MIRROR, 4 QUANT, 5 FM),
+A (enum 0..15: 0..9 the factory tables SINE SAWSQ PWM BRITE ORGAN FM VOCAL FOLD SYNC RESO (V10.9.52, the curated ten;
+BYTE's sixteen before, a project of before moved to the nearest), 10..15 the user tables U1..U6, see "1.7"; 16 and up play SINE), POS (0..127, eight frames), WARP (0 OFF, 1 SYNC, 2 BEND, 3 MIRROR, 4 QUANT, 5 FM),
 AMT, B (as A), MIX (A..B), DETUNE (0: one voice, else three), SUB (an octave down, a sine). An empty, damaged or 16-bit
 user table plays SINE, silently. Matrix: E1 (A), E3 (WARP) and E5 (B) are lists, not destinations; SHP moves POS. Old PHYS data
 stays told apart: a user preset record of version 1..3 with engine 9, and a project whose `phys` byte (64) is below 4

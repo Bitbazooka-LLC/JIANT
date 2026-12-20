@@ -215,7 +215,7 @@ static int basics(void)
     }
     {   /* played: A U1, B U2 (MIX 64: heard). Nothing can move POS: BYTE's one frame, at the knob's POS, in one block */
         int32_t g0, gs, na, lo, hi, k;
-        wave_part(2, 16, 17);
+        wave_part(2, WT_NF, WT_NF + 1u);
         trk[2].p[P_E5] = 64;
         trk[2].p[P_E1] = 40;
         trk[2].p[P_LD_SHP] = trk[2].p[P_ED_SHP] = 0;
@@ -269,7 +269,7 @@ static int basics(void)
         list();
         bad += check("WT_LIST: U1 used (1), U2 used (1); U3 not (0)", slot_row(0)[5] == 1u && slot_row(1)[5] == 1u &&
                      slot_row(2)[5] == 0u);
-        wave_part(3, 16, 16);
+        wave_part(3, WT_NF, WT_NF);
         list();
         bad += check("U1 named by two parts, A and B: used still 1 (0 / 1)", slot_row(0)[5] == 1u);
         wave_part(3, 0, 0);
@@ -363,20 +363,20 @@ static int playing(void)
     double still = 0, x;
     uint32_t p;
     for (p = 0; p <= 127u; p += 9u) {                  /* (the clicks' scale: the table held still, POS 0 .. 127) */
-        s = play(16, (int32_t)p, 0, A0);
+        s = play(WT_NF, (int32_t)p, 0, A0);
         still = s.d2 > still ? s.d2 : still;
     }
-    s = play(16, 64, 0, A0);
+    s = play(WT_NF, 64, 0, A0);
     bad += check("U1 held still (POS 64): one frame drawn, once; never silent", s.keyok && s.ready && !s.xin && !s.quiet &&
                  s.draws <= 1u);
-    l = play(16, 64, 40, A0);
+    l = play(WT_NF, 64, 40, A0);
     printf("wt: (an LFO on POS (depth 40), a second after the note's first blocks: %u of %u blocks drew a frame, %u read past the grid; the largest 2nd "
            "difference %.4f, held still %.4f)\n", l.draws, PLAY_NB, l.out, l.d2, still);
     bad += check("an LFO on POS (a second): its range from its depth, the key steady: eight frames drawn once (one a block), "
                  "never again; every grid BYTE's for its key, never silent nor faded in, no click, never past the grid",
                  l.keyok && l.ready && !l.xin && !l.quiet && l.draws <= 8u && l.d2 <= still * 1.1 + 1e-4 && !l.out);
     knob_k = 0;
-    kn = play(16, 0, 20, A0);                          /* (an LFO's depth too: eight frames a key) */
+    kn = play(WT_NF, 0, 20, A0);                          /* (an LFO's depth too: eight frames a key) */
     knob_k = -1;
     printf("wt: (the knob turned 0 .. 127 in a second: %u blocks drew a frame; 2nd difference %.4f)\n", kn.draws, kn.d2);
     bad += check("POS turned 0 .. 127 (a second): each new key drawn a frame a block, the table read from the flash "
@@ -393,13 +393,13 @@ static int playing(void)
             double a1 = 1e9, a2 = 1e9, a3 = 1e9, a4 = 1e9, a5 = 1e9, a6 = 1e9, a7 = 1e9, a8 = 1e9, v;
             for (i = 0; i < 5u; i++) {
                 v = play_ns(1, 0, 1, 0); a1 = v < a1 ? v : a1;
-                v = play_ns(16, 0, 1, 0); a2 = v < a2 ? v : a2;
-                v = play_ns(16, 40, 1, 0); a3 = v < a3 ? v : a3;
-                v = play_ns(16, 40, 1, 1); a4 = v < a4 ? v : a4;
+                v = play_ns(WT_NF, 0, 1, 0); a2 = v < a2 ? v : a2;
+                v = play_ns(WT_NF, 40, 1, 0); a3 = v < a3 ? v : a3;
+                v = play_ns(WT_NF, 40, 1, 1); a4 = v < a4 ? v : a4;
                 v = play_ns(1, 0, 8, 0); a5 = v < a5 ? v : a5;
-                v = play_ns(16, 0, 8, 0); a6 = v < a6 ? v : a6;
-                v = play_ns(16, 40, 8, 0); a7 = v < a7 ? v : a7;
-                v = play_ns(16, 40, 8, 1); a8 = v < a8 ? v : a8;
+                v = play_ns(WT_NF, 0, 8, 0); a6 = v < a6 ? v : a6;
+                v = play_ns(WT_NF, 40, 8, 0); a7 = v < a7 ? v : a7;
+                v = play_ns(WT_NF, 40, 8, 1); a8 = v < a8 ? v : a8;
             }
             printf("wt: cost on this host, ns a sample (the part): 1 voice: FM2 %.1f, U1 still %.1f, U1 + LFO on POS %.1f, "
                    "U1 + LFO, the knob turning (a new key each block: always drawing, read from the flash) %.1f; 8 voices: %.1f, %.1f, %.1f, %.1f\n", a1, a2, a3, a4, a5, a6, a7, a8);
@@ -481,7 +481,7 @@ static int power_cuts(void)
     }
     reboot();
     {   /* a part playing U1 when it is replaced: drawn again from the new one (POS 50, still: one frame) */
-        wave_part(2, 16, 0);
+        wave_part(2, WT_NF, 0);
         trk[2].p[P_E5] = 0;
         trk[2].p[P_E1] = 50;
         blocks(1);
@@ -553,16 +553,16 @@ static int ops_and_fallback(void)
     wave_part(4, 19, 0);
     blocks(2);
     bad += check("an empty slot (U4) plays SINE", wv[4].want[0] == 1u && wv_ready(&wv[4]));
-    wave_part(4, 22, 23);                                  /* (U7, U8 of before) */
+    wave_part(4, 22, 23);                                  /* (past U6) */
     blocks(2);
     bad += check("A 22, B 23 (U7 / U8 stored before: gone) play SINE", wv[4].want[0] == 1u && wv[4].want[1] == 1u &&
-                 ENG_WAVE.edit[0].max == 21 && !strcmp(N_WAVEF[21], "U6"));
+                 ENG_WAVE.edit[0].max == 15 && !strcmp(N_WAVEF[15], "U6"));
     {
         char val[16]; const char *unit = 0;
         int ok;
         param_format(&ENG_WAVE.edit[0], 22, val, &unit); ok = !strcmp(val, "SINE");
         param_format(&ENG_WAVE.edit[4], 23, val, &unit); ok &= !strcmp(val, "SINE");
-        param_format(&ENG_WAVE.edit[0], 21, val, &unit); ok &= !strcmp(val, "U6");
+        param_format(&ENG_WAVE.edit[0], 15, val, &unit); ok &= !strcmp(val, "U6");
         param_format(&ENG_WAVE.edit[2], 9, val, &unit); ok &= !strcmp(val, "FM");   /* (another list: its last, as before) */
         bad += check("a stored 22 / 23 shown as what it plays (SINE), not U6; U6 itself U6", ok);
     }
