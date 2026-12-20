@@ -163,7 +163,6 @@ static void chain_stop(void)                          /* (seq_stop) */
     chain.armed_bar = 0;
     chain.hold = 0;
     live.req = -1;
-    srec_stop();
     if (!chain.running)
         return;
     song.rec = chain.rec;
@@ -182,7 +181,6 @@ static void chain_tick(uint32_t n)
         return;
     chain.bar_pos -= bar;                             /* (a bar is longer than a block) */
     chain.carry = chain.bar_pos;
-    srec_bar();
     if (chain.running) {
         uint32_t next = chain.row + !chain.hold;      /* (V10.6o: held, the same row again) */
         if (chain.remaining > 1u) {

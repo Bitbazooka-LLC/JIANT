@@ -1453,9 +1453,7 @@ static __attribute__((noinline)) uint32_t graph_signature(void)
         h ^= SONG_END(&chain_config) * 2246822519u;      /* (0.6.22: the END) */
         for (i = 0; i < 4u; i++) h ^= (uint32_t)graph_project_used(i) << (24u + i);
         for (i = 0; i < NTRK; i++) h = (h ^ (clip_now[i] | clip_go[i] << 4)) * 16777619u;   /* (V10.6s) CLIPS */
-        h ^= live.srec * 3266489917u + ui.part * 668265263u;
-        h ^= jam_lock * 5u + jam_tr * 11u + jam_vos * 131u + jam_undo * 17u + take_i * 40503u + (ui_help_off & 1u) * 7u + song.playing * 13u;   /* (V10.8.2) JAM, TAKE; (V10.8.9) the hint */
-        for (i = 0; i < JAM_N; i++) h = (h ^ live.jam[i]) * 31u;
+        h ^= ui.part * 668265263u + (ui_help_off & 1u) * 7u + song.playing * 13u;   /* ((V10.9.51) the JAM take, TAKE, LOCK gone) */
         h += graph_pname_sig;
     }
     if (pg->graph == GR_MOD)

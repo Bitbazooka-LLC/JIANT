@@ -60,7 +60,6 @@ static void song_index_boot(void)
     }
     chain_config = song_idx.rows[song_cur];
     song_mode_restore();
-    jam_load();                                         /* (V10.8) the song's JAM take */
 }
 /* the current song's name: its section A's, else SONG n (b: PROJ_NAME_LEN + 1 bytes) */
 static void song_name(char *b)
@@ -425,9 +424,6 @@ static void clip_seen(void)
     for (k = 0; k < NTRK; k++) {
         if (clip_go[k] || !any) {
             uint32_t c = clip_go[k] ? clip_go[k] : ((uint32_t)live.cur & 3u) + 1u;
-            if (live.srec == 2u && c != clip_now[k])     /* (V10.9.08, a user: "F3..B3 on JAM, the take does not
-                                                         * record the part change") REC: the change, on its bar */
-                jam_add(JAM_EV((gl_step_at(0) - jam_t0) & ~15u, k, c - 1u & 3u));
             clip_now[k] = (uint8_t)c;
         }
         clip_go[k] = 0;
@@ -908,13 +904,6 @@ static void song_poll(void)
         if (next < chain.config.count)
             (void)song_stage(chain.config.row[next].slot, next);
     }
-    if (live.rec_done && !song.playing && (ui.home || !SONG_TAKE(cur_page()))) {   /* (V10.8) the JAM take into flash,
-                                                         * stopped (V10.8.2: TAKE's edits when it is left) */
-        live.rec_done = 0;
-        jam_store();
-        ui_message("JAM TAKE KEPT");
-    }
-    jam_poll();
     if (chain.ended && !song.playing) {
         uint8_t cur = proj_cur;
         char name[PROJ_NAME_LEN + 1u];
