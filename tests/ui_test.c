@@ -5355,7 +5355,7 @@ static int test_quick_layers(void)
     press(B_OCTUP);
     bad += check("  F3 INIT (dialog, closes the layer, no tap; OCT+): the engine's first preset, the factory kit", ok &&
                  !ui.confirm && msg_is("SOUND INIT") && TSEL->p[P_E0] == ENG_DRUM.presets[0].e[0] &&
-                 dx_kit[1].a[DXP_PITCH] == 64 && dx_fml[1] == DR_BASE + DR_SNARE1 &&   /* (V10.9.30: the factory snare REF's) */
+                 dx_kit[1].a[DXP_PITCH] == DR_PN[DR_SNARE1] && dx_fml[1] == DR_BASE + DR_SNARE1 &&   /* (V10.9.30: the factory snare REF's; V10.9.52 its PITCH on the classic scale) */
                  !memcmp(TSEL->step, before.step, sizeof before.step));
     set_engine_of(TSEL, 0);
     TSEL->p[P_E1] = (int16_t)(TSEL->p[P_E1] + 7);
@@ -10201,8 +10201,8 @@ static int test_drum_kits(void)
     turn(EN_PRESET, 1);                                 /* browsing (HOME): 909 CLUB */
     ok &= TSEL->preset == k909 && kit_is(DX_KITS[k909].lane) && !memcmp(dx_lay, DX_KITS[k909].lay, sizeof dx_lay) &&
           !memcmp(dx_snd, DX_KITS[k909].snd, sizeof dx_snd) && dx_snd[DV_SNARE] == DX_KITS[k909].snd[DV_SNARE] &&
-          dx_fml[DV_KICK] == DR_BASE + DR_KICK2 && dx_fml[DV_SNARE] == DR_BASE + DR_SNARE2;   /* (V10.9.30: its REF voices) */
-    bad += check("DRUM presets: 909 CLUB browsed on a DRUM track loads its kit (sounds, LAYERs, SENDs; V10.9.30: KICK 2, SNARE 2)", ok);
+          dx_fml[DV_KICK] < DR_BASE && dx_fml[DV_SNARE] < DR_BASE;   /* (V10.9.52, BYTE's model: its voices of always) */
+    bad += check("DRUM presets: 909 CLUB browsed on a DRUM track loads its kit (sounds, LAYERs, SENDs; V10.9.52: no REF voice)", ok);
     set_engine(ENGI_ANALOG);
     set_engine(ENGI_DRUM);                              /* an engine switch (preset 0 applied): the section's kit stays */
     ok = TSEL->preset == 0 && kit_is(DX_KITS[k909].lane);

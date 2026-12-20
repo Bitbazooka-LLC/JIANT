@@ -516,8 +516,11 @@ static __attribute__((noinline)) void dx_run_fx(const dx_lane_t *L, dx_voice_t *
     /* (V10.9.31, the owner: its room for WHEEL's additive spectra; DRUM-X to be reworked) BODY, the shell's resonator, gone */
     for (i = 0; i < n; i++)                              /* (V10.9.48, the owner: "agregar drive al resto de las voces",
                                                           * beside the REF ones) driven x1.6 into a soft clip: ~4 dB more
-                                                          * body, the peaks held */
-        y[i] = softclip(y[i] * 13 >> 3);
+                                                          * body, the peaks held; (V10.9.52, the owner: "está glitcheando
+                                                          * en el generador") x1.6 alone: the clip a voice's table
+                                                          * lookup each sample, ~80 instructions a sample of the mix
+                                                          * (2.6 % of CPU TEST's), the peaks to the kit's own clip */
+        y[i] = y[i] * 13 >> 3;
     for (i = n; i-- > 0;) {                              /* (0.6.17) back to full rate: each half-rate sample and the
                                                           * mean of it and the one before (the last block's: v->hl) */
         int32_t a = y[i], b = i ? y[i - 1] : v->hl;

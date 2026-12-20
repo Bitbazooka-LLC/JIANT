@@ -745,16 +745,21 @@ _Static_assert(sizeof DRUM_PRESETS / sizeof DRUM_PRESETS[0] == DX_NKIT + 1u, "a 
  * REF voices (drumx_ref.c: BYTE's radio drums), their knobs at the reference's (64) and MORPH's B a harder hit:
  * bit 0 KICK 2 (else KICK 1), bit 1 SNARE 2 (else SNARE 1), bit 7 the kit's own (LATIN PERC: congas, a guiro; the MATH
  * kits) */
-static const uint8_t DX_KREF[DXK_GLFM] = {0, 3, 0, 0, 3, 2, 0, 3, 1, 0, 0x80};
+static const uint8_t DX_KREF[DXK_GLFM] = {0, 0x80, 0x80, 0x80, 0x80, 0x80, 0x80, 0x80, 0x80, 0x80, 0x80};   /* (V10.9.52,
+                                                         * JIANT BYTE's model: the REF voices the DRUM-X kit's alone, every other
+                                                         * kit its voices of always; a pad's WAVE still reaches them) */
 /* the REF voices on KICK SNARE TOM (r: bit 0 KICK 2, 1 SNARE 2, 2 the TOM kept, 7 none), their knobs the reference's */
 static __attribute__((noinline)) void dx_ref_set(uint32_t r)
 {
-    static const uint8_t LN[3] = {DV_KICK, DV_SNARE, DV_TOM}, B[DXP_N] = {64, 78, 56, 70, 82};
+    static const uint8_t LN[3] = {DV_KICK, DV_SNARE, DV_TOM}, B[DXP_N] = {0, 78, 0, 70, 82};
     uint32_t i, j;
     for (i = 0; !(r & 0x80u) && i < 3u - ((r >> 2) & 1u); i++) {
-        uint32_t l = LN[i];
-        dx_fml[l] = (uint8_t)(DR_BASE + (i == 0u ? (r & 1u) : i == 1u ? DR_SNARE1 + ((r >> 1) & 1u) : DR_TOM));
+        uint32_t l = LN[i], m = i == 0u ? (r & 1u) : i == 1u ? DR_SNARE1 + ((r >> 1) & 1u) : DR_TOM;
+        dx_fml[l] = (uint8_t)(DR_BASE + m);
         for (j = 0; j < DXP_N; j++) { dx_kit[l].a[j] = 64; dx_kit[l].b[j] = B[j]; }
+        dx_kit[l].a[DXP_PITCH] = dx_kit[l].b[DXP_PITCH] = DR_PN[m];   /* (V10.9.52: the knobs DRUM-X's own: PITCH and DECAY
+                                                         * where the reference sits, MORPH's B shorter as before) */
+        dx_kit[l].a[DXP_DECAY] = DR_DN[m]; dx_kit[l].b[DXP_DECAY] = (uint8_t)(DR_DN[m] - 4u);
     }
 }
 /* (0.7.2) a factory kit into the section's: the sounds, their LAYERs, their SENDs (the project saves them) */

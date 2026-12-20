@@ -80,7 +80,7 @@
                                                 * 3: engine 11 is WEST (below: NOISE, proj_phys_gone) */
 #define PROJ_MUTANT 5u                         /* (V10.9.31) phys 5: a project with a MUTANT track (engine 13, ADD's
                                                 * number before it); 13 in a project below 5 is ADD's (proj_add_old) */
-#define PROJ_REV 8u                            /* (V10.9.50) phys 7: MUTANT WAVE over six (V10.9.48: 7, ANALOG ACID); (V10.9.31) phys 6: G_RTYPE 0 ROOM 1 CLOUD (every project now written so);
+#define PROJ_REV 9u                            /* (V10.9.52) phys 8: DRUM-X REF knobs on the classic scales; (V10.9.50) phys 7: MUTANT WAVE over six (V10.9.48: 7, ANALOG ACID); (V10.9.31) phys 6: G_RTYPE 0 ROOM 1 CLOUD (every project now written so);
                                                 * below it 0 ROOM 1 SPRING 2 SHIMMER 3 RESO 4 CLOUD (proj_phys_gone);
                                                 * (V10.9.48) phys 7: ANALOG's WAVE 7 ACID, below it SAW3 (8 PLS3) */
 #define PROJ_WAVE 4u                           /* (WAVE) phys 4: a project with a WAVE track (engine 9, PHYS's number
@@ -378,6 +378,28 @@ static void proj_phys_gone(project_t *q)
                                                          * before WAVE BYTE) played nothing: 0, A alone as then */
                 q->t[k].p[P_MMRPH] = 0;
         q->phys = PROJ_PHYS;
+        hit = 1;
+    }
+    if (q->phys < 9u) {                                 /* (V10.9.52) the REF voices' knobs DRUM-X's own: PITCH on the
+                                                         * classic scale (64 was the reference's), DECAY on the classic
+                                                         * length's, PMOD and NOISE squares (64 the reference's still) */
+        uint32_t l, s;
+        for (l = 0; l < 8u; l++)
+            if (q->dx_fml[l] >= DR_BASE && q->dx_fml[l] < DR_BASE + DR_N)
+                for (s = 0; s < 2u; s++) {
+                    uint8_t *a = s ? q->dx[l].b : q->dx[l].a;
+                    uint32_t m = q->dx_fml[l] - DR_BASE;
+                    a[DXP_PITCH] = (uint8_t)clamp(a[DXP_PITCH] - 64 + DR_PN[m], 0, 127);
+                    a[DXP_DECAY] = (uint8_t)clamp((int32_t)DR_DN[m] - (64 - a[DXP_DECAY]) * 7 / 16, 0, 127);
+                }
+        for (l = 0; l < NTRK; l++)                      /* (V10.9.52) WAVE's ten curated tables: BYTE's sixteen of
+                                                         * before to the nearest (eng_wave.c N_WAVEF), U1..U6 after them */
+            if (q->t[l].engine == ENGI_WAVE)
+                for (s = 0; s < 2u; s++) {
+                    static const uint8_t WMAP[16] = {0, 5, 5, 8, 1, 7, 5, 7, 4, 2, 3, 9, 6, 9, 4, 7};
+                    int16_t *v = &q->t[l].p[s ? P_E4 : P_E0];
+                    *v = (int16_t)(*v < 0 ? 0 : *v < 16 ? WMAP[*v] : *v < 22 ? *v - 6 : 0);
+                }
         hit = 1;
     }
     for (k = 0; q->phys < 8u && k < NTRK; k++)          /* (one loop: the slot) */

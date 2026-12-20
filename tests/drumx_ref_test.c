@@ -69,11 +69,39 @@ int main(int argc, char **argv)
         rok(e1 <= end && s1 < s0, line);
         (void)e0;
     }
+    {   /* (V10.9.52, the owner: "con el sine como antes me queda muy agudo") one PITCH for every WAVE: a REF kick at
+         * PITCH 16, PMOD 0 settles on the classic SINE's ~65 Hz */
+        dx_lane_t L; dx_voice_t v; uint32_t got, z;
+        memset(&L, 0, sizeof L);
+        for (z = 0; z < DXP_N; z++) L.a[z] = L.b[z] = 64;
+        L.a[DXP_PITCH] = L.b[DXP_PITCH] = 16; L.a[DXP_PMOD] = L.b[DXP_PMOD] = 0;
+        memset(&v, 0, sizeof v); v.trig = 1;
+        for (got = 0; got < RN; got += 64u) dx_ref(&L, &v, DR_KICK2, 0, 0, 0, yb + got, 64u);
+        z = zc(FS / 10u, FS / 5u);
+        snprintf(line, sizeof line, "V10.9.52 a REF KICK at PITCH 16, PMOD 0: the classic SINE's ~65 Hz (%u crossings in 0.1 s)", z);
+        rok(z >= 11u && z <= 16u, line);   /* (both ways: ~13) */
+    }
     dx_kit_load(0);
     rok(dx_fml[DV_KICK] == DR_BASE + DR_KICK1 && dx_fml[DV_SNARE] == DR_BASE + DR_SNARE1 && dx_fml[DV_TOM] == DR_BASE + DR_TOM &&
-       dx_kit[DV_SNARE].a[DXP_PITCH] == 64 && dx_fml[DV_CLAP] == 0, "the DRUM-X kit: KICK 1, SNARE 1, TOM on their lanes, the rest its own");
+       dx_kit[DV_SNARE].a[DXP_PITCH] == DR_PN[DR_SNARE1] && dx_kit[DV_KICK].a[DXP_DECAY] == DR_DN[DR_KICK1] && dx_fml[DV_CLAP] == 0,
+       "the DRUM-X kit: KICK 1, SNARE 1, TOM on their lanes (V10.9.52: their PITCH and DECAY the reference's on the classic scales), the rest its own");
     dx_kit_load(1);
-    rok(dx_fml[DV_KICK] == DR_BASE + DR_KICK2 && dx_fml[DV_SNARE] == DR_BASE + DR_SNARE2, "909 CLUB: KICK 2, SNARE 2");
+    {   /* (V10.9.52) a project of before (phys 8): a REF lane's knobs moved onto the classic scales, the sound kept */
+        static project_t q;
+        memset(&q, 0, sizeof q);
+        q.phys = 8u; q.dx_fml[1] = DR_BASE + DR_SNARE1;
+        q.dx[1].a[DXP_PITCH] = 64; q.dx[1].a[DXP_DECAY] = 64; q.dx[1].b[DXP_PITCH] = 70; q.dx[1].b[DXP_DECAY] = 48;
+        proj_phys_gone(&q);
+        snprintf(line, sizeof line, "V10.9.52 a phys 8 project's REF snare: PITCH 64 -> %u (its reference's %u), DECAY 64 -> %u, B %u / %u",
+                 q.dx[1].a[DXP_PITCH], DR_PN[DR_SNARE1], q.dx[1].a[DXP_DECAY], q.dx[1].b[DXP_PITCH], q.dx[1].b[DXP_DECAY]);
+        rok(q.dx[1].a[DXP_PITCH] == DR_PN[DR_SNARE1] && q.dx[1].a[DXP_DECAY] == DR_DN[DR_SNARE1] &&
+            q.dx[1].b[DXP_PITCH] == DR_PN[DR_SNARE1] + 6u && q.dx[1].b[DXP_DECAY] < DR_DN[DR_SNARE1] && q.phys == PROJ_REV, line);
+    }
+    {   /* (V10.9.52, JIANT BYTE's model) the other factory kits their DRUM-X voices of always */
+        uint32_t k, l, any = 0;
+        for (k = 1; k <= 10u; k++) { dx_kit_load(k); for (l = 0; l < 8u; l++) any |= dx_fml[l] >= DR_BASE; }
+        rok(!any, "V10.9.52 909 CLUB .. LATIN PERC: no REF voice (the DRUM-X kit the REF one)");
+    }
     dx_kit_load(10);
     rok(dx_fml[DV_KICK] < DR_BASE && dx_fml[DV_TOM] < DR_BASE, "LATIN PERC: its own (no REF)");
     printf(bad ? "drumx ref: %d FAILED\n" : "drumx ref: all passed\n", bad);

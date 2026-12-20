@@ -56,7 +56,7 @@ static __attribute__((noinline)) int32_t dr_tan(int32_t a)   /* tan(y) ~ y + y^3
     return a + (int32_t)(mul64(a * a2, 0x55555556) >> 45) + (int32_t)(mul64((a * a2 >> 13) * a2 * 2, 0x11111111) >> 45);
 }
 /* a REF voice's lines at age a: k[0] the noise's level, k[1] the tone's, k[2] the tone's phase a sample (Q15 levels) */
-typedef struct { uint32_t p0, p1, p2, p3, dk; int32_t nz; } dr_par_t;
+typedef struct { uint32_t p0, p1, p2, p3, dk, sw; int32_t nz; } dr_par_t;   /* (V10.9.52: sw PMOD's share of the snares' sweeps, Q8) */
 static __attribute__((noinline)) void dr_lines(uint32_t m, const dr_par_t *P, uint32_t a, uint32_t ratio, int32_t *k)
 {
     uint32_t dk = P->dk;                                 /* (DECAY: the envelopes' rates, Q8) */
@@ -80,14 +80,14 @@ static __attribute__((noinline)) void dr_lines(uint32_t m, const dr_par_t *P, ui
         k[0] = (int32_t)((dr_cube(e40) / 3 + ((e5 * e5 >> 15) * mm >> 15)) * P->nz >> 6) * SN_NZ1 >> 4;
         k[1] = (e10 * e10 >> 15) * 65535 >> 15;   /* (V10.9.46: x2, was x1.7: the body) */
         e50 = e50 * e50 >> 15; e50 = dr_cube(e50);
-        k[2] = (int32_t)dr_inc(((uint32_t)((int32_t)P->p0 * e50 + 200 * (e25 * e25 >> 15)) >> 7) + P->p1 * 256u, ratio);
+        k[2] = (int32_t)dr_inc(((uint32_t)((int32_t)P->p0 * e50 + (int32_t)(200u * P->sw >> 8) * (e25 * e25 >> 15)) >> 7) + P->p1 * 256u, ratio);
     } else {                                             /* REF02: (band - low + (n - low) .2) (e(S,30)^4 / 2 + e(S,3)^2.25
                                                           * min(15 S, 1)^1.5) + a tone p0 e(S,50)^6 + 100 e(S,25)^2 + p1 Hz,
                                                           * sin and cos, e(S,5)^2, x 2 */
         int32_t e30 = dr_ev(a, 480u * dk >> 8), e3 = dr_ev(a, 48u * dk >> 8), mm = a >= FS / 15u ? 32768 : (int32_t)(a * 15u * 32768u / FS);
         x = dr_ev(a, 800u); x = x * x >> 15; x = dr_cube(x);
         y = dr_ev(a, 400u);
-        k[2] = (int32_t)dr_inc(((uint32_t)((int32_t)P->p0 * x + 100 * (y * y >> 15)) >> 7) + P->p1 * 256u, ratio);
+        k[2] = (int32_t)dr_inc(((uint32_t)((int32_t)P->p0 * x + (int32_t)(100u * P->sw >> 8) * (y * y >> 15)) >> 7) + P->p1 * 256u, ratio);
         e30 = e30 * e30 >> 15; e30 = e30 * e30 >> 15;
         e3 = (e3 * e3 >> 15) * dr_sqrt15(dr_sqrt15(e3)) >> 15;
         mm = mm * dr_sqrt15(mm) >> 15;
@@ -102,7 +102,11 @@ static const uint16_t DR_P[DR_N][4] = {{3000, 12, 45, 112}, {1000, 70, 50, 80}, 
                                        {700, 6, 130, 40}};
 /* each voice's level (Q8) in the kit: the kicks about the old ones', the snares and the tom under (louder than the
  * old over their first quarter second, and GEN's mix is tuned to the old kit: tests/gen_test.c's mix pass) */
-static const uint8_t DR_G[DR_N] = {182, 158, SN_G1, SN_G2, 70};   /* (V10.9.40: under, for the front's added energy) */
+static const uint8_t DR_G[DR_N] = {146, 126, SN_G1 / 2, SN_G2 / 2, 56};   /* (V10.9.52, the owner: "el kick y el snare nuevos
+                                                         * suenan altísimos y el resto bajito": the kicks and the tom x0.8, the snares x0.5, as loud as the classic ones at DECAY 64) */
+/* (V10.9.52) where each one's knobs sit as the reference: PITCH where its tone settles (45, 50, 185, 185, 130 Hz on the
+ * classic scale), DECAY its length on the classic one */
+static const uint8_t DR_PN[DR_N] = {7, 10, 40, 40, 32}, DR_DN[DR_N] = {57, 57, 63, 63, 60};
 static __attribute__((noinline)) void dx_ref(const dx_lane_t *L, dx_voice_t *v, uint32_t m, int32_t morph, int32_t tune16,
                                              int32_t dofs, int32_t *y, uint32_t n)
 {
@@ -119,11 +123,19 @@ static __attribute__((noinline)) void dx_ref(const dx_lane_t *L, dx_voice_t *v, 
         if (!v->live) v->ic1 = v->ic2 = 0;               /* (struck again ringing: its filter as it is) */
         v->ph = 0; *A = 0; v->trig = 0; v->live = 1;
     }
-    ratio = dx_pow2((uint32_t)clamp(16384 + ((q[DXP_PITCH] - 64) * 12 + tune16) * 64 / 3, 4096, 28672)) >> 4;
-    P.p0 = dr_sc(DR_P[m][0], q[DXP_PMOD] - 64);
-    P.p1 = DR_P[m][1]; P.p2 = DR_P[m][2]; P.p3 = DR_P[m][3];
-    P.dk = dr_sc(256u, 64 - clamp(q[DXP_DECAY] + dofs, 0, 127));   /* (Q8, the rates: DECAY up longer) */
-    P.nz = (int32_t)dr_sc(64u, q[DXP_NOISE] - 64);
+    /* (V10.9.52, the owner: "DRUM-X quedó partido, los sonidos anteriores no se pueden volver a hacer, el kick con el sine
+     * queda muy agudo, los nuevos no tienen rango") the knobs DRUM-X's own, as every WAVE reads them: PITCH the note on
+     * the classic voices' scale (3/4 of a semitone a step, 0 at C1: each REF voice at its own reference where its tone
+     * settles, DR_PN; up and down, -3 .. +6 octaves), PMOD the sweep's depth (0 none, 64 the reference's, 127 ~4x), DECAY
+     * the length on the classic one (an octave every ~14 steps: ~9 ms .. ~4 s, its reference at DR_DN), NOISE the noise
+     * (0 none, 64 the reference's) */
+    ratio = dx_pow2((uint32_t)clamp(16384 + ((q[DXP_PITCH] - DR_PN[m]) * 12 + tune16) * 64 / 3, 4096, 40960)) >> 4;
+    P.sw = (uint32_t)(q[DXP_PMOD] * q[DXP_PMOD]) >> 4;   /* ((PMOD / 64)^2, Q8) */
+    P.p0 = DR_P[m][0] * P.sw >> 8;
+    P.p1 = m == DR_KICK2 ? DR_P[m][1] * P.sw >> 8 : DR_P[m][1]; P.p2 = DR_P[m][2]; P.p3 = DR_P[m][3];
+    P.dk = dx_pow2((uint32_t)clamp(32768 + ((int32_t)DR_DN[m] - clamp(q[DXP_DECAY] + dofs, 0, 127)) * 290, 0, 61440)) >> 16;
+    P.dk += !P.dk;                                       /* (Q8, the rates: DECAY up longer) */
+    P.nz = q[DXP_NOISE] * q[DXP_NOISE] >> 6;
     drv = (int32_t)dr_sc(4096u, q[DXP_COLOR] - 64);     /* (Q12: the drive) */
     for (i = 0; i < n; i = e) {
         int32_t tg, ck;

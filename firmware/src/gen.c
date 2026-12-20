@@ -57,21 +57,23 @@ static struct { uint8_t on, rn, go, arm; int8_t mood; int16_t bpm0; } grd __attr
  * song 3083): a track its engine's own cost (in eighths), the voices the piece keeps sounding GCPU_VOX each, the reverb's
  * type over SHIMR's (in eighths). Fitted to GEN's pieces measured (tests/gen_cpu.c: every genre at full and as it opens,
  * TRACKS 4 and 6, the heaviest 4 s of each piece's song) */
-static const uint8_t GCPU_ENG[NENGINES] = {10, 0, 13, 8, 0, 13, 0, 7, 23, 0, 36, 10, 32, 6, 4, 0};   /* (ANALOG -
-                                                         * PHASE MATH - VOICE - WHEEL STRING - DRUM WEST FM6 ADD ANIMAL EXT;
-                                                         * WEST's and MATH's as ANALOG's: GEN's pieces have none, or few) */
-#define GCPU_VOX 79u                                    /* a voice sounding, any engine's (by engine no better); the piece's
-                                                         * eight at most (the voices' budget: voice.c NVOICE) */
+static const uint8_t GCPU_ENG[NENGINES] = {5, 5, 3, 0, 5, 10, 5, 0, 16, 5, 74, 1, 16, 5, 0, 5};   /* (ANALOG -
+                                                         * PHASE MATH - VOICE - WHEEL STRING WAVE DRUM WEST FM6 ADD ANIMAL EXT;
+                                                         * V10.9.52: refitted, the DRUM-X kit's cost its own track's) */
+#define GCPU_VOX 116u                                   /* (V10.9.52) a voice sounding, ANALOG's (the engines' own below) */
+static const uint16_t GCPU_VOXE[NENGINES] = {116, 116, 105, 128, 116, 74, 116, 51, 117, 116, 0, 163, 60, 116, 347, 116};   /*
+                                                         * (V10.9.52, the owner: "glitchea en el generador") a voice's cost by
+                                                         * its engine: WEST's folder and vactrol the dearest of the common ones */
 static const uint8_t GCPU_REV[2] = {7, 22};             /* ROOM CLOUD (V10.9.31: SPRING SHIMR RESO gone) */
 /* (V10.9.31) a genre's reverb (its tables' 0..4 of before) as today's: SHIMMER and CLOUD CLOUD, the others ROOM */
 static const uint8_t GRT_NOW[5] = {0, 0, 1, 0, 1};
-#define GCPU_BASE 1382u                                 /* the rest: the sequencer, the buses, the master */
+#define GCPU_BASE 1144u                                 /* the rest: the sequencer, the buses, the master */
 #ifndef GCPU_GX
-#define GCPU_GX 400u                                    /* EXPLORE's own: its playheads, its wilder components (its
+#define GCPU_GX 90u                                     /* EXPLORE's own: its playheads, its wilder components (its
                                                          * pieces the most various: the fit's 228 and its spread, ~6 %) */
 #endif
 #ifndef GCPU_MAX
-#define GCPU_MAX 2400u /* (V10.7.56, the owner: GEN at 85 % glitches on the FM-1; was 2850) */                                  /* the estimate's limit: CPU TEST's 3083 less the model's error
+#define GCPU_MAX 2600u /* (V10.9.52: the refitted model's, ~12 % of the pieces lightened; V10.7.56 2400, was 2850) */                                  /* the estimate's limit: CPU TEST's 3083 less the model's error
                                                          * (~7 %: the heaviest four seconds of each piece's song) */
 #endif
 static uint8_t gcpu_lite __attribute__((section(".bss.dice")));   /* (gcpu_fit) the piece made again lighter: 1 FM6 on
@@ -1769,28 +1771,14 @@ static BTAPP_FN __attribute__((noinline)) void gkit_math(void)
         }
     }
 }
-/* (V10.9.30, the owner: "snare and toms terrible") the kick, the snare, the tom the REF voices (eng_drum.c dx_ref_set:
- * BYTE's radio drums), a heavy or a hot genre's the harder ones (KICK 2, SNARE 2); the genre's shorter DECAY (the
- * snare's and the tom's shorter still) and a little of the dice on each; a tom the LATIN kit's (reggaeton's) kept */
+/* (V10.9.52, the owner: "el kick y el snare están reventados de volumen y el resto re bajito", JIANT BYTE's model) GEN's
+ * kits the DRUM-X voices of always (a REF voice of the piece before gone); every genre's
+ * mix is tuned to them, and they cost half (the REF voices run at the full rate) */
 static __attribute__((noinline)) void gkit_ref(void)
 {
-    /* (no dice drawn here: the rest of the piece's throws as they were; its choices and offsets the seed's hash) */
-    uint32_t h = (gp.seed + 7u) * 2654435761u, hard = (gs.g->spec & GSP_HEAVY) || gs.energy >= 70u, l, i;
-    for (l = 0; l < 8u; l++)                            /* (the last piece's REF voices gone: only this one's below) */
-        if (dx_fml[l] >= DR_BASE) dx_fml[l] = 0;
-    dx_lane_t k = dx_kit[DV_KICK];                     /* (the kick GEN's own: every genre's mix is tuned to it) */
-    dx_ref_set(hard | (hard || (h >> 7) % 3u == 0u) << 1 | (memcmp(&dx_kit[DV_TOM], &DX_KITS[DXK_LATIN].lane[DV_TOM], sizeof dx_kit[0]) ? 0u : 4u));
-    dx_kit[DV_KICK] = k;
-    dx_fml[DV_KICK] = 0;
+    uint32_t l;
     for (l = 0; l < 8u; l++)
-        if (dx_fml[l] >= DR_BASE)
-            for (i = 0; i < DXP_N; i++) {
-                int32_t j = ((int32_t)((h >> ((l * 5u + i) % 28u)) & 15u) - 8) * (int32_t)gs.complex / 150 -
-                            (i == DXP_DECAY ? DX_SHORT(l) + (l == DV_TOM ? 24 : l ? 10 : 0) : 0);   /* (the genre's shorter DECAY whole, the
-                                                         * snare's and the tom's 10 more: their ring under the bass) */
-                dx_kit[l].a[i] = (uint8_t)clamp(dx_kit[l].a[i] + j, 0, 127);
-                dx_kit[l].b[i] = (uint8_t)clamp(dx_kit[l].b[i] + j, 0, 127);
-            }
+        if (dx_fml[l] >= DR_BASE) dx_fml[l] = 0;
 }
 C2_IN static __attribute__((noinline)) void gen_kit(track_t *t)
 {
@@ -1851,7 +1839,7 @@ C2_IN static __attribute__((noinline)) void gen_kit(track_t *t)
     {   /* (V10.8.39, the study's stage 3) the kick tuned: its PITCH (3/4 of a semitone a step, 0 at C1) moved to the key's
          * tonic or its fifth, the nearer (3.5 semitones at most), both patches alike */
         dx_lane_t *K = &dx_kit[DV_KICK];
-        int32_t pv = K->a[DXP_PITCH] - (dx_fml[DV_KICK] == DR_BASE + DR_KICK1 ? 57 : dx_fml[DV_KICK] == DR_BASE + DR_KICK2 ? 54 : 0);   /* (V10.9.30:
+        int32_t pv = K->a[DXP_PITCH];                   /* (V10.9.52: a REF kick's PITCH on the classic scale too; V10.9.30:
                                                          * a REF kick's 64 its reference's, ~F1 / G1: as the old PITCH's) */
         int32_t d0 = (((int32_t)gs.root * 16 - 384 - pv * 12) % 192 + 288) % 192 - 96, d1 = (d0 + 112 + 96) % 192 - 96;
         if ((d1 < 0 ? -d1 : d1) < (d0 < 0 ? -d0 : d0)) d0 = d1;
@@ -3359,10 +3347,10 @@ static __attribute__((noinline)) uint32_t gcpu_est(void)
         }
         occ /= len;
         w = t->p[P_VOICE] != V_POLY || e == ENGI_DRUM ? 16u : 128u;   /* (a kit, a MONO line: one voice; else eight) */
-        v += occ < w ? occ : w;
+        v += (occ < w ? occ : w) * GCPU_VOXE[e];
         c += 8u * GCPU_ENG[e];
     }
-    return c + GCPU_VOX * (v < 128u ? v : 128u) / 16u;
+    return c + v / 16u;
 }
 /* (V10.7.77, the owner) a wobble bass's rate moving: its LFO RATE automated, half a bar each its own (1/4 1/8 1/8T
  * 1/16); in the Bluetooth segment (gen_make runs only where it is) */
