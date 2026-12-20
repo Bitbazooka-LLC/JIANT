@@ -156,6 +156,9 @@ static uint8_t led_gap_ok;                              /* (beta99) the dark row
 #endif
 static void palette_set(uint32_t i)
 {
+#ifdef EAR_MONO
+    i = UI_JIANT_INDEX;                                /* (beta124: Noir's greys, whatever the menu says) */
+#endif
 #ifdef EAR_LED
     led_style = (uint8_t)(i % 3u);
     i = UI_JIANT_INDEX;                                /* (always the ink skin: the LED look never goes) */
@@ -235,7 +238,7 @@ static const int16_t SK_M[7][12] = {
  * and the greys between for what is grey (the text, the lines); a colour a halftone of white dots on black, as dense as
  * the colour is bright (a 4 x 4 Bayer screen tied to the panel's pixels): every track its own texture. COLOR (HUESO's
  * place): the colours as they were */
-#if !defined(EAR_COLOR) || !EAR_COLOR                  /* (beta95: Noir, as core.h says it; core.h comes after gfx.c in
+#if !defined(EAR_COLOR) || !EAR_COLOR || defined(EAR_MONO)   /* (beta95: Noir, as core.h says it; core.h comes after gfx.c in
                                                          * felucca.c, so EAR_NOIR was not yet defined here on the FM-1: the
                                                          * device drew the raw canvas, no dots, since beta65; the emulator
                                                          * includes core.h first) */
@@ -259,8 +262,20 @@ static uint16_t sk_c(uint16_t c)                        /* c (RGB565, as drawn) 
         mx = r > g ? r : g; mx = mx > b ? mx : b; mn = r < g ? r : g; mn = mn < b ? mn : b;
         l = (77 * r + 151 * g + 28 * b) >> 8;
         if (mx - mn < 40) { o[0] = o[1] = o[2] = l; }
-        else if ((l = (l + mx) / 2 * 17 / 256) >= 14) { o[0] = o[1] = o[2] = 255; }        /* bright: paper */
+        else if ((l = (l + mx) / 2 * 17 / 256) >= 14) {
+#ifdef EAR_MONO
+            o[0] = o[1] = o[2] = 205;                   /* (beta124: a bright colour a light grey, paper stays white:
+                                                         * a yellow track on cream not lost) */
+#else
+            o[0] = o[1] = o[2] = 255;                   /* bright: paper */
+#endif
+        }
         else { sk_lv = (uint16_t)(l < 1 ? 1 : l); o[0] = o[1] = o[2] = 0; }
+#if defined(EAR_MONO) && !defined(NOIR_PAL)
+#define NOIR_PAL 2                                      /* (beta124, the owner: "muy dificil de leer los parametros con la
+                                                         * estetica de leds": Noir is Color's screens in six flat greys,
+                                                         * no dots, no LED matrix) */
+#endif
 #ifdef NOIR_PAL                                         /* (a study, emulator only: flat greys instead of the dots) */
         {
             static const uint8_t G6[6] = {0, 48, 96, 150, 205, 255};

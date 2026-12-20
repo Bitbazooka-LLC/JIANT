@@ -232,9 +232,17 @@ static void pl_band(int32_t xa, int32_t ya, int32_t xb, int32_t yb, int32_t w, u
 /* black text on a light colour, cream on a dark one */
 static uint16_t pl_ink(uint16_t bg)
 {
+#ifdef EAR_MONO
+    bg = sk_c(bg);                                      /* (beta124: the grey it shows as decides the ink) */
+#endif
     uint32_t l = (bg >> 11) * 2u * 77u + ((bg >> 5) & 63u) * 150u + (bg & 31u) * 2u * 29u;   /* (0 .. ~16000) */
     return l > 7600u ? RM_BLACK : RM_CREAM;
 }
+#ifdef EAR_MONO
+#define PL_SAME(a, b) (sk_c(a) == sk_c(b))              /* (beta124) two colours that show as the same grey */
+#else
+#define PL_SAME(a, b) ((a) == (b))
+#endif
 #define PL_Q(v) ((int32_t)(v) * 16)
 #define PL_CAPY(F, cy) ((cy) - AF_##F##_CAP_H / 2 - AF_##F##_CAP_Y)   /* the line top that centres F's capitals on cy */
 /* (beta36, the owner: "agrandar bastante mas las palabras, los nombres, los knobs") the largest face s fits in w px:
@@ -1101,7 +1109,7 @@ static void pm_home(void)
         uint16_t c = mu ? ux_mix(bg, ink, 25) : TRK_COL[k];
         char d[2] = {(char)('1' + k), 0};
         if (!mu && pl_th[k] && anim_at - pl_th[k] < 2200u) hy = fl_hop(anim_at - pl_th[k], 84, &sq);
-        if (c == bg) c = ink;
+        if (PL_SAME(c, bg)) c = ink;
         rx = r + r * sq / 256;
         ry = r - r * sq / 256;
         y = PL_Q(((int32_t)PL_MID_H - (int32_t)PL_MID_PAD) - 6) - ry - hy;
@@ -2060,7 +2068,7 @@ static void pm_kit(void)
         rx = r + r * sq / 256;
         ry = r - r * sq / 256;
         c = fk_col(k);
-        if (c == bg) c = ink;
+        if (PL_SAME(c, bg)) c = ink;
         fl_blob(PL_Q(FK_X(k)), PL_Q(FK_FLOOR) - ry - hy, rx, ry, c);
         d[0] = (char)('1' + k);
         d[1] = 0;
@@ -2090,7 +2098,7 @@ static void pm_dsnd(void)
         int32_t x = 32 + (int32_t)(k & 3u) * 58 + le[DL_PAN] / 6, y = k < 4u ? 30 : 84, sq = 0, ed = 0;
         int32_t r = PL_Q(k == sel ? 19 : 14) * (96 + le[DL_LVL]) / 96;
         uint16_t c = fk_col(k);
-        if (c == bg) c = ink;
+        if (PL_SAME(c, bg)) c = ink;
         for (j = 0; j < DL_N; j++) ed |= le[j];
         if (pl_lh[k] && anim_at - pl_lh[k] < 1600u)
             y -= fl_hop(anim_at - pl_lh[k], 14, &sq) >> 4;
@@ -2131,11 +2139,49 @@ static uint16_t fl_wcol(const smp_t *s)
 {
     return !s->fr ? RM_BLACK : smp_in_arena(s) ? RM_RED : !s->user ? ux_mix(RM_BLACK, RM_CREAM, 40) : s->saved ? RM_GREEN : RM_YEL;
 }
+/* (beta124, the owner: "visualizaciones de pads ... Slots") the sixteen slots, a grid of 4 x 4 over the picture while
+ * SLOT turns (and a moment after): each its number and name, its sound as twelve bars, where it lives a mark at its
+ * corner (factory a dot, RAM a ring, saved whole, edited half), the one picked white, an empty one dim */
+static uint8_t fl_gk = 255;
+static uint32_t fl_gt;
+static int fl_grid(uint32_t k)
+{
+    uint32_t j, i;
+    if (k != fl_gk) { if (fl_gk != 255u) fl_gt = anim_at; fl_gk = (uint8_t)k; }
+    if (fl_gk == 255u || anim_at - fl_gt > 1800u) return 0;
+    pl_ground(RM_BLACK);
+    for (j = 0; j < SMP_N; j++) {
+        const smp_t *sm = &smp[j];
+        int32_t x = 2 + (int32_t)(j & 3u) * 59, y = (int32_t)(j >> 2) * 30, pk[12], mx = pl_peaks(sm, pk, 12);
+        uint16_t bg = j == k ? RM_CREAM : ux_mix(RM_BLACK, RM_CREAM, 12), ink = j == k ? RM_BLACK : sm->fr ? RM_CREAM : ux_mix(RM_BLACK, RM_CREAM, 55);
+        char b[10];
+        pl_sq(x, y, 57, 28, bg);
+        str_cpy(b, "", sizeof b);
+        fmt_cat(b, (int32_t)j + 1);
+        str_cat(b, " ", sizeof b);
+        for (i = 0; i < 6u && sm->fr && sm->nm[i]; i++) { b[str_len(b) + 1u] = 0; b[str_len(b)] = sm->nm[i]; }
+        i = (uint32_t)cv_text_on(x + 3, PL_CAPY(S, y + 8), &AF_S, b, ink, bg);
+        if (sm->fr) {
+            if (i > (uint32_t)x + 46u) {}               /* (a long name: no room for the mark) */
+            else if (!sm->user) pl_sq(x + 50, y + 4, 3, 3, ink);
+            else if (smp_in_arena(sm)) { pl_sq(x + 48, y + 2, 7, 7, ink); pl_sq(x + 50, y + 4, 3, 3, bg); }
+            else if (sm->saved) pl_sq(x + 48, y + 2, 7, 7, ink);
+            else { pl_sq(x + 48, y + 2, 7, 7, ink); pl_sq(x + 48, y + 2, 3, 7, bg); }
+            for (i = 0; i < 12u; i++) {
+                int32_t h = 1 + pk[i] * 5 / mx;
+                pl_sq(x + 4 + (int32_t)i * 4, y + 20 - h, 3, 2 * h, ink);
+            }
+        } else
+            pl_sq(x + 4, y + 19, 48, 1, ink);
+    }
+    return 1;
+}
 static void fl_slots(uint32_t k, uint32_t rate)
 {
     uint32_t j, ff = smp_free_frames(rate), pc = smp_top * 100u / SMP_ARENA;
     char b[40];
     k %= SMP_N;
+    if (fl_grid(k)) return;
     pl_sq(0, 92, 240, 28, RM_BLACK);
     for (j = 0; j < SMP_N; j++) {
         int32_t x = 8 + (int32_t)j * 14;
@@ -5136,7 +5182,7 @@ static uint32_t pm_sig(uint32_t kind)
     case PM_MORPH: h += anim_tk / 3u * 2654435761u + (uint32_t)t->p[P_E4] * 7u + (uint32_t)t->p[P_E6] * 131u + (uint32_t)t->p[P_E0] * 1031u + ear_last_note[(uint32_t)(t - trk) % NTRK] * 3u; break;
     case PM_REC: h += srec.st * 7u + srec.slot * 131u + smp_top * 3u + (uint32_t)rs_v[0] * 977u +
                       (uint32_t)rs_v[3] * 40503u + (uint32_t)rs_v[2] * 31u + (uint32_t)rs_v[1] * 7u + (srec.st == RQ_REC || srec.st == RQ_WAIT ? anim_tk / 4u : 0u) +
-                      (pl_alive(pl_rdone) ? anim_tk * 2654435761u : 0u); break;
+                      (pl_alive(pl_rdone) ? anim_tk * 2654435761u : 0u) + (fl_gk != 255u && anim_at - fl_gt <= 1800u ? 7919u : 0u); break;
     case PM_MO:                                         /* (beta44) */
         h += anim_tk / 3u * 2654435761u + srec.st * 7u + smp_top * 3u;
         for (k = 0; k < 4u; k++) h = h * 31u + (uint32_t)mo_v[song.sel % NTRK][k] + (uint32_t)rs_v[k] * 7u;

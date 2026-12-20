@@ -1748,7 +1748,7 @@ static void draw_columns(void)
 }
 
 
-#ifdef EAR_NOIR   /* (beta84, the owner: "cada una su animacion, una colorida y alegre y otra mas sordida") */
+#if defined(EAR_NOIR) || defined(EAR_MONO)   /* (beta84, the owner: "cada una su animacion, una colorida y alegre y otra mas sordida") */
 /* The power-on splash (main.c fm1_main, web/emu felucca_web.c; JIANT 0.5; beta65 ink: spl_band). The name in its
  * round heavy hand (SPL_G, a round pen ~5 px) read back as square pixels, on the night; the version and "by Juan
  * Jiant" at the foot once it has settled. MENU > ANIM OFF: the last picture at once. The whole screen in two bands of
