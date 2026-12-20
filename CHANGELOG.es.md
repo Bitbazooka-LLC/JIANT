@@ -6,7 +6,8 @@ Firmware personalizado para el M-VAVE FM-1, de Juan Jiant. Primero la versión m
 
 | Versión | Fecha | Estado |
 | --- | --- | --- |
-| V10.9.50 | 2026-12-20 | Beta (la beta del instalador, el emulador del sitio) |
+| V10.9.51 | 2026-12-20 | Beta (la beta del instalador, el emulador del sitio) |
+| V10.9.50 | 2026-12-20 | Beta |
 | V10.9.49 | 2026-12-20 | Beta |
 | V10.9.48 | 2026-12-19 | Beta |
 | V10.9.47 | 2026-12-19 | Beta |
@@ -78,6 +79,12 @@ Antes de instalar, revisá los apartados **Compatibilidad**.
 
 ---
 
+## V10.9.51 (beta) — ACID suena a 303, GEN ACID HOUSE (2026-12-20)
+
+- **ANALOG ACID**: el filtro ya no queda abierto, su lazo resuelto en la muestra (sin silbido), la envolvente, el decay del acento y el barrido de acentos de la 303.
+- **GEN**: el género ACID HOUSE (30 géneros); todos los bajos acid en ACID.
+- Sale el código inalcanzable de JAM / LOCK / TAKE (espacio para lo anterior).
+
 ## V10.9.50 (beta) — MUTANT desde el V10 de BYTE (2026-12-20)
 
 - **MUTANT**: WAVE con seis ondas (FM 3:1, DROP), PATTERN WOW YOYO STUTTER RISE, VOWEL YER WAE IHA UHI, presets WOW YOYO STUTTER DROP BELL RISE; un proyecto de antes conserva su onda.
@@ -94,7 +101,7 @@ Antes de instalar, revisá los apartados **Compatibilidad**.
 
 ## V10.9.47 (beta) — la canción en tres gestos, MUTANT, DRUM-X REF, ROOM y GRAIN (2026-12-19)
 
-Todo lo de las betas V10.9.28 a V10.9.47 (ver el manual, [Lo nuevo en la beta V10.9.48](docs/MANUAL.es.md#lo-nuevo-en-la-beta-v10950-desde-v10926)):
+Todo lo de las betas V10.9.28 a V10.9.47 (ver el manual, [Lo nuevo en la beta V10.9.48](docs/MANUAL.es.md#lo-nuevo-en-la-beta-v10951-desde-v10926)):
 
 - **La canción en tres gestos**: SAVE + F3–B3 captura la música en la parte A–D, PLAY + F3–B3 toca una parte, REC + F3–B3 escribe la canción de a una vuelta (C4 deshace, D4 vacía, la canción se ve grande); SAVE + REC guarda todo; SAVE + KNOB 3 PLAY: PART / SONG. Ya no están: la cadena rápida, SAVE + C4–F4 y OVERWRITE?, el RECALL de SAVE + OCT−, SONG REC, las teclas CLEAR / UNDO / Q de REC.
 - **MUTANT**, un motor de bajos de dubstep en el lugar de ADDITIVE; WHEEL suma los BARS aditivos 16–19.
