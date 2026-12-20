@@ -1,7 +1,7 @@
 # Public alternatives while voice allocation is investigated in beta.
 # (V10.8.4, the owner) the public releases before V10.7.81 kept in the installer: emulator.yml rebuilds the public list
 # from web/STABLE and this file alone, so a release not named here dropped out at the next push to main
-74d2876e93babb2f5ed72ebb43f788b0feb9e168  # V10.9.51 beta (ACID a 303 now, GEN ACID HOUSE; MUTANT V10; REF snares; the song in three gestures)
+446f07f741b74e8b24e54a241262a1d0690ff2a1  # V10.9.52 beta (DRUM-X one set of knobs, REF in the DRUM-X kit alone; WAVE's ten tables; GEN within its CPU)
 5f7d87b5f465a11122ef6c7d931b19ce6cb6f722  # V10.9.27
 b03fa18011f4c11decd382a4f08c9661566ca93b  # V10.9.20
 c1fb1571a3e45f51f63936446ad8ed27ab84171c  # V10.9.07

@@ -6,7 +6,8 @@ Firmware personalizado para el M-VAVE FM-1, de Juan Jiant. Primero la versión m
 
 | Versión | Fecha | Estado |
 | --- | --- | --- |
-| V10.9.51 | 2026-12-20 | Beta (la beta del instalador, el emulador del sitio) |
+| V10.9.52 | 2026-12-20 | Beta (la beta del instalador, el emulador del sitio) |
+| V10.9.51 | 2026-12-20 | Beta |
 | V10.9.50 | 2026-12-20 | Beta |
 | V10.9.49 | 2026-12-20 | Beta |
 | V10.9.48 | 2026-12-19 | Beta |
@@ -79,6 +80,12 @@ Antes de instalar, revisá los apartados **Compatibilidad**.
 
 ---
 
+## V10.9.52 (beta) — DRUM-X con un solo juego de knobs, diez tablas de WAVE, GEN dentro de su CPU (2026-12-20)
+
+- **DRUM-X**: las voces REF con los mismos knobs que el resto (PITCH en los mismos Hz que el SINE, baja tanto como sube; PMOD 0 sin barrido; DECAY ~8 ms … 2 s; NOISE 0 sin ruido), al volumen de las clásicas; los proyectos y kits de antes se pasan solos. Las voces REF quedan solo en el kit DRUM-X (como en JIANT BYTE): los otros kits de fábrica y el generador vuelven a sus voces de siempre.
+- **WAVE**: diez tablas curadas, SINE SAWSQ PWM BRITE ORGAN FM VOCAL FOLD SYNC RESO (las dieciséis de BYTE ya no están; un proyecto de antes pasa a la más parecida; U1–U6 ahora 10–15). NOISE RISE ahora es RESO RISE.
+- **CPU**: el drive clásico de DRUM-X es una ganancia (−2,6 %); el modelo de CPU del generador reajustado (el costo por voz de cada motor): cada pieza dentro del CPU TEST.
+
 ## V10.9.51 (beta) — ACID suena a 303, GEN ACID HOUSE (2026-12-20)
 
 - **ANALOG ACID**: el filtro ya no queda abierto, su lazo resuelto en la muestra (sin silbido), la envolvente, el decay del acento y el barrido de acentos de la 303.
@@ -101,7 +108,7 @@ Antes de instalar, revisá los apartados **Compatibilidad**.
 
 ## V10.9.47 (beta) — la canción en tres gestos, MUTANT, DRUM-X REF, ROOM y GRAIN (2026-12-19)
 
-Todo lo de las betas V10.9.28 a V10.9.47 (ver el manual, [Lo nuevo en la beta V10.9.48](docs/MANUAL.es.md#lo-nuevo-en-la-beta-v10951-desde-v10926)):
+Todo lo de las betas V10.9.28 a V10.9.47 (ver el manual, [Lo nuevo en la beta V10.9.48](docs/MANUAL.es.md#lo-nuevo-en-la-beta-v10952-desde-v10926)):
 
 - **La canción en tres gestos**: SAVE + F3–B3 captura la música en la parte A–D, PLAY + F3–B3 toca una parte, REC + F3–B3 escribe la canción de a una vuelta (C4 deshace, D4 vacía, la canción se ve grande); SAVE + REC guarda todo; SAVE + KNOB 3 PLAY: PART / SONG. Ya no están: la cadena rápida, SAVE + C4–F4 y OVERWRITE?, el RECALL de SAVE + OCT−, SONG REC, las teclas CLEAR / UNDO / Q de REC.
 - **MUTANT**, un motor de bajos de dubstep en el lugar de ADDITIVE; WHEEL suma los BARS aditivos 16–19.
