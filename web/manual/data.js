@@ -647,6 +647,8 @@ recipes: [
 
 // ------------------------------------------------------------------------------------------- what's new (README's changelog, digested)
 news: [
+  {v: "V10.9.49 (beta)", items: [
+    ["DRUM-X: los snares REF más fuertes y clippeados, con la bordona (el ruido) bien arriba: unos 7 dB más, la cola unos 10 dB.", "DRUM-X: the REF snares louder and clipped, the wires (the noise) well up: about 7 dB louder, the tail about 10 dB."]]},
   {v: "V10.9.48 (beta)", items: [
     ["ANALOG ACID: WAVE 7 es una voz estilo TB-303 en lugar de SAW3 y PLS3. Sierra (SQUARE hacia la cuadrada), filtro de cuatro polos con la resonancia fina del 303, su envolvente DECAY y ENV MOD (EDIT 1: WAVE INT ENV MOD DECAY), ACCENT en las notas fuertes, PLAY › GLIDE su slide. Presets ACID y 303 SQUARE.", "ANALOG ACID: WAVE 7 is a TB-303-style voice in place of SAW3 and PLS3. A saw (SQUARE toward the square), a four-pole filter with the 303's thin resonance, its envelope DECAY and ENV MOD (EDIT 1: WAVE INT ENV MOD DECAY), ACCENT on hard notes, PLAY › GLIDE its slide. Presets ACID and 303 SQUARE."],
     ["DRUM-X: las voces que no son REF (claps, hats, rim, cowbell) unos 4 dB más fuertes con un drive suave. Arreglo: GLO › PADS en una pista de batería ya no escribe ni borra pasos.", "DRUM-X: the non-REF voices (claps, hats, rim, cowbell) about 4 dB louder through a soft drive. Fix: GLO › PADS on a drum track no longer writes or erases steps."]]},

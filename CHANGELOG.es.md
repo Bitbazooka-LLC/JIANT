@@ -6,7 +6,8 @@ Firmware personalizado para el M-VAVE FM-1, de Juan Jiant. Primero la versión m
 
 | Versión | Fecha | Estado |
 | --- | --- | --- |
-| V10.9.48 | 2026-12-19 | Beta (la beta del instalador, el emulador del sitio) |
+| V10.9.49 | 2026-12-20 | Beta (la beta del instalador, el emulador del sitio) |
+| V10.9.48 | 2026-12-19 | Beta |
 | V10.9.47 | 2026-12-19 | Beta |
 | **V10.9.26** | 2026-12-15 | **Pública** (republicación; sin cambios de controles) |
 | **V10.9.25** | 2026-12-14 | **Pública** (ahora clásica) |
@@ -76,6 +77,10 @@ Antes de instalar, revisá los apartados **Compatibilidad**.
 
 ---
 
+## V10.9.49 (beta) — los snares REF más fuertes y clippeados (2026-12-20)
+
+- **DRUM-X**: la bordona (el ruido) de los snares REF bien arriba y todo más fuerte al clipper: unos 7 dB más, la cola unos 10 dB; kicks y tom sin cambios.
+
 ## V10.9.48 (beta) — ANALOG ACID, drive en DRUM-X, un arreglo en PADS (2026-12-19)
 
 - **ANALOG ACID**: WAVE 7 es una voz estilo TB-303 (sierra / SQUARE, un filtro de cuatro polos con resonancia fina, su propia envolvente DECAY y ENV MOD, ACCENT en las notas fuertes, PLAY › GLIDE su slide), en lugar de SAW3 y PLS3 (suenan como SAW). Presets ACID y 303 SQUARE.
@@ -84,7 +89,7 @@ Antes de instalar, revisá los apartados **Compatibilidad**.
 
 ## V10.9.47 (beta) — la canción en tres gestos, MUTANT, DRUM-X REF, ROOM y GRAIN (2026-12-19)
 
-Todo lo de las betas V10.9.28 a V10.9.47 (ver el manual, [Lo nuevo en la beta V10.9.48](docs/MANUAL.es.md#lo-nuevo-en-la-beta-v10948-desde-v10926)):
+Todo lo de las betas V10.9.28 a V10.9.47 (ver el manual, [Lo nuevo en la beta V10.9.48](docs/MANUAL.es.md#lo-nuevo-en-la-beta-v10949-desde-v10926)):
 
 - **La canción en tres gestos**: SAVE + F3–B3 captura la música en la parte A–D, PLAY + F3–B3 toca una parte, REC + F3–B3 escribe la canción de a una vuelta (C4 deshace, D4 vacía, la canción se ve grande); SAVE + REC guarda todo; SAVE + KNOB 3 PLAY: PART / SONG. Ya no están: la cadena rápida, SAVE + C4–F4 y OVERWRITE?, el RECALL de SAVE + OCT−, SONG REC, las teclas CLEAR / UNDO / Q de REC.
 - **MUTANT**, un motor de bajos de dubstep en el lugar de ADDITIVE; WHEEL suma los BARS aditivos 16–19.
