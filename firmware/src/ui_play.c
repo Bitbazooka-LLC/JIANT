@@ -442,60 +442,28 @@ static void play_bot(void)
 #endif
     cv_begin(240, PL_BOT_H, RM_BLACK);
 #ifdef EAR_LED
-    uint32_t bars = 0;
-    for (c = 0; c < 4u; c++) bars |= (uint32_t)(pl_card[c].r >= 0 && (pl_card[c].l[0] || pl_card[c].v[0]));
-    for (c = 0; c < 4u; c++) {                          /* (beta104, the owner: the knobs lie left to right, so do their
-                                                         * readings) a column each over its knob: the name in the small face,
-                                                         * the value, a bar of where it stands; the one turning white */
-        const char *l = pl_card[c].l, *v = pl_card[c].v;
-        char b[16];
-        uint16_t k = pl_card[c].hot ? LED_X : LED_D, kn = pl_card[c].hot ? LED_X : LED_T;   /* (beta116: the one turning whole
-                                                         * dots, the other values a light down, their names small) */   /* (UI-clear: values white, names #c8,
-                                                         * were #90; the one turning: its name white, its bar thick) */
-        int32_t x0 = 60 * (int32_t)c, w, i, n, yo = bars ? 6 : 15;   /* (beta105: centred in the band) */
-        if (!l[0] && !v[0]) continue;
-        str_cpy(b, l, sizeof b);                         /* (the name: spaces, then vowels from the end, out till 4 fit) */
-        for (w = 0; w < 22; w++)                            /* (UI-clear: the names the dropped vowels made cryptic, picked) */
-            if (str_eq(l, str_nth(LED_AB, (uint32_t)w * 2u))) { str_cpy(b, str_nth(LED_AB, (uint32_t)w * 2u + 1u), sizeof b); break; }
-        for (n = (int32_t)str_len(b), i = n - 1; n > 4 && i > 0; i--)
-            if (b[i] == ' ' || b[i] == '.') { str_cpy(b + i, b + i + 1, 16u); n--; }
-        for (i = n - 1; n > 4 && i > 0; i--)
-            if (b[i] == 'A' || b[i] == 'E' || b[i] == 'I' || b[i] == 'O' || b[i] == 'U') { str_cpy(b + i, b + i + 1, 16u); n--; }
-        for (i = n - 1; n > 4 && i > 0; i--)            /* (then a doubled letter: ATTCK, ATCK) */
-            if (b[i] == b[i - 1]) { str_cpy(b + i, b + i + 1, 16u); n--; }
-        b[n > 4 ? 4 : n] = 0;                            /* (four: a gap of five dots to the next) */
-        led_stext(x0 + (60 - ((int32_t)str_len(b) * 4 - 1) * 3) / 2, yo, b, kn);
-        str_cpy(b, v[0] ? v : "OCT+", sizeof b);
-        if ((w = led_pw(b)) <= 17) led_ptext(x0 + (60 - w * 3) / 2, yo + 21, b, k);
-        else {
-            for (i = n = 0; b[i]; i++) if (b[i] != ' ' && b[i] != '-') b[n++] = b[i];   /* ("1 BAR": 1BAR, "DRUM-S": DRUM) */
-            b[n > 4 ? 4 : n] = 0;
-            led_stext(x0 + (60 - ((int32_t)str_len(b) * 4 - 1) * 3) / 2, yo + 27, b, k);
-        }
-        if (pl_card[c].r >= 0) {                         /* (the bar: 18 dots, lit to the value, the rest dim) */
-            int32_t r = pl_card[c].r > 1000 ? 1000 : pl_card[c].r, m = (r * 18 + 500) / 1000;
-            for (i = 0; i < 18; i++) if (i < m || !(i & 1) || i == 17) pl_sq(x0 + 3 + i * 3, yo + 57 - (i < m && pl_card[c].hot) * 3, 3, 3 + (i < m && pl_card[c].hot) * 3, i < m ? pl_card[c].hot ? LED_X : LED_T : 0x2104u);   /* (UI-clear:
-                                                         * lit solid white, the rest a dotted track) */
-        }
-    }
-    cv_blit(0, PL_BOT_Y);
-    return;
+    led_aa = 1;
 #endif
     for (c = 0; c < 4u; c++) {
         const char *l = pl_card[c].l, *v = pl_card[c].v;
-        int32_t x = 60 * (int32_t)c + (c ? 1 : 0), w = c ? 59 : 60, h = PL_BOT_H, ly = h - 6;
+        int32_t x = 60 * (int32_t)c + (c ? 1 : 0), w = c ? 59 : 60, h = PL_BOT_H, ly = h - (PL_BOT_H > 80u ? 14 : 6);
         uint16_t bc = room_k[c & 3u] == T_BG ? ux_mix(T_BG, T_TEXT, 22) : room_k[c & 3u], ik = pl_ink(bc);
-#ifdef NOIR4                                            /* (the four tones: a card dark grey, white ink; the one turning white) */
-        bc = pl_card[c].hot ? 0xFFFFu : N4_K1; ik = pl_card[c].hot ? 0x0000u : 0xFFFFu;
+#if defined(NOIR4) || defined(EAR_LED)                  /* (the four tones: a card dark grey, white ink; the one turning white;
+                                                         * beta126 LED: crisp, #151515, the one turning white) */
+        bc = pl_card[c].hot ? 0xFFFFu : 0x10A2u; ik = pl_card[c].hot ? 0x0000u : 0xFFFFu;
 #endif
         const aafont_t *f;
         char b[16];
         if (!l[0] && !v[0]) { pl_sq(x, 0, w, h, ux_mix(T_BG, T_TEXT, 8)); continue; }
         pl_sq(x, 0, w, h, bc);
+#ifdef EAR_LED
+        f = &AF_S;                                      /* (beta126: the name small, the value big) */
+#else
         f = &PL_LF;
+#endif
         if (text_w(f, l) > w - 8) f = &AF_S;            /* (beta85, the owner: "se cortan"): the whole name, smaller */
         text_fit(b, sizeof b, l, f, w - 8);
-#ifdef NOIR4
+#if defined(NOIR4) || defined(EAR_LED)
         if (0) {
 #else
         if (pl_card[c].hot) {                           /* (the one turning: its name on a black tag) */
@@ -507,7 +475,11 @@ static void play_bot(void)
             cv_text_on(x + 4, PL_CAPY(S, 7) + (f != &AF_S) * (PL_CAPY(M, 8) - PL_CAPY(S, 7)), f, b, ik, bc);
         {
             const char *vs = v[0] ? v : "OCT+";
+#ifdef EAR_LED
+            int32_t cy = (int32_t)PL_BOT_H / 2 + 6, tw;   /* (beta126: the value big in the card's middle) */
+#else
             int32_t cy = (pl_card[c].r >= 0 && v[0] ? 24 : 27) + (int32_t)PL_BOT_H - 44, tw;
+#endif
 #ifdef EAR_NOIR
             tw = text_w(&AF_M, vs);
             if (2 * tw <= w - 2) {  /* (the value twice as big: M's capitals 24 px) */
@@ -531,7 +503,13 @@ static void play_bot(void)
             pl_disc(PL_Q(bx) + 8, PL_Q(ly) + 8, PL_Q(4), ik, 256, 0);
         }
     }
+#ifdef EAR_LED
+    led_plain = 1;
+#endif
     cv_blit(0, PL_BOT_Y);
+#ifdef EAR_LED
+    led_plain = 0; led_aa = 0;
+#endif
 }
 
 /* ---------------------------------------------------------------- the header and the tabs --- */
@@ -2192,6 +2170,7 @@ static void pl_chain(void)
  * corner (factory a dot, RAM a ring, saved whole, edited half), the one picked white, an empty one dim */
 static uint8_t fl_gk = 255;
 static uint32_t fl_gt;
+static int fl_gon(void) { return fl_gk != 255u && fm1_ms - fl_gt <= 1800u; }
 static int fl_grid(uint32_t k)
 {
     uint32_t j, i;
@@ -4506,6 +4485,14 @@ static void pm_rec(void)
     if (st == RQ_REC) { fmt_cat(b, (int32_t)(srec.e.n * 100u / (srec.want | 1u))); str_cat(b, "%", sizeof b); }
     ik_tag(-236, ik_y0 + 8, b, st != RQ_OFF);
 #endif
+#ifdef EAR_LED
+    led_aa = 1;
+#endif
+    if (!fl_grid(k)) {                                  /* (beta126 F: SLOT turned, the sixteen as a grid, crisp) */
+#ifdef EAR_LED
+        led_aa = 0;
+#endif
+    }
 }
 /* EDIT TRIM: the slot's waveform, START .. END whole, what CUT throws away every other cell; the voices reading it posts */
 C2_FN static void pm_trim(void)
@@ -4537,6 +4524,14 @@ C2_FN static void pm_trim(void)
 #else
     ik_tag(-236, ik_y0 + 8, DO[tm_v[3] % 5], tm_v[3] % 5 != 0);
 #endif
+#ifdef EAR_LED
+    led_aa = 1;
+#endif
+    if (!fl_grid(k)) {                                  /* (beta126 F: SLOT turned, the sixteen as a grid, crisp) */
+#ifdef EAR_LED
+        led_aa = 0;
+#endif
+    }
 }
 /* EDIT MORPH: TO's waveform, as tall as how much of it is heard (MOVE: swinging), a post where it is between the two */
 C2_FN static void pm_mo(void)
@@ -4564,11 +4559,34 @@ static int ikf_ds(int32_t r, int32_t c)
     return (pl_lh[k] && anim_at - pl_lh[k] < 260u ? 3 : ed ? 5 : 0) | (k == ((uint32_t)dl_lane & 7u) ? 8 : 0);
 }
 static void pm_dsnd(void)
-{
-    ik_g0();
-    ik_mat(8, gm_n - 8, 2, 4, 0, 15, ikf_ds, -1, -1);
-    gm_draw(ik_y0);
-    ik_label(N_DL_LANE[(uint32_t)dl_lane & 7u], 0);
+{   /* (beta126, the owner: "los pads") the eight sounds as pads, crisp: the one picked white, an edited one a corner mark,
+     * a hit fills it from the bottom; in each the slot it plays, its number and its sound as bars (a SLOT chosen bright) */
+    int32_t top = ik_y0 + 4, bot = ik_y1 - 2, ph = (bot - top - 6) / 2, pw = 56;
+    uint32_t k, j, ti = song.sel % NTRK;
+    pl_ground(IK_K);
+    for (k = 0; k < 8u; k++) {
+        const int16_t *le = ds_le[ti][k];
+        int32_t x = 4 + (int32_t)(k & 3u) * 59, y = top + (int32_t)(k >> 2) * (ph + 6), age = (int32_t)(anim_at - pl_lh[k]), f = 0, tw, pk[8], mx, i;
+        uint32_t sel = k == ((uint32_t)dl_lane & 7u), ed = 0, sl = le[DL_SLOT] > 0 && le[DL_SLOT] <= 16 ? (uint32_t)le[DL_SLOT] - 1u : (uint32_t)clamp(TSEL->p[P_E0], 0, 1) * 8u + k;
+        uint16_t bg = sel ? IK_W : 0x1082u, ik = sel ? IK_K : IK_W, dim = sel ? 0x4208u : 0x8C71u;
+        char b[4];
+        for (j = 0; j < DL_N; j++) ed |= (uint32_t)(le[j] != 0);
+        if (pl_lh[k] && age >= 0 && age < 400) f = (400 - age) * (400 - age) / 400 * ph / 400;
+        pl_sq(x, y, pw, ph, bg);
+        if (f) pl_sq(x, y + ph - f, pw, f, sel ? 0xBDF7u : 0x4208u);
+        tw = text_w(&AF_M, N_DL_LANE[k]);
+        if (tw > pw - 6) tw = pw - 6;
+        cv_text_on(x + (pw - tw) / 2, PL_CAPY(M, y + 13), &AF_M, N_DL_LANE[k], ik, f > ph - 20 ? (sel ? 0xBDF7u : 0x4208u) : bg);
+        if (ed) pl_sq(x + pw - 6, y + 3, 3, 3, ik);
+        mx = pl_peaks(&smp[sl], pk, 8);
+        str_cpy(b, "", sizeof b);
+        fmt_cat(b, (int32_t)sl + 1);
+        cv_text_on(x + 4, PL_CAPY(S, y + ph - 11), &AF_S, b, le[DL_SLOT] > 0 ? ik : dim, f > 18 ? (sel ? 0xBDF7u : 0x4208u) : bg);
+        for (i = 0; i < 8; i++) {
+            int32_t h = smp[sl].fr ? 1 + pk[i] * 6 / mx : 0;
+            pl_sq(x + 20 + i * 4, y + ph - 11 - h, 3, 2 * h + 1, le[DL_SLOT] > 0 ? ik : dim);
+        }
+    }
 }
 /* ARP: the notes it runs through, low to high, as columns of blocks; the one sounding touching; its mode */
 static uint8_t ika_l[32];
@@ -4858,33 +4876,20 @@ static void pm_engine(void)                             /* (beta85, the owner: "
 C2_FN static void pm_kit(void)
 {
     uint32_t k;
-#ifdef EAR_LED                                          /* (LED: eight pads of dots, the picked one's edge lit, a hit fills it) */
-    static const char *const KN[8] = {"KK", "SN", "CP", "CH", "OH", "TM", "RM", "PC"};
-    pl_ground(IK_K);
-    for (k = 0; k < 8u; k++) {
-        int32_t x = 3 + (int32_t)(k & 3u) * 60, y = ik_y0 + 3 + (int32_t)(k >> 2) * 57, w = 54, h = 51, age = (int32_t)(anim_at - pl_lh[k]), i,
-                on = pl_lh[k] && age >= 0 && age < 400, sel = k == ui.lane % 8u;
-        if (on) pl_sq(x, y, w, h, IK_W);
-        else
-            for (i = 0; i < 18; i++) {                  /* (the edge: every other LED, the picked one's every LED) */
-                if (sel || !(i & 1)) { pl_sq(x + i * 3, y, 3, 3, sel ? IK_W : LED_D); pl_sq(x + i * 3, y + h - 3, 3, 3, sel ? IK_W : LED_D); }
-                if (i < 17 && (sel || !(i & 1))) { pl_sq(x, y + i * 3, 3, 3, sel ? IK_W : LED_D); pl_sq(x + w - 3, y + i * 3, 3, 3, sel ? IK_W : LED_D); }
-            }
-        led_text(x + 12, y + 15, KN[k], on ? IK_K : sel ? IK_W : LED_M, on ? IK_W : IK_K, 1);
-    }
-    return;
-#endif
     int32_t top = ik_y0 + 6, bot = ik_y1 - 4, ph = (bot - top - 6) / 2, pw = 56;
     pl_ground(IK_K);
     for (k = 0; k < 8u; k++) {
         int32_t x = 4 + (int32_t)(k & 3u) * 59, y = top + (int32_t)(k >> 2) * (ph + 6), age = (int32_t)(anim_at - pl_lh[k]), f = 0, tw;
         if (pl_lh[k] && age >= 0 && age < 400) f = (400 - age) * (400 - age) / 400 * ph / 400;
-        pl_sq(x, y, pw, 2, IK_W); pl_sq(x, y + ph - 2, pw, 2, IK_W); pl_sq(x, y, 2, ph, IK_W); pl_sq(x + pw - 2, y, 2, ph, IK_W);
-        if (k == ui.lane % 8u) { pl_sq(x + 4, y + 4, pw - 8, 1, IK_W); pl_sq(x + 4, y + ph - 5, pw - 8, 1, IK_W); }
-        if (f) pl_sq(x + 2, y + ph - 2 - f, pw - 4, f, IK_W);
-        tw = text_w(&AF_M, N_DL_LANE[k]);
-        if (tw > pw - 6) tw = pw - 6;
-        cv_text_on(x + (pw - tw) / 2, PL_CAPY(M, y + ph / 2), &AF_M, N_DL_LANE[k], f > ph / 2 ? IK_K : IK_W, f > ph / 2 ? IK_W : IK_K);
+        {   /* (beta126) a pad a dark tile, the one picked white, a hit a fill rising from the bottom */
+            uint32_t sel = k == ui.lane % 8u;
+            uint16_t bg = sel ? IK_W : 0x10A2u, fc = sel ? 0xBDF7u : 0x528Au;
+            pl_sq(x, y, pw, ph, bg);
+            if (f) pl_sq(x, y + ph - f, pw, f, fc);
+            tw = text_w(&AF_M, N_DL_LANE[k]);
+            if (tw > pw - 6) tw = pw - 6;
+            cv_text_on(x + (pw - tw) / 2, PL_CAPY(M, y + ph / 2), &AF_M, N_DL_LANE[k], sel ? IK_K : IK_W, f > ph / 2 ? fc : bg);
+        }
     }
 }
 /* (beta85, the owner: "que todas las animaciones muestren algo del engine") GRAIN: the slot's sound, faint, its POS
@@ -5495,6 +5500,9 @@ static int play_mid(void)
 #ifndef EAR_NOIR
     pl_jon = 1;
 #endif
+#ifdef EAR_LED
+    led_aa = (uint8_t)(kind == PM_KIT || kind == PM_DSND);
+#endif
     switch (bt_hw_seg() ? kind : PM_NONE) {               /* (beta44: the pictures in the second code segment, seg2.c:
                                                          * missing, none; the screen says REINSTALL) */
 #ifdef EAR_NOIR
@@ -5575,6 +5583,9 @@ static int play_mid(void)
     case PM_DSND: pm_dsnd(); break;
     default: break;
     }
+#ifdef EAR_LED
+    if (kind != PM_HOME && pc_at) led_aa = 1;
+#endif
     if (kind != PM_HOME && pc_at) pl_chain();
 #ifndef EAR_NOIR
     pl_jon = 0;
@@ -5582,7 +5593,7 @@ static int play_mid(void)
     cv_oy = 0;
 #ifdef EAR_NOIR
     if (ik_bh) ik_ident();
-    if (sayk >= 0 && sayk < 4 && kind != PM_NOTE && kind != PM_STEP && kind != PM_ARR) ik_say(pl_card[sayk].l, pl_card[sayk].v);   /* (beta117: never over the roll) */
+    if (sayk >= 0 && sayk < 4 && kind != PM_NOTE && kind != PM_STEP && kind != PM_ARR && kind != PM_KIT && kind != PM_DSND && !pc_at && !fl_gon()) ik_say(pl_card[sayk].l, pl_card[sayk].v);   /* (beta117: never over the roll) */
     else if (sayk == 4) {
         char nm[20];
         const track_t *t = &trk[sh_k % NTRK];
@@ -5610,12 +5621,16 @@ static int play_mid(void)
 #endif /* EAR_NOIR */
     if (pl_ch_on()) pl_ch_draw();                       /* (beta58) the chord played */
 #ifdef EAR_LED
-    if (led_glitch_on() && kind != PM_NOTE && kind != PM_STEP && kind != PM_RING && kind != PM_MSEQ && kind != PM_ARR) led_glitch(lg_sd);   /* (beta117) */
+    if (led_glitch_on() && kind != PM_KIT && kind != PM_DSND && !pc_at && kind != PM_NOTE && kind != PM_STEP && kind != PM_RING && kind != PM_MSEQ && kind != PM_ARR) led_glitch(lg_sd);   /* (beta117) */
 #endif
 #ifdef EAR_LED
     led_half = 1; led_scan = led_scan_n; led_nz = led_nz_n;
+    led_plain = (uint8_t)(kind == PM_KIT || kind == PM_DSND || (kind != PM_HOME && pc_at) || fl_gon());
 #endif
     cv_blit(0, kind == PM_HOME ? PL_HOME_Y : PL_MID_Y);
+#ifdef EAR_LED
+    led_plain = 0; led_aa = 0;
+#endif
 #ifdef EAR_LED
     led_half = 0; led_scan = -1; led_nz = 0; led_pic = 0;
 #endif

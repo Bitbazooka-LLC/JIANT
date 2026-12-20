@@ -52,12 +52,12 @@ jobs:
         shell: bash
         run: |
           set -o pipefail
-          EAR_COLOR=1 EAR_MONO=1 FELUCCA_REPIN=1 python3 tools/build.py 2>&1 | tee out/build-noir.log || { "$JIELI_TOOLCHAIN/common/bin/objdump" -t build/felucca.elf | python3 -c "import sys; r=[(int(p[-2],16),p[-1]) for p in (l.split() for l in sys.stdin) if len(p)>=6 and ('text' in p[-3] or 'rodata' in p[-3])]; [print(n,s) for n,s in sorted(r,reverse=True)[:200]]" > out/biggest.txt; cat out/biggest.txt; exit 1; }
+          FELUCCA_REPIN=1 python3 tools/build.py 2>&1 | tee out/build-noir.log || { "$JIELI_TOOLCHAIN/common/bin/objdump" -t build/felucca.elf | python3 -c "import sys; r=[(int(p[-2],16),p[-1]) for p in (l.split() for l in sys.stdin) if len(p)>=6 and ('text' in p[-3] or 'rodata' in p[-3])]; [print(n,s) for n,s in sorted(r,reverse=True)[:200]]" > out/biggest.txt; cat out/biggest.txt; exit 1; }
           cp build/felucca.fwsc out/felucca-EAR-noir.fwsc
       - uses: mymindstorm/setup-emsdk@v14
       - name: Emulators
         run: |
-          EMU_PREVIEW=0 EMU_CFLAGS="-DEAR_COLOR=1 -DEAR_MONO=1" sh web/emu/build.sh && cp build/emu/felucca.wasm out/felucca_noir.wasm
+          EMU_PREVIEW=0 sh web/emu/build.sh && cp build/emu/felucca.wasm out/felucca_noir.wasm
           EMU_PREVIEW=0 EMU_CFLAGS=-DEAR_COLOR=1 sh web/emu/build.sh && cp build/emu/felucca.wasm out/felucca_color.wasm
       - name: Host tests (EAR)
         continue-on-error: true

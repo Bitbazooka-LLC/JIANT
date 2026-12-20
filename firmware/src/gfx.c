@@ -434,9 +434,21 @@ static void led_blit(uint32_t x, uint32_t y, uint32_t w, uint32_t h, const uint1
     }
 }
 #endif
+#ifdef EAR_LED
+static uint8_t led_plain;                               /* (beta126, the owner: "cambiar solamente los casilleros de
+                                                         * parametros y pads"): set, a strip goes to the panel as drawn,
+                                                         * crisp, no LEDs (the knobs' cards, the pads) */
+#endif
 static void sk_blit(uint32_t x, uint32_t y, uint32_t w, uint32_t h, const uint16_t *px, uint32_t stride)
 {
 #ifdef EAR_LED
+    if (ux_skin == SK_INK && led_plain) {
+        uint32_t r, gb;
+        for (r = 0; r < h; r++) lcd_blit(x, y + r, w, 1u, px + r * stride);
+        for (gb = y / 3u; gb <= (y + h - 1u) / 3u && gb < 80u; gb++) led_gd[gb >> 3] |= (uint8_t)(1u << (gb & 7u));   /* (its rows
+                                                         * not dark: the LEDs after it send them again) */
+        return;
+    }
     if (ux_skin == SK_INK) { led_blit(x, y, w, h, px, stride); return; }
 #endif
     uint32_t r, i;
@@ -1122,6 +1134,75 @@ static const uint8_t LED_F[64][5] = {
     {0x04, 0x02, 0x01, 0x02, 0x04},   /* ^ */
     {0x40, 0x40, 0x40, 0x40, 0x40},   /* _ */
 };
+/* (beta126) the anti-aliased type (Inter Tight); LED: led_aa set, the knobs' cards and the pads in it */
+static int32_t aa_text_w(const aafont_t *f, const char *s)
+{
+    int32_t pen = 0;
+    uint32_t prev = 0;
+    for (; *s; s++) {
+        uint32_t c = fold(f, (uint8_t)*s);
+        if (prev)
+            pen += kern(f, prev, c);
+        pen += font_advance(f,glyph(f,c));
+        prev = c;
+    }
+    return (pen + 8) >> 4;
+}
+
+static int32_t aa_text_run(int32_t x, int32_t y, const aafont_t *f, const char *s, const uint16_t *rv, int32_t *bb)
+{
+    int32_t pen = 0, err = 0, x0 = 0x7FFF, y0 = 0x7FFF, x1 = -0x7FFF, y1 = -0x7FFF;
+    const int32_t step = 16 >> f->psh;
+    uint32_t prev = 0;
+    for (; *s; s++) {
+        uint32_t c = fold(f, (uint8_t)*s), gi;
+        aag_t gv;
+        const aag_t *g = &gv;
+        int32_t pos, d0, d1;
+        if (prev)
+            pen += kern(f, prev, c);
+        gi = glyph(f, c);
+#if FONT_PHASES
+        if (f->psh && (f->gp[gi + 1u] & 1023u) != (f->gp[gi] & 1023u)) {   /* (phase 1's bitmap is not phase 0's) */
+            pos = pen - (pen & (step - 1));          /* the phase position at or left of the pen */
+            d0 = pos - pen - err;                    /* .. and the one right of it: which keeps the gap truer */
+            d1 = d0 + step;
+            if ((d0 < 0 ? -d0 : d0) > (d1 < 0 ? -d1 : d1))
+                pos += step;
+            gi += ((uint32_t)pos >> (4u - f->psh)) & ((1u << f->psh) - 1u);
+        } else {
+#endif
+            pos = (pen + 8) & ~15;                   /* one phase (figures, ., blanks): the rounded pen */
+#if FONT_PHASES
+        }
+#endif
+        gv = ag(f, gi);
+        err = pos - pen;
+        if (g->bw) {
+            int32_t gx = x + (pos >> 4) + g->bx, gy = y + g->by - f->rise;
+            if (!rv)
+                ;                                    /* (text_ink: measured only) */
+            else if (f->hc)
+                cv_alpha_hc(gx, gy, g->bw, g->bh, f->data + g->off, f->hc, rv);
+            else
+                cv_alpha(gx, gy, g->bw, g->bh, f->data + g->off, rv);
+            if (gx < x0) x0 = gx;
+            if (gx + g->bw > x1) x1 = gx + g->bw;
+            if (gy < y0) y0 = gy;                    /* (the rows: the host's lint, cv_txt_note) */
+            if (gy + g->bh > y1) y1 = gy + g->bh;
+        }
+        pen += g->adv;
+        prev = c;
+    }
+    bb[0] = x0;
+    bb[1] = y0;
+    bb[2] = x1;
+    bb[3] = y1;
+    return pen;
+}
+#ifdef EAR_LED
+static uint8_t led_aa;
+#endif
 #ifdef EAR_LED
 /* (LED) the type: a 5 x 7 face, each of its dots a 3 x 3 block on the panel's grid (the output makes it one LED); a
  * letter 6 dots on. The capitals' middle where f's were; the line's top and left snapped to the grid */
@@ -1129,6 +1210,7 @@ static const uint8_t LED_F[64][5] = {
 static int32_t led_scale = 1;                           /* (2: the big figures, ui_play.c) */
 static int32_t text_w(const aafont_t *f, const char *s)
 {
+    if (led_aa) return aa_text_w(f, s);
     int32_t n = (int32_t)str_len(s);
     (void)f;
     return n ? n * LED_ADV * led_scale - 3 * led_scale : 0;
@@ -1227,6 +1309,7 @@ static void led_stext(int32_t x, int32_t y, const char *s, uint16_t fg)   /* s i
 }
 static int32_t text_run(int32_t x, int32_t y, const aafont_t *f, const char *s, const uint16_t *rv, int32_t *bb)
 {
+    if (led_aa) return aa_text_run(x, y, f, s, rv, bb);
     int32_t S = 3 * led_scale, cy = y - f->rise + (f == &AF_L ? AF_L_CAP_Y + AF_L_CAP_H / 2 : f == &AF_V ? AF_V_CAP_Y + AF_V_CAP_H / 2 :
             f == &AF_M ? AF_M_CAP_Y + AF_M_CAP_H / 2 : f == &AF_X ? AF_X_CAP_Y + AF_X_CAP_H / 2 + 2 : AF_S_CAP_Y + AF_S_CAP_H / 2);
     int32_t gy = cy + cv_oy - 7 * S / 2, gx = x, n;
@@ -1238,71 +1321,8 @@ static int32_t text_run(int32_t x, int32_t y, const aafont_t *f, const char *s, 
     return (n * 6 * S + (x - gx)) * 16;
 }
 #else
-static int32_t text_w(const aafont_t *f, const char *s)
-{
-    int32_t pen = 0;
-    uint32_t prev = 0;
-    for (; *s; s++) {
-        uint32_t c = fold(f, (uint8_t)*s);
-        if (prev)
-            pen += kern(f, prev, c);
-        pen += font_advance(f,glyph(f,c));
-        prev = c;
-    }
-    return (pen + 8) >> 4;
-}
-
-static int32_t text_run(int32_t x, int32_t y, const aafont_t *f, const char *s, const uint16_t *rv, int32_t *bb)
-{
-    int32_t pen = 0, err = 0, x0 = 0x7FFF, y0 = 0x7FFF, x1 = -0x7FFF, y1 = -0x7FFF;
-    const int32_t step = 16 >> f->psh;
-    uint32_t prev = 0;
-    for (; *s; s++) {
-        uint32_t c = fold(f, (uint8_t)*s), gi;
-        aag_t gv;
-        const aag_t *g = &gv;
-        int32_t pos, d0, d1;
-        if (prev)
-            pen += kern(f, prev, c);
-        gi = glyph(f, c);
-#if FONT_PHASES
-        if (f->psh && (f->gp[gi + 1u] & 1023u) != (f->gp[gi] & 1023u)) {   /* (phase 1's bitmap is not phase 0's) */
-            pos = pen - (pen & (step - 1));          /* the phase position at or left of the pen */
-            d0 = pos - pen - err;                    /* .. and the one right of it: which keeps the gap truer */
-            d1 = d0 + step;
-            if ((d0 < 0 ? -d0 : d0) > (d1 < 0 ? -d1 : d1))
-                pos += step;
-            gi += ((uint32_t)pos >> (4u - f->psh)) & ((1u << f->psh) - 1u);
-        } else {
-#endif
-            pos = (pen + 8) & ~15;                   /* one phase (figures, ., blanks): the rounded pen */
-#if FONT_PHASES
-        }
-#endif
-        gv = ag(f, gi);
-        err = pos - pen;
-        if (g->bw) {
-            int32_t gx = x + (pos >> 4) + g->bx, gy = y + g->by - f->rise;
-            if (!rv)
-                ;                                    /* (text_ink: measured only) */
-            else if (f->hc)
-                cv_alpha_hc(gx, gy, g->bw, g->bh, f->data + g->off, f->hc, rv);
-            else
-                cv_alpha(gx, gy, g->bw, g->bh, f->data + g->off, rv);
-            if (gx < x0) x0 = gx;
-            if (gx + g->bw > x1) x1 = gx + g->bw;
-            if (gy < y0) y0 = gy;                    /* (the rows: the host's lint, cv_txt_note) */
-            if (gy + g->bh > y1) y1 = gy + g->bh;
-        }
-        pen += g->adv;
-        prev = c;
-    }
-    bb[0] = x0;
-    bb[1] = y0;
-    bb[2] = x1;
-    bb[3] = y1;
-    return pen;
-}
+static int32_t text_w(const aafont_t *f, const char *s) { return aa_text_w(f, s); }
+static int32_t text_run(int32_t x, int32_t y, const aafont_t *f, const char *s, const uint16_t *rv, int32_t *bb) { return aa_text_run(x, y, f, s, rv, bb); }
 #endif /* EAR_LED */
 /* (0.9.5) a text's ink box on the canvas (its rows with cv_oy), kept for an overlay to keep clear of (cv_txt) */
 static void cv_txt_note(int32_t x0, int32_t y0, int32_t x1, int32_t y1)
