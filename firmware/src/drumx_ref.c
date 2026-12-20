@@ -12,6 +12,15 @@
 #define DR_N 5u
 #define DR_BASE 49u                                      /* (dx_fml: 1 .. 48 the MATH formulas) */
 enum { DR_KICK1, DR_KICK2, DR_SNARE1, DR_SNARE2, DR_TOM };
+#ifndef SN_NZ1  /* (V10.9.49, the owner: "el snare tiene mucho del cuerpo y el noise o bordona queda muy bajito, deberia estar
+                * mas alto y comprimido, clippeado") the snares' wires up (Q4), the whole driven harder into its clip (Q4), the
+                * level after */
+#define SN_NZ1 64
+#define SN_NZ2 40
+#define SN_DRV 48
+#define SN_G1 96
+#define SN_G2 76
+#endif
 #define DR_Q 8192                                        /* (1.0: Q13, the radio's) */
 static inline uint32_t dr_noise(uint32_t x) { x *= 0x9E3779B1u; x ^= x >> 15; x *= 0x85EBCA77u; return x ^ (x >> 13); }
 static int32_t dr_ev(uint32_t age, uint32_t bq4)        /* the line 1 - min(age b / 16 / FS, 1), Q15 (xa_ev) */
@@ -68,7 +77,7 @@ static __attribute__((noinline)) void dr_lines(uint32_t m, const dr_par_t *P, ui
         int32_t e40 = dr_ev(a, 640u * dk >> 8), e5 = dr_ev(a, P->p2 * dk >> 8), e50 = dr_ev(a, 800u), e25 = dr_ev(a, 400u),
                 e10 = dr_ev(a, P->p3 * dk >> 8), mm = a >= FS / 15u ? 32768 : (int32_t)(a * 15u * 32768u / FS);
         mm = mm * dr_sqrt15(mm) >> 15;
-        k[0] = (int32_t)((dr_cube(e40) / 3 + ((e5 * e5 >> 15) * mm >> 15)) * P->nz >> 6);
+        k[0] = (int32_t)((dr_cube(e40) / 3 + ((e5 * e5 >> 15) * mm >> 15)) * P->nz >> 6) * SN_NZ1 >> 4;
         k[1] = (e10 * e10 >> 15) * 65535 >> 15;   /* (V10.9.46: x2, was x1.7: the body) */
         e50 = e50 * e50 >> 15; e50 = dr_cube(e50);
         k[2] = (int32_t)dr_inc(((uint32_t)((int32_t)P->p0 * e50 + 200 * (e25 * e25 >> 15)) >> 7) + P->p1 * 256u, ratio);
@@ -82,7 +91,7 @@ static __attribute__((noinline)) void dr_lines(uint32_t m, const dr_par_t *P, ui
         e30 = e30 * e30 >> 15; e30 = e30 * e30 >> 15;
         e3 = (e3 * e3 >> 15) * dr_sqrt15(dr_sqrt15(e3)) >> 15;
         mm = mm * dr_sqrt15(mm) >> 15;
-        k[0] = (int32_t)(((e30 >> 1) + (e3 * mm >> 15)) * P->nz >> 6);
+        k[0] = (int32_t)(((e30 >> 1) + (e3 * mm >> 15)) * P->nz >> 6) * SN_NZ2 >> 4;
         x = dr_ev(a, 60u * dk >> 8); k[1] = (x * x >> 15) * 3 >> 1;   /* (V10.9.46: x1.5, ~33 % longer: the body) */
     }
 }
@@ -93,7 +102,7 @@ static const uint16_t DR_P[DR_N][4] = {{3000, 12, 45, 112}, {1000, 70, 50, 80}, 
                                        {700, 6, 130, 40}};
 /* each voice's level (Q8) in the kit: the kicks about the old ones', the snares and the tom under (louder than the
  * old over their first quarter second, and GEN's mix is tuned to the old kit: tests/gen_test.c's mix pass) */
-static const uint8_t DR_G[DR_N] = {182, 158, 68, 54, 70};   /* (V10.9.40: under, for the front's added energy) */
+static const uint8_t DR_G[DR_N] = {182, 158, SN_G1, SN_G2, 70};   /* (V10.9.40: under, for the front's added energy) */
 static __attribute__((noinline)) void dx_ref(const dx_lane_t *L, dx_voice_t *v, uint32_t m, int32_t morph, int32_t tune16,
                                              int32_t dofs, int32_t *y, uint32_t n)
 {
@@ -146,6 +155,7 @@ static __attribute__((noinline)) void dx_ref(const dx_lane_t *L, dx_voice_t *v, 
             }
             if (ck) s += (ns - (v->ph3 & 1u ? ns >> 1 : -(ns >> 1))) * ck >> (m <= DR_KICK2 ? 15 : 14);   /* (the click / crack) */
             s = s * drv >> 12;
+            if (m == DR_SNARE1 || m == DR_SNARE2) s = s * SN_DRV >> 4;   /* (V10.9.49: harder into the clip) */
             if (m == DR_KICK1 || m == DR_SNARE1 || m == DR_TOM) {   /* REF06's stage: clp (atan 1.2 n / 1.2), x 1.5625 */
                 s = dr_atan(s * 4915 >> 12) * 27307 >> 15;
                 s = (s + (s >> 1) + (s >> 4)) * 3 >> 1;  /* (x 1.5: DRUM-X's level) */
