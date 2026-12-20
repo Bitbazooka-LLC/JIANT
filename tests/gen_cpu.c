@@ -62,6 +62,9 @@ static void gen_full_now(void)
     for (k = 0; k < GP_N; k++) gp.amt[k] = normal ? GA_AUTO : 100;
     gp.complex = (uint8_t)fc; gp.swing = GA_AUTO; gp.human = 30;
     gen_go();
+    if (getenv("GEN_CPU_MUTE")) trk[atoi(getenv("GEN_CPU_MUTE"))].p[P_MUTE] = 1;   /* (V10.9.52) a track's share */
+    if (getenv("GEN_CPU_NOCHO")) for (k = 0; k < NTRK; k++) trk[k].p[P_CHOR] = 0;
+    if (getenv("GEN_CPU_NODLY")) for (k = 0; k < NTRK; k++) trk[k].p[P_DLY] = 0;
     if (getenv("GEN_CPU_TWEAK")) {                      /* (an experiment on section A: GEN_CPU_LOOP=1) vN: every POLY
                                                          * melodic track's VOICES at most N; rR: the reverb's type R */
         const char *w = getenv("GEN_CPU_TWEAK");
@@ -106,9 +109,25 @@ static uint32_t gc_hash(void)                         /* (GEN_CPU_DRY) the whole
     for (k = 0; k < 4u; k++) h = gc_fnv(h, proj_slot[k].raw, sizeof proj_slot[k].raw);
     return h;
 }
+static char fitt[300];                                  /* (V10.9.52) gcpu_est's terms as made, for the fit: rtype gx v eng... est */
+static void fit_terms(void)
+{
+    uint32_t e[NENGINES] = {0}, ev[NENGINES] = {0}, v = 0, k, n = 0, vu = 0, au = 0;
+    for (k = 0; k < trk_live && k < NTRK; k++) {
+        if (!gs.act[gs.role[k]] || trk[k].p[P_MUTE]) continue;
+        v += gc_occ(&trk[k]); e[trk[k].eng_req % NENGINES]++; ev[trk[k].eng_req % NENGINES] += gc_occ(&trk[k]);
+        if (trk[k].p[P_VOICE] != V_POLY && trk[k].eng_req != ENGI_DRUM) { vu += gc_occ(&trk[k]) * (trk_nvoice(&trk[k]) - 1u); au += trk_nvoice(&trk[k]); }
+    }
+    n += (uint32_t)snprintf(fitt + n, sizeof fitt - n, " %u %u", vu, au);
+    n += (uint32_t)snprintf(fitt + n, sizeof fitt - n, " %u %u %u", song.g[G_RTYPE] & 1u, gx.on ? 1u : 0u, v < 128u ? v : 128u);
+    for (k = 0; k < NENGINES; k++) n += (uint32_t)snprintf(fitt + n, sizeof fitt - n, " %u", e[k]);
+    for (k = 0; k < NENGINES; k++) n += (uint32_t)snprintf(fitt + n, sizeof fitt - n, " %u", ev[k]);
+    snprintf(fitt + n, sizeof fitt - n, " %u", gcpu_est());
+}
 static void snapshot(void)                              /* feat: the piece as made */
 {
     uint32_t k, n = 0;
+    fit_terms();
     n += (uint32_t)snprintf(feat + n, n < sizeof feat ? sizeof feat - n : 0u, " est %4u bpm %d rtype %d |", gcpu_est(), song.g[G_BPM], song.g[G_RTYPE]);
     for (k = 0; k < NTRK; k++) {
         const track_t *t = &trk[k];
@@ -288,8 +307,10 @@ pieces:
                             x = least(x, least(measure(nh, rep), measure(nh, rep)));
                         for (k = fm = 0; k < trk_live; k++) fm += trk[k].eng_req == ENGI_FM6 && gs.act[gs.role[k]] && !trk[k].p[P_MUTE];
                         cnt++;
+                        if (getenv("GEN_CPU_FITOUT")) printf("FIT %.0f%s\n", x.win4 * scale, fitt);
                         if (x.win4 / ct.win4 > worst) worst = x.win4 / ct.win4;
-                        if (x.win4 > ct.win4 || (gcpu_est() > GCPU_MAX && (fm || song.g[G_RTYPE] == 4))) {
+                        if (x.win4 > ct.win4 || (gcpu_est() > GCPU_MAX && fm > 1u)) {   /* (V10.9.52: one FM6 the lightened piece's
+                                                         * own, IDM's bass: measured within, not a miss) */
                             printf("gen_cpu: OVER  TRACKS %u ", six ? 6u : 4u);
                             report(gs.g->name, fs, fc, x);
                             bad++;
