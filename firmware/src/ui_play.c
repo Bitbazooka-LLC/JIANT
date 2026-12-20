@@ -2140,7 +2140,7 @@ static int pl_chain_on(void)
     if (pc_at && fm1_ms - pc_at > 750u) pc_at = 0;
     return pc_at != 0u;
 }
-static void pl_chain(void)
+C2_FN static void pl_chain(void)
 {
     uint8_t cnt[8], gi[8], v[NAV_MAX];
     uint32_t g, p, i, m, k, n = 0, sec = nav_sec(), e = nav_cur();
@@ -2171,6 +2171,9 @@ static void pl_chain(void)
 static uint8_t fl_gk = 255;
 static uint32_t fl_gt;
 static int fl_gon(void) { return fl_gk != 255u && fm1_ms - fl_gt <= 1800u; }
+#ifdef EAR_NOIR
+C2_FN
+#endif
 static int fl_grid(uint32_t k)
 {
     uint32_t j, i;
@@ -3766,7 +3769,7 @@ static uint8_t fc_dome, fc_dome_go;                                 /* (the owne
 /* (FC_KIND, FC_KI: with the pictures) */
 #define FC_READ 900u                                    /* (ms it takes to read the picture in, once locked) */
 #define FC_TUNE 420u                                    /* (ms the scanner sweeps to a station and pulls it in) */
-static void pm_home(void)
+C2_FN static void pm_home(void)
 {
     uint32_t k, lt = 0, sc = anim_at / FC_SC;
 #ifdef EAR_LED
@@ -4460,7 +4463,7 @@ static void ik_post(int32_t c) { int32_t y; for (y = 4; y < gm_n - 8; y++) gm_se
 #endif
 /* EDIT REC: the take growing as it records (the head a post), the slot's waveform when it is in; where from, large */
 static const char *const FL_SRC[] = {"USB", "MAIN", "USB+MAIN", "T1", "T2", "T3", "T4", "T5", "T6", "THIS"};
-static void pm_rec(void)
+C2_FN static void pm_rec(void)
 {
     uint32_t i, st = srec.st, k = st != RQ_OFF ? srec.slot : (uint32_t)clamp(rs_v[2], 0, 15), upto = 60u;
     uint32_t src = st != RQ_OFF ? srec.src : (uint32_t)clamp(rs_v[0], 0, 9), rate = (uint32_t)clamp(rs_v[3], 0, 5);
@@ -4558,7 +4561,7 @@ static int ikf_ds(int32_t r, int32_t c)
     for (j = 0; j < DL_N; j++) ed |= (uint32_t)(le[j] != 0);
     return (pl_lh[k] && anim_at - pl_lh[k] < 260u ? 3 : ed ? 5 : 0) | (k == ((uint32_t)dl_lane & 7u) ? 8 : 0);
 }
-static void pm_dsnd(void)
+C2_FN static void pm_dsnd(void)
 {   /* (beta126, the owner: "los pads") the eight sounds as pads, crisp: the one picked white, an edited one a corner mark,
      * a hit fills it from the bottom; in each the slot it plays, its number and its sound as bars (a SLOT chosen bright) */
     int32_t top = ik_y0 + 4, bot = ik_y1 - 2, ph = (bot - top - 6) / 2, pw = 56;
@@ -5586,7 +5589,7 @@ static int play_mid(void)
 #ifdef EAR_LED
     if (kind != PM_HOME && pc_at) led_aa = 1;
 #endif
-    if (kind != PM_HOME && pc_at) pl_chain();
+    if (bt_hw_seg() && kind != PM_HOME && pc_at) pl_chain();
 #ifndef EAR_NOIR
     pl_jon = 0;
 #endif
