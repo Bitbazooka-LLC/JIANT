@@ -1,7 +1,7 @@
 # JIANT FM — User Manual
 
 **JIANT FM V10.9.26 · BIO Synthetic System, for the M-VAVE FM-1** (public release; the beta V10.9.51 is in
-[New in the beta V10.9.51](#new-in-the-beta-v10951-since-v10926), what changed since V10.9.20 is in
+[New in the beta V10.9.51](#new-in-the-beta-v10952-since-v10926), what changed since V10.9.20 is in
 [New in V10.9.26](#new-in-v10926-since-v10925), since V10.9.07 in
 [New in V10.9.20](#new-in-v10920-since-v10907), since V10.9.03 in
 [New in V10.9.07](#new-in-v10907-since-v10903), since V10.9.02 in
@@ -54,10 +54,27 @@ public version) or earlier: [What's new in this version](#whats-new-in-this-vers
 
 ## What's new in this version
 
-### New in the beta V10.9.51 (since V10.9.26)
+### New in the beta V10.9.52 (since V10.9.26)
 
-The beta V10.9.51 (the installer's beta and the site's emulator) brings everything from the betas V10.9.28 to V10.9.51.
+The beta V10.9.52 (the installer's beta and the site's emulator) brings everything from the betas V10.9.28 to V10.9.52.
 
+- **DRUM-X, one set of knobs** (V10.9.52): the REF voices (KICK 1, KICK 2, SNARE 1, SNARE 2, TOM) now answer the
+  knobs exactly as every other DRUM-X voice. **PITCH** is in the same Hz as SINE's (PITCH 16 is ~65 Hz on both) and
+  goes as far down as up; **PMOD 0** is no sweep; **DECAY** runs ~8 ms … 2 s like the classic voices (64 ≈ 200 ms,
+  with a long release); **NOISE 0** is no noise; COLOR is their drive. Switching a pad's WAVE between a classic and a
+  REF voice keeps the knobs where they are. Their level is the classic voices' (the kicks and the tom ×0.8, the snares
+  half). Projects and kits of before are moved onto the new scales, so they sound as they did.
+- **REF voices only in the DRUM-X kit** (V10.9.52, as JIANT BYTE does it): the other factory kits (909 CLUB, 808
+  BOOM, …) and the generator are back on their voices of always; a REF voice is still one WAVE away on any pad. GEN's
+  mixes are coherent again (no blown kick and snare, the rest audible), and they cost less CPU.
+- **WAVE, ten curated tables** (V10.9.52): **SINE**, **SAWSQ** (saw → square), **PWM** (50 % → 6 %), **BRITE** (a saw
+  with the filter opening), **ORGAN** (eight drawbar registrations), **FM** (the index 0 → 5), **VOCAL** (U O A E I),
+  **FOLD** (a wavefolder), **SYNC** (hard sync 1× → 5×), **RESO** (a resonant peak sweeping). Each is one idea that
+  POS moves through, band-limited and at the same loudness. BYTE's sixteen formulas are gone: a project of before
+  moves to the nearest table; your U1–U6 stay (now right after RESO). NOISE RISE is now RESO RISE.
+- **CPU** (V10.9.52): the classic DRUM-X voices' drive is a plain gain (its soft clip was ~2.6 % of the CPU), and the
+  generator's CPU model now knows each engine's cost a voice (WEST's pads the dearest): every piece it makes stays
+  within CPU TEST.
 - **ANALOG ACID, fixed** (V10.9.51): the filter is now the 303's. It was held open for the whole note (the voice's
   accent and the key tracking counted twice) and whistled at a high cutoff; now its loop is solved in the sample, the
   envelope sweeps it in octaves (**ENV MOD**, **DECAY**), an accent's decay is the short one (~200 ms) and accents in a
@@ -104,7 +121,7 @@ The beta V10.9.51 (the installer's beta and the site's emulator) brings everythi
   GROWL, RIDDIM, METAL, CRUSH, TALKER, YOI, WAH, SQUELCH, OI BOI (V10.9.50: WOW, YOYO, STUTTER, DROP, BELL, RISE). An ADDITIVE sound of before plays as ANALOG's first.
 - **WHEEL**: past the 16 registrations, BARS 16–19 are additive spectra (HARM, ODD, WIDE, BELL).
 - **DRUM-X** (V10.9.30 – V10.9.46): the **REF** voices (KICK 1, KICK 2, SNARE 1, SNARE 2, TOM; SOUND 3 › WAVE past F48)
-  in every factory kit, with a front and a click / crack for punch and snares with a low-mid tone under the sweep; the
+  (V10.9.52: in the DRUM-X kit; any pad's WAVE), with a front and a click / crack for punch and snares with a low-mid tone under the sweep; the
   **CLAP** as the 808 makes it (claps over a reverb, a band near 1 kHz, a longer tail); **KIT 2**: **ROLL** (0–8 claps
   more) and **OTT** (the track's OTT depth); **GLUE** with much more power and clipping. BODY is gone.
 - **Reverbs**: **ROOM** and **GRAIN** (V10.9.32; CLOUD renamed, MOD 0 a cloud … 127 a shimmer). SPRING, SHIMMER and RESO
@@ -1348,7 +1365,7 @@ before loads as it was. PROGRAM CHANGE keeps 0.9.8's numbers (see [14](#14-midi-
   (V10.8.49) DRUM-X's KIT 2 no longer has a GAIN of its own: LEVEL's is the one. A kit or project saved with that
   gain still sounds as it did.
 - **ANALOG**: two oscillators. WAVE: SAW, SQR, TRI, SIN, PWM, SYNC, RING, SAW3, **PLS3** (beta V10.9.48: SAW3 and PLS3
-  are replaced by **ACID**, a TB-303-style voice, see [New in the beta](#new-in-the-beta-v10951-since-v10926)) (V10.22: three pulses, oscillator 3 detuned the other way;
+  are replaced by **ACID**, a TB-303-style voice, see [New in the beta](#new-in-the-beta-v10952-since-v10926)) (V10.22: three pulses, oscillator 3 detuned the other way;
   MORPH sets the pulse width). Since V10.7.21 it has one page, **OSC**: WAVE, DETUNE, MIX and **INT**, oscillator 2's interval (±24 semitones); in **SAW3** and **PLS3** (V10.7.22) the page is WAVE, INT, **INT 3** (oscillator 3's own interval, V10.39; no noise in those two WAVEs) and DETUNE. CUT and RES are on FILTER, NOISE, DRIVE (and MIX in SAW3 / PLS3) on FOCUS, MORPH and DRIFT on MORE, GAIN on LEVEL (V10.8.44). A random choice (GEN, the dice) keeps INT and INT 3 at 0, a fourth, a fifth or an octave
   (V10.38). Its filter is per voice.
 - **FM6**: a six-operator FM engine (Dexed's msfa), 32 algorithms drawn on screen, four voices per track. The knobs of its two pages, **ALGO** (ALG, FEEDBK, MOD, RATIO) and **PATCH** (SLOT, MOD ENV, VEL MOD, SPREAD), are macros over the patch. **SLOT**: the factory patches F1–F8, OWN (an edited or imported patch) and B1–B32
@@ -1732,7 +1749,7 @@ there, without the formula.
 
 ### WAVE: wavetables (V10.8.83–V10.8.84)
 
-A wavetable engine made of JIANT BYTE's 16 waves: two oscillators, **A** and **B**,
+A wavetable engine (V10.9.52: ten curated tables; JIANT BYTE's 16 waves before): two oscillators, **A** and **B**,
 each a table of eight frames; **POS** moves through the frames. WAVE is engine 9 (the retired PHYS's place: old user
 presets with PHYS still play as ANALOG); in the lists it comes after ADD.
 
@@ -1741,12 +1758,14 @@ presets with PHYS still play as ANALOG); in the lists it comes after ADD.
 | **WAVE** (EDIT 1) | **A**: the first table | **POS**: the position in the table (the MOD matrix's SHAPE moves it too) | **WARP**: OFF, SYNC, BEND, MIRROR, QUANT, FM (B into A's phase) | **AMT**: WARP's amount |
 | **OSC B** (EDIT 2) | **B**: the second table | **MIX**: A … B (B at the same POS) | **DETUNE**: 0 one voice; up, three voices spread round the note | **SUB**: a sine an octave down |
 
-- **The tables**: SINE, FM2, FMR, TRISY, SAWSQ, DRIVE, RING, FOLD, ODD, PULSE, STEP, BITS, FORMT, NOISE, SINTR, SATUR,
+- **The tables** (V10.9.52): SINE, SAWSQ (saw → square), PWM (50 % → 6 %), BRITE (a saw, the filter opening), ORGAN
+  (drawbars), FM (index 0 → 5), VOCAL (U O A E I), FOLD, SYNC (1× → 5×), RESO (a resonant peak sweeping), each one
+  idea POS moves through, band-limited, at one loudness; a project of before moves to the nearest;
   and (V10.8.84) **U1–U6**, your own tables sent from JIANT Studio's wavetable editor (the same protocol as JIANT
   BYTE; FM has 6 slots, so a BYTE backup's U7 and U8 are skipped). An empty or damaged slot plays SINE.
 - **26 presets**: INIT WAVE, FM KEYS, SAW PAD, SYNC LEAD, SUB BASS, BIT TABLE, FM BELL, FORMANT, REESE, ACID BASS,
   FM GROWL, 808 BOOM, WOBBLE, SWEEP PAD, MORPH PAD, GLASS PAD, PWM STRNG, SUPERSAW, SHIMMER, DARK DRONE, FM PLUCK,
-  METAL PLK, YAH LEAD, CHIME, NOISE RISE and HYPER SAW.
+  METAL PLK, YAH LEAD, CHIME, RESO RISE and HYPER SAW.
 - **CPU**: with FM, MIX, DETUNE and SUB on, a WAVE voice costs about 2.6 times an ANALOG voice. Turning POS on a user
   table raises it for a few blocks while the table is drawn again.
 - The page draws the table in relief (V10.8.86).

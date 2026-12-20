@@ -6,7 +6,8 @@ Custom firmware for the M-VAVE FM-1 by Juan Jiant. Newest version first.
 
 | Version | Date | Status |
 | --- | --- | --- |
-| V10.9.51 | 2026-12-20 | Beta (the installer's beta, the site's emulator) |
+| V10.9.52 | 2026-12-20 | Beta (the installer's beta, the site's emulator) |
+| V10.9.51 | 2026-12-20 | Beta |
 | V10.9.50 | 2026-12-20 | Beta |
 | V10.9.49 | 2026-12-20 | Beta |
 | V10.9.48 | 2026-12-19 | Beta |
@@ -78,6 +79,12 @@ The sections marked **Compatibility notes** are the ones to check before you ins
 
 ---
 
+## V10.9.52 (beta) — DRUM-X one set of knobs, WAVE's ten tables, GEN within its CPU (2026-12-20)
+
+- **DRUM-X**: the REF voices on the same knobs as the rest (PITCH in the same Hz as SINE, down as far as up; PMOD 0 no sweep; DECAY ~8 ms … 2 s; NOISE 0 none), at the classic voices' level; projects and kits of before moved. The REF voices are the DRUM-X kit's alone (as in JIANT BYTE): the other factory kits and the generator back on their voices of always.
+- **WAVE**: ten curated tables, SINE SAWSQ PWM BRITE ORGAN FM VOCAL FOLD SYNC RESO (BYTE's sixteen gone; a project of before moves to the nearest; U1–U6 now 10–15). NOISE RISE is RESO RISE.
+- **CPU**: the classic DRUM-X drive a gain (−2.6 %); the generator's CPU model refitted (each engine's cost a voice): every piece within CPU TEST.
+
 ## V10.9.51 (beta) — ACID sounds like a 303, GEN ACID HOUSE (2026-12-20)
 
 - **ANALOG ACID**: the filter no longer held open, its loop solved in the sample (no whistle), the 303's envelope, accent decay and accent sweep.
@@ -100,7 +107,7 @@ The sections marked **Compatibility notes** are the ones to check before you ins
 
 ## V10.9.47 (beta) — the song in three gestures, MUTANT, DRUM-X REF, ROOM and GRAIN (2026-12-19)
 
-Everything from the betas V10.9.28 to V10.9.47 (see the manual, [New in the beta V10.9.48](docs/MANUAL.md#new-in-the-beta-v10951-since-v10926)):
+Everything from the betas V10.9.28 to V10.9.47 (see the manual, [New in the beta V10.9.48](docs/MANUAL.md#new-in-the-beta-v10952-since-v10926)):
 
 - **The song in three gestures**: SAVE + F3–B3 captures the music into part A–D, PLAY + F3–B3 plays a part, REC + F3–B3 writes the song a pass at a time (C4 undo, D4 clear, the song shown large); SAVE + REC saves everything; SAVE + KNOB 3 PLAY: PART / SONG. Gone: the quick chain, SAVE + C4–F4 and OVERWRITE?, SAVE + OCT− RECALL, SONG REC, REC's CLEAR / UNDO / Q keys.
 - **MUTANT**, a dubstep bass engine in ADDITIVE's place; WHEEL's additive BARS 16–19.

@@ -647,6 +647,10 @@ recipes: [
 
 // ------------------------------------------------------------------------------------------- what's new (README's changelog, digested)
 news: [
+  {v: "V10.9.52 (beta)", items: [
+    ["DRUM-X con un solo juego de knobs: las voces REF (KICK 1/2, SNARE 1/2, TOM) responden a PITCH (los mismos Hz que el SINE, baja tanto como sube), PMOD (0 sin barrido), DECAY (~8 ms … 2 s) y NOISE (0 sin ruido) como las clásicas, a su mismo volumen. Quedan en el kit DRUM-X; los otros kits y el generador vuelven a sus voces de siempre.", "DRUM-X with one set of knobs: the REF voices (KICK 1/2, SNARE 1/2, TOM) answer PITCH (the same Hz as SINE, down as far as up), PMOD (0 no sweep), DECAY (~8 ms … 2 s) and NOISE (0 none) as the classic ones, at their level. They stay in the DRUM-X kit; the other kits and the generator are back on their voices of always."],
+    ["WAVE con diez tablas curadas: SINE SAWSQ PWM BRITE ORGAN FM VOCAL FOLD SYNC RESO, cada una una idea que POS recorre. Los proyectos de antes pasan a la más parecida.", "WAVE with ten curated tables: SINE SAWSQ PWM BRITE ORGAN FM VOCAL FOLD SYNC RESO, each one idea POS moves through. Projects of before move to the nearest."],
+    ["Menos CPU: el generador mide el costo de cada motor por voz y ninguna pieza pasa el CPU TEST.", "Less CPU: the generator weighs each engine's cost a voice and no piece goes past CPU TEST."]]},
   {v: "V10.9.51 (beta)", items: [
     ["ANALOG ACID ahora suena a 303: el filtro ya no queda abierto, barre en octavas con ENV MOD y DECAY, el acento corto y los acentos seguidos suben (squelch). GEN suma el género ACID HOUSE (30).", "ANALOG ACID now sounds like a 303: the filter no longer held open, it sweeps in octaves with ENV MOD and DECAY, a short accent and accents in a row climbing (squelch). GEN adds the ACID HOUSE genre (30)."]]},
   {v: "V10.9.50 (beta)", items: [
