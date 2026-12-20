@@ -222,23 +222,51 @@ static __attribute__((noinline)) void analog_ext(track_t *t, voice_t *v, int32_t
  * restarted by each note (a slide, LEGATO's tied note, keeps it: PLAY > GLIDE the 303's slide); a hard note (VEL 100+)
  * its ACCENT, the sweep higher and louder; DRIVE after; INT the note's interval; CUT the ladder's (FILTER's envelope
  * and LFO too) */
+#define AC_M(a, b) ((int32_t)(((int64_t)(a) * (b)) >> 15))
+static int32_t acid_r(int32_t G, int32_t k)              /* 1 / (1 + k G^4), Q15 (the zero-delay loop's) */
+{
+    int32_t G2 = G * G >> 15;
+    return (int32_t)((1u << 27) / (uint32_t)(4096 + (k * (G2 * G2 >> 15) >> 15)));
+}
+static int32_t acid_g(const int16_t *p, int32_t mc, int32_t env, int32_t ac)   /* the ladder's g / (1 + g), Q15 */
+{
+    int32_t cut = (p[P_E4] << 8) + mc + ((env >> 7) * p[P_E3] * 80 >> 7) + ((ac >> 7) * p[P_E3] * 50 >> 7), g;
+    cut = clamp(cut, 0, 126 << 8);
+    g = SVF_G[cut >> 8] + (((SVF_G[(cut >> 8) + 1] - SVF_G[cut >> 8]) * (cut & 255)) >> 8);
+    return (g << 15) / (4096 + g);
+}
 static __attribute__((noinline)) void analog_acid(track_t *t, voice_t *v, int32_t *out, uint32_t n, const vmod_t *m)
 {
     const int16_t *p = t->p;
     uint32_t i, ph = v->ph[0], inc = p[P_E7] ? cents_inc(m->pitch16 + p[P_E7] * 16, 0, 0) : m->inc;
     int32_t s1 = v->s[0], s2 = v->s[1], s3 = v->s[2], s4 = v->s[3], hf = v->s[4], ho = v->s[5], env = v->s[6];
-    int32_t acc = v->vel >= 100, sq = p[P_E2] * 258, cut, g, G, k = p[P_E5] * 15200 / 127, drive = 32768 + p[P_E6] * 512;
-    cut = (p[P_E4] << 8) + m->cutoff + ((env >> 7) * p[P_E3] * (acc ? 90 : 60) >> 7);
-    cut = clamp(cut, 0, 126 << 8);
-    g = SVF_G[cut >> 8] + (((SVF_G[(cut >> 8) + 1] - SVF_G[cut >> 8]) * (cut & 255)) >> 8);
-    G = (g << 15) / (4096 + g);                         /* (the one-pole's g / (1 + g), Q15) */
-    env -= (int32_t)((uint32_t)env * n / (uint32_t)(1300 + p[P_E1] * p[P_E1] * 7));   /* (32 bits: env <= 32767, n a block) */   /* (DECAY 0: ~30 ms .. 127: ~2.6 s) */
+    int32_t acc = v->vel >= 100, sq = p[P_E2] * 258, G, G1, dG, R, dR, k = p[P_E5] * 15200 / 127, drive = 32768 + p[P_E6] * 512;
+    int32_t ac = clamp(v->s[7], 0, 32767), mc = m->cutoff + ((v->pitch16 - 60 * 16) << 2) - (v->vel > 110 ? (m->envq15 * 24) >> 7 : 0);
+    /* (V10.9.51, the owner: "debe ser el filtro") the cutoff: ANALOG's quarter of the key as the other WAVEs (KEY TRK
+     * takes it out for all), not the voice's accent on the filter (the amplitude's envelope holding it open: ~24 index
+     * up for the whole note, the ladder wide open; ACID's accent its own, below) */
+    /* (V10.9.51, the owner: "no se siente como una tb303, el sonido y la modulación") the 303's: the envelope on the
+     * cutoff as its MEG (exponential, so a sweep in octaves, up to ~4.5 with ENV MOD), an accent's decay the short one
+     * (~200 ms, DECAY's for the rest) and its sweep circuit (s[7]: a capacitor the accents charge from the envelope,
+     * ~60 ms, leaking ~0.4 s, its charge on the cutoff: accents one after another climb higher, the squelch), the
+     * cutoff glided through the block (no steps) */
+    G = acid_g(p, mc, env, ac);
+    env -= (int32_t)((uint32_t)env * n / (uint32_t)(acc ? 8800 : 1300 + p[P_E1] * p[P_E1] * 7));   /* (32 bits: env <= 32767, n a block) */   /* (DECAY 0: ~30 ms .. 127: ~2.6 s; an accent ~200 ms) */
+    ac = clamp(ac + (acc ? (env - ac) * (int32_t)n / 2650 : -(ac * (int32_t)n / 17600)), 0, 32767);
+    G1 = acid_g(p, mc, env, ac);
+    dG = (G1 - G) / (int32_t)(n ? n : 1u);
+    R = acid_r(G, k); dR = (acid_r(G1, k) - R) / (int32_t)(n ? n : 1u);
     for (i = 0; i < n; i++) {
-        int32_t x = osc_saw(ph, inc), y;
+        int32_t x = osc_saw(ph, inc), y, g1 = 32768 - G, G2 = G * G >> 15, G3 = G2 * G >> 15, G4 = G3 * G >> 15, u, S4;
         if (sq) x += mulq15(osc_pulse(ph, inc, 0x80000000u) - x, sq);
         ph += inc;
         hf += ((s4 - hf) * 700) >> 15;                  /* (the feedback's high pass, ~150 Hz) */
-        x = softclip((x >> 1) - ((s4 - hf) * k >> 12));     /* (RES 127: x3.7, the edge of oscillation) */
+        /* (V10.9.51) the feedback solved in the sample (zero delay, as the analog loop: no ringing near Nyquist,
+         * the V10.9.48 one-sample loop's whistle at a high cutoff), then through the clip */
+        u = (x >> 1) + (hf * k >> 12);
+        S4 = AC_M(G3 * g1 >> 15, s1) + AC_M(G2 * g1 >> 15, s2) + AC_M(G * g1 >> 15, s3) + AC_M(g1, s4);
+        y = AC_M(AC_M(G4, u) + S4, R);                  /* (the ladder's output this sample) */
+        x = softclip(u - (y * k >> 12));                /* (RES 127: x3.7, the edge of oscillation) */
 #define AC_POLE(s, in) do { int32_t vv = mulq15((in) - (s), G); y = vv + (s); (s) = y + vv; } while (0)
         AC_POLE(s1, x); AC_POLE(s2, y); AC_POLE(s3, y); AC_POLE(s4, y);
 #undef AC_POLE
@@ -246,9 +274,10 @@ static __attribute__((noinline)) void analog_acid(track_t *t, voice_t *v, int32_
         y = (y - ho) * (3 + (k >> 12) + acc) >> 1;      /* (the ladder's loss at RES made up; an accent louder) */
         if (p[P_E6]) y = softclip(((y >> 2) * (drive >> 2)) >> 11);
         out[i] += voice_amp(soft_knee(y, 30000), m, i) << 1;
+        G += dG; R += dR;
     }
     v->ph[0] = ph;
-    v->s[0] = s1; v->s[1] = s2; v->s[2] = s3; v->s[3] = s4; v->s[4] = hf; v->s[5] = ho; v->s[6] = env;
+    v->s[0] = s1; v->s[1] = s2; v->s[2] = s3; v->s[3] = s4; v->s[4] = hf; v->s[5] = ho; v->s[6] = env; v->s[7] = ac;
 }
 
 static __attribute__((noinline)) void analog_render(track_t *t, voice_t *v, int32_t *out, uint32_t n, const vmod_t *m)
