@@ -1,7 +1,7 @@
 # JIANT EAR — Manual de usuario
 
-**JIANT EAR beta111 para el M-VAVE FM-1** (una versión de prueba; el paquete del instalador y el emulador de JIANT
-Studio son los dos la beta111). El aparato se presenta como **JIANT EAR V10.8.89**: la versión de JIANT FM de la que
+**JIANT EAR beta127 para el M-VAVE FM-1** (una versión de prueba; el paquete del instalador y el emulador de JIANT
+Studio son los dos la beta127). El aparato se presenta como **JIANT EAR V10.8.89**: la versión de JIANT FM de la que
 salió.
 
 > *English version: [MANUAL-EAR.md](MANUAL-EAR.md).*
@@ -143,7 +143,7 @@ son las pestañas; SELECT recorre todas las páginas.
 | **EDIT** | **SOUND**: las páginas del motor y **REC** (RADIO: **CAPTURE**) — **TONE**: LEVEL · FILTER — **FOCUS** (SAMPLER, GRAIN) — **PLAY** (SAMPLER, GRAIN) | Ver [5](#5-los-cinco-motores). LEVEL: GAIN, LEVEL, PAN. FILTER: TYPE, CUT, RES, IMAGE (la página dibuja la respuesta: LP, HP, BP, COMB). FOCUS: PARAM, su valor, SRC, AMT (un slot de MOD apuntado ahí). PLAY: POLY, GLIDE, UNISON, VEL. |
 | **ENV** | **AMP** | ATTACK, DECAY, SUSTAIN, RELEASE. |
 | **LFO** | **LFO** · LFO 2 · LFO DEST — **MOD** — **MOD SEQ** · MOD SEQ 2 | LFO: RATE, WAVE, MODE, FADE; después PHASE; DEST: PITCH, FILTER, SHAPE, AMP. MOD: SLOT, SRC, DEST, AMT. MOD SEQ: STEP, LEVEL, LEN, SLEW; después DIV. |
-| **FX** | **SENDS** · CHORUS — **DIST** — **DELAY** (tres páginas) — **SPACE** (tres páginas) — **STUT** — **MST** (MASTER, EQ, TAPE) | Ver [12](#12-efectos-modulación-y-la-mezcla). |
+| **FX** | **SENDS** · CHORUS — **DIST** — **DELAY** (tres páginas) — **SPACE** (tres páginas) — **MST** (MASTER, EQ, TAPE) | Ver [12](#12-efectos-modulación-y-la-mezcla). |
 | **SEQ** | **STEP** (cuatro páginas) — **EUCLID** (dos) — **FUGUE** — **AUTO** (dos) — **GEN** | STEP: STEP, LANE (DRUM-S) / NOTE, HIT, ACC; LEN, DIV, SWING, GATE; SPAN, FIT; PITCH, CHANCE, HUMAN, REC GRID. EUCLID: DENS, STEPS, ROTATE, LANE; ACCENT, GHOST, RATCHET, VARY. FUGUE: HEAD, RATE, DIR, INTVL. AUTO: PLAY, EVENT, LOCK, CLEAR; ROW, STEP, PARAM, VALUE. GEN: STYLE, DENS, SWING, SEED. |
 | **SCL** | **KEY** — **CHORD** — **PROG** — **SCENE** | KEY: ROOT, SCALE, QUANT, ALL TRK. CHORD: CHORD, VOICING, STRUM, TRANS. PROG: PROG, LENGTH, EVOLVE, SKIP. SCENE: LEADER, TRACK, ROLE, CHORD. |
 | **ARP** | **ARP** · ARP 2 | MODE, RATE, OCT, GATE; SWING, PROB, HOLD, ORDER. |
@@ -196,6 +196,15 @@ CLAP, HAT, HAT ABIERTO, TOM, RIM, PERC, y otra vez desde el G del medio; las neg
   **DECAY**, **LEVEL** (al mínimo queda mudo). SOUND 2: **PAN**, **TONE**, **SLOT** (KIT es el suyo; 1–16 pone
   cualquier otro sample en ese golpe). El dibujo muestra los ocho golpes, el elegido grande, cada uno tan grande como su
   LEVEL, un punto en los editados. Se guarda con el proyecto; cargar otro preset de kit los vuelve a cero.
+- **SOUND 3** (beta121–123): **SYNTH** y **FREEZE** del golpe elegido.
+  - **SYNTH** 0–127 lleva el sample hacia el sonido de JIANT FM y JIANT BYTE. En el KICK y el TOM suma un cuerpo
+    sinusoidal que barre de agudo a grave, con su click, y reemplaza la mitad de los graves del sample. En el SNARE y el
+    RIM suma crack y bordonas. En el CLAP arma los tres golpes 808 con su cola.
+  - **FREEZE** 0–127 congela el golpe a los 60 ms y lo estira infinito con su textura, como el estiramiento de Koala
+    Sampler. El valor es el largo de la cola congelada, en lugar de DECAY.
+- **Los pads en Noir** (beta126): KIT, TONE y las páginas SOUND muestran los ocho golpes como pads con su nombre. El
+  elegido va en blanco y cada golpe lo llena desde abajo. En SOUND, cada pad muestra el número de slot que toca y su
+  forma de onda (más brillante si le elegiste un SLOT).
 - **PUNCH** (solo en kits): PUNCH sube el ataque y el cuerpo, SNAP el click, BOOM los graves, DRIVE satura. En 0 el kit
   queda como estaba.
 - **MORPH**: cada golpe va del sonido A (el de su kit) al B, tanto como diga MORPH. **TO** elige el B: KIT es el mismo
@@ -231,7 +240,7 @@ CLAP, HAT, HAT ABIERTO, TOM, RIM, PERC, y otra vez desde el G del medio; las neg
 
 | Página | KNOB 1 | KNOB 2 | KNOB 3 | KNOB 4 |
 | --- | --- | --- | --- | --- |
-| **SAMPLE** | SLOT (1–16) | START | LENGTH | MODE (ONE, GATE, LOOP, PING, REV, SLICE) |
+| **SAMPLE** | SLOT (1–16) | START | LENGTH | MODE (ONE, GATE, LOOP, PING, REV, SLICE, FREEZE) |
 | **WARP** | TUNE (±24) | FEEDBK | TONE | DESTROY |
 | **SHAPE** | XFADE | STRETCH | SHIFT | CONTRAST |
 | **KEYS** | KEYS (PITCH, FIXED, SLOTS) | SLICES | SPREAD | CHOKE |
@@ -239,7 +248,8 @@ CLAP, HAT, HAT ABIERTO, TOM, RIM, PERC, y otra vez desde el G del medio; las neg
 
 - **El C4 toca la octava donde vive el sample**: un bajo suena grave, un lead agudo, sin mover OCT.
 - **MODE**: ONE toca hasta el final; GATE mientras tenés la tecla apretada; LOOP y PING repiten la región (PING de ida
-  y vuelta); REV al revés; SLICE corta la región en SLICES, una por tecla. La envolvente **ENV** actúa en todos: en ONE,
+  y vuelta); REV al revés; SLICE corta la región en SLICES, una por tecla; **FREEZE** (beta123) llega antes del final de
+  la región y se queda ahí, estirado infinito con su textura, mientras mantenés la tecla (poné END donde hay sonido). La envolvente **ENV** actúa en todos: en ONE,
   REV y SLICE, REL al máximo deja sonar el sample entero.
 - **XFADE** (LOOP): el final del loop se funde con su comienzo (potencia constante, hasta la mitad de la región), así
   cualquier pedazo loopea sin click. Fuera de LOOP es **FADE**.
@@ -309,22 +319,37 @@ por octavas.
 | **AIR** | DIAL | EXTREME | GAIN | KEYS (GATE, AIR, SEEK) |
 | **PROCESS** | FEEDBK | TONE | DESTROY | PARTS |
 | **STATION** | PITCH | SCAN | WEIRD | TARGET |
-| **CAPTURE** | LOOP | START | SONG | RATE |
+| **CAPTURE** | PAD | LEN | START | RATE |
 
 - **DIAL** 0–999: la banda, de 87.50 a 107.48 MHz; cada muesca es una estación. En HOME, la KNOB 1 de una pista RADIO
   es el DIAL.
 - **KEYS**: **GATE** el aire solo mientras apretás una nota; **AIR** todo el tiempo; **SEEK** una nota sintoniza otra
-  cosa mientras la apretás.
+  cosa mientras la apretás; **PADS** las teclas blancas tocan los pads (ver abajo) y el aire calla.
 - **PARTS**: qué parte de la canción escuchás: FULL, BEAT, BASS, CHORDS, LEAD, VOICES, NOBEAT.
 - **SCAN**: el dial camina solo, una estación cada 8 a 1 compases.
 - **WEIRD**: las canciones se ponen frenéticas, tipo IDM.
 - **FEEDBK · TONE · DESTROY**: el mismo procesamiento que EXT, sobre el aire.
-- **TARGET**: el slot donde graba la captura.
-- **CAPTURE** (EDIT 4): **LOOP** congela el tema que suena en 1, 2, 4 u 8 compases, **START** es su primer compás,
-  **SONG** su número (se guarda con el proyecto: unos bytes, sin audio). **OCT+** lo graba como audio en TARGET con la
-  calidad **RATE**, el largo del loop desde su primer compás (un slot entra unos 3 s a 22K, 6 s a 11K). **OCT−** corta
-  TARGET en un kit. En cualquier página de RADIO, OCT+ captura lo que toca la parte en TARGET en el próximo compás.
-- Después cualquier pista SAMPLER o DRUM-S toca la captura: el sampler rápido de ideas.
+- **TARGET**: el slot donde graba la captura en audio.
+- El sonido de las canciones (beta119): el bajo es un sinte propio, afinado (antes era el DRONE estirado); los acordes
+  suenan más arriba, sin barro, y el acorde anterior se apaga solo bajo el nuevo; el bombo baja el bajo y los acordes
+  (más en HOUSE y TECHNO); las variaciones solo suman golpes fantasma, nunca sacan uno; la intro arranca con la
+  batería sola.
+- **Hasta dos pistas RADIO** a la vez (una tercera comparte el receptor de la segunda).
+
+**Los pads: el sampler de ideas** (beta119)
+- En cualquier página de RADIO, **mantené OCT+ y tocá una tecla blanca**: el pad de esa tecla agarra lo que suena ahora,
+  desde su compás (o su tiempo, si LEN es menos de un compás). Son 16 pads, de F a G desde la tecla más baja de la
+  octava. La pantalla dice **PAD n CAUGHT**; la tira de 16 cuadros muestra los pads (guardado: medio; sonando: lleno).
+- Un pad no guarda audio: guarda el número de la canción, dónde empieza, su largo, la familia, EXTREME, WEIRD y PARTS
+  (10 bytes). No gasta RAM y se guarda con el proyecto. Suena con los samples de los slots: si cambiás un slot, el pad
+  cambia con él.
+- **KEYS → PADS**: cada tecla blanca toca su pad desde el principio, en loop mientras la mantenés; otra tecla lo corta
+  (un fundido de 3 ms). El secuenciador también los toca: grabá con REC y secuenciás los pedazos.
+- **CAPTURE** (EDIT 4): **PAD** elige el pad que se ve; **LEN** (1/4, 1/2, 1, 2 o 4 compases) y **START** (el tiempo
+  donde empieza) cambian ese pad; LEN es también el largo de la próxima captura. **RATE** es la calidad de la grabación
+  en audio.
+- **OCT+ solo** (sin tecla) graba en audio lo que suena en TARGET, LEN de largo, para tocarlo en SAMPLER o DRUM-S.
+  **OCT−** corta TARGET en un kit.
 
 ## 6. Samples: slots y bancos
 
@@ -456,19 +481,15 @@ que subís queda en RAM, en amarillo, hasta **Guardar en la flash**.
 | **DIST** | DIST, TYPE, TONE, NOISE. |
 | **DELAY** | TIME, FEEDBK, TONE, MIX — WIDE, PITCH, SCATTER, MOD — TYPE, PING, DRIVE, RIGHT. |
 | **SPACE** | TYPE, SIZE, DAMP, PRE — DIFF, RATE, FILT, WIDE — los gates: SPACE, DELAY. |
-| **STUT** | El secuenciador de stutter: STEPS (STEP, RPT, MOD 1–4), LOAD, LEN, MIX, TRACKS. |
 | **MST** | CLIP, PUNCH, DUCK, D.REL — EQ: LOW, LO MID, HI MID, HIGH — TAPE, WOW. |
 
 - **Una sola reverb, SPACE** (la ROOM de JIANT FM, con otro nombre); los proyectos que usaban SPRING, SHIMMER, RESO o
   CLOUD suenan con SPACE.
 - La línea de delay es la mitad de la de JIANT FM (16.384 muestras: hasta unos 0,37 s a frecuencia completa), para
   dejar lugar a la grabación.
-- **El secuenciador de stutter (FX › STUT)**: poné el SLICER en MODE **SEQ**. Graba la mezcla real y repite cada paso
-  a tiempo, como Gross Beat. **STEP** elige el paso y **RPT** cuántas veces se repite (OFF, 2, 3, 4, 6, 8, 12 o 16);
-  **MOD 1–4** apilan hasta cuatro modificadores: HALF, STOP, REV, SCR, SPD, CHOP, GATE, DEC, LPF, PAN y CRU. **LOAD +
-  OCT+** carga uno de 8 patrones: ROLL, HALF, STOP, REV, SCRATCH, GATE, GATE RPT o STACK. **LEN** dice cuántos pasos
-  suenan y **MIX** cuánto efecto va sobre la mezcla. **TRACKS**: T1 a T6 y FX eligen qué pistas entran (dejá el bombo
-  afuera y todo lo demás tartamudea encima).
+- **GATE y STUTTER** (beta121): el SLICER y su secuenciador de stutter (FX › STUT) se fueron. En la capa FX, la tecla
+  que era **RPT 1/32** ahora es **GATE** (corta la mezcla a 1/16) y la que era **STRETCH** (F#5) es **STUTTER** (repite
+  cada 1/4 de compás), mientras las mantenés, sobre todas las pistas.
 - **Sidechain (DUCK) y PUNCH** (FX › MASTER): cada golpe del KICK de una pista DRUM-S baja las otras pistas (las DRUM-S
   no). **DUCK** dice cuánto (100 = −30 dB) y **D.REL** cuánto tarda en volver (40 a 600 ms). **PUNCH** engorda los
   golpes de DRUM-S: más cuerpo, sin pisar el pico ni la cola. El KICK es el primer sonido del kit (slot 1 en el kit A,
@@ -498,6 +519,24 @@ que subís queda en RAM, en amarillo, hasta **Guardar en la flash**.
 
 Lo que trajo cada beta, de la más nueva a la más vieja (los cambios del firmware; la web y Studio cambiaron al lado).
 
+- **beta127**: Noir: los casilleros de las perillas con el nombre más grande y el valor al doble; se fue la lista de
+  páginas al cambiar de página.
+- **beta126**: Noir conserva su pantalla LED y sus animaciones; solo los casilleros de las perillas, los pads de
+  DRUM-S y la grilla de slots se ven nítidos. El valor de una perilla ya no aparece encima del dibujo: está en su
+  casillero.
+- **beta124–125**: en SAMPLES y TRIM, al girar SLOT aparece la **grilla de los 16 slots** (número, nombre, forma de
+  onda y dónde vive cada uno: fábrica, RAM, guardado, editado); en DRUM-S, cada pad muestra su slot.
+- **beta123**: **FREEZE**: el estiramiento infinito, en SAMPLER (MODE FREEZE) y en DRUM-S (SOUND 3).
+- **beta121–122**: DRUM-S **SYNTH** por golpe (SOUND 3); el SLICER y FX › STUT se fueron; en la capa FX, **GATE** y
+  **STUTTER** en lugar de RPT 1/32 y STRETCH.
+- **beta120**: de JIANT FM V10.9.29: **COUNT-IN FREE** (MENU › COUNT-IN: el loop libre, el tempo sale de la primera
+  vuelta y la toma empieza en la primera nota), **IN KEY** en los acordes diatónicos, y un proyecto abre en LOOP.
+- **beta119**: RADIO: **los pads** (OCT+ y una tecla blanca capturan; KEYS PADS los toca; CAPTURE: PAD, LEN, START);
+  canciones con bajo sintetizado, acordes sin barro, el ducking del bombo, grooves que no se rompen y una intro que
+  arma; hasta dos pistas RADIO. Lugar: ui_play.c compilado por tamaño.
+- **beta112–beta118**: la UI Noir más clara, los retoques de FM V10.9.16, la animación de Color, GLO › MIDI OUT (el
+  canal de cada pista), la jerarquía de semitonos de Noir, el piano roll limpio, y ARRANGE como grilla de compases ×
+  pistas con REC en ARRANGE y la perilla OCTAVE (EDIT › LEVEL, KNOB 4).
 - **beta111**: PUNCH KEYS desde SEQ: en una página de SEQ, SEQ apretado + FX lo prende o lo apaga.
 - **beta110**: **PUNCH KEYS** (MENU › AUDIO › PUNCH KEYS): las teclas de punch-in actúan sobre la pista elegida
   mientras las apretás.
