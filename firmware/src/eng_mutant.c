@@ -282,7 +282,7 @@ static const preset_t MUTANT_PRESETS[] = {
     {"STUTTER", {51, 80, 90, 0, MT_PSTUT, 1, 127, 1}, {0, 64, 127, 20}, 0, 1 | TAG(BASS), FX(0, 0, 0, 0), PAT(2)},
     {"DROP", {127, 80, 80, 0, MT_PSTEADY, 2, 127, 2}, {0, 64, 127, 20}, 0, 1 | TAG(BASS), FX(0, 0, 0, 0), PAT(2)},
     {"BELL", {102, 60, 60, 2, MT_PSTEADY, 3, 110, 12}, {0, 64, 127, 20}, 0, 1 | TAG(BASS), FX(0, 0, 0, 0), PAT(2)},   /* (K) */
-    {"RISER", {25, 90, 80, 5, MT_PRISE, 0, 127, 10}, {0, 64, 127, 20}, 0, 1 | TAG(BASS), FX(0, 0, 0, 0), PAT(2)},   /* (Y) */
+    {"RISE", {25, 90, 80, 5, MT_PRISE, 0, 127, 10}, {0, 64, 127, 20}, 0, 1 | TAG(BASS), FX(0, 0, 0, 0), PAT(2)},   /* (Y) */
 };
 static const engine_t ENG_MUTANT = {
     .name = "MUTANT",
