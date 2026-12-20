@@ -2095,7 +2095,7 @@ static void pm_dsnd(void)
     pl_ground(bg);
     for (k = 0; k < 8u; k++) {
         const int16_t *le = ds_le[ti][k];
-        int32_t x = 32 + (int32_t)(k & 3u) * 58 + le[DL_PAN] / 6, y = k < 4u ? 30 : 84, sq = 0, ed = 0;
+        int32_t x = 32 + (int32_t)(k & 3u) * 58 + le[DL_PAN] / 6, y = k < 4u ? 24 : 86, sq = 0, ed = 0;
         int32_t r = PL_Q(k == sel ? 19 : 14) * (96 + le[DL_LVL]) / 96;
         uint16_t c = fk_col(k);
         if (PL_SAME(c, bg)) c = ink;
@@ -2108,7 +2108,19 @@ static void pm_dsnd(void)
         fl_blob(PL_Q(x), PL_Q(y), r, r, c == ink && k == sel ? bg : c);
         if (ed)
             fl_blob(PL_Q(x + 15), PL_Q(y - 15), PL_Q(4), PL_Q(4), ink);
-        cv_text_on(32 + (int32_t)(k & 3u) * 58 + ink_in(&AF_S, N_DL_LANE[k], 0), PL_CAPY(S, (k < 4u ? 30 : 84) + 26), &AF_S, N_DL_LANE[k], ink, bg);
+        cv_text_on(32 + (int32_t)(k & 3u) * 58 + ink_in(&AF_S, N_DL_LANE[k], 0), PL_CAPY(S, (k < 4u ? 24 : 86) + 26), &AF_S, N_DL_LANE[k], ink, bg);
+        {   /* (beta124 H, the owner: "visualizaciones de pads") the slot this sound plays: its number and its sound, bars */
+            uint32_t sl = le[DL_SLOT] > 0 && le[DL_SLOT] <= 16 ? (uint32_t)le[DL_SLOT] - 1u : (uint32_t)clamp(TSEL->p[P_E0], 0, 1) * 8u + k, i;
+            int32_t pk[8], mx = pl_peaks(&smp[sl], pk, 8), x0 = 32 + (int32_t)(k & 3u) * 58 - 24, yc = (k < 4u ? 24 : 86) + 37;
+            char b[4];
+            str_cpy(b, "", sizeof b);
+            fmt_cat(b, (int32_t)sl + 1);
+            cv_text_on(x0, PL_CAPY(S, yc), &AF_S, b, ink, bg);
+            for (i = 0; i < 8u; i++) {
+                int32_t h = smp[sl].fr ? 1 + pk[i] * 5 / mx : 0;
+                pl_sq(x0 + 16 + (int32_t)i * 4, yc - h, 3, 2 * h + 1, le[DL_SLOT] > 0 ? ink : ux_mix(bg, ink, 60));
+            }
+        }
     }
 }
 #endif /* ! EAR_NOIR (beta66: NOIR draws it on the grid) */
@@ -2139,6 +2151,42 @@ static uint16_t fl_wcol(const smp_t *s)
 {
     return !s->fr ? RM_BLACK : smp_in_arena(s) ? RM_RED : !s->user ? ux_mix(RM_BLACK, RM_CREAM, 40) : s->saved ? RM_GREEN : RM_YEL;
 }
+/* (beta124 D, the owner's "saltos de parametros") EDIT turning a page: the section's chain for a moment over the picture,
+ * a line a group, the one now white with its page ("SOUND 3/10"), the next under it */
+static uint8_t pc_pg = 255;
+static uint32_t pc_at;
+static int pl_chain_on(void)
+{
+    if (ui.home || ui.menu || cur_page()->fam != FAM_EDIT) { pc_pg = 255; return 0; }
+    if (ui.page != pc_pg) { pc_at = fm1_ms ? fm1_ms : 1u; pc_pg = (uint8_t)ui.page; }
+    if (pc_at && fm1_ms - pc_at > 750u) pc_at = 0;
+    return pc_at != 0u;
+}
+static void pl_chain(void)
+{
+    uint8_t cnt[8], gi[8], v[NAV_MAX];
+    uint32_t g, p, i, m, k, n = 0, sec = nav_sec(), e = nav_cur();
+    const ch_t *c = nav_ch(sec);
+    const nv_t *pg[12];
+    int32_t x, y, rows;
+    (void)nav_groups(cnt, gi, &g, &p, &i, &m);
+    m = nav_list(sec, v);
+    for (k = 0; k < m && n < 12u; k++)                  /* (the group's pages, in their order) */
+        if (c->e[v[k]].g == gi[g]) { if (v[k] == e) p = n; pg[n++] = &c->e[v[k]]; }
+    if (n < 2u) { pc_at = 0; return; }
+    pl_ground(RM_BLACK);
+    rows = n > 6u ? ((int32_t)n + 1) / 2 : (int32_t)n;
+    for (k = 0; k < n; k++) {
+        uint32_t pi = nv_page(sec, (uint32_t)(pg[k] - c->e));
+        const char *nm = pi < NPAGES ? eng_page_title(ENGINES[trk_eng(TSEL)], &PAGES[pi]) : 0;
+        if (!nm) nm = pg[k]->nm ? pg[k]->nm : pg[k]->t;
+        uint16_t bg = k == p ? RM_CREAM : RM_BLACK, ink = k == p ? RM_BLACK : k == p + 1u ? RM_CREAM : ux_mix(RM_BLACK, RM_CREAM, 60);
+        x = n > 6u && (int32_t)k >= rows ? 124 : 8;
+        y = 60 - rows * 10 + ((int32_t)k % rows) * 20;
+        pl_sq(x, y, n > 6u ? 108 : 224, 18, bg);
+        cv_text_on(x + 6, PL_CAPY(M, y + 9), &AF_M, nm ? nm : "", ink, bg);
+    }
+}
 /* (beta124, the owner: "visualizaciones de pads ... Slots") the sixteen slots, a grid of 4 x 4 over the picture while
  * SLOT turns (and a moment after): each its number and name, its sound as twelve bars, where it lives a mark at its
  * corner (factory a dot, RAM a ring, saved whole, edited half), the one picked white, an empty one dim */
@@ -2147,8 +2195,8 @@ static uint32_t fl_gt;
 static int fl_grid(uint32_t k)
 {
     uint32_t j, i;
-    if (k != fl_gk) { if (fl_gk != 255u) fl_gt = anim_at; fl_gk = (uint8_t)k; }
-    if (fl_gk == 255u || anim_at - fl_gt > 1800u) return 0;
+    if (k != fl_gk) { if (fl_gk != 255u) fl_gt = fm1_ms; fl_gk = (uint8_t)k; }
+    if (fl_gk == 255u || fm1_ms - fl_gt > 1800u) return 0;
     pl_ground(RM_BLACK);
     for (j = 0; j < SMP_N; j++) {
         const smp_t *sm = &smp[j];
@@ -5182,7 +5230,7 @@ static uint32_t pm_sig(uint32_t kind)
     case PM_MORPH: h += anim_tk / 3u * 2654435761u + (uint32_t)t->p[P_E4] * 7u + (uint32_t)t->p[P_E6] * 131u + (uint32_t)t->p[P_E0] * 1031u + ear_last_note[(uint32_t)(t - trk) % NTRK] * 3u; break;
     case PM_REC: h += srec.st * 7u + srec.slot * 131u + smp_top * 3u + (uint32_t)rs_v[0] * 977u +
                       (uint32_t)rs_v[3] * 40503u + (uint32_t)rs_v[2] * 31u + (uint32_t)rs_v[1] * 7u + (srec.st == RQ_REC || srec.st == RQ_WAIT ? anim_tk / 4u : 0u) +
-                      (pl_alive(pl_rdone) ? anim_tk * 2654435761u : 0u) + (fl_gk != 255u && anim_at - fl_gt <= 1800u ? 7919u : 0u); break;
+                      (pl_alive(pl_rdone) ? anim_tk * 2654435761u : 0u) + (fl_gk != 255u && fm1_ms - fl_gt <= 1800u ? 7919u : 0u); break;
     case PM_MO:                                         /* (beta44) */
         h += anim_tk / 3u * 2654435761u + srec.st * 7u + smp_top * 3u;
         for (k = 0; k < 4u; k++) h = h * 31u + (uint32_t)mo_v[song.sel % NTRK][k] + (uint32_t)rs_v[k] * 7u;
@@ -5374,6 +5422,7 @@ static int play_mid(void)
     int neg, sayk = -1;
     uint32_t say = 0;
 #endif /* EAR_NOIR */
+    if (kind == PM_NONE && pl_chain_on()) kind = 0xFEu;   /* (beta124: a page of graphs: the chain over it too) */
     if (kind == PM_NONE) {
         if (pl_mid_kind != PM_NONE) ui.force = 1;       /* (the graph's own redraw follows) */
         pl_mid_kind = PM_NONE;
@@ -5419,6 +5468,7 @@ static int play_mid(void)
 #endif /* EAR_NOIR */
         if (pl_fl) { pl_ob = ux.bg; pl_ot = ux.text; ux.bg = fb; ux.text = pl_ink(fb); }
     }
+    sig += kind != PM_HOME && pl_chain_on() ? 0x27D4EB2Fu : 0u;
     if (!ui.force && kind == pl_mid_kind && sig == pl_mid_sig) { pl_unflash(); return 1; }
     pl_mid_kind = kind;
     pl_mid_sig = sig;
@@ -5525,6 +5575,7 @@ static int play_mid(void)
     case PM_DSND: pm_dsnd(); break;
     default: break;
     }
+    if (kind != PM_HOME && pc_at) pl_chain();
 #ifndef EAR_NOIR
     pl_jon = 0;
 #endif
