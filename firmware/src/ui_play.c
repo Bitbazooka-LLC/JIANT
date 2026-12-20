@@ -2135,7 +2135,7 @@ static uint8_t pc_pg = 255;
 static uint32_t pc_at;
 static int pl_chain_on(void)
 {
-    if (ui.home || ui.menu || cur_page()->fam != FAM_EDIT) { pc_pg = 255; return 0; }
+    if (ui.home || ui.menu || cur_page()->fam != FAM_EDIT) { pc_pg = 255; pc_at = 0; return 0; }
     if (ui.page != pc_pg) { pc_at = fm1_ms ? fm1_ms : 1u; pc_pg = (uint8_t)ui.page; }
     if (pc_at && fm1_ms - pc_at > 750u) pc_at = 0;
     return pc_at != 0u;
@@ -5620,7 +5620,7 @@ static int play_mid(void)
 #endif
 #ifdef EAR_LED
     led_half = 1; led_scan = led_scan_n; led_nz = led_nz_n;
-    led_plain = (uint8_t)(kind == PM_KIT || kind == PM_DSND || (kind != PM_HOME && pc_at) || fl_gon());
+    led_plain = (uint8_t)(kind == PM_KIT || kind == PM_DSND || (kind != PM_HOME && pc_at) || ((kind == PM_REC || kind == PM_TRIM) && fl_gon()));
 #endif
     cv_blit(0, kind == PM_HOME ? PL_HOME_Y : PL_MID_Y);
 #ifdef EAR_LED
