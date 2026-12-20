@@ -13154,6 +13154,7 @@ static int dlg_tab_lit(uint32_t l)
 static int test_toasts(void);
 static int test_card_heat(void);
 static int test_midi_out_ch(void);
+static int test_pads_grid(void);
 static int test_vis(void);
 static int test_mixer_visual(void);
 static int test_lz_dialogs(void)
@@ -13182,6 +13183,7 @@ static int test_lz_dialogs(void)
     bad += test_toasts();                               /* (0.9.5: the toast a pill over the live page; was boxed alone in it) */
     bad += test_card_heat();
     bad += test_midi_out_ch();
+    bad += test_pads_grid();
     bad += test_vis();
     ui_power_on();
     return bad;
@@ -14815,6 +14817,27 @@ static int test_midi_out_ch(void)
     ok &= MO_ROW[0] == 1u && mo_route(0x09u | 0x90u << 8) == (0x09u | 0x90u << 8);
     MO_ROW[0] = 0; frame();
     return check("V10.9.18 GLO > MIDI OUT: a track's MIDI OUT channel (T1 on 10: its notes on 10, T2 and the clock as they were)", ok);
+}
+static int test_pads_grid(void)                    /* (V10.9.48, a user: "on a drum sequencer, switch to Pads: it keeps
+                                                     * writing / deleting steps") */
+{
+    track_t before;
+    int ok;
+    ui_power_on(); frame();
+    set_engine_of(TSEL, ENGI_DRUM); frames(4);
+    go_page(GR_ROLL); frames(4);
+    ok = grid_on();
+    go_page(GR_LIVE); frames(4);
+    ok &= pads_on() && !grid_on();
+    before = *TSEL;
+    tap_key(0); tap_key(2); tap_key(4); frames(4);
+    ok &= !memcmp(TSEL->step, before.step, sizeof before.step);
+    go_page(GR_ROLL); frames(4);
+    before = *TSEL;
+    tap_key(0); frames(4);
+    ok &= memcmp(TSEL->step, before.step, sizeof before.step) != 0;   /* (the grid itself still writes) */
+    ui_power_on(); frame();
+    return check("V10.9.48 GLO > PADS on a drum track: its keys are the pads, never the grid's (no step written or erased)", ok);
 }
 static int test_card_heat(void)
 {

@@ -3371,7 +3371,9 @@ static void ui_input_frame(void)
         comp_keys(notes);
     } else if (skeys_on()) {                            /* (V10.6o) PARTS, TIMELINE: theirs */
         tl_keys(notes);
-    } else if (song.grid && song.grid != 3u) {         /* (p2: 3, LIVE's KEYS: its board, ui_live.c) */
+    } else if (song.grid == 1u) {                      /* (the grid's own; 2 the keys silent here: GLO > PADS, NAME (V10.9.48,
+                                                         * a user: "on a drum sequencer, switch to Pads: it keeps writing /
+                                                         * deleting steps"); p2's 3 LIVE's KEYS, its board, ui_live.c) */
         grid_keys(notes);
     } else if (song.seq_mode && roll_pg()) {   /* STEP and every page with the roll (V10.9.16; not CHANCE: its knobs only) */
         if (live_rec_sel() || !((song.rec >> song.sel) & 1u))   /* armed and playing: the keys record live, not
