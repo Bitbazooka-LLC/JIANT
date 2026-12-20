@@ -456,11 +456,7 @@ static void play_bot(void)
         char b[16];
         if (!l[0] && !v[0]) { pl_sq(x, 0, w, h, ux_mix(T_BG, T_TEXT, 8)); continue; }
         pl_sq(x, 0, w, h, bc);
-#ifdef EAR_LED
-        f = &AF_S;                                      /* (beta126: the name small, the value big) */
-#else
         f = &PL_LF;
-#endif
         if (text_w(f, l) > w - 8) f = &AF_S;            /* (beta85, the owner: "se cortan"): the whole name, smaller */
         text_fit(b, sizeof b, l, f, w - 8);
 #if defined(NOIR4) || defined(EAR_LED)
@@ -480,7 +476,7 @@ static void play_bot(void)
 #else
             int32_t cy = (pl_card[c].r >= 0 && v[0] ? 24 : 27) + (int32_t)PL_BOT_H - 44, tw;
 #endif
-#if defined(EAR_NOIR) && !defined(EAR_LED)               /* (beta126 LED: V's 16 px, crisp, for the room) */
+#ifdef EAR_NOIR                                         /* (beta127, the owner: "los numeros y letras muy chicas": M doubled) */
             tw = text_w(&AF_M, vs);
             if (2 * tw <= w - 2) {  /* (the value twice as big: M's capitals 24 px) */
                 pl_big(x + w / 2, cy - 3, vs, ik, bc);
@@ -2129,42 +2125,7 @@ static uint16_t fl_wcol(const smp_t *s)
 {
     return !s->fr ? RM_BLACK : smp_in_arena(s) ? RM_RED : !s->user ? ux_mix(RM_BLACK, RM_CREAM, 40) : s->saved ? RM_GREEN : RM_YEL;
 }
-/* (beta124 D, the owner's "saltos de parametros") EDIT turning a page: the section's chain for a moment over the picture,
- * a line a group, the one now white with its page ("SOUND 3/10"), the next under it */
-static uint8_t pc_pg = 255;
-static uint32_t pc_at;
-static int pl_chain_on(void)
-{
-    if (ui.home || ui.menu || cur_page()->fam != FAM_EDIT) { pc_pg = 255; pc_at = 0; return 0; }
-    if (ui.page != pc_pg) { pc_at = fm1_ms ? fm1_ms : 1u; pc_pg = (uint8_t)ui.page; }
-    if (pc_at && fm1_ms - pc_at > 750u) pc_at = 0;
-    return pc_at != 0u;
-}
-C2_FN static void pl_chain(void)
-{
-    uint8_t cnt[8], gi[8], v[NAV_MAX];
-    uint32_t g, p, i, m, k, n = 0, sec = nav_sec(), e = nav_cur();
-    const ch_t *c = nav_ch(sec);
-    const nv_t *pg[12];
-    int32_t x, y, rows;
-    (void)nav_groups(cnt, gi, &g, &p, &i, &m);
-    m = nav_list(sec, v);
-    for (k = 0; k < m && n < 12u; k++)                  /* (the group's pages, in their order) */
-        if (c->e[v[k]].g == gi[g]) { if (v[k] == e) p = n; pg[n++] = &c->e[v[k]]; }
-    if (n < 2u) { pc_at = 0; return; }
-    pl_ground(RM_BLACK);
-    rows = n > 6u ? ((int32_t)n + 1) / 2 : (int32_t)n;
-    for (k = 0; k < n; k++) {
-        uint32_t pi = nv_page(sec, (uint32_t)(pg[k] - c->e));
-        const char *nm = pi < NPAGES ? eng_page_title(ENGINES[trk_eng(TSEL)], &PAGES[pi]) : 0;
-        if (!nm) nm = pg[k]->nm ? pg[k]->nm : pg[k]->t;
-        uint16_t bg = k == p ? RM_CREAM : RM_BLACK, ink = k == p ? RM_BLACK : k == p + 1u ? RM_CREAM : ux_mix(RM_BLACK, RM_CREAM, 60);
-        x = n > 6u && (int32_t)k >= rows ? 124 : 8;
-        y = 60 - rows * 10 + ((int32_t)k % rows) * 20;
-        pl_sq(x, y, n > 6u ? 108 : 224, 18, bg);
-        cv_text_on(x + 6, PL_CAPY(M, y + 9), &AF_M, nm ? nm : "", ink, bg);
-    }
-}
+static const uint32_t pc_at = 0;                        /* (beta127, the owner: "palabras random": the page chain gone) */
 /* (beta124, the owner: "visualizaciones de pads ... Slots") the sixteen slots, a grid of 4 x 4 over the picture while
  * SLOT turns (and a moment after): each its number and name, its sound as twelve bars, where it lives a mark at its
  * corner (factory a dot, RAM a ring, saved whole, edited half), the one picked white, an empty one dim */
@@ -5422,7 +5383,6 @@ static int play_mid(void)
     int neg, sayk = -1;
     uint32_t say = 0;
 #endif /* EAR_NOIR */
-    if (kind == PM_NONE && pl_chain_on()) kind = 0xFEu;   /* (beta124: a page of graphs: the chain over it too) */
     if (kind == PM_NONE) {
         if (pl_mid_kind != PM_NONE) ui.force = 1;       /* (the graph's own redraw follows) */
         pl_mid_kind = PM_NONE;
@@ -5468,7 +5428,6 @@ static int play_mid(void)
 #endif /* EAR_NOIR */
         if (pl_fl) { pl_ob = ux.bg; pl_ot = ux.text; ux.bg = fb; ux.text = pl_ink(fb); }
     }
-    sig += kind != PM_HOME && pl_chain_on() ? 0x27D4EB2Fu : 0u;
     if (!ui.force && kind == pl_mid_kind && sig == pl_mid_sig) { pl_unflash(); return 1; }
     pl_mid_kind = kind;
     pl_mid_sig = sig;
@@ -5578,10 +5537,6 @@ static int play_mid(void)
     case PM_DSND: pm_dsnd(); break;
     default: break;
     }
-#ifdef EAR_LED
-    if (kind != PM_HOME && pc_at) led_aa = 1;
-#endif
-    if (bt_hw_seg() && kind != PM_HOME && pc_at) pl_chain();
 #ifndef EAR_NOIR
     pl_jon = 0;
 #endif
