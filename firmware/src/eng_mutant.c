@@ -97,11 +97,10 @@ static __attribute__((noinline)) int32_t mt_osc(uint32_t w, uint32_t ph, uint32_
 static __attribute__((noinline)) int32_t mt_gate(uint32_t q, uint32_t sp, uint32_t pat, int32_t am, uint32_t pi)
 {
     uint32_t pos = (q >> 1) * sp, f = pos & 0xFFFFu;
-    int32_t fa = f < 6144u ? (int32_t)(6144u - f) * 3 * am / 127 : 0;   /* (the front, AMOUNT's share: none held) */
-    if (pi == MT_PSTUT) {                                /* (V10.9.50) STUTTER: four in the step, each cut its last eighth */
-        f = (f << 2) & 0xFFFFu;
-        return f > 57344u ? 0 : f < 1024u ? (int32_t)(f << 5) : 32767 + (f < 6144u ? (int32_t)(6144u - f) * am / 127 : 0);
-    }
+    int32_t fa;
+    if (pi == MT_PSTUT) f = (f << 2) & 0xFFFFu, pat = 0xFFFFu;   /* (V10.9.50) STUTTER: four in the step, each a step of
+                                                         * its own, cut its last eighth */
+    fa = f < 6144u ? (int32_t)(6144u - f) * 3 * am / 127 : 0;   /* (the front, AMOUNT's share: none held) */
     if (!pat) return 32767 + fa;                         /* (STEADY: never cut, its fronts too) */
     if (f > 57344u) return 0;                            /* (the gap) */
     if (fa && ((pat >> ((pos >> 16) & 15u)) & 1u)) return 32767 + fa;   /* (V10.9.40, the
