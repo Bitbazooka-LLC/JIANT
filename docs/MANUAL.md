@@ -1,7 +1,7 @@
 # JIANT FM — User Manual
 
-**JIANT FM V10.9.26 · BIO Synthetic System, for the M-VAVE FM-1** (public release; the beta V10.9.49 is in
-[New in the beta V10.9.49](#new-in-the-beta-v10949-since-v10926), what changed since V10.9.20 is in
+**JIANT FM V10.9.26 · BIO Synthetic System, for the M-VAVE FM-1** (public release; the beta V10.9.50 is in
+[New in the beta V10.9.50](#new-in-the-beta-v10950-since-v10926), what changed since V10.9.20 is in
 [New in V10.9.26](#new-in-v10926-since-v10925), since V10.9.07 in
 [New in V10.9.20](#new-in-v10920-since-v10907), since V10.9.03 in
 [New in V10.9.07](#new-in-v10907-since-v10903), since V10.9.02 in
@@ -54,10 +54,14 @@ public version) or earlier: [What's new in this version](#whats-new-in-this-vers
 
 ## What's new in this version
 
-### New in the beta V10.9.49 (since V10.9.26)
+### New in the beta V10.9.50 (since V10.9.26)
 
-The beta V10.9.49 (the installer's beta and the site's emulator) brings everything from the betas V10.9.28 to V10.9.49.
+The beta V10.9.50 (the installer's beta and the site's emulator) brings everything from the betas V10.9.28 to V10.9.50.
 
+- **MUTANT** (V10.9.50, from JIANT BYTE's MUTANT V10): **WAVE** over six, with **FM 3:1** (a bell's growl) and
+  **DROP** (FM an octave under) after SQR (a project of before keeps its wave); **PATTERN** **WOW** (open → closed),
+  **YOYO** (two yoys a step), **STUTTER** (four, each cut), **RISE** (closed → open); **VOWEL** **YER WAE IHA UHI**
+  (14 in all); presets WOW, YOYO, STUTTER, DROP, BELL, RISE.
 - **DRUM-X's REF snares** (V10.9.49): louder and clipped, the wires (the noise) well up next to the body: about 7 dB
   louder, the tail about 10 dB.
 - **ANALOG ACID** (V10.9.48): **WAVE 7 is ACID**, a TB-303-style bass voice, in place of SAW3 and PLS3. A saw
@@ -88,10 +92,10 @@ The beta V10.9.49 (the installer's beta and the site's emulator) brings everythi
   **COUNT-IN FREE** (V10.9.29): PLAY with a track armed records a free take, PLAY again closes the loop
   and its length sets the tempo. A project opens in **LOOP**: PLAY loops the part.
 - **MUTANT** (V10.9.31 – V10.9.45), engine 13 in ADDITIVE's place: a dubstep bass generator. SOUND: **WAVE** (WUB,
-  SAW, GROWL, SQR), **MORPH**, **DRIVE**, **ATTACK** (OFF, T, K, CH, W, Y: each yoy's consonant); YOY: **PATTERN** (which
+  SAW, GROWL, SQR; V10.9.50: FM 3:1, DROP), **MORPH**, **DRIVE**, **ATTACK** (OFF, T, K, CH, W, Y: each yoy's consonant); YOY: **PATTERN** (which
   steps speak), **SPEED** (one yoy a step from the note's start), **AMOUNT**, **VOWEL** (three formants: EE EH AH OH OO,
   W, Y). A built-in **CHAIN** (three bands levelled like stacked OTTs, then a clipper) gives it body. Presets YOY, WUB,
-  GROWL, RIDDIM, METAL, CRUSH, TALKER, YOI, WAH, SQUELCH, OI BOI. An ADDITIVE sound of before plays as ANALOG's first.
+  GROWL, RIDDIM, METAL, CRUSH, TALKER, YOI, WAH, SQUELCH, OI BOI (V10.9.50: WOW, YOYO, STUTTER, DROP, BELL, RISE). An ADDITIVE sound of before plays as ANALOG's first.
 - **WHEEL**: past the 16 registrations, BARS 16–19 are additive spectra (HARM, ODD, WIDE, BELL).
 - **DRUM-X** (V10.9.30 – V10.9.46): the **REF** voices (KICK 1, KICK 2, SNARE 1, SNARE 2, TOM; SOUND 3 › WAVE past F48)
   in every factory kit, with a front and a click / crack for punch and snares with a low-mid tone under the sweep; the
@@ -1338,7 +1342,7 @@ before loads as it was. PROGRAM CHANGE keeps 0.9.8's numbers (see [14](#14-midi-
   (V10.8.49) DRUM-X's KIT 2 no longer has a GAIN of its own: LEVEL's is the one. A kit or project saved with that
   gain still sounds as it did.
 - **ANALOG**: two oscillators. WAVE: SAW, SQR, TRI, SIN, PWM, SYNC, RING, SAW3, **PLS3** (beta V10.9.48: SAW3 and PLS3
-  are replaced by **ACID**, a TB-303-style voice, see [New in the beta](#new-in-the-beta-v10949-since-v10926)) (V10.22: three pulses, oscillator 3 detuned the other way;
+  are replaced by **ACID**, a TB-303-style voice, see [New in the beta](#new-in-the-beta-v10950-since-v10926)) (V10.22: three pulses, oscillator 3 detuned the other way;
   MORPH sets the pulse width). Since V10.7.21 it has one page, **OSC**: WAVE, DETUNE, MIX and **INT**, oscillator 2's interval (±24 semitones); in **SAW3** and **PLS3** (V10.7.22) the page is WAVE, INT, **INT 3** (oscillator 3's own interval, V10.39; no noise in those two WAVEs) and DETUNE. CUT and RES are on FILTER, NOISE, DRIVE (and MIX in SAW3 / PLS3) on FOCUS, MORPH and DRIFT on MORE, GAIN on LEVEL (V10.8.44). A random choice (GEN, the dice) keeps INT and INT 3 at 0, a fourth, a fifth or an octave
   (V10.38). Its filter is per voice.
 - **FM6**: a six-operator FM engine (Dexed's msfa), 32 algorithms drawn on screen, four voices per track. The knobs of its two pages, **ALGO** (ALG, FEEDBK, MOD, RATIO) and **PATCH** (SLOT, MOD ENV, VEL MOD, SPREAD), are macros over the patch. **SLOT**: the factory patches F1–F8, OWN (an edited or imported patch) and B1–B32

@@ -647,6 +647,8 @@ recipes: [
 
 // ------------------------------------------------------------------------------------------- what's new (README's changelog, digested)
 news: [
+  {v: "V10.9.50 (beta)", items: [
+    ["MUTANT trae lo del V10 de BYTE: WAVE con seis ondas (FM 3:1, DROP), PATTERN WOW YOYO STUTTER RISE, VOWEL YER WAE IHA UHI y los presets WOW YOYO STUTTER DROP BELL RISE.", "MUTANT brings BYTE's V10: WAVE over six (FM 3:1, DROP), PATTERN WOW YOYO STUTTER RISE, VOWEL YER WAE IHA UHI and the presets WOW YOYO STUTTER DROP BELL RISE."]]},
   {v: "V10.9.49 (beta)", items: [
     ["DRUM-X: los snares REF más fuertes y clippeados, con la bordona (el ruido) bien arriba: unos 7 dB más, la cola unos 10 dB.", "DRUM-X: the REF snares louder and clipped, the wires (the noise) well up: about 7 dB louder, the tail about 10 dB."]]},
   {v: "V10.9.48 (beta)", items: [
