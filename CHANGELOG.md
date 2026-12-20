@@ -6,7 +6,8 @@ Custom firmware for the M-VAVE FM-1 by Juan Jiant. Newest version first.
 
 | Version | Date | Status |
 | --- | --- | --- |
-| V10.9.47 | 2026-12-19 | Beta (the installer's beta, the site's emulator) |
+| V10.9.48 | 2026-12-19 | Beta (the installer's beta, the site's emulator) |
+| V10.9.47 | 2026-12-19 | Beta |
 | **V10.9.26** | 2026-12-15 | **Public** (republished; no control changes) |
 | **V10.9.25** | 2026-12-14 | **Public** (now classic) |
 | V10.9.21 … V10.9.24 | 2026-12-14 | Beta |
@@ -74,9 +75,15 @@ The sections marked **Compatibility notes** are the ones to check before you ins
 
 ---
 
+## V10.9.48 (beta) — ANALOG ACID, DRUM-X drive, a PADS fix (2026-12-19)
+
+- **ANALOG ACID**: WAVE 7 is a TB-303-style voice (saw / SQUARE, a four-pole filter with a thin resonance, its own envelope DECAY and ENV MOD, ACCENT on hard notes, PLAY › GLIDE its slide), in place of SAW3 and PLS3 (they play as SAW). Presets ACID and 303 SQUARE.
+- **DRUM-X**: the non-REF voices about 4 dB louder through a soft drive; the REF voices unchanged.
+- **Fix**: GLO › PADS on a drum track no longer writes or erases the drum grid's steps.
+
 ## V10.9.47 (beta) — the song in three gestures, MUTANT, DRUM-X REF, ROOM and GRAIN (2026-12-19)
 
-Everything from the betas V10.9.28 to V10.9.47 (see the manual, [New in the beta V10.9.47](docs/MANUAL.md#new-in-the-beta-v10947-since-v10926)):
+Everything from the betas V10.9.28 to V10.9.47 (see the manual, [New in the beta V10.9.48](docs/MANUAL.md#new-in-the-beta-v10948-since-v10926)):
 
 - **The song in three gestures**: SAVE + F3–B3 captures the music into part A–D, PLAY + F3–B3 plays a part, REC + F3–B3 writes the song a pass at a time (C4 undo, D4 clear, the song shown large); SAVE + REC saves everything; SAVE + KNOB 3 PLAY: PART / SONG. Gone: the quick chain, SAVE + C4–F4 and OVERWRITE?, SAVE + OCT− RECALL, SONG REC, REC's CLEAR / UNDO / Q keys.
 - **MUTANT**, a dubstep bass engine in ADDITIVE's place; WHEEL's additive BARS 16–19.

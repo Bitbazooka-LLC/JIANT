@@ -117,7 +117,7 @@ Eleven synthesis engines and one for external signals, in the order PRESETS show
 tracks at power-on, a band in tune): **DRUM-X, ANALOG, PHASE, FM6, VOICE, ANIMAL**, then **MATH, WHEEL, WEST, STRING,
 ADD** and **EXT** (the USB audio input, or SWARM: a melody out of the Bluetooth around, from how near you are).
 - **ANALOG**: two oscillators with **INT** (an interval of ±24 semitones: fifths, octaves) and DTN; besides SAW, SQR,
-  TRI, SIN and PWM it has **SYNC**, **RING**, **SAW3** and **PLS3** (three saws, three pulses, osc 3 its own INT 3). Its filter is per voice.
+  TRI, SIN and PWM it has **SYNC**, **RING**, **SAW3** and **PLS3** (three saws, three pulses, osc 3 its own INT 3). (Beta V10.9.48: **ACID**, a TB-303-style voice, in place of SAW3 and PLS3.) Its filter is per voice.
 - **FM6**: Dexed's engine (imports .syx), with its algorithms drawn. Fully editable on the device (from Felucca 1.5):
   **EDIT > OPERATOR** (KNOB 1 the operator 1–6, then RATIO or FIXED frequency, FINE, LEVEL), **OP ENV** (the stage
   ATK DEC SUS REL, its RATE and LEVEL, drawn as the envelope) and **OPERATOR 2** (MODE ratio/fixed, DETUNE, VEL), the

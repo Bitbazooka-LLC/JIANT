@@ -305,13 +305,13 @@
           },
           "how": {
             "es": [
-              "WAVE: SAW, SQR, TRI, SIN, PWM, SYNC, RING, SAW3 y PLS3 (tres sierras o tres pulsos).",
+              "WAVE: SAW, SQR, TRI, SIN, PWM, SYNC, RING, SAW3 y PLS3 (tres sierras o tres pulsos; en la beta V10.9.48 ACID, una voz estilo TB-303, en su lugar).",
               "DETUNE y MIX mezclan los dos osciladores; INT fija el intervalo del segundo (±24 semitonos), INT 3 el del tercero.",
               "En MORE, MORPH desliza la onda hacia las siguientes (SAW › SQR › TRI › SIN); DRIFT hace derivar afinación y filtro de cada voz.",
               "Su filtro es por voz: CUT y RES barren cada nota por separado; NOISE y DRIVE están en FOCUS; GAIN (0–12 dB) está en la página LEVEL, con LEVEL y PAN (V10.8.44, como en todos los motores; antes en MORE), y OCT+ mantenido + KNOB 4 en EDIT 1 también lo alcanza."
             ],
             "en": [
-              "WAVE: SAW, SQR, TRI, SIN, PWM, SYNC, RING, SAW3 and PLS3 (three saws or three pulses).",
+              "WAVE: SAW, SQR, TRI, SIN, PWM, SYNC, RING, SAW3 and PLS3 (three saws or three pulses; in the beta V10.9.48 ACID, a TB-303-style voice, in their place).",
               "DETUNE and MIX blend the two oscillators; INT sets the second one's interval (±24 semitones), INT 3 the third's.",
               "On MORE, MORPH slides the wave toward the next ones (SAW › SQR › TRI › SIN); DRIFT lets each voice's tuning and filter wander.",
               "Its filter is per voice: CUT and RES sweep each note on its own; NOISE and DRIVE live on FOCUS; GAIN (0–12 dB) is on the LEVEL page, with LEVEL and PAN (V10.8.44, as on every engine; MORE before), and OCT+ held + KNOB 4 on EDIT 1 reaches it too."
