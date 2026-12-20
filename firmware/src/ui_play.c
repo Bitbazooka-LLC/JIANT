@@ -2171,9 +2171,6 @@ C2_FN static void pl_chain(void)
 static uint8_t fl_gk = 255;
 static uint32_t fl_gt;
 static int fl_gon(void) { return fl_gk != 255u && fm1_ms - fl_gt <= 1800u; }
-#ifdef EAR_NOIR
-C2_FN
-#endif
 static int fl_grid(uint32_t k)
 {
     uint32_t j, i;
@@ -3769,7 +3766,7 @@ static uint8_t fc_dome, fc_dome_go;                                 /* (the owne
 /* (FC_KIND, FC_KI: with the pictures) */
 #define FC_READ 900u                                    /* (ms it takes to read the picture in, once locked) */
 #define FC_TUNE 420u                                    /* (ms the scanner sweeps to a station and pulls it in) */
-C2_FN static void pm_home(void)
+static void pm_home(void)
 {
     uint32_t k, lt = 0, sc = anim_at / FC_SC;
 #ifdef EAR_LED
@@ -4463,7 +4460,7 @@ static void ik_post(int32_t c) { int32_t y; for (y = 4; y < gm_n - 8; y++) gm_se
 #endif
 /* EDIT REC: the take growing as it records (the head a post), the slot's waveform when it is in; where from, large */
 static const char *const FL_SRC[] = {"USB", "MAIN", "USB+MAIN", "T1", "T2", "T3", "T4", "T5", "T6", "THIS"};
-C2_FN static void pm_rec(void)
+static void pm_rec(void)
 {
     uint32_t i, st = srec.st, k = st != RQ_OFF ? srec.slot : (uint32_t)clamp(rs_v[2], 0, 15), upto = 60u;
     uint32_t src = st != RQ_OFF ? srec.src : (uint32_t)clamp(rs_v[0], 0, 9), rate = (uint32_t)clamp(rs_v[3], 0, 5);
@@ -5596,7 +5593,7 @@ static int play_mid(void)
     cv_oy = 0;
 #ifdef EAR_NOIR
     if (ik_bh) ik_ident();
-    if (sayk >= 0 && sayk < 4 && kind != PM_NOTE && kind != PM_STEP && kind != PM_ARR && kind != PM_KIT && kind != PM_DSND && !pc_at && !fl_gon()) ik_say(pl_card[sayk].l, pl_card[sayk].v);   /* (beta117: never over the roll) */
+    if (sayk >= 0 && sayk < 4 && kind != PM_NOTE && kind != PM_STEP && kind != PM_ARR && kind != PM_KIT && kind != PM_DSND && !pc_at && !fl_gon()) ;   /* (beta126: the value in its card, crisp; nothing over the picture) */   /* (beta117: never over the roll) */
     else if (sayk == 4) {
         char nm[20];
         const track_t *t = &trk[sh_k % NTRK];
