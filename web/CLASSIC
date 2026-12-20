@@ -1,7 +1,7 @@
 # Public alternatives while voice allocation is investigated in beta.
 # (V10.8.4, the owner) the public releases before V10.7.81 kept in the installer: emulator.yml rebuilds the public list
 # from web/STABLE and this file alone, so a release not named here dropped out at the next push to main
-23ba13d40797206f9671f09be3eb17310f37d6b2  # V10.9.49 beta (REF snares louder and clipped; ANALOG ACID, DRUM-X drive, PADS fix; the song in three gestures)
+bc8616958df01cbaeeec2e69c4f10339a5eecdd8  # V10.9.50 beta (MUTANT: BYTE V10's waves, gestures, vowels; REF snares; ANALOG ACID; the song in three gestures)
 5f7d87b5f465a11122ef6c7d931b19ce6cb6f722  # V10.9.27
 b03fa18011f4c11decd382a4f08c9661566ca93b  # V10.9.20
 c1fb1571a3e45f51f63936446ad8ed27ab84171c  # V10.9.07
