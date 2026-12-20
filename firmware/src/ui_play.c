@@ -785,7 +785,7 @@ static uint32_t pl_kind(void)
     case GR_RADIO: return PM_RADIO;
     case GR_EUCLID: case GR_FUGUE: return PM_RING;
     case GR_MSEQ: return PM_MSEQ;
-    case GR_SLCR: return PM_SLCR;                       /* (beta46) */
+    case GR_SLCR: return PM_NONE;                       /* (beta46; beta126: SLICER's pages gone, beta121) */
     case GR_SONG: return ar_pg() ? PM_ARR : PM_PARTS;   /* (beta118) ARRANGE's grid */
     case GR_TRK: return PM_MIX;
     case GR_SLOTS: return save_level() == SV_PROJ ? PM_PARTS : PM_LIB;
@@ -5253,11 +5253,6 @@ static uint32_t pm_sig(uint32_t kind)
     case PM_GEN: h += (uint32_t)gn_v[3] * 7u + trk_live * 131u + song.sel * 977u + (gn_t0 && fm1_ms - gn_t0 < 400u ? ui.frame : 0u); break;
     case PM_RING: h += steps_sig(t) + (song.playing ? seq_src(t, t->seq_idx) * 13u + ui.frame / 2u : 0u); break;
     case PM_MSEQ: h += ms_ui_step * 7u; for (k = 0; k < 16u; k++) h = h * 33u + (uint32_t)t->p[P_MS0 + k]; break;
-    case PM_SLCR:                                       /* (beta46) */
-        h += (uint32_t)sq_len * 7u + (uint32_t)sq_ui[0] * 131u + (song.playing && song.g[G_SLMODE] ? (sq.i + 1u) * 977u + sl.idx * 40503u : 0u);
-        for (k = 0; k < 16u; k++) h = h * 31u + (uint32_t)song.g[G_SLMODE + k];
-        for (k = 0; k < SQ_N * 5u; k++) h = h * 33u + (uint32_t)sq_v[k / 5u][k % 5u];
-        break;
     case PM_NOTE:
     case PM_STEP:
         h += ui.cursor * 7919u + ui.lane * 104723u + ui.bank * 31u + (song.playing ? seq_src(t, t->seq_idx) * 13u : 0u) + (uint32_t)t->p[P_SLEN] + (uint32_t)t->p[P_SGATE] * 3u + pl_sel(t, (uint32_t)clamp(t->p[P_SLEN], 1, NSTEP)) * 2654435761u;
@@ -5552,7 +5547,7 @@ static int play_mid(void)
     case PM_TRIM: pm_trim(); break;
     case PM_PUNCH: pm_punch(); break;
     case PM_MO: pm_mo(); break;
-    case PM_SLCR: pm_slcr(); break;
+
     case PM_ARP: pm_arp(); break;
     case PM_ENG: pm_engine(); break;
 #ifndef EAR_NOIR
