@@ -1348,12 +1348,6 @@ static const param_desc_t *page_desc(const page_t *pg, uint32_t slot, int16_t **
         return &TM_DESC[id - ID_TM0];
     }
     if (pg->scope == SC_GLOBAL) {
-        if (pg->graph == GR_SLCR && song.g[G_SLMODE] == SLM_SEQ && (id == G_SLPAT || id == G_SLDEP)) {   /* (beta46) */
-            *valp = id == G_SLPAT ? &sq_len : &song.g[G_SLDEP];
-            return &SQ_DESC[id == G_SLPAT ? 7u : 8u];
-        }
-        if (pg->graph == GR_SLPIT && id == G_SLP0)    /* the pitch of the step shown */
-            id += sl_ui_step & 15u;
         *valp = &song.g[id];
         if (id == G_RMOD)                             /* ROOM: MOD is DIFF */
             return &REV_DIFF;

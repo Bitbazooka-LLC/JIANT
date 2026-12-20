@@ -1577,17 +1577,7 @@ static void draw_columns(void)
         draw_act_column(3, "SAVE", T_THEME, ICON_AUTO);
         return;
     }
-    if (cur_page()->graph == GR_SLPIT) {                 /* (JIANT 0.6.3) STEP, its PIT, LEN, QNT */
-        uint32_t id = G_SLP0 + (sl_ui_step & 15u);
-        fmt_int(val, (int32_t)sl_ui_step + 1);
-        draw_column(0, "STEP", val, "/16", sl_ui_step < (uint32_t)song.g[G_SLPLEN] ? VAL(0u) : T_DIM,
-                    (int32_t)sl_ui_step * 1000 / 15, ICON_AUTO);
-        pf_column(1, "PITCH", &GP[id], song.g[id], song.g[id] ? VAL(1u) : T_DIM, ICON_AUTO);
-        pf_column(2, "LEN", &GP[G_SLPLEN], song.g[G_SLPLEN], VAL(2u), ICON_AUTO);
-        param_format(&GP[G_SLPQ], song.g[G_SLPQ], val, &unit);
-        hot_unit_column(3, "QUANT", val, unit);
-        return;
-    }
+    /* (beta126: SL PITCH's cards gone with its page, beta121) */
     if (cur_page()->graph == GR_MSEQ) {                  /* (JIANT) STEP, its LVL, LEN, SLEW */
         const track_t *t = TSEL;
         uint32_t id = P_MS0 + (ms_ui_step & 15u);
