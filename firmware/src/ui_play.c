@@ -1179,7 +1179,7 @@ static void pm_sample(void)
     uint16_t bg, ink;
     char b[24];
     const aafont_t *f;
-    static const char *const MN[SM_N] = {"ONE", "GATE", "LOOP", "PING", "REV", "SLICE", "BEAT", "CHOP"};
+    static const char *const MN[SM_N] = {"ONE", "GATE", "LOOP", "PING", "REV", "SLICE", "BEAT", "CHOP", "FREEZE"};
     lo = st * 1000 / 128;
     hi = lo + (ln + 1) * (1000 - lo) / 128;
     if (sm && sm->fr) {
@@ -4695,7 +4695,7 @@ C2_FN static void pm_sample(void)
     const track_t *t = TSEL;
     uint32_t slot = (uint32_t)clamp(t->p[P_E0], 0, 15), mode = (uint32_t)clamp(t->p[P_E3], 0, SM_N - 1), k;
     const smp_t *sm = smp_get(slot);
-    static const char *const MN[SM_N] = {"ONE", "GATE", "LOOP", "PING", "REV", "SLICE", "BEAT", "CHOP"};
+    static const char *const MN[SM_N] = {"ONE", "GATE", "LOOP", "PING", "REV", "SLICE", "BEAT", "CHOP", "FREEZE"};
     int32_t lo = t->p[P_E1] * 240 / 128, hi, bx[NVOICE], nb = 0, x, mid = (ik_y0 + ik_y1) / 2 + 8, am, kk = ik_kick(500);
     char b[16];
     hi = lo + (t->p[P_E2] + 1) * (240 - lo) / 128;

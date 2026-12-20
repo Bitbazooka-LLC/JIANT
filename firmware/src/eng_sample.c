@@ -22,8 +22,13 @@
  * D#5 slot 16, the region and the mode the same). CHOKE: a new note cuts the ones sounding (an open hat, a vocal chop).
  * SPREAD: each voice its own place, left and right. FEEDBK: feedback FM on the part, its index from the last note's pitch (ear.c). REC
  * records into SLOT (the page's DO = REC; SAVE keeps every recording in the flash, RESET gives the slot back its own) */
-static const char *const N_SMP_MODE[] = {"ONE", "GATE", "LOOP", "PING", "REV", "SLICE", "BEAT", "CHOP", 0};
-enum { SM_ONE, SM_GATE, SM_LOOP, SM_PING, SM_REV, SM_SLICE, SM_BEAT, SM_CHOP, SM_N };
+static const char *const N_SMP_MODE[] = {"ONE", "GATE", "LOOP", "PING", "REV", "SLICE", "BEAT", "CHOP", "FREEZE", 0};
+enum { SM_ONE, SM_GATE, SM_LOOP, SM_PING, SM_REV, SM_SLICE, SM_BEAT, SM_CHOP, SM_FRZ, SM_N };
+/* (beta123, the owner: Koala Sampler's "Quantum looping", its stretch without an end) FREEZE: the region played as GATE;
+ * near its end (a grain before it) the sound held there for as long as the key is: two grains at the reading's own
+ * rate begin again and again round that place, each up to half a grain earlier (its texture, never a loop heard), the
+ * time stood still. The ENVELOPE's SUSTAIN and REL shape it, as Koala's DECAY; STRETCH and SHIFT as before until then
+ * (ev->bst: 1 once frozen) */
 /* (beta80) CHOP, the owner: "un modo tipo sampler tradicional con autochopeo y que cada tecla toque un pedazo del sample;
  * cuando terminan los pedazos empieza de nuevo una octava arriba y lo mismo para abajo". The region cut at its hits (up
  * to SLICES of them, the strongest; none: SLICES even cuts), C4 the first piece, each key up the next; past the last the
@@ -337,7 +342,7 @@ static void sample_render(struct track *t, voice_t *v, int32_t *out, uint32_t n,
             tinc = (uint32_t)(umul64(inc, ear_ratio(sx * -6)) >> 16);   /* (x 4 longer at 63 .. x 4 shorter at -64) */
             rinc = (uint32_t)(umul64(inc, ear_ratio(sh * 16)) >> 16);
             if (rinc > (16u << 16)) rinc = 16u << 16;
-        } else
+        } else if (!ev->bst)                            /* (FREEZE's grains kept) */
             ev->gon = 0;
     }
     if (ct)                                             /* CONTRAST: the gain, ramped across the block (ear.c) */
@@ -374,9 +379,20 @@ static void sample_render(struct track *t, voice_t *v, int32_t *out, uint32_t n,
         fl = mode != SM_LOOP ? (uint32_t)ear_x(t, SAMPLE_X, SX_XFADE) * ((uint32_t)ev->hi - ev->lo) / 254u : 0u;
         fr2 = fl ? 0x7FFFFFFFu / fl : 0u;
     }
+    uint64_t gq = (uint64_t)SMP_GL * inc;               /* (a grain's frames at the reading's rate, Q16) */
+    uint32_t fz = mode == SM_FRZ && (uint64_t)(hi - lo) > gq * 2u ? hi - (uint32_t)gq : 0u;
+    if (ev->bst) rinc = inc;                            /* (frozen: the grains at the reading's own rate) */
     for (i = 0; i < n; i++) {
         uint32_t pos = ev->pos[0], rem;
         int32_t x;
+        if (fz && !ev->bst && pos >= fz) {              /* (beta123) FREEZE: here on, the grains round this place */
+            ev->gp[0][0] = ev->gp[0][1] = pos;
+            memset(ev->g, 0, sizeof ev->g);
+            ev->gph = (uint16_t)(SMP_GL / 2u);
+            ev->gon = 1;
+            ev->bst = 1;
+            rinc = inc;
+        }
         if (shape && !ev->gon && ev->age >= EAR_ATT) {  /* the attack over: the grains from here, the first at its peak
                                                          * (no seam), the second from nothing */
             ev->gp[0][0] = ev->gp[0][1] = pos;
@@ -407,8 +423,8 @@ static void sample_render(struct track *t, voice_t *v, int32_t *out, uint32_t n,
             ph++;
             j = ph >= SMP_GL ? 0u : ph == SMP_GL / 2u ? 1u : 2u;
             ev->gph = (uint16_t)(ph >= SMP_GL ? 0u : ph);
-            if (j < 2u)
-                ev->gp[0][j] = pos;
+            if (j < 2u)                                 /* (FREEZE: up to half a grain before the place, at random) */
+                ev->gp[0][j] = ev->bst ? pos - (uint32_t)((gq >> 1) * (ear_rand((uint32_t)(t - trk) % NTRK) & 1023u) >> 10) : pos;
         } else
             x = srd_lerp(&ev->r[0], s, pos, 0);
         if (pos >= xz && !ev->dir && !ev->gon) {        /* XFADE: the start under the end, equal gain */
@@ -417,7 +433,8 @@ static void sample_render(struct track *t, voice_t *v, int32_t *out, uint32_t n,
             if (a > 256u) a = 256u;
             x = mulq15(y, SINE[a]) + mulq15(x, SINE[256u - a]);   /* (sin, cos: equal power) */
         }
-        if (!ev->dir) {
+        if (ev->bst) rem = 999u;                        /* (frozen: the time stands) */
+        else if (!ev->dir) {
             pos += tinc;
             if (pos >= hi) {
                 if (mode == SM_LOOP)

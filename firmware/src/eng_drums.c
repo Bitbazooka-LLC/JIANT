@@ -69,6 +69,11 @@ static int16_t ds_le[NTRK][DV_NLANE][DL_N];
  * three claps 11.6 ms apart (each a falling cube on the sample and on a ~1 kHz band of noise, its "reverb" under them
  * at ~0.3) and the tail. Kept with the project ('D' 'S'; absent: 0) */
 static int16_t ds_syn[NTRK][DV_NLANE];
+/* (beta123, the owner: Koala's stretch without an end, "en samples sintetizados" too) SOUND 3's FREEZE: 0 the hit ends
+ * with its sample; up, 60 ms into the hit (its body; or a grain before its end) the hit held there (two grains round that place, each up to half a grain
+ * earlier, at its rate: its texture; the time stood), fading as DECAY would at FREEZE's value (127: for ever; the hit's
+ * own DECAY until then). ev->gon 2 once frozen. Kept with the project ('D' 'F'; absent: 0) */
+static int16_t ds_frz[NTRK][DV_NLANE];
 static volatile uint8_t ds_hit[NTRK];                   /* the lane last hit + 1 (the UI follows it, stopped) */
 static int32_t ds_lane_any(uint32_t ti, uint32_t k)     /* lane values k of part ti: any set */
 {
@@ -316,12 +321,19 @@ static void drums_render(struct track *t, voice_t *v, int32_t *out, uint32_t n, 
             rb = (uint32_t)(umul64(ib, sr) >> 16);
             tra = (uint32_t)(umul64(ia, st) >> 16);
             trb = (uint32_t)(umul64(ib, st) >> 16);
-        } else
+        } else if (ev->gon != 2u)                       /* (FREEZE's grains kept) */
             ev->gon = 0;
+    }
+    int32_t fq = ds_frz[(uint32_t)(t - trk) % NTRK][ev->lane & 7u];   /* (beta123) FREEZE */
+    if (ev->gon == 2u) {                                /* (frozen: the grains at the hit's rate, the time stood) */
+        ra = ia; rb = ib; tra = trb = 0;
+        spray = gl / 2u;
     }
     {   /* DECAY: the hit's own, a ramp across the block (127: none; the choke: fast) */
         int32_t dc = clamp(p[P_E2] + ds_le[(uint32_t)(t - trk) % NTRK][ev->lane & 7u][DL_DEC], 0, 127), r;   /* (beta36: the
                                                          * sound's DECAY on LENGTH) */
+        if (ev->gon == 2u)                              /* (beta123) frozen: FREEZE's fade, DECAY's curve */
+            dc = fq;
         if (ev->mode)
             r = 12000;
         else if (dc >= 127)
@@ -369,6 +381,15 @@ static void drums_render(struct track *t, voice_t *v, int32_t *out, uint32_t n, 
     for (i = 0; i < n; i++) {
         int32_t xa = 0, xb = 0, x, w0 = 0;
         uint32_t gr = ev->gon;
+        if (fq && gr != 2u && ev->age >= EAR_ATT && (ev->age >= 2646u || ev->pos[0] + gl * ia >= ha) && ev->pos[0] < ha) {   /* (beta123)
+                                                         * FREEZE: a grain before the end, held there */
+            ev->gp[0][0] = ev->gp[0][1] = ev->pos[0];
+            ev->gp[1][0] = ev->gp[1][1] = ev->pos[1];
+            memset(ev->g, 0, sizeof ev->g);
+            ev->gph = (uint16_t)(gl / 2u);
+            ev->gon = 2; gr = 2;
+            ra = ia; rb = ib; tra = trb = 0; spray = gl / 2u;
+        }
         if (shape && !gr && ev->age >= EAR_ATT) {       /* the transient over: the grains from here, the first at its
                                                          * peak (no seam), the second from nothing */
             ev->gp[0][0] = ev->gp[0][1] = ev->pos[0];

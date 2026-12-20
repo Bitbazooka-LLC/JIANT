@@ -671,6 +671,8 @@ static const param_desc_t RS_DESC[4] = {
 /* (beta46) FX > SLICER in SEQ (slicer.c sq_*): SL STEP (STEP, its RPT, MOD 1, MOD 2), SL STEP 2 (STEP, MOD 3, MOD 4,
  * LOAD: a factory pattern, OCT+); the SLICER page's PAT is LEN there, DEPTH its MIX */
 #define ID_SQ0 0xD4u
+#define ID_DFZ (ID_SQ0 + 6u)                            /* (beta123) DRUM-S's FREEZE (the SLICER's SEQ gone) */
+static const param_desc_t DFZ_DESC = {"FREEZE", F_PCT, 0, 127, 0, 0};
 _Static_assert(ID_RS0 + 4u <= ID_SQ0 && ID_SQ0 + 7u <= 0xDFu, "SEQ's ids past RESAMPLE's");
 #define SQ_N 16u
 static int16_t sq_v[SQ_N][5];           /* each step: RPT (0 OFF), its four modifiers (slicer.c SQM_*; project.c 'S' 'Q') */
@@ -1168,7 +1170,8 @@ static const page_t PAGES[] = {
      * CLOUD: the part's TRANS (every note, the keys and the sequence alike, +-3 octaves), FORMANT (EDIT 5's), GLIDE
      * (PLAY's), DETUNE (EDIT 2's) */
     {"TUNE", FAM_EDIT, SC_TRACK, GR_NONE, {P_TRANS, P_DXIMG, P_GLIDE, P_E6}},
-    {"SOUND 3", FAM_EDIT, SC_TRACK, GR_NONE, {ID_DL0, ID_DL0 + 7u, 0xFF, 0xFF}},   /* (beta121) DRUM-S: a sound's SYNTH */
+    {"SOUND 3", FAM_EDIT, SC_TRACK, GR_NONE, {ID_DL0, ID_DL0 + 7u, ID_DFZ, 0xFF}},   /* (beta121) DRUM-S: a sound's SYNTH,
+                                                         * (beta123) its FREEZE */
 };
 #define SPLIT_PAGE(pg) ((uint32_t)((pg)->graph - GR_SPLIT) < 2u)
 #define FIT_PAGE(pg) ((pg)->graph == GR_STEPS && (pg)->id[1] == 0xFFu)   /* RHYTHM (BAR: KNOB 2 LEN) */
@@ -1330,7 +1333,8 @@ static const param_desc_t *page_desc(const page_t *pg, uint32_t slot, int16_t **
         *valp = 0;
         return 0;
     }
-    if (id - ID_SQ0 < 7u) {                           /* (beta46) SL STEP, SL STEP 2: the step shown's */
+    if (id - ID_SQ0 < 6u) {                           /* (beta46) SL STEP, SL STEP 2: the step shown's (beta121: hidden;
+                                                         * beta123: the seventh DRUM-S's FREEZE, ID_DFZ) */
         uint32_t k = id - ID_SQ0;
         *valp = k == 0u ? &sq_ui[0] : k == 6u ? &sq_ui[1] : &sq_v[(uint32_t)(sq_ui[0] - 1) % SQ_N][k - 1u];
         return &SQ_DESC[k];
@@ -1367,6 +1371,10 @@ static const param_desc_t *page_desc(const page_t *pg, uint32_t slot, int16_t **
         return sc_desc(id - ID_SC0, valp);
     if (id >= ID_GN0 && id < ID_GN0 + 4u)            /* (JIANT EAR) GEN's */
         return gn_desc(id - ID_GN0, valp);
+    if (id == ID_DFZ) {                                 /* (beta123) DRUM-S: the sound's FREEZE */
+        *valp = &ds_frz[song.sel % NTRK][dl_lane & 7];
+        return &DFZ_DESC;
+    }
     if (id - ID_DL0 < 8u) {                           /* (beta36) DRUM-S: the sound picked, its values; (beta121) SYNTH */
         *valp = id == ID_DL0 ? &dl_lane : id == ID_DL0 + 7u ? &ds_syn[song.sel % NTRK][dl_lane & 7] :
                 &ds_le[song.sel % NTRK][dl_lane & 7][id - ID_DL0 - 1u];
