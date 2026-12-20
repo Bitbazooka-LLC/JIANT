@@ -222,7 +222,7 @@ static __attribute__((noinline)) void analog_ext(track_t *t, voice_t *v, int32_t
  * restarted by each note (a slide, LEGATO's tied note, keeps it: PLAY > GLIDE the 303's slide); a hard note (VEL 100+)
  * its ACCENT, the sweep higher and louder; DRIVE after; INT the note's interval; CUT the ladder's (FILTER's envelope
  * and LFO too) */
-#define AC_M(a, b) ((int32_t)(((int64_t)(a) * (b)) >> 15))
+#define AC_M(a, b) ((((a) + 4) >> 3) * (b) >> 12)               /* (32 bits: a <= 1.0 Q15 to Q12, b to ~18 bits; the slot) */
 static int32_t acid_r(int32_t G, int32_t k)              /* 1 / (1 + k G^4), Q15 (the zero-delay loop's) */
 {
     int32_t G2 = G * G >> 15;
