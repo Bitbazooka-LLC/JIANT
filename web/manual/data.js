@@ -647,6 +647,9 @@ recipes: [
 
 // ------------------------------------------------------------------------------------------- what's new (README's changelog, digested)
 news: [
+  {v: "V10.9.56 (beta)", items: [
+    ["Las pantallas de los FM-1 nuevos con los colores bien: la configuración del propio M-VAVE en todos los equipos.", "The newer FM-1 screens with the right colours: M-VAVE's own set-up on every unit."],
+    ["COMB en WAVE, y COMB y BP mantienen su volumen al subir la resonancia.", "COMB on WAVE, and COMB and BP keep their level as the resonance rises."]]},
   {v: "V10.9.55 (beta)", items: [
     ["ARRANGE: el knob PRESETS recorre la canción como un jog (un compás, rápido una sección; sonando, salta a la sección en el próximo compás).", "ARRANGE: the PRESETS knob moves through the song like a jog (a bar, fast a section; playing, it jumps to the section on the next bar)."],
     ["Timeline de la canción entera debajo de ARRANGE, con el cursor de reproducción, el compás y el tiempo que falta.", "A timeline of the whole song under ARRANGE, with the playhead, the bar and the time left."]]},

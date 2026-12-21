@@ -1,7 +1,7 @@
 # JIANT FM — Manual de usuario
 
 **JIANT FM V10.9.26 · BIO Synthetic System, para el M-VAVE FM-1** (versión pública; la beta V10.9.51 está en
-[Lo nuevo en la beta V10.9.51](#lo-nuevo-en-la-beta-v10955-desde-v10926), lo que cambió desde la V10.9.20
+[Lo nuevo en la beta V10.9.51](#lo-nuevo-en-la-beta-v10956-desde-v10926), lo que cambió desde la V10.9.20
 está en [Lo nuevo en V10.9.26](#lo-nuevo-en-v10926-desde-v10925), desde la V10.9.07 en [Lo nuevo en V10.9.20](#lo-nuevo-en-v10920-desde-v10907), desde la V10.9.03 en [Lo nuevo en V10.9.07](#lo-nuevo-en-v10907-desde-v10903), desde la V10.9.02 en [Lo nuevo en V10.9.03](#lo-nuevo-en-v10903-desde-v10902), desde la V10.8.99 en [Lo nuevo en V10.9.02](#lo-nuevo-en-v10902-desde-v10899), desde la V10.8.96 en [Lo nuevo en V10.8.99](#lo-nuevo-en-v10899-desde-v10896), lo que cambió desde la V10.8.82 en
 [Lo nuevo en V10.8.96](#lo-nuevo-en-v10896-desde-v10882); lo que cambió desde la V10.8.48 está en
 [Lo nuevo en V10.8.72](#lo-nuevo-en-v10872-desde-v10848); la V10.8.73 suma la zona extrema del OTT, DEPTH 85–100, la
@@ -49,10 +49,19 @@ versión pública) o de antes: [Qué hay de nuevo en esta versión](#qué-hay-de
 
 ## Qué hay de nuevo en esta versión
 
-### Lo nuevo en la beta V10.9.55 (desde V10.9.26)
+### Lo nuevo en la beta V10.9.56 (desde V10.9.26)
 
-La beta V10.9.55 (la beta del instalador y el emulador del sitio) trae todo lo de las betas V10.9.28 a V10.9.55.
+La beta V10.9.56 (la beta del instalador y el emulador del sitio) trae todo lo de las betas V10.9.28 a V10.9.56.
 
+- **Las pantallas de los FM-1 nuevos, con los colores bien** (V10.9.56): la pantalla ahora se configura con los
+  registros del propio M-VAVE, en su orden (como los midió Jake Handy; Dinghy 0.6.1). Los equipos con el logo FM-1 /
+  M-VAVE debajo de la pantalla ya no se ven lavados ni sin rojos, y los primeros FM-1 se ven igual. **MENU › DISPLAY ›
+  PANEL**: AUTO y A la usan en todos los equipos; B es la secuencia corta de antes.
+- **COMB en WAVE** (V10.9.56): el FILTER TYPE de WAVE ahora llega a COMB y COMB− (se quedaba en BP): el peine corre en
+  una línea propia, así las tablas no se tocan (en WAVE afina hasta unos 86 Hz).
+- **COMB y BP mantienen el volumen al subir RES** (V10.9.56): el COMB suena tan fuerte como el filtro abierto en
+  cualquier RES (antes +6 dB en RES 0 y bajaba con RES en sonidos cuyos parciales no caen en el peine: acordes, ruido,
+  desafinados); el BP (el del track y el propio de ANALOG) ya no pierde ~19 dB arriba de RES.
 - **ARRANGE: PRESETS recorre la canción, y la canción entera abajo** (V10.9.55): en ARRANGE el knob **PRESETS** mueve
   el cursor como el jog de un secuenciador: un compás por paso, girado rápido una sección por vez. Con la canción
   sonando, cada paso elige la sección siguiente o la anterior, que entra en el próximo compás. Debajo de los carriles
@@ -945,12 +954,11 @@ MENU abierto. Si SCREEN OFF llega después, la pantalla igual se apaga a su hora
 Algunos FM-1 vendidos desde fines de 2026 pueden traer otra pantalla de 1,3", y con los ajustes de siempre sus colores
 se ven lavados. **MENU › DISPLAY › PANEL** elige cómo se configura la pantalla:
 
-- **AUTO** (de fábrica): **B** en los equipos con el chip de flash nuevo, **A** en los demás.
-- **A**: la pantalla como fue siempre.
-- **B**: lo mismo y después los ajustes del panel más nuevo.
+- **AUTO** (de fábrica) y **A** (V10.9.56): la configuración del propio M-VAVE (sus registros de alimentación, VCOM y
+  gamma, en su orden): bien en los paneles nuevos y en los primeros.
+- **B**: la secuencia corta de la V10.9.55 y anteriores (solo reset, color, barrido, inversión).
 
-El cambio vale al instante, sin reiniciar (la pantalla dice **PANEL A** o **PANEL B**). **B no está probado en los
-equipos nuevos.** Si la pantalla queda negra o se ve mal: apagá, y mantené **OCT− + SAVE** mientras prendés. Ese
+El cambio vale al instante, sin reiniciar (la pantalla dice **PANEL A** o **PANEL B**). Si la pantalla queda negra o se ve mal: apagá, y mantené **OCT− + SAVE** mientras prendés. Ese
 arranque usa A; volvé a poner PANEL en el MENU. (OCT− + OCT+ al encender sigue siendo la calibración.)
 
 ---
@@ -1431,7 +1439,7 @@ click; las notas siguen.
   de ANALOG y de PHASE ya no. (V10.8.49) El KIT 2 de DRUM-X ya no tiene un GAIN propio: el de LEVEL es el único. Un
   kit o un proyecto guardado con ese gain suena igual que antes.
 - **ANALOG**: dos osciladores. WAVE: SAW, SQR, TRI, SIN, PWM, SYNC, RING, SAW3, **PLS3** (beta V10.9.48: SAW3 y PLS3
-  se reemplazan por **ACID**, una voz estilo TB-303, ver [Lo nuevo en la beta](#lo-nuevo-en-la-beta-v10955-desde-v10926)) (V10.22: tres pulsos, el oscilador 3 desafinado al revés;
+  se reemplazan por **ACID**, una voz estilo TB-303, ver [Lo nuevo en la beta](#lo-nuevo-en-la-beta-v10956-desde-v10926)) (V10.22: tres pulsos, el oscilador 3 desafinado al revés;
   MORPH fija el ancho de pulso). Desde V10.7.21 tiene una sola página, **OSC**: WAVE, DETUNE, MIX e **INT**, el intervalo del oscilador 2 (±24 semitonos); en **SAW3** y **PLS3** (V10.7.22) la página es WAVE, INT, **INT 3** (el intervalo propio del oscilador 3, V10.39; sin ruido en esas dos formas de onda) y DETUNE. CUT y RES están en FILTER, NOISE, DRIVE (y MIX en SAW3 / PLS3) en FOCUS, MORPH y DRIFT en MORE, GAIN en LEVEL (V10.8.44). Una elección al azar (GEN, los dados) deja INT e INT 3 en
   0, cuarta, quinta u octava (V10.38). Su filtro es por voz.
 - **FM6**: un motor FM de seis operadores (msfa, de Dexed), 32 algoritmos dibujados en pantalla, cuatro voces por
