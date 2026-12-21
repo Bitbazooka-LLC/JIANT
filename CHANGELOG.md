@@ -6,7 +6,8 @@ Custom firmware for the M-VAVE FM-1 by Juan Jiant. Newest version first.
 
 | Version | Date | Status |
 | --- | --- | --- |
-| V10.9.54 | 2026-12-21 | Beta (the installer's beta, the site's emulator) |
+| V10.9.55 | 2026-12-21 | Beta (the installer's beta, the site's emulator) |
+| V10.9.54 | 2026-12-21 | Beta |
 | V10.9.53 | 2026-12-20 | Beta |
 | V10.9.52 | 2026-12-20 | Beta |
 | V10.9.51 | 2026-12-20 | Beta |
@@ -81,6 +82,11 @@ The sections marked **Compatibility notes** are the ones to check before you ins
 
 ---
 
+## V10.9.55 (beta) — ARRANGE: PRESETS through the song, the whole song's timeline (2026-12-21)
+
+- **ARRANGE**: PRESETS moves the cursor a bar a detent, fast a section; while the song plays a detent picks the next or previous section, in on the next bar.
+- **Timeline**: under the lanes the whole song in miniature with the playhead; while it plays the foot shows BAR n/N and the time left.
+
 ## V10.9.54 (beta) — the REF kicks with punch and low end, drum presets dry (2026-12-21)
 
 - **DRUM-X**: KICK 1 and KICK 2 back at their level with a sub under the sweep; on a kick NOISE is its click and COLOR past 64 drives twice as hard.
@@ -118,7 +124,7 @@ The sections marked **Compatibility notes** are the ones to check before you ins
 
 ## V10.9.47 (beta) — the song in three gestures, MUTANT, DRUM-X REF, ROOM and GRAIN (2026-12-19)
 
-Everything from the betas V10.9.28 to V10.9.47 (see the manual, [New in the beta V10.9.48](docs/MANUAL.md#new-in-the-beta-v10954-since-v10926)):
+Everything from the betas V10.9.28 to V10.9.47 (see the manual, [New in the beta V10.9.48](docs/MANUAL.md#new-in-the-beta-v10955-since-v10926)):
 
 - **The song in three gestures**: SAVE + F3–B3 captures the music into part A–D, PLAY + F3–B3 plays a part, REC + F3–B3 writes the song a pass at a time (C4 undo, D4 clear, the song shown large); SAVE + REC saves everything; SAVE + KNOB 3 PLAY: PART / SONG. Gone: the quick chain, SAVE + C4–F4 and OVERWRITE?, SAVE + OCT− RECALL, SONG REC, REC's CLEAR / UNDO / Q keys.
 - **MUTANT**, a dubstep bass engine in ADDITIVE's place; WHEEL's additive BARS 16–19.
