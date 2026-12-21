@@ -53,7 +53,7 @@ public class SmkRescueTest {
             if (!loader) return null;
             if (cmd == 0xFC14) { r[4] = 0x10; return r; }
             if (cmd == 0xFC09) { byte[] k = {0x0F, (byte) 0x98}; JlUboot.cipher(k); r[7] = k[0]; r[6] = k[1]; return r; }
-            if (cmd == 0xFC0A) { r[2] = 1; r[4] = 0x14; r[5] = 0x60; r[6] = (byte) 0xEB; return r; }
+            if (cmd == 0xFC0A) { r[2] = 1; r[4] = 0x14; r[5] = 0x60; r[6] = (byte) 0x85; return r; }
             if (cmd == 0xFC0C) { ran = true; return null; }
             if (cmd == 0xFB01) { if (cut == 0) return null; erases++; int a = be(2); Arrays.fill(fl, a, a + 4096, (byte) 0xFF); touched.add(a); return r; }
             if (cmd == 0xFD05) { int a = be(2); r = Arrays.copyOfRange(fl, a, a + len); if (badReads > 0) { badReads--; r[7] ^= 4; } return r; }
@@ -84,7 +84,7 @@ public class SmkRescueTest {
         byte[] dev = device(old), was = dev.clone();
         Sim s = new Sim(dev); s.stallFirst = 1;
         JlUboot u = up(s, ld);
-        ck(u.chipKey == 0x980F && u.flashId == 0xEB6014, "the loader in RAM, chip key 980F, flash EB6014 (after a stalled first command)");
+        ck(u.chipKey == 0x980F && u.flashId == 0x856014 && JlUboot.knownFlash(u.flashId) && JlUboot.knownFlash(0xEB6014) && !JlUboot.knownFlash(0xEF4015), "the loader in RAM, chip key 980F, flash 856014 (after a stalled first command)");
         byte[] c1 = u.dump((x, y) -> {}), c2 = u.dump((x, y) -> {});
         ck(Arrays.equals(c1, was) && Arrays.equals(c1, c2) && s.erases == 0 && s.writes == 0, "the copy: 1 MB, twice the same, nothing written");
         ck("SMK-37 Pro_900".equals(Smk.installed(c1)) && Smk.check(c1).equals("SMK-37 Pro"), "it knows the firmware installed and the model");

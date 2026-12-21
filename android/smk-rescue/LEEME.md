@@ -4,7 +4,7 @@ App de Android que cambia el firmware de un **M-VAVE SMK-37 Pro / Elite que ya t
 el SMK-37 no escriben en su memoria, así que no pueden actualizarse ni volver a M-VAVE por USB (docs/SMK37.md). Esta app
 usa el modo de arranque del chip (WL80UBOOT, 4C4A:8057), con el teléfono y un cable OTG. No hace falta un RP2040.
 
-> **Estado: 0.1, sin probar en un SMK-37 real.** El protocolo es el de `rescue/firmware` (FM-1); la lógica está probada
+> **Estado: 0.2. En un SMK-37 Pro real entró a UBOOT y contestó (clave 980F, memoria 856014); leer y escribir, sin probar.** El protocolo es el de `rescue/firmware` (FM-1); la lógica está probada
 > contra un SMK-37 simulado (`test/run.sh`). Bajo tu responsabilidad.
 
 ## Uso

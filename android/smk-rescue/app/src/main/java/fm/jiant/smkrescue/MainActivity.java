@@ -240,7 +240,7 @@ public class MainActivity extends Activity {
         u.start(l);
         say(String.format("Clave del chip %04X · flash %06X", u.chipKey, u.flashId & 0xFFFFFF));
         if (u.chipKey != JlUboot.CHIP_KEY) throw new Smk.Refused("La clave del chip no es la del SMK-37.");
-        if ((u.flashId & 0xFFFFFF) != JlUboot.FLASH_ID) throw new Smk.Refused(String.format("La memoria no es la que conozco del SMK-37 (%06X).", u.flashId & 0xFFFFFF));
+        if (!JlUboot.knownFlash(u.flashId)) throw new Smk.Refused(String.format("La memoria no es la que conozco del SMK-37 (%06X).", u.flashId & 0xFFFFFF));
         boot = u;
     }
 

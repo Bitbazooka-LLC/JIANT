@@ -14,7 +14,10 @@ final class JlUboot {
     static final int SECTOR = 0x1000, IO = 512, FLASH = 0x100000, WRITE_MIN = 0x4000, WRITE_END = 0xAD000;
     static final int LOADER_LEN = 24064;
     static final String LOADER_SHA = "d41da6126760c9d66660bcc0cac8d27d221806c5e369a8036921efe68dca5376";
-    static final int CHIP_KEY = 0x980F, FLASH_ID = 0xEB6014;
+    static final int CHIP_KEY = 0x980F;
+    /** the 1 MiB parts known: EB6014 (genkigenki's SMK-37), 856014 (the owner's SMK-37 Pro, 2026-12-21, and the first FM-1s),
+     *  B36014 (the later FM-1s); all of 4 KiB sectors */
+    static boolean knownFlash(int id) { id &= 0xFFFFFF; return id == 0xEB6014 || id == 0x856014 || id == 0xB36014; }
     private static final int LOADER_ADDR = 0x1C02000, T = 5000;
 
     interface Usb {
