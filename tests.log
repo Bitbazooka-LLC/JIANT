@@ -1,0 +1,41 @@
+== SMK-37 flash map + EAR's store and sample bank: never the head, BTIF/USRTRIM, USR, 0xFE000, key_mac; the stock marker only released
+smk flash: no protected sector, page or byte passes the app's allow-list (FL_STORE_OK / FL_RANGE_OK / FL_GUARD) ok
+smk flash: the RAM driver's own net (FL_PROTECTED) covers every protected sector, page and byte         ok
+smk flash: no protected sector passes the update loader's allow-list (FL_LDR_RANGE_OK)                  ok
+smk flash: each protected range starts / ends exactly at its boundary; a range touching it is refused   ok
+smk flash: straddling ranges refused: 0xBF000+0x2000, 0xE9000+0x2000, 0xEA000+0x2000, 0xF3000+0x2000, 0x3000+0x2000 ok
+smk flash: wrapping ranges refused (off + n past 4 GiB lands low on the 1 MiB part)                     ok
+smk flash: app windows: FL_DATA 0x9D000-0xBAFFF, FL_OTA 0xBB000-0xBFFFF, FL_UFL 0xC2000-0xE9FFF, FL_GAP 0xEB000-0xF3FFF ok
+smk flash: the stock marker's sector 0xEA000: its whole-sector erase only (the release), never a store window ok
+smk flash: loader: the app area 0x4000-0x9CFFF and the OTA area 0xBB000-0xBFFFF only                    ok
+smk flash: FL_JEDEC_OK: the SMK's 0xEB6014 only (not the FM-1's 0x856014 / 0xB36014, not 0, not 0xFFFFFF) ok
+smk flash: (V10.8.92) the second code segment 0x93000..0x9CFFF, the app area's tail, below the plain window (FL_PLAIN_LO 0x9D000: read deciphered, as the app); table 0x4060 ok
+smk flash: storage.c: 28 copies (14 objects x A/B: settings, 4 project slots, 2 preset banks, FM6, autosave, index, songs 5..8) in store A, off OTA ok
+smk flash: storage.c: every object in store A (0x9D000..0xBAFFF): store B the sample bank's, store C spare ok
+smk flash: storage.c: no two copies share a sector, nor the owner tag 0xAF000 nor the sample bank       ok
+smk flash: storage.c: OBJ_FM6BANK and OBJ_UPFM6 one pair (as the FM-1's); the settings at 0x9D000 / 0x9E000 ok
+smk flash: the sample bank: store B whole, 0xC2000..0xE9FFF (160 KiB: its directory + 156 KiB), in the plain XIP window, below the marker ok
+smk flash: storage.c: 10 store sectors spare (0xAB000 and store C 0xEB000..0xF3FFF)                     ok
+smk flash: first boot over another port's store: cleared (A, C), the intact stock mapping in USRFLASH kept, tagged JIANT-E ok
+smk flash: ... nothing outside the store windows touched: head, app area, OTA area, BTIF, USRTRIM, USR, key_mac ok
+smk flash: ... and at the next boot (ours now): nothing erased                                          ok
+smk flash: every object saved twice (both copies): the stock mapping and its marker kept                ok
+smk flash: the sample bank (store B) written whole: the marker's sector erased first, exactly once      ok
+smk flash: every object loads back (after the bank's writes)                                            ok
+smk flash: store C and the spare 0xAB000: erase + program pass the guards (cleared with the store, unused by EAR) ok
+smk flash: JIANT FM's store (tag SMK37DATAJIANT): another firmware's, cleared and tagged JIANT-E        ok
+smk flash: erase / program of the head, the app area, OTA, BTIF, USRTRIM, the marker, USR, 0xFE000, key_mac, wraps: refused ok
+smk flash: after it all: head, BTIF, USRTRIM, USR, 0xFE000, key_mac byte-identical                      ok
+smk flash: after it all: the app area 0x4000-0x9CFFF and the OTA area 0xBB000-0xBFFFF byte-identical    ok
+smk flash: the marker over anything but the stock mapping: released at boot, USRFLASH cleared           ok
+smk flash: an erase fails: -1, the other port's tag stays (cleared again at the next boot)              ok
+smk flash: ... the next boot clears it and tags it                                                      ok
+smk flash test passed
+== SMK-37 flash driver: fl_erase4k_ram / fl_prog_ram refuse what FL_GUARD refuses
+In file included from tests/smk_map_test.c:87:
+tests/../firmware/src/smk_kb.c: In function ‘smk_kb_block’:
+tests/../firmware/src/smk_kb.c:95:9: error: ‘smk_ctl_on’ undeclared (first use in this function); did you mean ‘smk_ctl_block’?
+   95 |     if (smk_ctl_on)
+      |         ^~~~~~~~~~
+      |         smk_ctl_block
+tests/../firmware/src/smk_kb.c:95:9: note: each undeclared identifier is reported only once for each function it appears in
