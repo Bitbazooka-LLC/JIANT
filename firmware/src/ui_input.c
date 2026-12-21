@@ -2354,6 +2354,40 @@ static void seq_entry(uint32_t pressed)
  * generator, MUTATE and the components make patterns enough) */
 static void presets_turn(int32_t s)
 {
+    if (!ui.home && cur_page()->graph == GR_SONG) {   /* (V10.9.55, the owner: "el knob
+                                                         * preset funcione como en los secuenciadores para moverse
+                                                         * horizontalmente en la canción") ARRANGE: stopped, a bar a detent,
+                                                         * fast a section; the song playing, a section a detent, in on the
+                                                         * next bar (the timeline shows where) */
+        char b[28];
+        uint32_t n = chain_config.count, r = ar_row(ar_bar, 0);
+        int32_t d = accel(EN_PRESET, s, (int32_t)ar_max() + 1);
+        if (chain.running && !chain.loop) {
+            if (!n) return;
+            r = (uint32_t)clamp((int32_t)(ui.song_row < n ? ui.song_row : chain.row) + (s > 0 ? 1 : -1), 0, (int32_t)n - 1);
+            ui.song_row = (uint8_t)r;
+            ar_bar = (uint16_t)ar_start(r);
+            if (chain_goto(r, 0)) return;
+        } else if (d >= 4 || d <= -4) {                 /* (fast: a section's first bar) */
+            if (d > 0) r = r < n ? r + 1u : r;
+            else r = ar_bar > ar_start(r < n ? r : n) || !r ? (r < n ? r : n) : r - 1u;
+            ar_bar = (uint16_t)(r < n ? ar_start(r) : ar_max());
+        } else
+            ar_bar = (uint16_t)clamp((int32_t)ar_bar + s, 0, (int32_t)ar_max());
+        ar_sync();
+        r = ui.song_row;
+        if (r < n) {
+            str_cpy(b, "BAR ", sizeof b);
+            fmt_int(b + 4, (int32_t)ar_bar + 1);
+            str_cat(b, "/", sizeof b - str_len(b));
+            fmt_cat(b, (int32_t)ar_total());
+            str_cat(b, chain.running ? "  NEXT: " : "  ", sizeof b - str_len(b));
+            r = str_len(b); b[r] = (char)('A' + (chain_config.row[ui.song_row].slot & 3u)); b[r + 1u] = 0;
+            ui_message(b);
+        } else
+            ui_message(r == n && n < CHAIN_ROWS ? "ADD" : "END");
+        return;
+    }
 
     if (!ui.home && PAGES[ui.page].fam == FAM_SEQ) {   /* (V10.7.60, the owner) PRESETS: slow a step, fast a whole bar; the
                                                          * bar and the step said, on every SEQ page */

@@ -410,7 +410,7 @@ static void graph_arr(void)
     static const uint8_t PCT[4] = {78, 56, 40, 28};
     static const char VM[] = "  TFHRS+-1234";
     uint32_t n = chain_config.count, t = ar_total(), m = t + (n < CHAIN_ROWS), play = 0, f, b, k, i, acc;
-    int32_t H = (int32_t)cv_h, lh = (H - 30) / 6, ph = lh - 3 > 16 ? 16 : lh - 3, cw = 26, x, y;
+    int32_t H = (int32_t)cv_h, lh = (H - 50) / 6, ph = lh - 3 > 16 ? 16 : lh - 3, cw = 26, x, y;   /* (V10.9.55: room for the timeline) */
     char c[8];
     if (chain.running && chain.row < n)
         play = ar_start(chain.row) + chain_config.row[chain.row].bars - chain.remaining;
@@ -468,7 +468,15 @@ static void graph_arr(void)
     }
     if (chain.running && play >= ar_w0 && play < ar_w0 + 8u)
         cv_rect(24 + (int32_t)(play - ar_w0) * cw - 1, 0, 1, 16 + 6 * lh - 4, T_TEXT);
-    {   /* the foot: what the cursor is on, the song's length */
+    if (t) {   /* (V10.9.55, the owner: "un timeline completo que se vea cada sección en miniatura y el cursor de reproducción,
+                * por qué parte va y cuánto falta") the whole song under the lanes: each row its part's colour as wide as
+                * its bars, the row picked framed, the eight bars above marked under it, the playhead a line */
+        int32_t ty = H - 31, wx0 = 4 + (int32_t)(ar_w0 * 232u / t), wx1 = 4 + (int32_t)((ar_w0 + 8u < t ? ar_w0 + 8u : t) * 232u / t);
+        song_strip(ty, 14, 5u, 1);
+        if (wx1 > wx0) cv_rect(wx0, ty + 16, wx1 - wx0, 1, T_MID);
+        if (!chain.running && ar_bar < t) cv_rect(4 + (int32_t)(ar_bar * 232u / t), ty - 3, 1, 3, T_TEXT);   /* (the cursor's bar) */
+    }
+    {   /* the foot: what the cursor is on, the song's length (V10.9.55: playing, the bar and the time left) */
         char v[28];
         uint32_t r = ui.song_row;
         if (r >= song_end_row()) str_cpy(v, "END", sizeof v);
@@ -485,8 +493,20 @@ static void graph_arr(void)
             k = str_len(v); v[k++] = '/'; fmt_int(v + k, (int32_t)n);
         }
         cv_text(4, H - 10, &AF_X, v, T_TEXT);
-        song_len_txt(v, t);
-        cv_text_r(236, H - 10, &AF_X, v, T_MID, T_SURF);
+        if (chain.running && t) {                       /* BAR 12/48 . -1:08 */
+            uint32_t bpm = song.g[G_BPM] > 0 ? (uint32_t)song.g[G_BPM] : 120u, left = (t - (play < t ? play : t)) * 240u / bpm;
+            str_cpy(v, "BAR ", sizeof v);
+            fmt_int(v + 4, (int32_t)(play < t ? play : t - 1u) + 1);
+            str_cat(v, "/", sizeof v - str_len(v));
+            fmt_cat(v, (int32_t)t);
+            str_cat(v, " \xB7 -", sizeof v - str_len(v));
+            fmt_cat(v, (int32_t)(left / 60u));
+            k = str_len(v); v[k++] = ':'; v[k++] = (char)('0' + left % 60u / 10u); v[k++] = (char)('0' + left % 10u); v[k] = 0;
+            cv_text_r(236, H - 10, &AF_X, v, T_TEXT, T_SURF);
+        } else {
+            song_len_txt(v, t);
+            cv_text_r(236, H - 10, &AF_X, v, T_MID, T_SURF);
+        }
     }
 }
 /* PROJECT: the sections, the arrangement's chips, the song's strip (V10.8.18: ARRANGE's own, ar, gone: graph_score) */

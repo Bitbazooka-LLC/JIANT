@@ -3946,6 +3946,8 @@ static int test_presets_knob(void)
                 seq_ok &= ui.page == pg && ui.cursor == (cur0 + 1u) % (uint32_t)(TSEL->p[P_SLEN] > 0 ? TSEL->p[P_SLEN] : 1) && same_snd && same_steps && song.sel == 0u;
                 if (g == GR_PATS) pat_ok &= pat_pick() == ppick;   /* (PHRASES: its pick untouched; KNOB 1 picks) */
                 n_seq++;
+            } else if (g == GR_SONG) {                    /* (V10.9.55, the owner: ARRANGE's PRESETS moves through the song) */
+                snd_ok &= same_snd && same_steps;
             } else {                                      /* (V10.8.21: GLO > G.COMP gone) */
                 snd_ok &= !same_snd && same_steps && (ui.page == pg || !strcmp(PAGES[ui.page].title, PAGES[pg].title)) && !ui.home && song.sel == 0u && !ui.confirm;
                 if (!(!same_snd && same_steps && (ui.page == pg || !strcmp(PAGES[ui.page].title, PAGES[pg].title)))) printf("  PRESETS on %s\n", PAGES[i].title);
@@ -9095,6 +9097,18 @@ static int test_arr_grid(void)
     turn(EN_K1, 3); frame();                            /* bar 6: row 2 */
     ok &= ar_bar == 5u && ui.song_row == 1u;
     bad += check("V10.9.23 ARRANGE grid: KNOB 1 the bar, the row picked its bar's", ok);
+    {   /* (V10.9.55, the owner) PRESETS moves through the song: a bar a detent, fast a section */
+        uint32_t keep = ar_bar;
+        ar_bar = 0; ar_sync();
+        turn(EN_PRESET, 1); frame();
+        ok = ar_bar == 1u && ui.song_row == 0u && msg_is("BAR 2/8  A");
+        turn(EN_PRESET, 2); frame(); turn(EN_PRESET, 1); frame();
+        ok &= ar_bar == 4u && ui.song_row == 1u;
+        {   int32_t i; for (i = 0; i < 5; i++) { host_enc[panel.enc[EN_PRESET]] += 3 * panel.dir[EN_PRESET]; frame(); host_ticks += 2000u; } }
+        ok &= ar_bar == ar_max();                         /* (fast: past the last section, END) */
+        bad += check("V10.9.55 ARRANGE: PRESETS a bar a detent, the row its bar's; fast a section at a time", ok);
+        ar_bar = (uint16_t)keep; ar_sync();
+    }
     turn(EN_K1, -3); frame();                           /* bar 3 */
     turn(EN_K2, 3); frame();                            /* T3 */
     turn(EN_K3, 1); frame();                            /* its part: B */
