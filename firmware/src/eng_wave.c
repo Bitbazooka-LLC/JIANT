@@ -262,8 +262,7 @@ static void wave_block(track_t *t)
     uint32_t ti = (uint32_t)(t - trk) % NTRK, h, n = 0, hm, u = 0;
     wv_t *w = &wv[ti];
     int8_t *F = (int8_t *)comb_buf[ti];
-    if (FT_IS_COMB(ft_of(t->p)))                     /* (the line is the tables': a COMB TYPE plays as BP) */
-        t->p[P_FTYPE] = FT_BP;
+    /* (V10.9.56) a COMB TYPE its own line (voice.c wv_cline): the frames keep comb_buf */
     if ((hm = wv_whole(w)) && wv_sig(comb_buf[ti], hm) != w->sig) {   /* (the line another's meanwhile) */
         w->have[0] = w->have[1] = 0;
         w->gk[0][0] = w->gk[1][0] = 0;

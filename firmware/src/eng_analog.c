@@ -67,6 +67,14 @@ static inline uint32_t ft_voice(const int16_t *p)
     uint32_t f = (uint16_t)p[P_FTYPE];                  /* (a stray negative one: open, as a part's) */
     return f < FT_COMB ? f : f < FT_N ? FT_COMB : FT_LP;   /* (V10.8.35: MS20's and LP24's numbers: its own LP) */
 }
+/* (V10.9.56, the owner: "con resonancia alta baja muchísimo la ganancia") BP's k: sqrt(k x 8192), its peak up as sqrt(Q)
+ * (the same at RES 0, ~+11 dB at the top), as the part's FILTER (voice.c) */
+static int32_t bp_k(int32_t k)
+{
+    uint32_t q = (uint32_t)k * 8192u, r = 8192u, j;
+    for (j = 0; j < 6u; j++) r = (r + q / r) >> 1;
+    return (int32_t)r;
+}
 static inline int32_t svf_mode(const tsvf_t *c, int32_t in, int32_t *ic1, int32_t *ic2, uint32_t ft, int32_t k)
 {
     int32_t v3 = in - *ic2;
@@ -134,6 +142,7 @@ static __attribute__((noinline)) void analog_morph(track_t *t, voice_t *v, int32
     int32_t ic1 = v->s[0], ic2 = v->s[1], nst = v->s[2];
     tsvf_t flt;
     tsvf_coef(&flt, cut, p[P_E5]);
+    if (ft == FT_BP) kd = bp_k(kd);
     int32_t dq = ((mpos1 - mpos0) << 8) / (int32_t)(n ? n : 1u);
     for (i = 0; i < n; i++) {
         int32_t mpos = mpos0 + ((dq * (int32_t)i) >> 8);
@@ -172,6 +181,7 @@ static __attribute__((noinline)) void analog_ext(track_t *t, voice_t *v, int32_t
     int32_t ic1 = v->s[0], ic2 = v->s[1], nst = v->s[2];
     tsvf_t flt;
     tsvf_coef(&flt, cut, p[P_E5]);
+    if (ft == FT_BP) kd = bp_k(kd);
     r = 16u + (uint32_t)det + (uint32_t)(mx * 64 / (127 << 8));   /* SYNC / RING: osc 2 at r / 16 of osc 1 (1 .. 8.9;
                                                          * 0.6.81: MORPH up to 4 more) */
     inc2 = (inc1 >> 4) * r;

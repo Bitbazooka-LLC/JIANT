@@ -195,6 +195,8 @@ static uint32_t hits_all(const track_t *t)
     return c;
 }
 
+static uint32_t gt_role_trk(uint32_t p) { uint32_t k; for (k = 0; k < NTRK; k++) if (gs.role[k] == p) return k; return 0; }
+
 int main(void)
 {
     int bad = 0;
@@ -1422,7 +1424,7 @@ int main(void)
                             printf("  %s seed %u: role %u %.1f dB under the drums\n", GENRE[g].name, 4040u + 11u * g + 1000u * sd, p, -10 * log10(er[p] / er[RL_DRUM]));
                         }
                     for (p = RL_BASS; p <= RL_TEX; p++)
-                        if (er[p] > er[RL_DRUM] * 2.0 && !(p == RL_BASS && !strcmp(GENRE[g].name, "MINIMAL TECHNO"))) front_bad++;   /* (the
+                        if (er[p] > er[RL_DRUM] * 2.0 && !(p == RL_BASS && !strcmp(GENRE[g].name, "MINIMAL TECHNO"))) { front_bad++; printf("  %s seed %u: role %u %.1f dB over the drums (eng %u ft %d res %d)\n", GENRE[g].name, 4040u + 11u * g + 1000u * sd, p, 10 * log10(er[p] / er[RL_DRUM]), trk[gt_role_trk(p)].engine, trk[gt_role_trk(p)].p[P_FTYPE], trk[gt_role_trk(p)].p[P_FRES]); }   /* (the
                                                          * owner's minimal reference: its sub 8 .. 14 dB over the drums) */
                     if (!strcmp(GENRE[g].name, "MINIMAL TECHNO") && er[RL_BASS] < er[RL_DRUM] * 4.0) {
                         sub_bad++;

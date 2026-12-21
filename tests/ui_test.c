@@ -12231,16 +12231,16 @@ static int test_style(void)
         ok &= menu_get(MI_LCD) == 1u;
         settings_export(&q);
         ok &= !memcmp(&p, &q, sizeof p);
-        ok &= !lcd_panel_is_b(0, 0x856014u) && lcd_panel_is_b(0, 0xB36014u) && !lcd_panel_is_b(0, 0) &&
+        ok &= !lcd_panel_is_b(0, 0x856014u) && !lcd_panel_is_b(0, 0xB36014u) && !lcd_panel_is_b(0, 0) &&   /* (V10.9.56: AUTO A on every unit) */
               !lcd_panel_is_b(1, 0xB36014u) && lcd_panel_is_b(2, 0x856014u);
         fl_jedec_id = 0xB36014u;
         menu_put(MI_LCD, 0u);
-        ok &= host_panel == 1 && str_eq(ui.msg, "PANEL B");
+        ok &= host_panel == 0 && str_eq(ui.msg, "PANEL A");   /* (V10.9.56: AUTO A on the newer units too) */
         fl_jedec_id = 0;
         menu_put(MI_LCD, 0u);
         ok &= host_panel == 0;
         lcd_pnl = was;
-        bad += check("V10.8.63 MENU > PANEL: AUTO A B kept in the settings, applied at once (PANEL A / B), AUTO B only on flash 0xB36014", ok);
+        bad += check("V10.8.63 MENU > PANEL: AUTO A B kept in the settings, applied at once (PANEL A / B), AUTO A everywhere (V10.9.56: M-VAVE's set-up)", ok);
     }
     {
         persist_t p, q;

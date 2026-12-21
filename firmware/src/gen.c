@@ -1684,7 +1684,7 @@ C2_IN static __attribute__((noinline)) void gen_sound(track_t *t, uint32_t role,
                                                          * without): HP at 24, two octaves and more under the note; BP at 54, on
                                                          * it, wide; the level they take made up by the GAIN, +1 / +3 dB */
             cut = ft == FT_BP ? 54 : 24; res = 8;
-            *tg += (int16_t)(ft * 2u - 1u);
+            *tg += (int16_t)(ft == FT_BP ? 2 : 1);   /* (V10.9.56: BP's own level up with RES, its make-up +2, was +3) */
             kt_v[ti] = 2;
         }
         t->p[P_FTYPE] = (int16_t)ft;

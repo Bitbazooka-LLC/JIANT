@@ -262,9 +262,8 @@ static void test_clicks(void)
         ck(what, ch <= still * 1.1 + 1e-4 && rms(y + NS * 2 - NS / 4, NS / 4) > 0.02);
         render(e, 40, y, NS * 2, comb_on);
         ch = d2max(y, NS * 2);
-        snprintf(what, sizeof what, "a COMB TYPE asked for on a sounding WAVE part: BP, no click (%.4f), the tables kept", ch);
-        ck(what, trk[0].p[P_FTYPE] == FT_BP && ch <= still * 1.1 + 1e-4 && wv_ready(&wv[0]) &&
-           rms(y + NS * 2 - NS / 4, NS / 4) > 0.005);
+        snprintf(what, sizeof what, "V10.9.56 a COMB TYPE on a sounding WAVE part: the COMB (its own line), the tables kept, heard (%.4f)", ch);
+        ck(what, trk[0].p[P_FTYPE] == FT_COMB && wv_ready(&wv[0]) && rms(y + NS * 2 - NS / 4, NS / 4) > 0.005);
     }
 }
 
@@ -323,13 +322,17 @@ static void test_shared(void)
     block(b);
     ck("STRING played in the part's line, then WAVE again: its tables back, byte for byte",
        ok && trk[0].engine == ENGI_WAVE && wv_ready(&wv[0]) && !memcmp(keep, comb_buf[0], sizeof keep));
-    trk[0].p[P_FTYPE] = FT_COMB;                       /* the COMB's own start (as if it ran: its line cleared) */
-    memset(comb_buf[0], 0, sizeof comb_buf[0]);
-    block(b);
-    ok = !wv_ready(&wv[0]) && trk[0].p[P_FTYPE] == FT_BP;
+    trk[0].p[P_FTYPE] = FT_COMB;                       /* (V10.9.56) the COMB on WAVE: its own line, the frames untouched */
     for (i = 0; i < 8u; i++)
         block(b);
-    ck("the line cleared under WAVE (the COMB's start): seen at the next block, decoded again", ok && wv_ready(&wv[0]) &&
+    ck("V10.9.56 the COMB on WAVE runs in its own line: the tables in comb_buf byte for byte, still ready",
+       trk[0].p[P_FTYPE] == FT_COMB && wv_ready(&wv[0]) && !memcmp(keep, comb_buf[0], sizeof keep));
+    memset(comb_buf[0], 0, sizeof comb_buf[0]);         /* (another's use of the line meanwhile) */
+    block(b);
+    ok = !wv_ready(&wv[0]);
+    for (i = 0; i < 8u; i++)
+        block(b);
+    ck("the line cleared under WAVE (another's use): seen at the next block, decoded again", ok && wv_ready(&wv[0]) &&
        !memcmp(keep, comb_buf[0], sizeof keep));
 }
 

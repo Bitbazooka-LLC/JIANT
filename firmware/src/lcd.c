@@ -126,38 +126,48 @@ static void lcd_blit_stride(uint32_t x, uint32_t y, uint32_t w, uint32_t h, cons
         lcd_data(px + r * stride, w * 2u);
 }
 
-/* ST7789V init: reset, then 16-bit colour, scan direction and IPS inversion;
- * voltage and gamma stay at the defaults. Format: cmd, n, n data bytes;
- * cmd 0x00 = wait (data byte: ~ms). */
+/* ST7789V init (V10.9.56; Fernando's report: the newer FM-1s, the FM-1 / M-VAVE logo under the screen, flash 0xB36014,
+ * washed out, no reds, or blank): M-VAVE's own register values in M-VAVE's order, as Jake Handy measured them for h1
+ * (github.com/jakehandy/h1 0.3.1; Dinghy 0.6.1 docs/NEWER-FM1-SCREEN.md): display off, sleep out, porch, gate, VCOM, the
+ * supplies, 60 Hz, both gammas, then pixel format, scan, one data line, full brightness, IPS inversion. The first FM-1s
+ * look the same with it. The clock 12 MHz (LCD_BAUD 4), M-VAVE's. Format: cmd, n, n data bytes; cmd 0x00 = wait (~ms) */
 static const uint8_t LCD_SEQ[] = {
+    0x01, 0,                     /* SWRESET */
+    0x00, 1, 150,
+    0x28, 0,                     /* DISPOFF */
+    0x00, 1, 100,
+    0x11, 0,                     /* SLPOUT */
+    0x00, 1, 120,
+    0xB2, 5, 0x0C, 0x0C, 0x0C, 0x00, 0x33,   /* PORCTRL */
+    0xB7, 1, 0x56,               /* GCTRL */
+    0xBB, 1, 0x18,               /* VCOMS */
+    0xC0, 1, 0x2C,               /* LCMCTRL */
+    0xC2, 1, 0x01,               /* VDVVRHEN */
+    0xC3, 1, 0x1F,               /* VRHS */
+    0xC4, 1, 0x20,               /* VDVS */
+    0xC6, 1, 0x0F,               /* FRCTRL2: 60 Hz */
+    0xD0, 2, 0xA6, 0xA1,         /* PWCTRL1 */
+    0xE0, 14, 0xD0, 0x0D, 0x14, 0x0B, 0x0B, 0x07, 0x3A, 0x44, 0x50, 0x08, 0x13, 0x13, 0x2D, 0x32,   /* PVGAMCTRL */
+    0xE1, 14, 0xD0, 0x0D, 0x14, 0x0B, 0x0B, 0x07, 0x3A, 0x44, 0x50, 0x08, 0x13, 0x13, 0x2D, 0x32,   /* NVGAMCTRL */
+    0x36, 1, 0x00,               /* MADCTL: top-left origin, RGB order */
+    0x3A, 1, 0x55,               /* COLMOD: RGB565 */
+    0xE7, 1, 0x00,               /* SPI2EN: one data line */
+    0x51, 1, 0xFF,               /* WRDISBV: full brightness */
+    0x21, 0,                     /* INVON: IPS panel */
+    0x13, 0,                     /* NORON */
+};
+
+/* (V10.9.56) MENU > DISPLAY > PANEL B: the short sequence of V10.9.55 and before (reset, colour, scan, inversion; the
+ * rest at the panel's defaults), in case a unit looked better with it; V10.8.63's untested B registers gone */
+static const uint8_t LCD_SEQ_B[] = {
     0x01, 0,                     /* SWRESET */
     0x00, 1, 150,
     0x11, 0,                     /* SLPOUT */
     0x00, 1, 120,
     0x3A, 1, 0x55,               /* COLMOD: RGB565 */
-    0x36, 1, 0x00,               /* MADCTL: top-left origin, RGB order */
-    0x21, 0,                     /* INVON: IPS panel */
+    0x36, 1, 0x00,               /* MADCTL */
+    0x21, 0,                     /* INVON */
     0x13, 0,                     /* NORON */
-};
-
-/* (V10.8.63, the owner; a user's report: the units sold from late 2026, flash 0xB36014, carry another 1.3" 240 x 240 IPS
- * panel, ST7789-compatible, whose colours look washed out with A) MENU > DISPLAY > PANEL B: after A's sequence (above,
- * unchanged), the ST7789V datasheet's power, VCOM and gamma registers set instead of left at their reset values, and the
- * inversion the other way (INVOFF: A's INVON undone). MADCTL (the colour order) as A's. UNTESTED on that panel: a
- * hypothesis from the report; OCT- + SAVE held at power-on starts with A (lcd_panel_boot) */
-static const uint8_t LCD_SEQ_B[] = {
-    0xB2, 5, 0x0C, 0x0C, 0x00, 0x33, 0x33,     /* PORCTRL: back / front porch 12, porch control off, idle / partial 3 + 3 */
-    0xB7, 1, 0x35,                             /* GCTRL: VGH 13.26 V, VGL -10.43 V */
-    0xBB, 1, 0x19,                             /* VCOMS: 0.725 V (the datasheet's 0x19 .. 0x20 range, its low end) */
-    0xC0, 1, 0x2C,                             /* LCMCTRL: XMY XBGR XMX XMH as set by MADCTL, XMV */
-    0xC2, 2, 0x01, 0xFF,                       /* VDVVRHEN: VDV and VRH from the commands */
-    0xC3, 1, 0x12,                             /* VRHS: VAP 4.45 V */
-    0xC4, 1, 0x20,                             /* VDVS: 0 V */
-    0xC6, 1, 0x0F,                             /* FRCTRL2: 60 Hz, no column inversion */
-    0xD0, 2, 0xA4, 0xA1,                       /* PWCTRL1: AVDD 6.8 V, AVCL -4.8 V, VDS 2.3 V */
-    0xE0, 14, 0xD0, 0x04, 0x0D, 0x11, 0x13, 0x2B, 0x3F, 0x54, 0x4C, 0x18, 0x0D, 0x0B, 0x1F, 0x23,   /* PVGAMCTRL */
-    0xE1, 14, 0xD0, 0x04, 0x0C, 0x11, 0x13, 0x2C, 0x3F, 0x44, 0x51, 0x2F, 0x1F, 0x1F, 0x20, 0x23,   /* NVGAMCTRL */
-    0x20, 0,                                   /* INVOFF (A: INVON) */
 };
 static void lcd_seq(const uint8_t *q, uint32_t n)
 {
@@ -174,30 +184,31 @@ static void lcd_seq(const uint8_t *q, uint32_t n)
             lcd_data(lcd_small, q[r + 1u]);
     }
 }
-static void lcd_init(void)
+static void lcd_init_seq(const uint8_t *q, uint32_t n)
 {
     fm1_lcd_hw_init();
     lcd_spin(2000000u);
-    lcd_seq(LCD_SEQ, sizeof LCD_SEQ);
+    lcd_seq(q, n);
     fm1_lcd_baud(LCD_BAUD);
     lcd_fill(0, 0, 240, 240, 0);
     lcd_cmd(0x29);
 }
+static void lcd_init(void)
+{
+    lcd_init_seq(LCD_SEQ, sizeof LCD_SEQ);
+}
 
-/* (V10.8.63) MENU > DISPLAY > PANEL (menu_items.c lcd_panel_is_b: AUTO, A, B) */
+/* (V10.8.63) MENU > DISPLAY > PANEL (menu_items.c lcd_panel_is_b: AUTO, A, B; V10.9.56: AUTO is A on every unit) */
 static uint32_t fl_jedec_id;                   /* (project.c persist_boot) the flash's JEDEC id at boot (0: none read) */
-static uint8_t lcd_b_on;                       /* (B's registers sent since the last A) */
-/* the panel as the setting wants it: B after A's set-up, or A again (its reset and sequence: B's registers back to their
- * defaults); boot: A already sent (lcd_init), only B's added */
+static uint8_t lcd_b_on;                       /* (the panel set up with B's sequence) */
+/* the panel as the setting wants it: B (its own reset and short sequence) or A again; boot: A already sent (lcd_init) */
 static void lcd_panel_apply(uint32_t b, uint32_t boot)
 {
-    if (!boot && lcd_b_on && !b) {
-        lcd_init();
-        lcd_b_on = 0;
-    }
-    if (b && !lcd_b_on) {
-        lcd_seq(LCD_SEQ_B, sizeof LCD_SEQ_B);
-        lcd_b_on = 1;
+    (void)boot;
+    if (b != lcd_b_on) {
+        if (b) lcd_init_seq(LCD_SEQ_B, sizeof LCD_SEQ_B);
+        else lcd_init();
+        lcd_b_on = (uint8_t)(b != 0);
     }
 }
 /* MENU > SCREEN OFF (ui.c scr_frame): the panel dark while the sound goes on. s 0: DISPOFF, SLPIN; 1: SLPOUT (the

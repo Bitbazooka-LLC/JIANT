@@ -134,11 +134,12 @@ static const vel_row_t VEL_ROW[6] = {{&VEL_SET, 0, 3, 2, 4, 7, "OFF\0\0\0\0SOFT\
                                      {&vis_scr, 4, 7, 2, 5, 7, "OFF\0\0\0\0" "1 MIN\0\0" "3 MIN\0\0" "5 MIN\0\0" "10 MIN"},
                                      {&lcd_pnl, 0, 3, 0, 3, 5, "AUTO\0A\0\0\0\0B"}};   /* (V10.8.63) PANEL: AUTO A B (lcd.c) */   /* (V10.8.56)
                                                          * SAVER, the same kind of row (ui.c VIS_MIN: 5..7 read as 3 MIN) */
-/* (V10.8.63) MENU > DISPLAY > PANEL: 0 AUTO (B on the late-2026 units: flash 0xB36014), 1 A, 2 B; id the flash's JEDEC id
- * at boot (lcd.c fl_jedec_id; 0: none read, A). 1: B (lcd.c lcd_panel_apply) */
+/* (V10.8.63) MENU > DISPLAY > PANEL: 0 AUTO, 1 A, 2 B (V10.9.56: A M-VAVE's full set-up, right on every unit, the
+ * newer ones too; AUTO is A; B the short sequence of before). 1: B (lcd.c lcd_panel_apply) */
 static uint32_t lcd_panel_is_b(uint32_t mode, uint32_t id)
 {
-    return mode == 2u || (mode == 0u && id == 0xB36014u);
+    (void)id;
+    return mode == 2u;
 }
 static const vel_row_t *vel_row(uint32_t row)
 {

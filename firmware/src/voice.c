@@ -65,13 +65,25 @@ static uint16_t comb_w[NTRK];
 static int16_t comb_p16[NTRK];
 static uint32_t comb_pq[NTRK];                          /* (snd1) the line's length at the block's end, Q16 (0: new) */
 static int32_t comb_fb[NTRK], comb_lp[NTRK];            /* .. the feedback there (signed, Q15), the damping's state */
+/* (V10.9.56, the owner: "en wavetable no se puede usar comb") WAVE keeps its frames in comb_buf (eng_wave.c): its COMB a
+ * line of its own, half as long (down to ~86 Hz), 6 KB of the pool's spare */
+#define WV_CLEN 512u
+static int16_t wv_cline[NTRK][WV_CLEN] __attribute__((section(".pool")));
+static uint16_t comb_ag[NTRK];                          /* (V10.9.56) the make-up gain, Q12 (0: x1, new) */
+static int16_t *comb_line(const track_t *t, uint32_t *len)
+{
+    uint32_t ti = (uint32_t)(t - trk) % NTRK;
+    *len = t->engine == ENGI_WAVE ? WV_CLEN : COMB_LEN;
+    return t->engine == ENGI_WAVE ? wv_cline[ti] : comb_buf[ti];
+}
 static __attribute__((noinline)) void track_comb(track_t *t, int32_t *out, uint32_t n, int32_t cut, int32_t res,
                                                  uint32_t neg)
 {
-    uint32_t ti = (uint32_t)(t - trk) % NTRK, i, per, age = 0, w = comb_w[ti], pq, pq1;
+    uint32_t ti = (uint32_t)(t - trk) % NTRK, i, per, age = 0, w = comb_w[ti], pq, pq1, L, M, sa = 0, so = 0;
     int32_t p16 = comb_p16[ti], r = clamp(res, 0, 127), lp = comb_lp[ti], dq, dfb, fbc, gn, fb, a, m, xq;
     int32_t dmp = 6400 + r * 55;                        /* (the damping's pole, Q14) */
-    int16_t *b = comb_buf[ti];
+    int16_t *b = comb_line(t, &L);
+    M = L - 1u;
     for (i = 0; i < NVOICE; i++)                        /* the newest note sounding */
         if (t->v[i].active && t->v[i].age >= age) {
             age = t->v[i].age;
@@ -83,7 +95,7 @@ static __attribute__((noinline)) void track_comb(track_t *t, int32_t *out, uint3
     if (neg)
         per >>= 1;                                      /* (the negative feedback: half a period, the note's odd harmonics) */
     per -= (uint32_t)(((16384 - dmp) << 8) / dmp);      /* (the damping's delay at low frequencies: in tune) */
-    per = (int32_t)per < (2 << 8) ? 2u << 8 : per > ((COMB_LEN - 2u) << 8) ? (COMB_LEN - 2u) << 8 : per;
+    per = (int32_t)per < (2 << 8) ? 2u << 8 : per > ((L - 2u) << 8) ? (L - 2u) << 8 : per;
     /* the feedback for a ring of T60 = 25 ms x 2^(8.5 RES / 127) (25 ms .. ~9 s) whatever the note: fb = e^-a, a =
      * 6.9 per / T60 (2^-x linear between octaves, e^-a by its (2,2) Pade, a at most 4); at most 0.998 */
     xq = r * 2176 / 127;                                /* 8.5 RES / 127, Q8 */
@@ -102,22 +114,41 @@ static __attribute__((noinline)) void track_comb(track_t *t, int32_t *out, uint3
     fbc = comb_pq[ti] ? comb_fb[ti] : fb;
     dq = ((int32_t)pq1 - (int32_t)pq) / (int32_t)(n ? n : 1u);
     dfb = (fb - fbc) / (int32_t)(n ? n : 1u);
-    gn = 2 * (32768 - (fb < 0 ? -fb : fb));
-    gn = gn < 8192 ? 8192 : gn;
+    gn = (32768 - (fb < 0 ? -fb : fb)) >> 1;           /* (V10.9.56: x1 at RES 0, was x4 into the clip: +6 dB over the open
+                                                         * filter, the knee squashing it) */
+    gn = gn < 4096 ? 4096 : gn;
     for (i = 0; i < n; i++) {
         uint32_t d;
         int32_t a, c, x, y;
         pq += (uint32_t)dq;
         fbc += dfb;
         d = pq >> 16;
-        a = b[(w - d) & (COMB_LEN - 1u)];
-        c = b[(w - d - 1u) & (COMB_LEN - 1u)];
+        a = b[(w - d) & M];
+        c = b[(w - d - 1u) & M];
         x = (a + (((c - a) * (int32_t)((pq >> 8) & 255u)) >> 8)) << 1;
         lp += ((x - lp) * dmp) >> 14;                   /* the damping (|x - lp| < 2^17, dmp < 2^14) */
         y = soft_knee(clamp(out[i] + mulq15(lp, fbc), -262000, 262000), 20000);   /* the loop's clip: |y| < 36400 */
-        b[w & (COMB_LEN - 1u)] = (int16_t)(y >> 1);
+        b[w & M] = (int16_t)(y >> 1);
         w++;
+        sa += (uint32_t)(out[i] < 0 ? -out[i] : out[i]) >> 4;
         out[i] = soft_knee(((y * gn) >> 14) + (out[i] >> 2), 16000);   /* (under full scale: was 24000, ~40000) */
+        so += (uint32_t)(out[i] < 0 ? -out[i] : out[i]) >> 4;
+    }
+    {   /* (V10.9.56, the owner: "con resonancia alta en muchos sonidos baja muchísimo la ganancia") the wet's 1 - fb
+         * keeps a note in tune with the line as loud, a sound whose partials miss it (noise, chords, detuned, bells) came
+         * out up to ~18 dB down: the gain brings the output to the input's level (its mean), x0.5 .. x4, glided a block
+         * at a time (no pumping): the COMB as loud as the open filter at any RES; a ring after the note (no input) kept */
+        uint32_t a0 = comb_ag[ti] ? comb_ag[ti] : 4096u, g = so && sa > 64u ? (sa << 12) / so : a0, ag;
+        g = g < 2048u ? 2048u : g > 16384u ? 16384u : g;
+        ag = (a0 * 7u + g) >> 3;
+        comb_ag[ti] = (uint16_t)ag;
+        if (ag != 4096u || a0 != 4096u) {               /* (ramped from the last block's: no step at the edges) */
+            int32_t gi = (int32_t)a0 << 8, dg = (((int32_t)ag - (int32_t)a0) << 8) / (int32_t)(n ? n : 1u);
+            for (i = 0; i < n; i++) {
+                gi += dg;
+                out[i] = soft_knee((out[i] * (gi >> 8)) >> 12, 16000);   /* (|out| < 2^16: the product within 2^31) */
+            }
+        }
     }
     comb_w[ti] = (uint16_t)w;
     comb_pq[ti] = pq1;
@@ -179,7 +210,7 @@ static __attribute__((noinline)) void tf_run(track_t *t, int32_t *out, uint32_t 
 {
     const int16_t *p = t->p;
     uint32_t ti = (uint32_t)(t - trk) % NTRK, i;
-    int32_t cut = ccut << 8, envq = 0, ic1 = tf_ic1[ti], ic2 = tf_ic2[ti], k;   /* (snd1: ccut, P_FCUT but on
+    int32_t cut = ccut << 8, envq = 0, ic1 = tf_ic1[ti], ic2 = tf_ic2[ti], k, kb;   /* (snd1: ccut, P_FCUT but on
                                                          * ANALOG, whose own filter returned above) */
     tsvf_t c;
     if (own && !FT_IS_COMB(ft))
@@ -193,8 +224,11 @@ static __attribute__((noinline)) void tf_run(track_t *t, int32_t *out, uint32_t 
     if (FT_IS_COMB(ft)) {                               /* (V10.7.65, the owner: "the COMB's cut-off does not move")
                                                          * its CUT moved by the LFO and the ENV too, as the SVF's */
         if (!tf_cmb[ti]) {                              /* (0.6.81) in: its line cleared (the last time's, stale) */
-            memset(comb_buf[ti], 0, sizeof comb_buf[ti]);
+            uint32_t L;
+            int16_t *cb = comb_line(t, &L);
+            memset(cb, 0, L * sizeof *cb);
             comb_pq[ti] = 0;                            /* (snd1: no glide in, its damping from rest) */
+            comb_ag[ti] = 0;
             comb_lp[ti] = 0;
         }
         k = ccut + ((((mulq15(t->lfo_val, t->lfo_fade) * p[P_LD_FLT]) >> 7) + ((envq * p[P_ED_FLT]) >> 7)) >> 8);
@@ -234,14 +268,21 @@ static __attribute__((noinline)) void tf_run(track_t *t, int32_t *out, uint32_t 
         }
         tsvf_coef(&c, cut, p[P_FRES]);
         k = 8192 - p[P_FRES] * 7600 / 127;
+        {   /* (V10.9.56, the owner: "con resonancia alta en muchos sonidos baja muchísimo la ganancia") BP's level: k x v1
+             * held its peak at 1, the band narrowing with RES took the rest (~-19 dB at the top); now sqrt(k x 8192):
+             * the peak up as sqrt(Q), the same at RES 0, ~+11 dB at the top */
+            uint32_t q = (uint32_t)k * 8192u, r0 = 8192u, j;
+            for (j = 0; j < 6u; j++) r0 = (r0 + q / r0) >> 1;   /* (Newton from 8192: k 592 .. 8192) */
+            kb = (int32_t)r0;
+        }
         for (i = 0; i < n; i++) {
             int32_t x = out[i], y, w = (int32_t)((i + 1u) << (12 - CTL_LOG2));   /* 0 .. 1 over the block, Q12 */
             int32_t v3 = x - ic2, v1 = (c.a1 * ic1 + c.a2 * v3) >> 13, v2 = ic2 + ((c.a2 * ic1 + c.a3 * v3) >> 13);
             ic1 = clamp(2 * v1 - ic1, -150000, 150000);
             ic2 = clamp(2 * v2 - ic2, -150000, 150000);
-            y = ft == FT_HP ? x - v2 - ((k * v1) >> 12) : ft == FT_BP ? (k * v1) >> 12 : v2;
+            y = ft == FT_HP ? x - v2 - ((k * v1) >> 12) : ft == FT_BP ? (kb * v1) >> 12 : v2;
             if (fo != TF_DRY) {                         /* TYPE changed: from the old one's output */
-                int32_t y0 = fo == FT_HP ? x - v2 - ((k * v1) >> 12) : fo == FT_BP ? (k * v1) >> 12 : v2;
+                int32_t y0 = fo == FT_HP ? x - v2 - ((k * v1) >> 12) : fo == FT_BP ? (kb * v1) >> 12 : v2;
                 y = y0 + (((y - y0) * (w0 + (int32_t)(i + 1u) * dw)) >> 12);
             }
             y = soft_knee(y, 30000);                    /* (the dry part has no knee: the fades after it) */
