@@ -8,13 +8,16 @@
  * osc 3 down: TRIO's fat stack). MIX: osc 1 against the other(s) as before. INT (0.4, once KTR): osc 2 INT semitones
  * from osc 1, as a classic two-oscillator synth (fifths, octaves; SAW3: its osc 2). */
 /* (V10.8.73) N_ANALOG_WAVE: core.h PNE (packed, str_nth) */
-enum { AW_SYNC = 5, AW_RING, AW_SAW3, AW_PLS3 };   /* (V10.22) PLS3: three pulses as SAW3's saws, SHAPE (and MORPH) their width */
-/* (V10.39, the user: each oscillator its own interval) SAW3 / PLS3: NOISE's knob (P_E3) is INT 3, osc 3's interval in
- * semitones (INT stays osc 2's); no noise there (every factory SAW3 has NOISE 0: the same sound). analog_desc */
-#define AN_OSC3(p) ((p)[P_E0] == AW_SAW3 || (p)[P_E0] == AW_PLS3)
-#define AN_INT3(p) clamp((p)[P_E3], -24, 24)
-static const param_desc_t AN_INT3_DESC = {"INT 3", F_SEMI, -24, 24, 0, 0};
-static const param_desc_t *analog_desc(const track_t *t, uint32_t k) { return k == 3u && AN_OSC3(t->p) ? &AN_INT3_DESC : 0; }
+enum { AW_SYNC = 5, AW_RING, AW_ACID };   /* (V10.9.48, the owner: SAW3 and PLS3 gone, "una voz de acid": ACID, below; a
+                                         * project's SAW3 / PLS3 SAW, two saws as near: project.c proj_phys_gone) */
+#define AN_ACID(p) ((p)[P_E0] == AW_ACID)
+/* ACID's knobs: DETUNE its envelope's DECAY, NOISE its ENV MOD, MIX the square against the saw (as the 303's switch) */
+static const param_desc_t AN_ACID_DESC[3] = {{"DECAY", F_PCT, 0, 127, 0, 0}, {"SQUARE", F_PCT, 0, 127, 0, 0},
+                                             {"ENV MOD", F_PCT, 0, 127, 0, 0}};
+static const param_desc_t *analog_desc(const track_t *t, uint32_t k)
+{
+    return t->p[P_E0] == AW_ACID && k - 1u < 3u ? &AN_ACID_DESC[k - 1u] : 0;
+}
 /* (JIANT 0.5) FILTER TYPE (P_FTYPE): LP as before (analog_render's loop); HP BP from the same state-variable filter
  * (analog_ext's loop, every WAVE); COMB the filter open, the part's sum through a feedback comb tuned to the newest
  * note and CUT (+-32 semitones about it), RES its feedback (voice.c track_comb).
@@ -76,7 +79,14 @@ static inline int32_t svf_mode(const tsvf_t *c, int32_t in, int32_t *ic1, int32_
 
 static void analog_note_on(track_t *t, voice_t *v)
 {
-    (void)t;
+    if (t->p[P_E0] == AW_ACID) {                      /* (V10.9.48) ACID: its envelope from the top, the ladder on (a
+                                                         * state another WAVE left, its noise's seed: cleared) */
+        uint32_t i;
+        if ((uint32_t)(v->s[2] + (1 << 20)) > (2u << 20) || (uint32_t)(v->s[4] + (1 << 20)) > (2u << 20))
+            for (i = 0; i < 6u; i++) v->s[i] = 0;
+        v->s[6] = 32767;
+        return;
+    }
     v->ph[1] = v->ph[0] + 0x40000000u;
     v->s[0] = v->s[1] = 0;                            /* filter */
     if (!v->s[2])
@@ -119,7 +129,7 @@ static __attribute__((noinline)) void analog_morph(track_t *t, voice_t *v, int32
     const int16_t *p = t->p;
     uint32_t i, inc1 = m->inc, ph0 = v->ph[0], ph1 = v->ph[1], ft = ft_voice(p);
     uint32_t inc2 = p[P_E1] || p[P_E7] ? cents_inc(m->pitch16 + p[P_E7] * 16, p[P_E1], 0) : inc1;
-    int32_t m2 = p[P_E2] * 258, m1 = 32767 - m2, nz = AN_OSC3(p) ? 0 : p[P_E3] * 200, drv = p[P_E6], kd = 8192 - p[P_E5] * 7600 / 127;
+    int32_t m2 = p[P_E2] * 258, m1 = 32767 - m2, nz = p[P_E3] * 200, drv = p[P_E6], kd = 8192 - p[P_E5] * 7600 / 127;
     int32_t drive = 32768 + drv * 512, cut = (p[P_E4] << 8) + m->cutoff + ((v->pitch16 - 60 * 16) << 2);
     int32_t ic1 = v->s[0], ic2 = v->s[1], nst = v->s[2];
     tsvf_t flt;
@@ -146,34 +156,30 @@ static __attribute__((noinline)) void analog_morph(track_t *t, voice_t *v, int32
 /* PWM's width: SHAPE as before, (0.6.81) MORPH narrowing it further (toward ~4 %) */
 static uint32_t an_pw(const track_t *t, const vmod_t *m)
 {
-    int32_t q = (m->shape - (64 << 8)) + (t->p[P_E0] == 4 || t->p[P_E0] == AW_PLS3 ? t->mo_cur * 2 : 0);
+    int32_t q = (m->shape - (64 << 8)) + (t->p[P_E0] == 4 ? t->mo_cur * 2 : 0);
     return 0x80000000u + (uint32_t)(clamp(q, -16384, 65000) << 15);
 }
 
-/* SYNC RING SAW3 PLS3 (see the top): a render of their own (the other WAVEs' loop untouched), the same noise, drive and
- * filter. (V10.22) PLS3: three pulses as SAW3's saws (osc 2 DTN cents up at INT, osc 3 down), SHAPE (MORPH too) their
- * width; (V10.6e) in this loop with SAW3 (was a copy of its own: ~1.5 KB) */
+/* SYNC RING (see the top): a render of their own (the other WAVEs' loop untouched), the same noise, drive and filter */
 static __attribute__((noinline)) void analog_ext(track_t *t, voice_t *v, int32_t *out, uint32_t n, const vmod_t *m)
 {
     const int16_t *p = t->p;
-    uint32_t wave = (uint32_t)p[P_E0], i, inc1 = m->inc, ph0 = v->ph[0], ph1 = v->ph[1], ph2 = v->ph[2], r, inc2, inc3;
+    uint32_t wave = (uint32_t)p[P_E0], i, inc1 = m->inc, ph0 = v->ph[0], ph1 = v->ph[1], r, inc2;
     uint32_t ft = ft_voice(p), pw = an_pw(t, m);
-    int32_t mx = wave >= AW_SYNC ? an_mext(t->mo_cur, m) : 0;   /* (0.6.81) MORPH, SHAPE on SYNC RING SAW3 */
-    uint32_t o3 = wave == AW_SAW3 || wave == AW_PLS3;   /* (three oscillators: osc 2 at INT, osc 3 at INT 3) */
-    int32_t det = p[P_E1] + (wave == AW_SAW3 ? mx * 40 / (127 << 8) : 0), m2 = p[P_E2] * 258, m1 = 32767 - m2, nz = o3 ? 0 : p[P_E3] * 200, drv = p[P_E6], kd = 8192 - p[P_E5] * 7600 / 127;
+    int32_t mx = wave >= AW_SYNC ? an_mext(t->mo_cur, m) : 0;   /* (0.6.81) MORPH, SHAPE on SYNC RING */
+    int32_t det = p[P_E1], m2 = p[P_E2] * 258, m1 = 32767 - m2, nz = p[P_E3] * 200, drv = p[P_E6], kd = 8192 - p[P_E5] * 7600 / 127;
     int32_t drive = 32768 + drv * 512, cut = (p[P_E4] << 8) + m->cutoff + ((v->pitch16 - 60 * 16) << 2);
     int32_t ic1 = v->s[0], ic2 = v->s[1], nst = v->s[2];
     tsvf_t flt;
     tsvf_coef(&flt, cut, p[P_E5]);
-    r = 16u + (uint32_t)det + (wave != AW_SAW3 ? (uint32_t)(mx * 64 / (127 << 8)) : 0u);   /* SYNC / RING: osc 2 at r / 16
-                                                         * of osc 1 (1 .. 8.9; 0.6.81: MORPH up to 4 more) */
-    inc2 = o3 ? cents_inc(m->pitch16 + p[P_E7] * 16, det, 0) : (inc1 >> 4) * r;   /* (SAW3: osc 2 at INT) */
-    if (!o3 && p[P_E7]) {                   /* (JIANT 0.5) SYNC / RING: INT moves osc 2 too, semitones */
+    r = 16u + (uint32_t)det + (uint32_t)(mx * 64 / (127 << 8));   /* SYNC / RING: osc 2 at r / 16 of osc 1 (1 .. 8.9;
+                                                         * 0.6.81: MORPH up to 4 more) */
+    inc2 = (inc1 >> 4) * r;
+    if (p[P_E7]) {                          /* (JIANT 0.5) SYNC / RING: INT moves osc 2 too, semitones */
         inc2 = (cents_inc(m->pitch16 + p[P_E7] * 16, 0, 0) >> 4) * r;
         r = inc1 >> 8 ? (inc2 / (inc1 >> 8)) >> 4 : r; /* (its ratio to osc 1, x16: the restart below) */
         if (r < 1u) r = 1u;
     }
-    inc3 = o3 ? cents_inc(m->pitch16 + AN_INT3(p) * 16, -det, 0) : 0u;   /* (V10.39: osc 3 at INT 3) */
     if (wave < AW_SYNC)                                 /* (JIANT 0.5: HP BP COMB) the plain WAVEs: osc 2 as analog_render */
         inc2 = det || p[P_E7] ? cents_inc(m->pitch16 + p[P_E7] * 16, det, 0) : inc1;
     for (i = 0; i < n; i++) {
@@ -186,13 +192,6 @@ static __attribute__((noinline)) void analog_ext(track_t *t, voice_t *v, int32_t
             case 4: a = osc_pulse(ph0, inc1, pw); b = osc_pulse(ph1, inc2, pw); break;
             default: b = osc_saw(ph1, inc2); break;
             }
-        } else if (wave == AW_SAW3) {
-            b = (osc_saw(ph1, inc2) + osc_saw(ph2, inc3)) >> 1;
-            ph2 += inc3;
-        } else if (wave == AW_PLS3) {
-            a = osc_pulse(ph0, inc1, pw);
-            b = (osc_pulse(ph1, inc2, pw) + osc_pulse(ph2, inc3, pw)) >> 1;
-            ph2 += inc3;
         } else if (wave == AW_SYNC) {
             b = osc_saw(ph1, inc2);
         } else {
@@ -211,10 +210,68 @@ static __attribute__((noinline)) void analog_ext(track_t *t, voice_t *v, int32_t
     }
     v->ph[0] = ph0;
     v->ph[1] = ph1;
-    v->ph[2] = ph2;
     v->s[0] = ic1;
     v->s[1] = ic2;
     v->s[2] = nst;
+}
+
+/* (V10.9.48, the owner: "una voz de acid", as the TB-303's open clones build it: Open303, the x0xb0x's notes, the KVR
+ * thread) ACID: osc 1's saw (SQUARE toward the 303's square), a four-pole ladder (four one-poles, TPT) whose feedback
+ * runs through a high pass (~150 Hz: the 303's thin, squelchy resonance, RES up to the edge of oscillation), its output's
+ * lows cut too (~60 Hz, as the 303 loses its low end before the VCA); its own envelope on the cutoff (DECAY, ENV MOD),
+ * restarted by each note (a slide, LEGATO's tied note, keeps it: PLAY > GLIDE the 303's slide); a hard note (VEL 100+)
+ * its ACCENT, the sweep higher and louder; DRIVE after; INT the note's interval; CUT the ladder's (FILTER's envelope
+ * and LFO too) */
+static int32_t acid_g(const int16_t *p, int32_t mc, int32_t env, int32_t ac)   /* the ladder's g / (1 + g), Q15 */
+{
+    int32_t cut = (p[P_E4] << 8) + mc + ((env >> 7) * p[P_E3] * 80 >> 7) + ((ac >> 7) * p[P_E3] * 50 >> 7), g;
+    cut = clamp(cut, 0, 126 << 8);
+    g = SVF_G[cut >> 8] + (((SVF_G[(cut >> 8) + 1] - SVF_G[cut >> 8]) * (cut & 255)) >> 8);
+    return (g << 15) / (4096 + g);
+}
+static __attribute__((noinline)) void analog_acid(track_t *t, voice_t *v, int32_t *out, uint32_t n, const vmod_t *m)
+{
+    const int16_t *p = t->p;
+    uint32_t i, ph = v->ph[0], inc = p[P_E7] ? cents_inc(m->pitch16 + p[P_E7] * 16, 0, 0) : m->inc;
+    int32_t s1 = v->s[0], s2 = v->s[1], s3 = v->s[2], s4 = v->s[3], hf = v->s[4], ho = v->s[5], env = v->s[6];
+    int32_t acc = v->vel >= 100, sq = p[P_E2] * 258, G, R, c[5], k = p[P_E5] * 15200 / 127, drive = 32768 + p[P_E6] * 512;
+    int32_t ac = clamp(v->s[7], 0, 32767), mc = m->cutoff + ((v->pitch16 - 60 * 16) << 2) - (v->vel > 110 ? (m->envq15 * 24) >> 7 : 0);
+    /* (V10.9.51, the owner: "debe ser el filtro") the cutoff: ANALOG's quarter of the key as the other WAVEs (KEY TRK
+     * takes it out for all), not the voice's accent on the filter (the amplitude's envelope holding it open: ~24 index
+     * up for the whole note, the ladder wide open; ACID's accent its own, below) */
+    /* (V10.9.51, the owner: "no se siente como una tb303, el sonido y la modulación") the 303's: the envelope on the
+     * cutoff as its MEG (exponential, so a sweep in octaves, up to ~4.5 with ENV MOD), an accent's decay the short one
+     * (~200 ms, DECAY's for the rest) and its sweep circuit (s[7]: a capacitor the accents charge from the envelope,
+     * ~60 ms, leaking ~0.4 s, its charge on the cutoff: accents one after another climb higher, the squelch), the
+     * cutoff glided through the block (no steps) */
+    env -= (int32_t)((uint32_t)env * n / (uint32_t)(acc ? 8800 : 1300 + p[P_E1] * p[P_E1] * 7));   /* (32 bits: env <= 32767, n a block) */   /* (DECAY 0: ~30 ms .. 127: ~2.6 s; an accent ~200 ms) */
+    ac = clamp(ac + (acc ? (env - ac) * (int32_t)n / 2650 : -(ac * (int32_t)n / 17600)), 0, 32767);
+    G = acid_g(p, mc, env, ac);                         /* (the block's end: a block ~1.5 ms) */
+    {   /* (V10.9.51) the feedback solved in the sample (zero delay, as the analog loop: no whistle near Nyquist at a high
+         * cutoff, the V10.9.48 one-sample loop's): the ladder's output from its input and states, its terms Q12 */
+        int32_t g1 = 32768 - G, G2 = G * G >> 15, G3 = G2 * G >> 15;
+        c[0] = (G3 * g1 >> 15) >> 3; c[1] = (G2 * g1 >> 15) >> 3; c[2] = (G * g1 >> 15) >> 3; c[3] = g1 >> 3;
+        c[4] = (G3 * G >> 15) >> 3;
+        R = (int32_t)((1u << 24) / (uint32_t)(4096 + (k * c[4] >> 12)));   /* (1 / (1 + k G^4), Q12) */
+    }
+    for (i = 0; i < n; i++) {
+        int32_t x = osc_saw(ph, inc), y, u;
+        if (sq) x += mulq15(osc_pulse(ph, inc, 0x80000000u) - x, sq);
+        ph += inc;
+        hf += ((s4 - hf) * 700) >> 15;                  /* (the feedback's high pass, ~150 Hz) */
+        u = (x >> 1) + (hf * k >> 12);
+        y = ((c[4] * u + c[0] * s1 + c[1] * s2 + c[2] * s3 + c[3] * s4) >> 12) * R >> 12;
+        x = softclip(u - (y * k >> 12));                /* (RES 127: x3.7, the edge of oscillation) */
+#define AC_POLE(s, in) do { int32_t vv = mulq15((in) - (s), G); y = vv + (s); (s) = y + vv; } while (0)
+        AC_POLE(s1, x); AC_POLE(s2, y); AC_POLE(s3, y); AC_POLE(s4, y);
+#undef AC_POLE
+        ho += ((y - ho) * 280) >> 15;                   /* (the output's lows cut, ~60 Hz) */
+        y = (y - ho) * (3 + (k >> 12) + acc) >> 1;      /* (the ladder's loss at RES made up; an accent louder) */
+        if (p[P_E6]) y = softclip(((y >> 2) * (drive >> 2)) >> 11);
+        out[i] += voice_amp(soft_knee(y, 30000), m, i) << 1;
+    }
+    v->ph[0] = ph;
+    v->s[0] = s1; v->s[1] = s2; v->s[2] = s3; v->s[3] = s4; v->s[4] = hf; v->s[5] = ho; v->s[6] = env; v->s[7] = ac;
 }
 
 static __attribute__((noinline)) void analog_render(track_t *t, voice_t *v, int32_t *out, uint32_t n, const vmod_t *m)
@@ -292,6 +349,8 @@ static void analog_dispatch(track_t *t, voice_t *v, int32_t *out, uint32_t n, co
         int32_t base = (int32_t)t->p[P_E0] * 256;      /* (as it leaves or comes: the plain WAVE) */
         analog_morph(t, v, out, n, m, m0 < 0 ? base : m0, m1 < 0 ? base : m1);
     }
+    else if ((uint32_t)t->p[P_E0] >= AW_ACID)
+        analog_acid(t, v, out, n, m);
     else if ((uint32_t)t->p[P_E0] >= AW_SYNC || t->p[P_FTYPE])
         analog_ext(t, v, out, n, m);
     else
@@ -311,7 +370,8 @@ static const preset_t ANALOG_PRESETS[] = {
     {"SQR BASS", {1, 0, 0, 0, 50, 70, 40, 0}, {0, 60, 40, 22}, 30, 1 | TAG(BASS), FX(5, 0, 0, 5), PAT(2), .mod = R_VELKEY},
     {"PWM STR", {4, 8, 40, 0, 75, 20, 0, 0}, {60, 80, 110, 85}, 8, TAG(PAD), FX(0, 50, 20, 60), PAT(5),
      MODS(MLFO(LW_TRI, 44, 0, 0), P_LD_SHP, 22, MMOD(1, PS_MODW, PD_CUT, 28))},   /* the width swept slowly */
-    {"ACID", {0, 0, 0, 0, 50, 100, 25, 0}, {0, 55, 20, 30}, 48, 1 | TAG(BASS), FX(20, 0, 30, 8), PAT(1),
+    {"ACID", {7, 40, 0, 96, 34, 104, 30, 0}, {0, 80, 100, 12}, 0, 1 | TAG(BASS), FX(20, 0, 30, 8), PAT(1),   /* (V10.9.48: the
+                                                         * ACID voice, its own sweep; was SAW through the FILTER's) */
      MODS(MMOD(1, PS_VEL, PD_CUT, 18), MMOD(2, PS_MODW, PD_E(5), 12), P_GLIDE, 14)},
     {"SINE KEY", {3, 6, 50, 0, 127, 0, 0, 0}, {2, 80, 30, 70}, 0, TAG(KEYS), FX(0, 30, 25, 40), PAT(6),
      MODS(P_LRATE, 84, MMOD(1, PS_MODW, PD_VIB, 1))},    /* (tests/hostsim.c: a plain held sine) */
@@ -332,16 +392,16 @@ static const preset_t ANALOG_PRESETS[] = {
     {"RING BELL", {6, 18, 100, 0, 110, 20, 0, 0}, {0, 92, 0, 85}, 0, TAG(BELL), FX(0, 20, 35, 55), PAT(7),
      MODS(MMOD(1, PS_RAND, PD_E(1), 4), MMOD(2, PS_RAND, PD_PAN, 36), MMOD(3, PS_RAND, PD_REV, 20))},   /* each strike
                                                          * its own metal, place and room */
-    {"FAT BASS", {7, 9, 64, 0, 62, 45, 20, -12}, {0, 62, 60, 25}, 40, 1 | TAG(BASS), FX(10, 0, 0, 5), PAT(2),
+    {"FAT BASS", {0, 9, 64, 0, 62, 45, 20, -12},   /* (V10.9.48: SAW3 gone, two saws) */ {0, 62, 60, 25}, 40, 1 | TAG(BASS), FX(10, 0, 0, 5), PAT(2),
      MODS(MMOD(1, PS_VEL, PD_CUT, 14), MMOD(2, PS_AT, PD_E(6), 30), MMOD(3, PS_MODW, PD_SHP, 30))},   /* MODW: wider */
     /* (0.7.0) a palette for the song generator and the player: pads, a reese, a hoover, a dub stab, a cello, an
      * arp pluck, a lead, keys, an organ */
     {"JUNO PAD", {4, 14, 64, 2, 58, 12, 0, 0}, {45, 90, 115, 90}, 8, TAG(PAD), FX(0, 70, 25, 60), PAT(5), BREATHE(16, 1, 0),
      MODS(P_LD_SHP, 12, MMOD(1, PS_VEL, PD_CUT, 12), MMOD(2, PS_MODW, PD_CUT, 24))},   /* the width drifting too */
-    {"REESE", {7, 22, 64, 0, 44, 20, 25, 0}, {2, 80, 110, 30}, 0, 1 | TAG(BASS), FX(10, 20, 0, 6), PAT(2),
+    {"REESE", {0, 22, 64, 0, 44, 20, 25, 0}, {2, 80, 110, 30}, 0, 1 | TAG(BASS), FX(10, 20, 0, 6), PAT(2),
      MODS(MLFO(LW_DRIFT, 30, 0, 6), MMOD(1, PS_LFO, PD_E(1), 12), MMOD(2, PS_MODW, PD_CUT, 30),
           MMOD(3, PS_AT, PD_E(6), 24))},                  /* the beating wanders */
-    {"HOOVER", {7, 40, 64, 0, 92, 15, 35, 12}, {10, 80, 110, 55}, 12, 1 | TAG(LEAD), FX(25, 50, 35, 28), PAT(13),
+    {"HOOVER", {0, 40, 64, 0, 92, 15, 35, 12}, {10, 80, 110, 55}, 12, 1 | TAG(LEAD), FX(25, 50, 35, 28), PAT(13),
      MODS(MENV2(0, 30, 0, 20), MMOD(1, PS_ENV2, PD_PITCH, -10), MMOD(2, PS_MODW, PD_SHP, 40),
           MMOD(3, PS_RAND, PD_PAN, 24), P_GLIDE, 20)},  /* each note swoops up ~2 st (ENV 2) */
     {"DUB STAB", {1, 6, 64, 0, 52, 55, 45, 7}, {0, 50, 20, 45}, 50, TAG(KEYS), FX(0, 15, 60, 55), PAT(6),
@@ -363,10 +423,13 @@ static const preset_t ANALOG_PRESETS[] = {
      * band-passed (FILTER BP), a short decay, driven */
     {"808 COWBELL", {1, 79, 64, 0, 74, 50, 90, 6}, {0, 40, 0, 30}, 20, TAG(BELL), FX(10, 0, 20, 25), PAT(7),
      MODS(P_FTYPE, 2, MMOD(1, PS_VEL, PD_CUT, 12))},       /* (TYPE 2: BP) */
+    /* (V10.9.48) the ACID voice's square, slid and driven */
+    {"303 SQUARE", {7, 28, 127, 110, 26, 112, 60, 0}, {0, 80, 100, 10}, 0, 1 | TAG(BASS), FX(30, 0, 35, 10), PAT(1),
+     MODS(MMOD(1, PS_VEL, PD_CUT, 10), P_GLIDE, 14)},
 };
 /* (V10.6i) the browsing order (ui.c preset_order): to play, then the experiments, then the INITs. 4 5 6 in a row:
  * ui_test steps from ACID (TRK_OLD) to SINE KEY to RAVE */
-static const uint8_t ANALOG_ORDER[] = {14, 2, 7, 0, 21, 15, 11, 3, 19, 8, 20, 23, 24, 25, 4, 5,  /* to play */
+static const uint8_t ANALOG_ORDER[] = {14, 2, 7, 0, 21, 15, 11, 3, 19, 8, 20, 23, 24, 25, 26, 4, 5,  /* to play */
                                        6, 17, 12, 16, 18, 13, 1, 22,                            /* experiments */
                                        9, 10};                                                  /* INIT */
 _Static_assert(sizeof ANALOG_ORDER == NELEM(ANALOG_PRESETS), "ANALOG's browsing order: every preset once");
@@ -375,7 +438,7 @@ static const engine_t ENG_ANALOG = {
     .name = "ANALOG",
     .page_title = {"OSC", "FLT"},
     .edit = {
-        {"WAVE", F_ENUM, 0, 8, 0, N_ANALOG_WAVE},
+        {"WAVE", F_ENUM, 0, 7, 0, N_ANALOG_WAVE},
         {"DETUNE", F_INT_CT, 0, 127, 10, 0},
         {"MIX", F_PCT, 0, 127, 64, 0},
         {"NOISE", F_PCT, 0, 127, 0, 0},

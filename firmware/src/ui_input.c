@@ -489,9 +489,9 @@ static void excite_turn(track_t *t, const int16_t *vp, int32_t old)
     static int16_t side[NTRK][2][4];
     static uint8_t had[NTRK];
     uint32_t k = trk_slot(t), i, was = old == 5, now = t->p[P_E0] == 5;   /* (eng_string.c SX_FDBK) */
-    if (vp == &t->p[P_E0] && t->eng_req % NENGINES == 0u &&   /* (V10.39) ANALOG into / out of SAW3 PLS3: NOISE <-> INT 3 */
-        (old == 7 || old == 8) != AN_OSC3(t->p)) {      /* (the knob changes meaning: from 0, no noise, unison) */
-        t->p[P_E3] = 0;
+    if (vp == &t->p[P_E0] && t->eng_req % NENGINES == 0u &&   /* (V10.9.48) ANALOG into / out of ACID: NOISE <-> ENV MOD */
+        (old == AW_ACID) != AN_ACID(t->p)) {            /* (the knob changes meaning: ACID's sweep half way, no noise) */
+        t->p[P_E3] = AN_ACID(t->p) ? 64 : 0;
         knob_cap(t, P_E3);
         return;
     }
@@ -545,9 +545,16 @@ static void tracks_edit(uint32_t slot, int32_t steps)
 }
 
 /* SEQ > STEP's piano roll (not the DRUM grid, whose white keys stay its steps): where step recording writes */
+/* (V10.9.16, the owner: "el modo rec sin play funciona solamente en la página 1 del secuenciador, debería funcionar en
+ * todas las que tengan piano roll") STEP or any SEQ page that draws the roll (seq_roll_view; not CLAY: its keys) */
+static __attribute__((noinline)) int roll_pg(void)
+{
+    const page_t *p = cur_page();
+    return p->graph == GR_ROLL || (seq_roll_view(p) && p->graph != GR_CLAY);
+}
 static int roll_on(void)
 {
-    return !ui.home && !ui.menu && !ui.confirm && song.seq_mode && cur_page()->graph == GR_ROLL && !drum_track(TSEL);
+    return !ui.home && !ui.menu && !ui.confirm && song.seq_mode && roll_pg() && !drum_track(TSEL);
 }
 
 /* REC tap on every page: arm / disarm recording on the selected track without navigating; arming while stopped
@@ -1312,6 +1319,171 @@ static void row_copy(uint32_t d, uint32_t s)
         song_idx.tsrc[song_cur][d] = song_idx.tvar[song_cur][d] = 0;
     }
 }
+/* (V10.9.23) ARRANGE's grid: a row put in after r (a copy of it, no scene), row r out, rows alike side by side one */
+static void ar_ins(uint32_t r)
+{
+    uint32_t i;
+    for (i = chain_config.count; i > r + 1u; i--)
+        row_copy(i, i - 1u);
+    row_copy(r + 1u, r);
+    memset(&song_idx.scene[song_cur][r + 1u], 0, sizeof(scene_t));
+    chain_config.count++;
+}
+static void ar_del(uint32_t r)
+{
+    for (; r + 1u < chain_config.count; r++)
+        row_copy(r, r + 1u);
+    row_copy(r, CHAIN_ROWS);
+    chain_config.count--;
+}
+static void ar_merge(void)
+{
+    uint32_t i = 0;
+    while (i + 1u < chain_config.count) {
+        chain_row_t *a = &chain_config.row[i], *b = a + 1;
+        if (a->slot == b->slot && a->bars + b->bars <= CHAIN_BARS && !song_idx.scene[song_cur][i + 1u].on &&
+            song_idx.tsrc[song_cur][i] == song_idx.tsrc[song_cur][i + 1u] &&
+            song_idx.tvar[song_cur][i] == song_idx.tvar[song_cur][i + 1u]) {
+            a->bars = (uint8_t)(a->bars + b->bars);
+            ar_del(i + 1u);
+        } else
+            i++;
+    }
+}
+/* track k's cell at the cursor's bar: set (0..3 A..D, 4 silent; -1 none) or KNOB 3 dp its part (past D silent), KNOB 4
+ * dv its variation (vset: that one); the bar made a row of its own first (its row split), rows alike joined after; 0: done */
+static int ar_cell(uint32_t k, int32_t set, int32_t vset, int32_t dp, int32_t dv)
+{
+    uint32_t off, r = ar_row(ar_bar, &off), bars, s, src, v, *ts, *tv;
+    if (r >= chain_config.count || k >= NTRK)
+        return 1;
+    bars = chain_config.row[r].bars;
+    if (chain_config.count + (off > 0u) + (off + 1u < bars) > CHAIN_ROWS) {
+        ui_message("SONG FULL: 16 ROWS");
+        return 1;
+    }
+    if (off + 1u < bars) {
+        ar_ins(r);
+        chain_config.row[r].bars = (uint8_t)(off + 1u);
+        chain_config.row[r + 1u].bars = (uint8_t)(bars - off - 1u);
+    }
+    if (off) {
+        ar_ins(r);
+        chain_config.row[r].bars = (uint8_t)off;
+        chain_config.row[++r].bars = 1;
+    }
+    s = chain_config.row[r].slot & 3u;
+    ts = &song_idx.tsrc[song_cur][r];
+    tv = &song_idx.tvar[song_cur][r];
+    src = row_src(r, k, s);
+    v = row_var(r, k);
+    if (dp || set >= 0) {
+        uint32_t q = set >= 0 ? (uint32_t)set : (uint32_t)clamp((int32_t)(v == RV_MUTE ? 4u : src) + dp, 0, 4);
+        if (q == 4u) v = RV_MUTE;
+        else {
+            if (v == RV_MUTE) v = RV_NONE;
+            src = q;
+        }
+    }
+    if (vset >= 0 && v != RV_MUTE)
+        v = (uint32_t)vset;
+    if (dv) {
+        int32_t m = (int32_t)v + dv;
+        if (m == RV_MUTE) m += dv > 0 ? 1 : -1;
+        v = (uint32_t)clamp(m, 0, RV_N - 1);
+    }
+    *ts = (*ts & ~(7u << (3u * k))) | (src == s ? 0u : src + 1u) << (3u * k);
+    *tv = (*tv & ~(15u << (4u * k))) | v << (4u * k);
+    ar_merge();
+    ar_sync();
+    song_idx_touch();
+    return 0;
+}
+/* F3..B3 on a track lane: the cell that part (at ADD: a bar more, the last row's part), the cursor a bar on */
+static void ar_paint(uint32_t p)
+{
+    uint32_t n = chain_config.count;
+    if (chain_busy()) { ui_message("SONG PLAYS: STOP IT TO EDIT"); return; }
+    if (ui.song_row == n && n < CHAIN_ROWS) {
+        row_copy(n, n ? n - 1u : CHAIN_ROWS);
+        memset(&song_idx.scene[song_cur][n], 0, sizeof(scene_t));
+        chain_config.row[n].bars = 1;
+        chain_config.count = n + 1u;
+        ar_sync();
+    }
+    if (ar_cell(ar_k - 1u, (int32_t)p, -1, 0, 0))
+        return;
+    if (ar_bar < ar_max()) ar_bar++;
+    ar_sync();
+}
+/* (V10.9.47, the owner: "rec hold y las teclas secuencian las partes en forma de canción") REC + F3..B3: a pass more
+ * of part A..D at the song's end (its longest pattern's bars, quick_bars), C4 the last pass away, D4 the song empty;
+ * the REC layer shows the song large (ui_layer.c ly_song). ARRANGE edits it after */
+static int arr_put(uint32_t s, uint32_t bars)
+{
+    while (bars) {
+        uint32_t c = bars > CHAIN_BARS ? CHAIN_BARS : bars, n = chain_config.count;
+        if (n >= CHAIN_ROWS) { ui_message("SONG FULL: 16 ROWS"); return 1; }
+        row_copy(n, CHAIN_ROWS);
+        chain_config.row[n].slot = (uint8_t)(s & 3u);
+        chain_config.row[n].bars = (uint8_t)c;
+        chain_config.count = n + 1u;
+        bars -= c;
+    }
+    ar_merge();
+    song_idx_touch();
+    return 0;
+}
+static void song_tap(uint32_t p)
+{
+    uint32_t n = chain_config.count, b;
+    char m[2] = {(char)('A' + p), 0};
+    if (p < 4u) {                                       /* (the grid shows the rows) */
+        if (!project_used(p)) { ui_say(m, " IS EMPTY"); return; }
+        if (arr_put(p, quick_bars(p))) return;
+    } else if (p == 4u && n) {
+        chain_row_t *r = &chain_config.row[n - 1u];
+        b = quick_bars(r->slot);
+        if (r->bars > b) r->bars = (uint8_t)(r->bars - b);
+        else chain_config.count = n - 1u;
+        ui_message("LAST PASS AWAY");
+    } else if (p == 5u) {
+        chain_config.count = 0;
+        ui_message("SONG EMPTY");
+    } else return;
+    song_idx_touch();
+    ar_bar = (uint16_t)ar_max();
+    ar_sync();
+}
+static void fr_poll(void)                               /* (V10.9.29, each frame) COUNT-IN FREE's take: what came of it */
+{
+    static uint8_t was;
+    uint32_t r = fr_res, f = (uint32_t)seq_free();
+    char m[8];
+    if (f && !was) ui_message("FREE REC: PLAY CLOSES LOOP");
+    was = (uint8_t)f;
+    if (!r) return;
+    fr_res = 0;
+    if (r == 2u) { ui_message("FREE LOOP DROPPED"); return; }
+    if (r == 3u) { ui_message("FREE REC: PLAY CLOSES LOOP"); return; }   /* (full: its notes kept so far) */
+    fmt_int(m, song.g[G_BPM]);
+    ui_say("LOOP SET: BPM ", m);
+    ui.force = 1;
+}
+/* OCT+ on a track lane: the bar before's cell (its part, its variation); OCT-: the row's own part, no variation */
+static void ar_oct(int up)
+{
+    uint32_t k = ar_k - 1u, r, s, src, v;
+    if (chain_busy()) { ui_message("SONG PLAYS: STOP IT TO EDIT"); return; }
+    if (ui.song_row >= chain_config.count) { ui_message("NO BAR"); return; }
+    r = up ? (ar_bar ? ar_row(ar_bar - 1u, 0) : chain_config.count) : ui.song_row;
+    if (r >= chain_config.count) { ui_message("NO BAR BEFORE"); return; }
+    s = chain_config.row[r].slot & 3u;
+    src = up ? row_src(r, k, s) : chain_config.row[ui.song_row].slot & 3u;
+    v = up ? row_var(r, k) : RV_NONE;
+    if (!ar_cell(k, v == RV_MUTE ? 4 : (int32_t)src, (int32_t)v, 0, 0) && !up)
+        ui_message("CELL CLEARED");
+}
 /* the song's row of part s: d = 0 the cursor's if it is s's, else s's first; else s's next / previous (round); none: the
  * cursor's */
 static uint32_t part_row(uint32_t s, int32_t d)
@@ -1333,6 +1505,22 @@ static void parts_audition(uint32_t s)
     live.mode = 0;
     if (!section_jump(s) && !song.playing && !transport_busy())
         transport_req = 1;
+}
+/* (V10.9.47, the owner: gestures, no page) PLAY + F3..B3: part s as SAVE + the key captured it, on the next bar
+ * (stopped: now); the music that PLAY just started: from the top, in part s (pl_go) */
+static uint8_t pl_st, pl_go;                            /* PLAY: bit 0 held, 1 its stop at the let go, 2 it started the
+                                                         * music, 3 used (a key); pl_go: part + 1 once stopped */
+static void play_part(uint32_t s)
+{
+    if (pl_st & 4u) {
+        pl_st &= (uint8_t)~4u;
+        transport_req = 2;
+        pl_go = (uint8_t)(s + 1u);
+        return;
+    }
+    ui.part = (uint8_t)s;
+    live.mode = 0;
+    (void)section_jump(s);                              /* (playing: on the next bar; stopped: now) */
 }
 /* OCT-: the song again, from the row picked of the part (its first: KNOB 2) */
 static void parts_song(void)
@@ -1364,16 +1552,54 @@ static __attribute__((noinline)) void tl_keys(uint32_t pressed)
 {
     uint32_t k, p;
     for (k = 0; k < 27u; k++) {
-        if (!((pressed >> k) & 1u) || key_black(k) || !SONG_CLIPS(cur_page()))
+        if (!((pressed >> k) & 1u) || key_black(k))
             continue;
         p = key_place(k);
-        if (p < 4u) {
-            ui.part = (uint8_t)p;
-            clip_launch(NTRK, p);
-        }
+        if (p < 4u && ar_k - 1u < NTRK)            /* (V10.9.23) ARRANGE's track lanes: paint the cell */
+            ar_paint(p);
     }
 }
 
+/* (0.6.22) ARRANGE's strip (a row: KNOB 1 its part, left of A DELETE ROW?; KNOB 2 its bars; ADD a row; END: KNOB 1 STOP /
+ * x2 .. x8 / REPEAT) and its scenes (KNOB 3); V10.9.23: the grid's KNOB 3 / 4 (ui_input.c edit_param) */
+static void arr_row_knob(uint32_t slot, int32_t steps)
+{
+    uint32_t end = song_end_row();
+    if (ui.song_row >= end) {                       /* END: KNOB 2 STOP / x2 .. x8 / LOOP (the song's times) */
+        if (slot == 1u) {
+            SONG_END(&chain_config) = (uint8_t)song_end_step(SONG_END(&chain_config), steps > 0 ? 1 : -1);
+            song_idx_touch();
+        }
+        return;
+    }
+    if (slot == 3u) {                     /* (JIANT) SCENE: right stores the state now (mutes, macros, punch-in), */
+        scene_t *sc = &song_idx.scene[song_cur][ui.song_row % CHAIN_ROWS];   /* left takes it away */
+        if (ui.song_row >= chain_config.count) { ui_message("NO ROW"); return; }
+        if (steps > 0) { scene_capture(sc); ui_message("SCENE STORED"); }
+        else if (sc->on) { memset(sc, 0, sizeof *sc); ui_message("SCENE CLEARED"); }
+        song_idx_touch();
+        return;
+    }
+    if (ui.song_row >= chain_config.count) {
+        chain_row_t *r = &chain_config.row[ui.song_row];
+        r->slot = ui.song_row ? chain_config.row[ui.song_row - 1u].slot : 0u;
+        r->bars = 1;
+        song_idx.tsrc[song_cur][ui.song_row] = 0;
+        song_idx.tvar[song_cur][ui.song_row] = 0;
+        chain_config.count = ui.song_row + 1u;
+        if (slot == 1u) return;
+    }
+    if (slot == 1u && steps < 0 && chain_config.row[ui.song_row].slot == 0u) {
+        confirm_open(CF_DEL_ROW, ui.song_row);      /* (0.6.22) SECT left of A: DELETE ROW? (the dialog) */
+        return;
+    }
+    if (slot == 1u)
+        chain_config.row[ui.song_row].slot = (uint8_t)clamp((int32_t)chain_config.row[ui.song_row].slot + steps, 0, 3);
+    if (slot == 2u)
+        chain_config.row[ui.song_row].bars = (uint8_t)clamp((int32_t)chain_config.row[ui.song_row].bars + steps, 1,
+                                                            (int32_t)CHAIN_BARS);
+    return;
+}
 static void edit_param(uint32_t slot, int32_t steps)
 {
     int16_t *vp;
@@ -1497,44 +1723,26 @@ static void edit_param(uint32_t slot, int32_t steps)
     }
     if (pg->graph == GR_SONG) {
         uint32_t end = song_end_row();                  /* (0.6.22) the rows, + ADD, then the song's END */
-        if (slot == 0u) {
-            ui.song_row = (uint8_t)clamp((int32_t)ui.song_row + steps, 0, (int32_t)end);
+        if (slot == 0u) {                               /* (V10.9.23) KNOB 1 the bar, KNOB 2 the lane */
+            ar_bar = (uint16_t)clamp((int32_t)ar_bar + steps, 0, (int32_t)ar_max());
+            ar_sync();
+            return;
+        }
+        if (slot == 1u) {
+            ar_k = (uint8_t)clamp((int32_t)ar_k + steps, 0, 7);
             return;
         }
         if (chain_busy()) { ui_message("SONG PLAYS: STOP IT TO EDIT"); return; }
-        if (ui.song_row >= end) {                       /* END: KNOB 2 STOP / x2 .. x8 / LOOP (the song's times) */
-            if (slot == 1u) {
-                SONG_END(&chain_config) = (uint8_t)song_end_step(SONG_END(&chain_config), steps > 0 ? 1 : -1);
-                song_idx_touch();
-            }
+        if (ar_k - 1u < NTRK && ui.song_row < chain_config.count) {   /* a track's cell: KNOB 3 its part, KNOB 4 its VAR */
+            (void)ar_cell(ar_k - 1u, -1, -1, slot == 2u ? steps : 0, slot == 3u ? steps : 0);
             return;
         }
-        if (slot == 3u) {                     /* (JIANT) SCENE: right stores the state now (mutes, macros, punch-in), */
-            scene_t *sc = &song_idx.scene[song_cur][ui.song_row % CHAIN_ROWS];   /* left takes it away */
-            if (ui.song_row >= chain_config.count) { ui_message("NO ROW"); return; }
-            if (steps > 0) { scene_capture(sc); ui_message("SCENE STORED"); }
-            else if (sc->on) { memset(sc, 0, sizeof *sc); ui_message("SCENE CLEARED"); }
-            song_idx_touch();
+        slot = ar_k == 7u ? (slot == 2u ? 3u : 4u) : slot - 1u;   /* the strip (ADD, END): KNOB 3 the part, KNOB 4 the
+                                                         * bars; the scenes' lane: KNOB 3 the scene */
+        if (slot > 3u)
             return;
-        }
-        if (ui.song_row >= chain_config.count) {
-            chain_row_t *r = &chain_config.row[ui.song_row];
-            r->slot = ui.song_row ? chain_config.row[ui.song_row - 1u].slot : 0u;
-            r->bars = 1;
-            song_idx.tsrc[song_cur][ui.song_row] = 0;
-            song_idx.tvar[song_cur][ui.song_row] = 0;
-            chain_config.count = ui.song_row + 1u;
-            if (slot == 1u) return;
-        }
-        if (slot == 1u && steps < 0 && chain_config.row[ui.song_row].slot == 0u) {
-            confirm_open(CF_DEL_ROW, ui.song_row);      /* (0.6.22) SECT left of A: DELETE ROW? (the dialog) */
-            return;
-        }
-        if (slot == 1u)
-            chain_config.row[ui.song_row].slot = (uint8_t)clamp((int32_t)chain_config.row[ui.song_row].slot + steps, 0, 3);
-        if (slot == 2u)
-            chain_config.row[ui.song_row].bars = (uint8_t)clamp((int32_t)chain_config.row[ui.song_row].bars + steps, 1,
-                                                                (int32_t)CHAIN_BARS);
+        arr_row_knob(slot, steps);
+        ar_to_row();
         return;
     }
     if (chain_busy() && (pg->scope == SC_STEP || pg->graph == GR_STEPS ||
@@ -1569,10 +1777,10 @@ static void edit_param(uint32_t slot, int32_t steps)
                                                          * pick down / up; OCT+ does it (its dialog first) */
         int32_t a = ui.act ? (int32_t)ui.act - 1 : 0, sc = TL_SC[a];   /* (V10.24) KNOB 1 the scope (its first), the */
         if (slot == 0u && ui.act) {                      /* others the action (across the scopes) */
-            sc = clamp(sc + (steps > 0 ? 1 : -1), 0, 4);
+            sc = clamp(sc + (steps > 0 ? 1 : -1), 0, 3);   /* (V10.9.11: SYSTEM's CPU TEST gone, the flash) */
             for (a = 0; TL_SC[a] != sc; a++) {}
         } else if (ui.act)
-            a = clamp(a + (steps > 0 ? 1 : -1), 0, 5);
+            a = clamp(a + (steps > 0 ? 1 : -1), 0, 4);
         ui.act = (uint8_t)(a + 1);
         return;
     }
@@ -1702,6 +1910,16 @@ sect:
         eu_put((uint32_t)(vp - eu_v), v);
         return;
     }
+    if (vp == &moc_ui[2]) {                             /* (V10.9.23) EDIT > LEVEL's OCTAVE: TRANS by octaves, its semitones kept */
+        int32_t t0 = TSEL->p[P_TRANS], r = t0 - ((t0 + 30) / 12 - 2) * 12;
+        TSEL->p[P_TRANS] = (int16_t)clamp((int32_t)v * 12 + r, -24, 24);
+        return;
+    }
+    if (vp == &moc_ui[1]) {                             /* (V10.9.18) GLO > MIDI OUT: the track's channel, saved */
+        MO_ROW[moc_ui[0] - 1] = (uint8_t)v;
+        settings_save();
+        return;
+    }
     if (vp == &trks_ui) {                               /* (0.6.18) GLO > SYSTEM's TRKS: the MENU's setting, saved */
         trks_put(v);
         ui_message(v ? "6 TRACKS: MORE CPU" : "4 TRACKS: T5-T6 ASLEEP");
@@ -1739,8 +1957,7 @@ static void tools_arm(void)
         ui_message(c == 3u ? "NOTHING TO DELETE" : "NOTHING TO CLEAR");
         return;
     }
-    tl_kind = (uint8_t)(c == 1u ? CF_CLEAR_SEQ : c == 2u ? CF_INIT_SOUND : c == 3u ? CF_DEL_ROW :
-                        c == 5u ? CF_CPU_TEST : CF_CLEAR_SONG);
+    tl_kind = (uint8_t)(c == 1u ? CF_CLEAR_SEQ : c == 2u ? CF_INIT_SOUND : c == 3u ? CF_DEL_ROW : CF_CLEAR_SONG);
     tl_trk = (uint8_t)(c == 3u ? ui.song_row : song.sel);
     tl_t0 = fm1_ms | 1u;
 }
@@ -1795,6 +2012,10 @@ static __attribute__((noinline)) void act_do(void)
         take_new();
         return;
     }
+    if (cur_page()->graph == GR_SONG && ar_k - 1u < NTRK) {   /* (V10.9.23) a track lane: the bar before's cell */
+        ar_oct(1);
+        return;
+    }
     if (cur_page()->graph == GR_SONG) {                 /* (0.8.5) SAVE > PROJECT's ARRANGE: OCT+ adds a row; (V10.6o) after
                                                          * the one picked, a copy of it (its scene, tracks, variations; on
                                                          * ADD / END: of the last; none: A, 4 bars), the new one selected */
@@ -1809,6 +2030,7 @@ static __attribute__((noinline)) void act_do(void)
                 row_copy(i, i - 1u);
         ui.song_row = (uint8_t)(c + 1u);
         chain_config.count++;
+        ar_to_row();
         song_idx_touch();
         ui_message(n ? "ROW DUPLICATED" : "ROW ADDED");   /* (V10.8.52: a copy of the one picked) */
         return;
@@ -2138,6 +2360,40 @@ static void seq_entry(uint32_t pressed)
  * generator, MUTATE and the components make patterns enough) */
 static void presets_turn(int32_t s)
 {
+    if (!ui.home && cur_page()->graph == GR_SONG) {   /* (V10.9.55, the owner: "el knob
+                                                         * preset funcione como en los secuenciadores para moverse
+                                                         * horizontalmente en la canción") ARRANGE: stopped, a bar a detent,
+                                                         * fast a section; the song playing, a section a detent, in on the
+                                                         * next bar (the timeline shows where) */
+        char b[28];
+        uint32_t n = chain_config.count, r = ar_row(ar_bar, 0);
+        int32_t d = accel(EN_PRESET, s, (int32_t)ar_max() + 1);
+        if (chain.running && !chain.loop) {
+            if (!n) return;
+            r = (uint32_t)clamp((int32_t)(ui.song_row < n ? ui.song_row : chain.row) + (s > 0 ? 1 : -1), 0, (int32_t)n - 1);
+            ui.song_row = (uint8_t)r;
+            ar_bar = (uint16_t)ar_start(r);
+            if (chain_goto(r, 0)) return;
+        } else if (d >= 4 || d <= -4) {                 /* (fast: a section's first bar) */
+            if (d > 0) r = r < n ? r + 1u : r;
+            else r = ar_bar > ar_start(r < n ? r : n) || !r ? (r < n ? r : n) : r - 1u;
+            ar_bar = (uint16_t)(r < n ? ar_start(r) : ar_max());
+        } else
+            ar_bar = (uint16_t)clamp((int32_t)ar_bar + s, 0, (int32_t)ar_max());
+        ar_sync();
+        r = ui.song_row;
+        if (r < n) {
+            str_cpy(b, "BAR ", sizeof b);
+            fmt_int(b + 4, (int32_t)ar_bar + 1);
+            str_cat(b, "/", sizeof b - str_len(b));
+            fmt_cat(b, (int32_t)ar_total());
+            str_cat(b, chain.running ? "  NEXT: " : "  ", sizeof b - str_len(b));
+            r = str_len(b); b[r] = (char)('A' + (chain_config.row[ui.song_row].slot & 3u)); b[r + 1u] = 0;
+            ui_message(b);
+        } else
+            ui_message(r == n && n < CHAIN_ROWS ? "ADD" : "END");
+        return;
+    }
 
     if (!ui.home && PAGES[ui.page].fam == FAM_SEQ) {   /* (V10.7.60, the owner) PRESETS: slow a step, fast a whole bar; the
                                                          * bar and the step said, on every SEQ page */
@@ -2202,7 +2458,7 @@ static void sound_dice_of(track_t *t, int quiet)
                                                          * (the kick one time in five) a table of its own, its RATIO */
             if (!(rng() % (l ? 2u : 5u))) {
                 L->mode = (uint8_t)((L->mode & ~3u) | DXW_FM);
-                dx_fml[l] = (uint8_t)(1u + rng() % 48u);
+                dx_fml[l] = DX_FC[rng() % 10u];   /* (V10.9.52b: one of the ten) */
                 dx_frt[l] = (uint8_t)(rng() % 24u);
             }
         }
@@ -2557,18 +2813,11 @@ static void ui_input_frame(void)
          * (DAMP past FOLW's T6: OFF; PRE past 14: 14), out of it the reverb's own defaults back */
         static uint8_t rt0 = 0xFFu;
         uint32_t rt = (uint32_t)song.g[G_RTYPE];
-        if (rt == 3u) {
-            if (song.g[G_RDAMP] > 6) song.g[G_RDAMP] = 0;
-            if (song.g[G_RPRE] > 14) song.g[G_RPRE] = 14;
-            if (song.g[G_RPRE] < 0) song.g[G_RPRE] = 0;
-        } else if (rt0 == 3u) {
-            song.g[G_RDAMP] = GP[G_RDAMP].def;
-            song.g[G_RPRE] = GP[G_RPRE].def;
-        }   /* (0.6.12) PRE (ROOM, SPRING) and AIR (SHIMMER, CLOUD) share the slot: from one to the other it starts at 0 */
-        if (rt0 != 0xFFu && rt0 != rt && (rt == 2u || rt == 4u) != (rt0 == 2u || rt0 == 4u) && rt != 3u && rt0 != 3u)
+        /* (V10.9.31: RESO gone) PRE (ROOM) and AIR (CLOUD) share the slot: from one to the other it starts at 0 */
+        if (rt0 != 0xFFu && rt0 != rt)
             song.g[G_RPRE] = 0;
-        if (rt != 2u && rt != 4u && song.g[G_RPRE] < 0) song.g[G_RPRE] = 0;
-        if ((rt == 2u || rt == 4u) && song.g[G_RPRE] > 24) song.g[G_RPRE] = 24;
+        if (rt != 1u && song.g[G_RPRE] < 0) song.g[G_RPRE] = 0;
+        if (rt == 1u && song.g[G_RPRE] > 24) song.g[G_RPRE] = 24;
         rt0 = (uint8_t)rt;
     }
 #if !FELUCCA_FM4
@@ -2626,10 +2875,29 @@ static void ui_input_frame(void)
     rec = btn_hold(&ui.rec_t0, B_REC, now, 0);          /* (a tap; held, the REC layer: ui_layer.c) */
     seq = btn_hold(&ui.seq_t0, B_SEQ, now, !ui.menu && !dlg_on());
     save = btn_hold(&ui.save_t0, B_SAVE, now, 0);       /* (a tap; held, the song layer: ui_layer.c) */
-    if (btn_hold(&play_t0, B_PLAY, now, 1) == BT_HOLD) {   /* (stuck notes) PLAY held: PANIC (seq.c panic_do), stopped */
-        panic_all = 1;
-        transport_req = 2;
-        ui_message("PANIC: ALL NOTES OFF");
+    {   /* (V10.9.47, the owner) PLAY held: F3..B3 part A..D (play_part, below); playing, it stops when let go alone;
+         * held 0.7 s alone: PANIC (seq.c panic_do), stopped */
+        uint32_t pb = 1u << panel.btn[B_PLAY];
+        if ((pressed & pb) && !ui.ly && layer_allowed()) {
+            play_t0 = now | 1u;
+            pl_st = (uint8_t)(1u | (!song.playing && !chain_busy() && !seq_counting()) << 2);
+            if (!(pl_st & 4u) && !seq_free()) { pl_st |= 2u; pressed &= ~pb; }   /* (FREE's loop closes at once) */
+        }
+        if (pl_st && !(fm1_in.buttons & pb)) {
+            if (!(pl_st & 8u) && now - (play_t0 & ~1u) > 700u * 1000u * FM1_TICKS_PER_US) {
+                panic_all = 1;
+                transport_req = 2;
+                ui_message("PANIC: ALL NOTES OFF");
+            } else if ((pl_st & 10u) == 2u)
+                pressed |= pb;                          /* (let go alone: PLAY's stop now) */
+            pl_st = 0;
+        }
+        if (pl_go && !transport_busy() && !chain.ended) {   /* (stopped, the music before a song back) */
+            uint32_t g = pl_go - 1u;
+            pl_go = 0;
+            play_part(g);
+            transport_req = 1;
+        }
     }
     layer_arm(pressed, now);
     if (((pressed >> panel.btn[B_REC]) & 1u) && ui.ly == LAYER_REC)
@@ -2737,6 +3005,14 @@ static void ui_input_frame(void)
     if (lay)
         lkeys |= notes & ~fm1_in.notes;                 /* (tapped and let go already) */
     notes &= ~kb_layer;
+    if (pl_st && !lay) {                                /* (V10.9.47) PLAY held: F3..B3 the parts, the rest silent */
+        for (k = 0; k < 27u; k++)
+            if ((lkeys >> k) & 1u && !key_black(k) && key_place(k) < 4u) {
+                pl_st |= 8u;
+                play_part(key_place(k));
+            }
+        lkeys = 0;
+    }
     if (lay) {                                          /* a layer's button held: keys, knobs and buttons are combos */
         combo |= (pressed & ~ly_bit(ui.ly) &            /* (REC + PLAY: PLAY plays and REC let go soon is still */
                   ~(ui.ly == LAYER_REC ? 1u << panel.btn[B_PLAY] : 0u)) != 0u;   /* a tap, it arms: as before) */
@@ -2829,7 +3105,7 @@ static void ui_input_frame(void)
             uint32_t kind = ui.confirm;
             ui.confirm = 0;
             ui.force = 1;
-            if (kind != CF_OVR_PROJ && kind != CF_OVR_USER && kind != CF_ERASE_USER && kind != CF_ERASE_SECT && kind != CF_STORE_SECT && kind != CF_OVR_SONG && kind != CF_ERASE_SONG && kind != CF_DICE_ALL &&
+            if (kind != CF_OVR_PROJ && kind != CF_OVR_USER && kind != CF_ERASE_USER && kind != CF_ERASE_SECT && kind != CF_OVR_SONG && kind != CF_ERASE_SONG && kind != CF_DICE_ALL &&
                 !dice_kind(kind) && kind != CF_DEL_ROW && kind != CF_CLEAR_SONG && !chain_busy())
                 undo_mark();                            /* (0.6.21) the music before a clear, INIT, RECALL, pattern */
             if (kind == CF_OVR_PROJ) {                  /* overwrite: the NAME screen writes it */
@@ -2842,9 +3118,6 @@ static void ui_input_frame(void)
                 up_ui(1u, ui.confirm_trk);
             } else if (kind == CF_ERASE_SONG) {
                 song_erase_parts(ui.confirm_trk, 0);
-            } else if (kind == CF_STORE_SECT) {        /* (V10.8.52) SAVE + C4: YES, and no more asking for it */
-                sv_ok |= (uint8_t)(1u << (ui.confirm_trk & 3u));
-                section_keep(ui.confirm_trk);
             } else if (kind == CF_ERASE_SECT) {
                 if ((ui.confirm_trk >> 2u) == song_cur) project_erase(ui.confirm_trk & 3u);
                 else ui_message("PROJECT CHANGED");
@@ -2878,6 +3151,7 @@ static void ui_input_frame(void)
                     song_idx_touch();
                     chain_config.count--;
                     if (ui.song_row > chain_config.count) ui.song_row = chain_config.count;
+                    ar_to_row();
                     ui_message("ROW DELETED");
                 }
             } else if (kind == CF_CLEAR_SONG) {
@@ -2889,11 +3163,6 @@ static void ui_input_frame(void)
                     song_idx_touch();
                     ui.song_row = 0;
                     ui_message("SONG CLEARED");
-                }
-            } else if (kind == CF_CPU_TEST) {           /* (0.6.83) SAVE > TOOLS 6: the heaviest song (UNDO: back) */
-                if (!chain_busy()) {
-                    cpu_test_song();
-                    ui_message("CPU TEST: PRESS PLAY");
                 }
             } else if (kind == CF_INIT_SYS) {           /* (0.6.40) SAVE > TOOLS: everything as at power-on; */
                 if (!project_clear()) {                 /* (V10.7.22) CLEAR PROJECT, stopped (project.c) */
@@ -2919,8 +3188,10 @@ static void ui_input_frame(void)
                     if (drum_track(TSEL) && !drum_elsewhere(TSEL)) {   /* (0.8.3: not another track's kit) */
                         memcpy(dx_kit, DX_KIT_DEF, sizeof dx_kit);
                         memset(dx_mot, 0, sizeof dx_mot);   /* (0.5.1: X-MOD off) */
-                        memset(dx_snd, 0, sizeof dx_snd);   /* (0.6.48: no SEND) */
+                        memcpy(dx_snd, DX_KITS[0].snd, sizeof dx_snd);   /* (0.6.48: no SEND; V10.9.54 the factory kit's) */
                         memcpy(dx_lay, DX_LAY_DEF, sizeof dx_lay);   /* (0.6.49: the factory LAYERs) */
+                        memset(dx_fml, 0, sizeof dx_fml);   /* (V10.9.30: the factory kit's formulas, its REF voices) */
+                        dx_ref_set(DX_KREF[0]);
                     }
                     ui_message(drum_track(TSEL) && drum_elsewhere(TSEL) ? "INIT, KIT KEPT" : "SOUND INIT");
                 }
@@ -2982,7 +3253,9 @@ static void ui_input_frame(void)
         case B_PLAY:
             if (layer_play() || tl_play())              /* (GLO held: RESTART; V10.6o TIMELINE: the row loops) */
                 break;
-            if (song.playing || chain_busy() || seq_counting())   /* (a count-in: PLAY stops it) */
+            if (seq_free())                             /* (V10.9.29) COUNT-IN FREE: PLAY closes the loop */
+                transport_req = 1;
+            else if (song.playing || chain_busy() || seq_counting())   /* (a count-in: PLAY stops it) */
                 transport_req = 2;
             else if (!song.rec && ((!ui.home && cur_page()->graph == GR_SONG && !SONG_PARTS(cur_page()) &&
                                     !SONG_CLIPS(cur_page()) && !SONG_TAKE(cur_page())) || (live.mode && chain_config.count)))   /* (V10.8.17, BYTE's: no rows,
@@ -2994,7 +3267,10 @@ static void ui_input_frame(void)
                 transport_req = 1;
             break;
         case B_REC:                                     /* (JIANT) with SEQ held: CLEAR ALL? (every track's steps) */
-            if ((fm1_in.buttons >> panel.btn[B_SEQ]) & 1u && !ui.menu && !ui.confirm) {
+            if (ui.ly == LAYER_SAVE && layer_held()) {  /* (V10.9.47) SAVE + REC: everything kept (save_all) */
+                ui.rec_t0 |= 2u;
+                save_all();
+            } else if ((fm1_in.buttons >> panel.btn[B_SEQ]) & 1u && !ui.menu && !ui.confirm) {
                 ui.seq_t0 |= 2u;                        /* (SEQ: neither its tap nor its hold now) */
                 if (ui.ly)
                     ui.ly_t0 |= 2u | 4u;                 /* (LY_OPEN LY_COMBO: the armed layer, no tap when let go) */
@@ -3070,7 +3346,7 @@ static void ui_input_frame(void)
                 rec_clear_auto(b);
                 break;
             }
-            if (b == B_ARP && ui.entry_open && !ui.home && cur_page()->graph == GR_ROLL) {
+            if (b == B_ARP && ui.entry_open && !ui.home && roll_pg()) {
                 ui.ent_arp ^= 1u;                       /* (0.6.37) a chord held in step recording: arpeggiate it */
                 ent_message();
                 break;
@@ -3115,6 +3391,8 @@ static void ui_input_frame(void)
         }
         else if (SONG_TAKE(cur_page()))                /* (V10.8.2) TAKE: the change out */
             take_del();
+        else if (cur_page()->graph == GR_SONG && ar_k - 1u < NTRK)   /* (V10.9.23) a track lane: the cell cleared */
+            ar_oct(0);
         else if (cur_page()->graph == GR_SONG) {         /* (V10.4) ARRANGE, TIMELINE: OCT+ adds a row, OCT- deletes
                                                          * the one picked (DELETE ROW?, as TOOLS) */
             if (chain_busy()) ui_message("SONG PLAYS: STOP IT TO EDIT");
@@ -3125,6 +3403,7 @@ static void ui_input_frame(void)
         else
             go_home();
     }
+    fr_poll();                                          /* (V10.9.29) COUNT-IN FREE */
     song.grid = (uint8_t)keys_mode();                 /* (seq.c: the keys are the grid's) */
     seq_fill = (uint8_t)((fm1_in.buttons >> panel.btn[B_FX]) & 1u);   /* (0.6.42) FILL steps: FX held */
     lock_keys();                                        /* (a grid key on a hit let go: the hit goes) */
@@ -3138,9 +3417,11 @@ static void ui_input_frame(void)
         comp_keys(notes);
     } else if (skeys_on()) {                            /* (V10.6o) PARTS, TIMELINE: theirs */
         tl_keys(notes);
-    } else if (song.grid && song.grid != 3u) {         /* (p2: 3, LIVE's KEYS: its board, ui_live.c) */
+    } else if (song.grid == 1u) {                      /* (the grid's own; 2 the keys silent here: GLO > PADS, NAME (V10.9.48,
+                                                         * a user: "on a drum sequencer, switch to Pads: it keeps writing /
+                                                         * deleting steps"); p2's 3 LIVE's KEYS, its board, ui_live.c) */
         grid_keys(notes);
-    } else if (song.seq_mode && cur_page()->graph == GR_ROLL) {   /* STEP (not CHANCE: its knobs only) */
+    } else if (song.seq_mode && roll_pg()) {   /* STEP and every page with the roll (V10.9.16; not CHANCE: its knobs only) */
         if (live_rec_sel() || !((song.rec >> song.sel) & 1u))   /* armed and playing: the keys record live, not
                                                          * into the cursor step too; not armed (1.2, #133): they
                                                          * only play, being on STEP writes nothing */
@@ -3190,7 +3471,7 @@ static void ui_input_frame(void)
             macro_v[k] = (uint8_t)clamp(macro_v[k] + accel(EN_K1 + k, s, 127), 0, 127);
             continue;
         }
-        if (ui.entry_open && !ui.home && cur_page()->graph == GR_ROLL && !grid_on() && lock_held() &&
+        if (ui.entry_open && !ui.home && roll_pg() && !grid_on() && lock_held() &&
             (k == 0u || (ui.ent_arp && k < 3u))) {      /* (0.6.37) a chord being entered: KNOB 1 its LEN (ARP: RES), */
             ent_knob(k, s);                             /* 2 ORDER, 3 OCT; the others still lock */
             continue;

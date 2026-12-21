@@ -82,7 +82,8 @@ static int32_t dsounding(const track_t *t, uint32_t i)  /* the note sounding at 
 /* (0.6.67) SEQ + SELECT: the selected track's sequence diced as DICE ALL writes a part (a genre, its progression and
  * energy; the track's own scale and root): the drums on a DRUM track; else the role its steps sound like (low: the
  * bass, chords: a pad, else a lead or an arp). The sound, the mix and the automation stay. Its message */
-/* (0.6.83) SAVE > TOOLS 6 CPU TEST: the heaviest song the instrument should play cleanly, to measure on the device
+/* (V10.9.11: SAVE > TOOLS 6 gone, the flash; the host's CPU tests still play it: cpu_lines, cpu_vg, gen_test)
+ * (0.6.83) SAVE > TOOLS 6 CPU TEST: the heaviest song the instrument should play cleanly, to measure on the device
  * (USB console status: audio_max_us, audio_late, voices_shed) and to listen for clicks. Every live track: chords of four
  * on every step at 160 BPM, gliding into each other (GLIDE, POLY), two step components on each (ARP SEQ / ECHO x8 and
  * RAND / OCT, DIV, LEN); the last live track the DRUM kit, every lane on every step, OCT / ARP on its steps; every FX
@@ -92,7 +93,7 @@ static void cpu_test_song(void)
     uint32_t k, i, n = trk_live;
     if (song.playing) transport_req = 2;
     song.g[G_BPM] = 160;
-    song.g[G_RTYPE] = 4;                                /* (CLOUD: the heaviest reverb) */
+    song.g[G_RTYPE] = 1;                                /* (CLOUD: the heaviest reverb) */
     song.g[G_DPIT] = 12;                                /* (the delay's pitch shifter on) */
     for (k = 0; k < n; k++) {
         track_t *t = &trk[k];

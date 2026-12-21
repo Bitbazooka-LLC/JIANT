@@ -75,6 +75,8 @@ static void lfo_cap(const track_t *t, int32_t x, int32_t y, int mode)   /* "1.18
     str_cat(b, " \xB7 ", 32 - str_len(b));
     param_format(&TP[P_LWAVE], t->p[P_LWAVE], w, &u);
     str_cat(b, w, 32 - str_len(b));
+    if (UI_VISUAL_ACTIVE)                                         /* (the visual page: RATE WAVE MODE on top already) */
+        return;
     if (mode)                                           /* (0.9.18) LFO, LFO 2: MODE too (LFO DEST: no room) */
         str_cat(b, t->p[P_LPHASE] < 0 ? " \xB7 FREE" : " \xB7 TRIG", 32 - str_len(b));
     ed_cap(x, y, b, T_TEXT);
@@ -133,13 +135,13 @@ static int graph_mod_lz(const track_t *t, const page_t *pg)
         graph_mod_net(t);
     else if (pg->graph == GR_LFO) {
         lfo_cap(t, 10, 6, 1);
-        cv_oy = GOY + 12;
+        cv_oy_set(GOY + 12);
         graph_lfo(t, T_THEME);
     } else if (pg->id[0] == P_LD_PIT)
         graph_lfodest(t, pg);
     else if (pg->graph == GR_MSEQ || pg->id[0] == P_MSDIV) {
         mseq_cap(t, pg);
-        cv_oy = GOY + 12;
+        cv_oy_set(GOY + 12);
         graph_mseq(t, T_THEME);
     } else
         return 0;
@@ -236,7 +238,13 @@ static __attribute__((noinline)) void graph_chord(const track_t *t)
     if (n == 1u) {                                      /* (V10.8.20) CHORD on, one note sounds: say why (a kit, not POLY) */
         str_cpy(nm, drum_track(t) ? "DRUM TRACK" : "NOT POLY", sizeof nm);
         n = 0;
-    } else if (t->p[P_CHRD]) chord_label(pn, n, nm); else str_cpy(nm, "CHORD OFF", sizeof nm);
+    } else if (t->p[P_CHRD]) {
+        chord_label(pn, n, nm);
+        if ((t->p[P_CHRD] <= 5 || t->p[P_CHRD] >= 12) && str_len(nm) + 7u < sizeof nm)   /* (V10.9.29, a user asked for
+                                                         * diatonic chords: TRIAD 7TH ADD9 SUS2 SUS4 and the SETS are
+                                                         * already the key's own on each degree; said so) */
+            str_cat(nm, " IN KEY", sizeof nm);
+    } else str_cpy(nm, "CHORD OFF", sizeof nm);
     cv_text(10, 4 - AF_L_CAP_Y + 1, text_w(&AF_L, nm) <= 220 ? &AF_L : &AF_M, nm, snd ? HUD_YE : t->p[P_CHRD] ? tc : T_DIM);
     {   /* the keys: two octaves from the C under its lowest note (ui_gx.c gx_keys), each note its interval */
         static const char IV[12][3] = {"R", "-9", "9", "-3", "3", "4", "-5", "5", "#5", "6", "-7", "7"};

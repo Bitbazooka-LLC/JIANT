@@ -108,7 +108,7 @@ def generate():
     for old in ("felucca_font.h", "felucca_icons.h", "ui_font_x.h"):     # headers of the bitmap font and icon atlas, the 5 x 7 face
         (GEN / old).unlink(missing_ok=True)
     tools = SRC / "tools"
-    cmds = [[tools / "gen_aa_font.py", GEN / "ui_fonts.h", "--preset", "jiant-lab", "--kern-min", "4"],   # (snd7: pairs under 1/4 px dropped)   # (gen_aa_font.UI_PRESET),
+    cmds = [[tools / "gen_aa_font.py", GEN / "ui_fonts.h", "--preset", "jiant-lab", "--kern-min", "12", "--huff", "S,M,L,V"],   # (snd7: pairs under 1/4 px dropped; V10.9.08: 12/16 px, the flash)   # (gen_aa_font.UI_PRESET),
             [tools / "gen_about.py", GEN / "about_notices.h", FW / "src" / "ui_menu.c"],
             [tools / "gen_aa_icons.py", GEN / "ui_icons.h"],
             [tools / "gen_aa_keycaps.py", GEN / "ui_keycaps.h"],
@@ -199,8 +199,9 @@ def build_loader():
 # I-cache (32 KiB, shared by both cores and the UI) kept for the engines (Kirill's audit, LOOM-8)
 HOT_FNS = ("mix_block", "mix_part_m0", "fx_run0", "perf_begin", "perf_pre", "perf_block", "perf_master", "slicer_bus",
            "dly_lo", "dly_grain", "dly_grain_adv", "dly_wow_adv", "dly_line_clear", "dly_rate", "fx_rest",
-           "rev_run", "rev_idle", "rev_room", "rev_spring", "rev_cloud", "rev_shimmer",   # (V10.7.56: rev_spring_side, SPRING's WIDE, and rev_room_mod, ROOM's MOD / WIDE, from flash: the room)
-           "rev_reso", "cho_admit", "dist_shape", "dist_sclip", "dist_amp",   # (V10.8.72: dist_sclip, the shaper's one soft clip)
+           "rev_run", "rev_idle", "rev_room", "rev_cloud",   # (V10.9.32: rev_spring rev_shimmer rev_reso gone)
+             # (V10.7.56: rev_spring_side, SPRING's WIDE, and rev_room_mod, ROOM's MOD / WIDE, from flash: the room)
+           "cho_admit", "dist_shape", "dist_sclip", "dist_amp",   # (V10.8.72: dist_sclip, the shaper's one soft clip)
            "track_dist",   # (V10.8.36: one copy, with its NOISE; was inlined twice. pk_step and perf_kpress, V10.7.65's, back
                            # in the flash for its room: both are called through a pointer, a key or a beat at a time)   # (V10.7.65: the punch-in keys, packed)
            "dac_block")    # (V10.8.87) the click and the DAC's 24-bit words, the master's Q17 in them (fx.c)
@@ -459,7 +460,7 @@ def late_fns():
              "wv_span", "wv_span_add", "vx_draw", "vx_gchain",
              "pk_load", "splash_at",
              "graph_lfodest", "fxg_slpitch",
-             "graph_signature", "graph_fx_lz", "dx_wave_draw", "up_load", "up_store"}   # (V10.9.00) USER KITS: the user preset load and save grew   # (V10.8.95) DRONE CLAY's mass and the pages in the round: their gaps before sing_phon, ft_of and hc_run overflowed   # (V10.8.94) the faders and bars as tubes and pills: their gaps before pd_setup and room_block overflowed   # (V10.8.92) the Mitosis splash: its gap before form_fexp overflowed   # (V10.8.86) vx_draw: ADD's and WAVE's figures, its gap overflowed   # (V10.8.86) a REPEAT key's QUANT played as HOLD: its gap before perf_slot overflowed   # (V10.8.52) the save confirm and its undo   # (V10.8.49) SEQ TOOLS STRETCH SQUEEZE REPEAT   # (V10.8.39) GEN's radio: UI, past the tables   # (V10.8.26) the screen mirror's row check: past the tables
+             "graph_signature", "graph_fx_lz", "dx_wave_draw", "up_load", "up_store", "draw_graph", "graph_body", "vis_name", "vx_wvf", "ui_leds", "pads_leds", "page_desc"}   # (V10.9.23) JAM and TAKE gone: the UI before vcons_q6 grew by inlining   # (V10.9.19) the visual page's four on top: its gap before fm4_gone_note_on overflowed   # (V10.9.00) USER KITS: the user preset load and save grew   # (V10.8.95) DRONE CLAY's mass and the pages in the round: their gaps before sing_phon, ft_of and hc_run overflowed   # (V10.8.94) the faders and bars as tubes and pills: their gaps before pd_setup and room_block overflowed   # (V10.8.92) the Mitosis splash: its gap before form_fexp overflowed   # (V10.8.86) vx_draw: ADD's and WAVE's figures, its gap overflowed   # (V10.8.86) a REPEAT key's QUANT played as HOLD: its gap before perf_slot overflowed   # (V10.8.52) the save confirm and its undo   # (V10.8.49) SEQ TOOLS STRETCH SQUEEZE REPEAT   # (V10.8.39) GEN's radio: UI, past the tables   # (V10.8.26) the screen mirror's row check: past the tables
     for f in LATE_SRC:
         names |= set(re.findall(r"^static [^;=()]*?\b(\w+)\((?![^)]*\)\s*;)", (FW / "src" / f).read_text(), flags=re.M))
     return names
@@ -770,6 +771,18 @@ def build_app():
             # (V10.14) the sound's tables ('r') too, as they sit once the UI's have left .rodata: the compiler's order
             # may put a UI table ('n') before one of them (V10.14: HALO_X / HALO_Y before FM1_KEYMAP), which then moved
             layout_write([f"{(symt[n] - APP_XIP) if f in 'cr' and n in symt else o:06x} {f} {n}" for o, f, n in rows])
+            # (V10.9.18) the sound's tables and merged constants recorded once the UI's tables are in the holes: recorded
+            # before, with those tables still in .rodata, the constants' floor (layout_cst.ld) stayed that much higher
+            # and left a hole as large before them (19 KB): what made a FELUCCA_REPIN image larger than the one it replaced
+            rows = layout_read()
+            aligns = compile_hot(rows)
+            layout_ld(rows)
+            mapt, syms = link(probe=True)
+            fills, _, _ = layout_fills(rows, sym_table(syms), map_inputs(mapt), aligns, reach)
+            layout_ld(rows, fills)
+            LAYOUT_CST.write_text("\n")
+            symt = sym_table(link(probe=True)[1])
+            layout_write([f"{(symt[n] - APP_XIP) if f in 'cr' and n in symt else o:06x} {f} {n}" for o, f, n in rows])
         rows = layout_read()
         aligns = compile_hot(rows)
         layout_room(rows, objs)
@@ -936,7 +949,7 @@ C2_GATES = {
     "trackgen_make": "gen_track.c: TRACK GEN (trackgen_run) after bt_hw_seg(), else seg_missing()",
     "gen_go": "gen.c: GEN (gen_make, gcpu_fit) after bt_hw_seg(), else seg_missing()",
     "vx_draw": "ui_engvis.c: WAVE's figure (vx_wave) after bt_hw_seg(), else the being",
-    "draw_graph": "ui_graph.c: SEQ > CLAY's mass (clay_mass) after bt_hw_seg(), else the words alone",
+    "graph_body": "ui_graph.c (visual-ui: draw_graph's body): SEQ > CLAY's mass (clay_mass) after bt_hw_seg(), else the words alone",
 }
 
 
@@ -1038,7 +1051,7 @@ def c2_check(syms, dis):
 # (0.9.9-stab) felucca-bsp docs/CPU.md: on the AC79 a 32 x 32 -> 64-bit multiply inlined beside loads (most of all 16-bit
 # ones) now and then leaves a register a bit off; src/core.h's helpers (mul64 ...) hold the audio path's. These keep theirs:
 # once a block or a frame, 64 x 64-bit products or the UI (the SDK's own 64-bit printf digits are the same case: not hot)
-MUL64_SKIP = {"djf_coef", "draw_graph", "graph_adsr", "vx_arc", "fm1_main", "fugue_tick", "midi_clock_pulse", "seq_step"}
+MUL64_SKIP = {"djf_coef", "draw_graph", "graph_body", "graph_adsr", "vx_arc", "fm1_main", "fugue_tick", "midi_clock_pulse", "seq_step"}
 
 
 def mul64_near_loads(dis, window=4):

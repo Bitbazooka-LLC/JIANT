@@ -2,7 +2,7 @@
 
 *BIO Synthetic System*
 
-**JIANT FM V10.7.23 para el M-VAVE FM-1**
+**JIANT FM V10.9.47 para el M-VAVE FM-1**
 
 > *English version: [MANUAL.md](MANUAL.md).*
 
@@ -39,6 +39,29 @@ versión pública) o de antes: [Qué hay de nuevo en esta versión](#qué-hay-de
 ## Qué hay de nuevo en esta versión
 
 Todo lo que cambió desde la V10.6c, la última versión pública, en una lista; cada punto lleva a su lugar en el manual.
+
+**Lo nuevo de la V10.9.28 a la V10.9.47 (diciembre 2026)**
+- **La canción en tres gestos** (V10.9.47): **SAVE + F3–B3** captura la música en la parte A–D, **PLAY + F3–B3** toca
+  una parte, **REC + F3–B3** escribe la canción de a una vuelta (C4 deshace, D4 vacía, la canción se ve grande),
+  **SAVE + REC** guarda todo, **SAVE + KNOB 3** PLAY: PART / SONG. Ya no están la cadena rápida, SAVE + C4–F4, el
+  RECALL de SAVE + OCT−, SONG REC ni las teclas CLEAR / UNDO / Q de REC. Ver [La canción en tres gestos](#la-canción-en-tres-gestos-v10947).
+- **CLICK REC y COUNT-IN 1 BAR por defecto** (V10.9.47; MENU > AUDIO). **COUNT-IN FREE** (V10.9.29): PLAY con una
+  pista armada graba una toma libre, PLAY otra vez cierra el loop y su largo fija el tempo. Un proyecto abre en
+  **LOOP**: PLAY repite la parte. SCL > CHORD nombra el acorde que mantenés (IN KEY).
+- **MUTANT** (V10.9.31 – V10.9.45), motor 13 en el lugar de ADDITIVE: un generador de bajos de dubstep. Ondas WUB /
+  SAW / GROWL / SQR (WAVE, MORPH), DRIVE, **ATTACK** (OFF, T, K, CH, W, Y: la consonante de cada yoy); página YOY:
+  **PATTERN** (qué pasos hablan), **SPEED** (un yoy por paso desde el comienzo de la nota), **AMOUNT**, **VOWEL** (tres
+  formantes: EE EH AH OH OO, W, Y). Una **CHAIN** interna (tres bandas niveladas como OTT apilados, después un clipper)
+  le da cuerpo. Presets YOY, WUB, GROWL, RIDDIM, METAL, CRUSH, TALKER, YOI, WAH, SQUELCH, OI BOI. Un sonido ADDITIVE de
+  antes suena como el primero de ANALOG.
+- **WHEEL**: después de los 16 registros, BARS 16–19 son espectros aditivos (HARM, ODD, WIDE, BELL).
+- **DRUM-X** (V10.9.30 – V10.9.46): las voces **REF** (KICK 1, KICK 2, SNARE 1, SNARE 2, TOM; SOUND 3 > WAVE después de
+  F48) en todos los kits de fábrica, con un frente y un click / crack para la pegada, snares con un tono medio-grave
+  bajo el barrido; el **CLAP** como lo hace la 808 (aplausos sobre una reverb, banda cerca de 1 kHz, cola más larga);
+  **KIT 2**: **ROLL** (0–8 aplausos más) y **OTT** (la profundidad del OTT de la pista); **GLUE** con mucho más power y
+  clipping. BODY ya no está.
+- **Reverbs**: **ROOM** y **GRAIN** (V10.9.32; CLOUD con otro nombre, MOD 0 una nube … 127 un shimmer). SPRING, SHIMMER
+  y RESO ya no están: el SHIMMER de un proyecto viejo pasa a GRAIN pasado el medio, SPRING y RESO a ROOM.
 
 **Antes de actualizar**
 - **6 canciones, no 8** (V10.6p). Las canciones 7 y 8 ya no se abren: esa memoria queda para un banco de samples de
@@ -200,11 +223,11 @@ Los nombres de abajo son los que usa el firmware (la pantalla HARDWARE CALIBRATI
 | **SCL** | La sección SCL (0.9.2: propia, separada de ARP): **KEY → CHORD → HARMONY** (V10.8.99: SCENE quitado, para volver rediseñado). | Capa **SCL**: las teclas fijan la tónica. |
 | **EDIT** | La sección EDIT: desde otro lado, la última página mostrada (una memoria para los sintes y una para FM6 y otra para DRUM); adentro el grupo siguiente: **SOUND → TONE → FOCUS** (FM6: SOUND → TONE → OPERATOR; DRUM: KIT → SOUND → LEVELS → TONE). Siempre EDIT (0.9.2: borrar un paso es SEQ + G5, renombrar SAVE + C5). Un paso mantenido + EDIT sigue borrando los locks de ese paso. | Capa **EDIT**: INIT, RECALL, mutes de los sonidos de DRUM-X, SELECT los dados de sonido. Mantenido + KNOB 1–4: **MOMENTARY** (la página de abajo, vuelve al soltar). |
 | **GLO** | La sección GLO: desde otro lado, la última página mostrada; adentro **PADS → MIX → SETUP → ENV**, en ronda (al prender MIXER; PADS, las teclas como pads, primero, donde estuvo LIVE hasta la V10.8.3; G.COMP se fue en la V10.8.21; SETUP junta GLOBAL, SYSTEM y KEY SPLIT; ENV, V10.8.89, el GLOBAL ENVELOPE). | Capa **GLO**: mutes, solos, niveles, tap tempo, UNDO. |
-| **SAVE** | La sección SAVE: desde otro lado, la última página mostrada, y USER o PART SLOTS llegan con su **SAVE ya elegido** (SAVE, OCT+, OCT+ como antes); adentro **TOOLS → SONG → PROJECT → SOUND**, en ronda (V10.2: primero el tema; al prender TIMELINE; V10.7.22: TOOLS, con CLEAR PROJECT, es la primera página, un paso de SELECT a la izquierda de TIMELINE). | Capa **SAVE**: tocar/guardar secciones en vivo; C5 NAME. |
+| **SAVE** | La sección SAVE: desde otro lado, la última página mostrada, y USER o PART SLOTS llegan con su **SAVE ya elegido** (SAVE, OCT+, OCT+ como antes); adentro **TOOLS → SONG → PROJECT → SOUND**, en ronda (V10.2: primero el tema; al prender TIMELINE; V10.7.22: TOOLS, con CLEAR PROJECT, es la primera página, un paso de SELECT a la izquierda de TIMELINE). | Capa **SAVE** (V10.9.47): F3–B3 **capturan** la música en la parte A–D; con **REC**: guarda todo; KNOB 3 PLAY: PART / SONG; C5 NAME. |
 | **ARP** | La sección ARP (ARP · ARP 2, un grupo): desde otro lado, la última página mostrada; adentro, vuelve a ARP. Un acorde mantenido + ARP al grabar por pasos lo sigue arpegiando. | (sin capa) |
 | **SEQ** | La sección SEQ: desde otro lado, la última página mostrada (al encender STEP, el piano roll); adentro el grupo siguiente (V10.6): **STEP → PATTERN → EUCLID → PLAYHEADS → STRETCH → COMP → AUTO → TRACK GEN**, en ronda. | Capa **SEQ TOOLS** (en todas las páginas SEQ); G5 CLR STEP. |
-| **PLAY** | Arranca / para. Mantenido (~0,7 s): **PANIC**. | — |
-| **REC** | Arma / desarma la grabación en la pista seleccionada. | Capa **REC**: CLEAR, CLICK. (V10.7) Mantenido más que HOLD y soltado sin tocar nada más: **UNDO** (otra vez: rehacer). |
+| **PLAY** | Arranca / para (V10.9.47: sonando, para al soltarlo, así se puede mantener). Mantenido + **F3–B3**: toca la parte A–D. Mantenido solo (~0,7 s): **PANIC**. | — |
+| **REC** | Arma / desarma la grabación en la pista seleccionada. | Capa **REC** (V10.9.47): F3–B3 suman la parte A–D a la **canción**, C4 saca la última, D4 la vacía; la canción se ve grande. KNOB 1 CLICK, KNOB 2 REC GRID. (V10.7) Mantenido más que HOLD y soltado sin tocar nada más: **UNDO** (otra vez: rehacer). |
 | **OCT− / OCT+** | Octava del teclado (−3 a +3; los dos juntos: vuelve a 0; en una pista DRUM el kit queda en sus teclas: ratchets arriba, SHORT / GHOST / FLAM abajo, ver [5](#5-drum-x)). En páginas de acción y en diálogos: **OCT−** = atrás / NO, **OCT+** = hacerlo / YES. | — |
 
 ### Las teclas
@@ -223,7 +246,12 @@ atajos de esa capa; en la grilla DRUM son pasos y carriles; en la pantalla NAME 
 | **REC** mantenido solo, soltado | (V10.7) También **UNDO**: mantenido más que HOLD (~0,5 s) sin tocar tecla, perilla, botón ni OCT; otra vez: rehacer. Si usás otra cosa mientras lo mantenés, es la capa REC; un toque sigue armando la grabación. |
 | **SEQ** mantenido + **REC** | **CLEAR ALL SEQUENCES?** — los pasos y la automatización de las seis pistas, y el carril de punch-in. |
 | **REC** mantenido + **FX / EDIT / ENV / LFO / SCL / ARP / GLO** | Borra la automatización de esa parte en la pista seleccionada (GLO: la automatización de nivel y paneo de todas las pistas; FX: también el carril de punch-in). Sin diálogo. |
-| **SAVE** mantenido + **OCT+** / **OCT−** | Guarda la música en la sección que está sonando / recupera esa sección tal como quedó guardada. |
+| **SAVE** mantenido + **F3–B3** | (V10.9.47) **Captura** la música tal como está en la parte A–D (SAVED A). Seguí editando: la parte guarda la captura hasta que vuelvas a capturar. GLO + G4 devuelve la parte de antes. |
+| **PLAY** mantenido + **F3–B3** | (V10.9.47) **Toca la parte A–D**: en el compás siguiente si está sonando; parado, PLAY arranca y la parte suena desde el principio. Mientras PLAY está apretado las teclas no suenan. |
+| **REC** mantenido + **F3–B3** | (V10.9.47) **Escribe la canción**: cada toque suma una vuelta de esa parte (los compases de su patrón más largo) al final; **C4** saca la última vuelta, **D4** vacía la canción. La canción se ve grande en el medio de la pantalla. |
+| **SAVE** mantenido + **REC** | (V10.9.47) **ALL SAVED**: todas las partes y la canción a la flash en el momento (pará primero: STOP TO SAVE ALL). |
+| **SAVE** mantenido + **KNOB 3** | (V10.9.47) Qué toca PLAY: **PART** (lo que estás haciendo, guardado o no) o **SONG**. |
+| **SAVE** mantenido + **OCT+** | Guarda la música en la parte que está sonando (como SAVE + su tecla). (V10.9.47: el RECALL de SAVE + OCT− ya no está.) |
 | **HOME** mantenido + **SELECT** | **GEN**, el generador de temas (las últimas páginas de HOME; ver [8](#8-dados-y-undo)). |
 | **EDIT / SEQ / LFO / FX** mantenido + **SELECT** | Los dados: el sonido / la secuencia / el LFO / los efectos (ver [8](#8-dados-y-undo)). |
 | **ENV / SCL / ARP / SAVE** mantenido + **SELECT** | Entra a esa sección y recorre su cadena, como SELECT adentro. (0.9.2: botón mantenido + **PRESETS** ya no recorre páginas.) |
@@ -752,23 +780,29 @@ es SQUEEZE /2 y después STRETCH x3. Las otras acciones (SQUEEZE, REPEAT, VEL RN
 ARP, MUTATE, GEN, RANDOM, PASTE …) siguen usando el KNOB 4 como ajuste (un factor, un %, una grilla, un género) y se
 hacen con **OCT+ / D5**, un UNDO cada una.
 
-**REC** — F3 **CLEAR** borra los pasos y la automatización de la pista seleccionada (sin diálogo; UNDO lo puede
-recuperar), G3 **CLICK** (OFF / REC / ON). KNOB 1: CLICK. (V10.7) REC mantenido más que HOLD y soltado **sin tocar
-nada más** es **UNDO** (solo otra vez: rehacer); si mientras lo mantenés usás una tecla, perilla, botón u OCT, es la
-capa REC como siempre.
+**REC — la canción** (V10.9.47) — F3 G3 A3 B3 suman una vuelta de la parte A / B / C / D al final de la canción (una
+parte vacía dice A IS EMPTY), **C4** saca la última vuelta, **D4** vacía la canción. Mientras mantenés REC la canción
+ocupa el medio de la pantalla, un chip por fila (**A2** = parte A, 2 compases); después se edita en ARRANGE. KNOB 1:
+CLICK, KNOB 2: REC GRID. (V10.7) REC mantenido más que HOLD y soltado **sin tocar nada más** es **UNDO** (solo otra
+vez: rehacer). (V10.9.47: las teclas viejas de REC se mudaron: CLEAR es **SEQ + REC** o F3 de SEQ TOOLS, UNDO **GLO +
+G4**, la cuantización SEQ > TRACK **REC GRID**, el CLICK y el COUNT-IN MENU > AUDIO.)
 
 **SAVE — capa de tema** (detalles en [7](#7-arrange-canciones-secciones-y-escenas))
 
 | Teclas | Acción |
 | --- | --- |
-| F3 G3 A3 B3 | tocar la parte A / B / C / D (en el compás siguiente si está sonando; al instante si está parado). Varias en una misma mantenida: una cadena rápida. |
-| C4 D4 E4 F4 | STORE: guarda la música en A / B / C / D |
-| D5 | LOOP / SONG: qué reproduce PLAY |
-| E5 | SONG REC |
+| F3 G3 A3 B3 | (V10.9.47) **captura** la música de ahora en la parte A / B / C / D (SAVED A); seguir editando no toca la captura |
+| D5 | PART / SONG: qué reproduce PLAY (también KNOB 3) |
 | G5 | ir a la página ARRANGE |
 | C5 | **NAME** (0.9.2; antes el toque de EDIT): renombra el slot en USER, la parte en PART SLOTS, el proyecto en PROJECTS (en otras páginas, apagada) |
-| OCT+ / OCT− | guardar en / recuperar la sección que está sonando |
+| **REC** | (V10.9.47) **ALL SAVED**: todas las partes y la canción a la flash (parado) |
+| OCT+ | guardar en la parte que está sonando |
 | **KNOB 1** | el proyecto (1–6); se aplica al soltar SAVE, solo con el transporte parado |
+| **KNOB 3** | (V10.9.47) PLAY: **PART** (lo que estás haciendo, guardado o no) / **SONG** |
+
+Tocar una parte es **PLAY + F3–B3**; la canción se escribe con **REC + F3–B3** (arriba). (V10.9.47: la cadena rápida,
+los STORE de C4–F4 con su pregunta OVERWRITE?, el RECALL de OCT− y el SONG REC de E5 ya no están; estos gestos los
+reemplazan.)
 
 **LFO — macros**: KNOB 1–4 son M1–M4. Soltá y quedan **enganchadas** (el encabezado dice [LFO] LATCH, y KNOB 1–4
 siguen controlando las macros en todas las páginas) hasta que apretás LFO de nuevo. F3 tira rutas nuevas, G3 las
@@ -779,14 +813,14 @@ borra. (LFO + SELECT tira el LFO de la pista, con KEEP / CANCEL: ver los dados.)
 ## 4. Motores
 
 Doce motores, todos de síntesis, sin samples: ANALOG, FM6, PHASE, **MATH** (LOFI hasta la V10.6e), VOICE, WHEEL,
-NOISE, DRUM-X, ANIMAL, **STRING** (una cuerda pulsada, golpeada o frotada, y el feedback de guitarra), **ADD**
-(aditiva) y **EXT** (señales externas: la entrada de audio USB, o SWARM, el Bluetooth de alrededor). Cualquier motor
+NOISE, DRUM-X, ANIMAL, **STRING** (una cuerda pulsada, golpeada o frotada, y el feedback de guitarra), **MUTANT**
+(V10.9.31: bajo de dubstep, en el lugar de ADD) y **EXT** (señales externas: la entrada de audio USB, o SWARM, el Bluetooth de alrededor). Cualquier motor
 puede ir en cualquier pista. Elegilos con **PRESETS**
 (una sola lista con todos los motores) o con KNOB 2 (ENG) en SAVE > PRESETS. También figuran las cuatro perillas de
 HOME de cada pista.
 
 **El orden** (V10.6e): PRESETS, KNOB 2 (ENG) y las listas del editor web muestran los motores así: **DRUM-X, ANALOG,
-PHASE, FM6, VOICE, ANIMAL** (las pistas al encender, T1–T6), y después MATH, WHEEL, NOISE, STRING, ADD, EXT. Solo cambió el
+PHASE, FM6, VOICE, ANIMAL** (las pistas al encender, T1–T6), y después MATH, WHEEL, NOISE, STRING, MUTANT, EXT. Solo cambió el
 orden que ves: los proyectos, presets de usuario, favoritos y backups nombran los motores por su número, que no cambia,
 así que todo lo guardado antes carga igual. PROGRAM CHANGE conserva los números de la 0.9.8 (ver [14](#14-midi-y-usb)).
 
@@ -807,7 +841,7 @@ click; las notas siguen.
 | **DRUM** (DRUM-X) | MORPH, TUNE, TONE, DECAY | NOISE, FM ENV, FOLD, DRIVE | MORPH, TUNE, TONE, DECAY |
 | **ANIMAL** (0.8.3) | MODE, PRESS, CHAOS, SIZE | SWEEP, RATE, GROUP, TEMP | PRESS, SWEEP, RATE, SIZE |
 | **STRING** | EXCITE, DECAY, BRIGHT, POS | STRETCH, BODY, SIZE, BOW | (EXCITE FDBK: el feedback de guitarra, MOVE, GAIN, DIST, SPEAKR, BLOOM) |
-| **ADD** | MODE (diez espectros), MORPH, BRIGHT, PARTIAL | SHIFT, COMB, DECAY, MOTION | |
+| **MUTANT** (V10.9.31) | SOUND: WAVE (WUB, SAW, GROWL, SQR), MORPH, DRIVE, ATTACK (OFF, T, K, CH, W, Y) | YOY: PATTERN, SPEED, AMOUNT, VOWEL | |
 | **EXT** (V10.6d) | SOURCE (IN 1, IN 2, 1+2, STEREO, SWARM), GAIN, GATE, MODE (THRU / KEYS; era PLAY) | WIDTH, RING, BITS, RATE | (SWARM: los suyos, ver [EXT › SWARM](#ext--swarm-una-melodía-según-qué-tan-cerca-estás-v106z6)) |
 
 - **ANALOG**: dos osciladores. WAVE: SAW, SQR, TRI, SIN, PWM, SYNC, RING, SAW3, **PLS3** (V10.22: tres pulsos, el oscilador 3 desafinado al revés;
@@ -1415,7 +1449,7 @@ de paso; una nota mantenida hasta el final del paso, o ligada, toca el GATE de l
 siguiente apretada antes de soltar la anterior) en una pista LEGATO / UNISON graba un **SLIDE**, así vuelve como una sola
 envolvente que se desliza, aunque la nota siguiente haya entrado tarde (MONO y POLY: las notas se tocan, con nuevo
 ataque), y la **velocity** queda como la tocaste (solo 127 marca acento; 111–126 volvían como 127). REC Q (100 % por
-defecto) cuantiza dónde empiezan las notas, no cuánto duran; ponelo en 0 % (REC + B3) para conservar también tu
+defecto) cuantiza dónde empiezan las notas, no cuánto duran; ponelo en 0 % (SEQ > TRACK **REC GRID**, o REC + KNOB 2) para conservar también tu
 timing. Una nota tocada justo en el primer instante después de PLAY va al paso 1 (iba al último).
 
 ### Páginas de patrón
@@ -1794,7 +1828,7 @@ con las sostenidas; **SHUFFL** cada nota una vez por ciclo, en otro orden cada c
 
 | Para borrar | Hacé |
 | --- | --- |
-| Los pasos y la automatización de la pista seleccionada | **REC mantenido + F3**, o SAVE > TOOLS > CLEAR SEQ, o SEQ TOOLS F3 |
+| Los pasos y la automatización de la pista seleccionada | **F3** de SEQ TOOLS (SEQ mantenido), o SAVE > TOOLS > CLEAR SEQ (V10.9.47: REC + F3 ahora escribe la canción) |
 | Los pasos y la automatización de las seis pistas, y el carril de punch-in | **SEQ mantenido + REC**, después OCT+ |
 | **Todo** (CLEAR PROJECT, V10.7.22; era NEW PROJECT): la música como al encender: cada pista con su sonido de encendido (V10.7.11: T1 DRUM-X ACOUSTIC, T2 ANALOG PLUCK, T3 PHASE INIT SAW, T4 FM6 FM BASS, T5 VOICE CHANT, T6 ANIMAL WHISTLE, seco), sin pasos, largos ni automatización; mezcla, efectos, EQ / TAPE del master, tempo y SLICER por defecto; las filas del tema y las partes A–D vacías, sin nombre, las macros en 0, sin letras, el kit DRUM-X de fábrica, GEN en EXPLORE. Solo parado (**STOP TO CLEAR**). El proyecto **guardado** no se toca: la música borrada queda como borrador (como el de GEN) hasta que la guardás en PROJECTS; PROJECTS > LOAD trae de vuelta la guardada. Quedan los presets de usuario, el MENU, CLOCK, TUNE y MIDI | **SAVE > TOOLS** (la primera página de SAVE; KNOB 1 elige **CLEAR PROJECT**, la primera acción) (codex/coherence: el INIT SYSTEM del MENU, el mismo diálogo, ya no está): **CLEAR PROJECT?** OCT+ sí, OCT− no (UNDO devuelve la música, no las filas ni A–D) |
 | *(no borra)* Una canción de prueba pesada, para medir la CPU en el equipo y escuchar si hay clics (cada pista viva con acordes de cuatro notas, dos componentes por paso y glides largos, el kit con todos los carriles, todos los FX, 160 BPM) | **SAVE > TOOLS > 6 CPU TEST**, OCT+, después PLAY (UNDO devuelve tu música) |
@@ -1822,15 +1856,30 @@ para todas las pistas.
 
 Son 24 partes en total (6 × 4).
 
+### La canción en tres gestos (V10.9.47)
+
+Armar la estructura entera de una canción lleva tres gestos, todos con un botón mantenido y las teclas blancas F3–B3
+(A–D):
+
+| Gesto | Qué hace |
+| --- | --- |
+| **SAVE + F3–B3** | **Captura**: la música tal como está pasa a ser la parte A–D (SAVED A). Seguí editando o borrando: la captura queda como estaba hasta que vuelvas a capturar. GLO + G4 deshace una captura. |
+| **PLAY + F3–B3** | **Toca** la parte A–D: en el compás siguiente si está sonando; parado, desde el principio. PLAY solo, sonando, para al soltarlo. |
+| **REC + F3–B3** | **Escribe la canción**: cada toque suma una vuelta de esa parte al final (A A B A: dos vueltas de A, una de B, una de A). **C4** saca la última vuelta, **D4** vacía la canción. Mientras mantenés REC la canción ocupa el medio de la pantalla. |
+
+Después **SAVE + REC** guarda todo (ALL SAVED), y **SAVE + KNOB 3** elige qué toca PLAY: **PART** (lo que estás
+haciendo, aunque no tengas ninguna parte guardada) o **SONG**. **ARRANGE** es donde se hace la edición fina después:
+qué pistas suenan en cada fila, sus variaciones (VAR), fills y puentes, escenas y el END.
+
 ### Tu primer tema, paso a paso
 
 1. **Hacé un loop**: grabalo (REC), escribí pasos, usá [EUCLID](#euclid-y-modes-v106) o GEN
    ([Tu primer tema (5 minutos)](#tu-primer-tema-5-minutos)).
-2. **Guardalo como parte A**: mantené **SAVE** y apretá **C4**. La pantalla dice **STORED A**. Funciona sonando; lo
-   guardado llega a la flash cuando parás (pará antes de apagar). Para ponerle nombre, guardalo en SAVE › PART SLOTS
-   ([12](#para-guardar-una-sección-de-un-proyecto)).
-3. **Hacé B, C, D**: cambiá la música (pasos, sonidos, una pista muteada…) y mantené SAVE + **D4** (STORED B), después
-   **E4** (C) y **F4** (D). SAVE + F3–B3 vuelve a tocar una sección para chequearla (sonando: en el compás siguiente).
+2. **Capturalo como parte A**: mantené **SAVE** y apretá **F3**. La pantalla dice **SAVED A**. Funciona sonando; la
+   captura llega a la flash cuando parás (pará antes de apagar), o en el momento con **SAVE + REC**. Para ponerle
+   nombre, guardalo en SAVE › PART SLOTS ([12](#para-guardar-una-sección-de-un-proyecto)).
+3. **Hacé B, C, D**: cambiá la música (pasos, sonidos, una pista muteada…) y mantené SAVE + **G3** (SAVED B), después
+   **A3** (C) y **B3** (D). **PLAY + F3–B3** vuelve a tocar una parte para chequearla (sonando: en el compás siguiente).
 4. **Abrí el tema**: pará (PLAY) y apretá **SAVE**. Al encender abre en **TIMELINE**, la primera página del tema; si
    vuelve a otra página de SAVE, girá **SELECT** a la izquierda hasta TIMELINE (una más a la izquierda: TOOLS). Sin filas dice **NO ROWS: OCT+ ADDS ONE**.
 5. **Agregá las filas**: **OCT+** agrega una fila (ROW ADDED): la primera es A, 4 compases; cada una nueva es una copia
@@ -1849,9 +1898,10 @@ Son 24 partes en total (6 × 4).
    una sección vacía: el tema no arranca (**PATTERN A EMPTY**).
 9. **Borrá una fila**: parado, en ARRANGE o TIMELINE, **KNOB 1** a la fila, **OCT−**: **DELETE SONG ROW?**. **OCT+** la
    borra, OCT− la deja. No se puede deshacer.
-10. **O grabalo en vivo: SONG REC.** Tocá una sección (SAVE + F3), mantené SAVE + **E5** (**SONG REC NEXT BAR**;
-    parado: **SONG REC: PLAY**) y tocá las secciones por turno con SAVE + F3–B3: cada una queda como una fila con los
-    compases que sonó y una escena. SAVE + E5 otra vez (o parar) termina. Reemplaza las filas que había.
+10. **O tocala: REC + F3–B3** (V10.9.47; SONG REC ya no está). Mantené REC, tocá **D4** para empezar vacía, y después
+    las partes en orden, tantas veces como se repita cada una: cada toque es una vuelta de esa parte (los compases de
+    su patrón más largo), al final. **C4** saca la última vuelta. Soltá REC, elegí SONG con SAVE + KNOB 3 (o SAVE + D5)
+    y PLAY la toca.
 
 ### La página ARRANGE (SAVE > ARRANGE)
 
@@ -1875,7 +1925,7 @@ largo y su END (**120 BARS · LOOP**).
 - Cuando el tema termina (o lo parás), vuelve la música que tenías antes de apretar PLAY (SONG END).
 - (V10.6z8) **Un sonido que cambiás mientras suena un tema se queda.** Cambiá el preset de una pista, su motor, una
   perilla de sonido (EDIT, ENV, LFO, FX, MOD… todo lo que fija un preset), un parche FM6 o el kit de DRUM-X mientras
-  suena un tema (o un tema de GENE, o una cadena rápida) y esa pista conserva tu sonido en todas las secciones que
+  suena un tema (o un tema de GENE) y esa pista conserva tu sonido en todas las secciones que
   siguen: las secciones siguen trayendo sus pasos, el patrón (LEN, DIV, swing, gate), el arpegio, la escala, la mezcla
   (nivel, paneo) y los mutes. Al parar vuelve la música de antes de PLAY (SONG END, también lo no guardado) con
   tus sonidos encima (V10.7.6), y PLAY de nuevo los sigue manteniendo. Vuelven a seguir las secciones con una nueva tirada de GENE, al cargar un proyecto o una sección, con un
@@ -1942,8 +1992,8 @@ celda pedida queda enmarcada con línea cortada hasta el compás siguiente. **KN
 **F3 … B3** lanzan una parte entera (todas las pistas). Con **REC** armado, cada lanzamiento se escribe como una **fila
 del tema** (FROM por pista, una pista parada en los mutes de la fila): tocás los clips y el tema queda escrito.
 
-- Las cadenas rápidas y los saltos en vivo (la capa SAVE) tocan secciones enteras, sin FROM ni VAR. Las filas
-  agregadas, borradas o grabadas con SONG REC mantienen las pistas en orden; CLEAR SONG también las borra.
+- Las partes tocadas con PLAY + F3–B3 tocan secciones enteras, sin FROM ni VAR. Las filas agregadas, borradas o
+  tocadas con REC + F3–B3 mantienen las pistas en orden; CLEAR SONG también las borra.
 - (V10.6z8) **Un sonido que cambiás mientras suena el tema se queda** en las secciones siguientes (ver la página
   ARRANGE arriba); un lanzamiento de CLIPS, una carga o una tirada nueva de GENE hacen que las secciones vuelvan a traer
   sus sonidos.
@@ -1980,26 +2030,20 @@ origen queda abierto y sin cambios; la copia se abre con LOAD en PROJECTS.
 
 Una escena se guarda por fila y, cuando esa fila arranca, recupera: los mutes de pista (T1–T6), los mutes de grupo de
 DRUM-X, las macros M1–M4 y los efectos de nota punch-in que estén mantenidos. Sigue vigente durante las filas
-siguientes que no tengan escena. Las escenas se aplican cuando suena un tema, no en una cadena rápida. SONG REC también
-guarda una por fila a medida que empieza cada una.
+siguientes que no tengan escena. Las escenas se aplican cuando suena un tema, no cuando una parte suena sola.
 
-### Tocar secciones en vivo (capa SAVE)
+### Tocar partes en vivo (PLAY, SAVE y REC mantenidos)
 
-Mantené **SAVE**:
-
-- **F3–B3**: tocar la parte A–D. Si está sonando, entra en el **compás siguiente**; si está parado, se carga al
-  instante.
-- Tocá **dos o más** de F3–B3 en una misma mantenida: una **cadena rápida** — suenan por turno, cada una durante el
-  largo de su patrón más largo, una y otra vez, empezando en el compás siguiente (parado: al instante).
-- **C4–F4**: **guardar** la música actual en A–D (funciona mientras suena; ver [12](#12-guardar-y-cargar) para saber
-  cuándo llega a la flash).
-- **OCT+**: guardar en la parte que está sonando (PLAY A PART FIRST si no hay ninguna). **OCT−**: recuperarla tal
-  como quedó guardada.
-- **D5**: **LOOP / SONG** — en modo SONG, PLAY desde cualquier página reproduce el arreglo.
-- **E5**: **SONG REC** — las secciones que tocás en vivo (y sus compases) se escriben en las filas del arreglo, con
-  una escena cada una. Reemplaza las filas actuales.
-- **G5**: saltar a ARRANGE.
-- **KNOB 1**: elegir otro proyecto; cambia al soltar SAVE (solo parado) y **carga su parte A**.
+- **PLAY + F3–B3**: tocar la parte A–D. Si está sonando, entra en el **compás siguiente**; parado, PLAY arranca y la
+  parte suena desde el principio. Mientras PLAY está apretado las teclas no suenan; PLAY solo, sonando, para al soltarlo.
+- **SAVE + F3–B3**: **capturar** la música actual en A–D (funciona mientras suena; ver [12](#12-guardar-y-cargar) para
+  saber cuándo llega a la flash). **SAVE + OCT+**: lo mismo en la parte que está sonando (PLAY A PART FIRST si no hay).
+- **SAVE + REC**: todo a la flash en el momento (**ALL SAVED**; parado).
+- **SAVE + KNOB 3** o **SAVE + D5**: **PART / SONG** — en SONG, PLAY desde cualquier página toca el arreglo; en PART
+  toca lo que estás haciendo, guardado o no.
+- **REC + F3–B3**: una vuelta más de la parte al final de la canción, **C4** saca la última vuelta, **D4** la vacía.
+- **SAVE + G5**: saltar a ARRANGE. **SAVE + KNOB 1**: elegir otro proyecto; cambia al soltar SAVE (solo parado) y
+  **carga su parte A**.
 
 ---
 
@@ -2017,8 +2061,7 @@ sección funcionan desde ahí. El panel muestra las cinco partes como filas
 FORM como fichas de colores, la última pieza y **OCT+ MAKE**. **PLAY** arranca y para el transporte sin salir de la
 pantalla (0.6.97).
 
-**GEN no puede generar mientras suena un tema** (modo SONG, SAVE + D5, PLAY de ARRANGE / TIMELINE, o una cadena
-rápida): OCT+ dice **SONG PLAYS: STOP IT TO EDIT**. Pará el tema, o apagá el modo SONG con **SAVE + D5** para que PLAY
+**GEN no puede generar mientras suena un tema** (modo SONG, SAVE + D5, PLAY de ARRANGE / TIMELINE): OCT+ dice **SONG PLAYS: STOP IT TO EDIT**. Pará el tema, o apagá el modo SONG con **SAVE + D5** para que PLAY
 toque el loop.
 
 **Una parte en OFF queda apagada** (V10.8). La pieza siempre tiene al menos dos partes melódicas, pero para eso solo
@@ -2342,15 +2385,16 @@ Un paso atrás sobre el **último cambio grande**. Apretarlo otra vez va hacia a
 sonando. G4 "respira" en el mapa de GLO cuando hay algo para deshacer; si no hay nada, dice **NOTHING TO UNDO**.
 (V10.7) **REC mantenido solo** hace lo mismo: mantené REC más que HOLD (~0,5 s) y soltalo sin tocar nada más (ni
 tecla, ni perilla, ni botón, ni OCT): UNDO; mantenelo solo otra vez: rehacer. Usado con cualquier otra cosa sigue
-siendo la capa REC (CLICK, REC Q, A3 …), y un toque de REC sigue armando la grabación. GLO + G4 sigue andando.
+siendo la capa REC (las teclas de la canción, CLICK, REC GRID), y un toque de REC sigue armando la grabación. GLO + G4
+sigue andando, y (V10.9.47) deshacer desarma REC para que la toma recuperada quede a salvo.
 
-**UNDO cubre**: DICE ALL, un sonido tirado a los dados, una pista borrada (REC F3, TOOLS CLEAR SEQ), CLEAR ALL
+**UNDO cubre**: DICE ALL, un sonido tirado a los dados, una pista borrada (F3 de SEQ TOOLS, TOOLS CLEAR SEQ), una parte capturada (SAVE + F3–B3, V10.9.47), CLEAR ALL
 SEQUENCES (SEQ + REC), CLEAR PROJECT, INIT y RECALL (capa EDIT o TOOLS), borrar la automatización
 (SEQ > AUTOMATION) y una parte cargada con **SAVE > PART SLOTS > LOAD**. Restaura la música tal como estaba: sonidos,
 pasos, automatización, el kit, el carril de punch-in, las macros, el tempo y los efectos globales.
 
-**UNDO no cubre**: saltos de sección, cadenas rápidas y RECALL desde la capa SAVE, cambiar de proyecto con KNOB 1 de
-la capa SAVE, CLEAR SONG, borrar una fila, SONG REC, nada de lo guardado (secciones, presets de usuario), cargas de
+**UNDO no cubre**: partes tocadas con PLAY + F3–B3, cambiar de proyecto con KNOB 1 de
+la capa SAVE, CLEAR SONG, borrar una fila, la canción tocada (REC + C4 saca una vuelta), nada más de lo guardado (secciones, presets de usuario), cargas de
 presets de usuario, sonidos elegidos con PRESETS, acciones de SEQ TOOLS, ni giros comunes de perilla. No está
 disponible mientras suena un tema (**SONG PLAYS: STOP IT TO EDIT**). Guarda un solo paso, en RAM: se pierde al apagar.
 
@@ -2759,7 +2803,7 @@ todo (FX ALL OFF; el DJ FILTER no, es un ajuste del mixer). Los efectos trabados
 
 ### Capas en vivo y el tema
 
-La capa SAVE (saltos de sección en el compás, cadenas rápidas, guardar, recuperar, SONG REC) está descripta en
+Tocar, capturar y escribir partes (PLAY, SAVE y REC + F3–B3) está descripto en
 [7](#7-arrange-canciones-secciones-y-escenas). GLO + PLAY reinicia desde el principio sin parar.
 
 ---
@@ -3046,9 +3090,9 @@ SCOPE  2/33**. El encabezado dice MENU · DISPLAY.
 | CONTROL | VEL LEARN | **ON** (por defecto), OFF, RESET — cada tecla aprende tus toques suave, normal y fuerte mientras tocás (queda en la configuración); RESET vuelve a la calibración de fábrica y sigue aprendiendo |
 | AUDIO | SPEAKER EQ | FLAT, LOWCUT, BASS+ (un EQ en el master para el parlante chico; también llega a las salidas y al USB) |
 | AUDIO | USB LEVEL | MASTER (el USB sigue a la perilla MASTER), FIXED (USB a nivel completo), −6 / −12 / −18 / −24 dB (USB fijo y atenuado: para un celular o una computadora cuya entrada satura a nivel completo) |
-| AUDIO | CLICK | OFF, REC (mientras una pista está armada y sonando), ON |
+| AUDIO | CLICK | OFF, **REC** (por defecto desde la V10.9.47: mientras una pista está armada y sonando), ON |
 | AUDIO | CLICK LEVEL | LOW, MID, HIGH |
-| AUDIO | COUNT-IN | OFF, 1 BAR, 2 BARS |
+| AUDIO | COUNT-IN | OFF, **1 BAR** (por defecto desde la V10.9.47), 2 BARS, FREE (V10.9.29: el largo del loop fija el tempo) |
 | AUDIO | TRACKS | **4** (por defecto), 6 |
 | AUDIO | LOAD | ECO, LITE, **FULL** (por defecto) — lo mismo que GLO › SYSTEM KNOB 2 |
 | AUDIO | OCT BEND | OFF, 1, **2** (por defecto), 3, 4, 5, 7, 12 ST — (V10.6z4) las teclas de expresión: OCT+ mantenido sobre una nota dobla hasta acá, OCT− un vibrato; OFF: OCT es la octava aunque haya una nota mantenida (ver Combinaciones útiles) |
@@ -3430,7 +3474,7 @@ MENU > AUDIO > TRACKS). La pantalla te avisa cuando tocás en una pista dormida.
 
 **Después de borrar una secuencia, seguían sonando notas en todas las pistas.** Esto se corrigió en la v0.6.28: ahora
 un borrado termina las repeticiones del carril de punch-in (STUTTER, ARP), una pista DRUM sin pasos no recibe fill de
-ARP, y se cancela un salto de sección o una cadena rápida que estaba esperando el compás. Si algo sigue sonando
+ARP, y se cancela un salto de parte que estaba esperando el compás. Si algo sigue sonando
 después de un borrado, puede ser el **carril de punch-in**: mantené **REC y apretá FX** para borrarlo (o
 **SEQ + REC** para borrar todo).
 
@@ -3472,7 +3516,7 @@ decinos la versión (MENU › SYSTEM › ABOUT). Cómo leerla:
 3. Si sigue colgándose: la foto, la versión y LAST CRASH, por favor.
 
 **Clicks, cortes, el medidor de carga lleno.** Dejá TRACKS en 4, probá **LOAD LITE** o **ECO**, usá menos voces (MONO,
-menos pistas FM6), reverbs más livianas (CLOUD y SHIMMER son las más pesadas). Revisá MENU > SYSTEM > ABOUT >
+menos pistas FM6), la reverb ROOM (GRAIN es la más pesada). Revisá MENU > SYSTEM > ABOUT >
 AUDIO LOAD.
 
 **SELECT no cambia el tempo.** Desde 0.6.67 SELECT solo recorre las páginas; el tempo es **GLO mantenido + SELECT**
@@ -3484,8 +3528,8 @@ Apretá LFO.
 **Un tema no arranca: "PATTERN A EMPTY" / "ADD A SONG ROW".** Una fila apunta a una sección vacía, o no hay filas.
 Guardá música en esa sección, o cambiá la fila.
 
-**Dice SONG PLAYS: STOP IT TO EDIT.** Está sonando un tema (modo SONG, SAVE + D5, o PLAY de ARRANGE / TIMELINE) o una
-cadena rápida; paralo para editar pasos, usar GEN, EUCLID, herramientas o UNDO (o apagá el modo SONG con SAVE + D5
+**Dice SONG PLAYS: STOP IT TO EDIT.** Está sonando un tema (modo SONG, SAVE + D5 o KNOB 3, o PLAY de ARRANGE /
+TIMELINE); paralo para editar pasos, usar GEN, EUCLID, herramientas o UNDO (o apagá el modo SONG con SAVE + D5
 para que PLAY toque el loop).
 
 **Las teclas parecen invertidas / un botón hace otra cosa.** Corré HARDWARE CALIBRATION: mantené OCT− y OCT+ mientras

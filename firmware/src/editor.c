@@ -817,8 +817,14 @@ C2_FN static void ed_command(uint32_t cmd, const uint8_t *a, uint32_t na)
         ed_b(ed_w.on | ed_w.v4 << 1 | ed_w.ext << 2);
         break;
     }
-    case ED_PING:
+    case ED_PING:                                          /* (V10.9.14, the owner: the CPU TEST in JIANT Studio) 0, then the
+                                                         * audio's load now (Q8 / 2), its peak since power-on (% / 2), the late
+                                                         * halves and the voices shed (7 bits each, wrapping) */
         ed_b(0);
+        ed_b(song.cpu_q8 >> 1);
+        ed_b(load_diag.peak >> 1);
+        ed_b(load_diag.late);
+        ed_b(load_diag.shed);
         break;
     case ED_TRACK:                                         /* [track] -> selected, NTRK, per track: engine, preset, level, mute, armed */
         if (na >= 1u && a[0] < NTRK && a[0] != song.sel) {

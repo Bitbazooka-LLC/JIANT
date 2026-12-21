@@ -78,6 +78,11 @@
 #define PROJ_LT 4u                             /* the tracks of every format before FUNC */
 #define PROJ_PHYS 3u                           /* project_t.phys: PHYS without DUST and DRUM (2, see the top); (V10.7.36)
                                                 * 3: engine 11 is WEST (below: NOISE, proj_phys_gone) */
+#define PROJ_MUTANT 5u                         /* (V10.9.31) phys 5: a project with a MUTANT track (engine 13, ADD's
+                                                * number before it); 13 in a project below 5 is ADD's (proj_add_old) */
+#define PROJ_REV 9u                            /* (V10.9.52) phys 8: DRUM-X REF knobs on the classic scales; (V10.9.50) phys 7: MUTANT WAVE over six (V10.9.48: 7, ANALOG ACID); (V10.9.31) phys 6: G_RTYPE 0 ROOM 1 CLOUD (every project now written so);
+                                                * below it 0 ROOM 1 SPRING 2 SHIMMER 3 RESO 4 CLOUD (proj_phys_gone);
+                                                * (V10.9.48) phys 7: ANALOG's WAVE 7 ACID, below it SAW3 (8 PLS3) */
 #define PROJ_WAVE 4u                           /* (WAVE) phys 4: a project with a WAVE track (engine 9, PHYS's number
                                                 * of before 1.0): only such a project is written with it, every other
                                                 * one as before (3); engine 9 in a project below 4 is PHYS's, refused
@@ -316,6 +321,21 @@ static void proj_new_tracks(project_t *q, uint32_t from)
  * whatever format the project is: the conversion runs on every load, the stored record keeps what it holds until it
  * is saved again). Their motion events on the EDIT values or the OP ENV values go: DIGITAL's meanings do not carry
  * over to FM6's macros. Idempotent */
+/* (V10.9.31) an ADD track of before MUTANT (engine 13 in a project below PROJ_MUTANT): ANALOG's first preset, its EDIT
+ * values; the mix, the sends, the matrix and the steps stay. Idempotent */
+static __attribute__((noinline)) void proj_add_old(project_t *q)
+{
+    uint32_t k, i, hit = 0;
+    for (k = 0; k < NTRK; k++)
+        if (eng_add_old(q->t[k].engine, q->phys < PROJ_MUTANT)) {
+            q->t[k].engine = ENGI_ANALOG;
+            q->t[k].preset = 0;
+            for (i = 0; i < 8u; i++) q->t[k].p[P_E0 + i] = ENGINES[ENGI_ANALOG]->presets[0].e[i];
+            hit = 1;
+        }
+    if (hit)
+        q->sum = proj_sum(q);
+}
 static void proj_fm4(project_t *q)                    /* (V10.7.66: no conversion: FM6's first sound) */
 {
 #if !FELUCCA_FM4
@@ -358,6 +378,48 @@ static void proj_phys_gone(project_t *q)
                                                          * before WAVE BYTE) played nothing: 0, A alone as then */
                 q->t[k].p[P_MMRPH] = 0;
         q->phys = PROJ_PHYS;
+        hit = 1;
+    }
+    if (q->phys < 9u) {                                 /* (V10.9.52) the REF voices' knobs DRUM-X's own: PITCH on the
+                                                         * classic scale (64 was the reference's), DECAY on the classic
+                                                         * length's, PMOD and NOISE squares (64 the reference's still) */
+        uint32_t l, s;
+        for (l = 0; l < 8u; l++)
+            if (q->dx_fml[l] >= DR_BASE && q->dx_fml[l] < DR_BASE + DR_N)
+                for (s = 0; s < 2u; s++) {
+                    uint8_t *a = s ? q->dx[l].b : q->dx[l].a;
+                    uint32_t m = q->dx_fml[l] - DR_BASE;
+                    a[DXP_PITCH] = (uint8_t)clamp(a[DXP_PITCH] - 64 + DR_PN[m], 0, 127);
+                    a[DXP_DECAY] = (uint8_t)clamp((int32_t)DR_DN[m] - (64 - a[DXP_DECAY]) * 7 / 16, 0, 127);
+                }
+        for (l = 0; l < NTRK; l++)                      /* (V10.9.52) WAVE's ten curated tables: BYTE's sixteen of
+                                                         * before to the nearest (eng_wave.c N_WAVEF), U1..U6 after them */
+            if (q->t[l].engine == ENGI_WAVE)
+                for (s = 0; s < 2u; s++) {
+                    static const uint8_t WMAP[16] = {0, 5, 5, 8, 1, 7, 5, 7, 4, 2, 3, 9, 6, 9, 4, 7};
+                    int16_t *v = &q->t[l].p[s ? P_E4 : P_E0];
+                    *v = (int16_t)(*v < 0 ? 0 : *v < 16 ? WMAP[*v] : *v < 22 ? *v - 6 : 0);
+                }
+        hit = 1;
+    }
+    for (k = 0; q->phys < 8u && k < NTRK; k++)          /* (one loop: the slot) */
+        if (q->phys < 7u && q->t[k].engine == ENGI_ANALOG && q->t[k].p[P_E0] >= 7) {   /* (V10.9.48) ANALOG's SAW3 / PLS3
+                                                         * gone: SAW, two saws as near (their INT 3 no noise) */
+            q->t[k].p[P_E0] = 0;
+            q->t[k].p[P_E3] = 0;
+        } else if (q->t[k].engine == ENGI_MUTANT)       /* (V10.9.50) MUTANT's WAVE over six (+ FM 3:1, DROP): x 3 / 5,
+                                                         * the same wave */
+            q->t[k].p[P_E0] = (int16_t)((q->t[k].p[P_E0] * 3 + 2) / 5);
+    if (q->phys < 6u) {                                 /* (V10.9.31) the reverbs of before: SHIMMER and CLOUD CLOUD (AIR as
+                                                         * it was), SPRING and RESO ROOM; then marked (idempotent) */
+        uint32_t r = (uint32_t)q->g[G_RTYPE];
+        q->g[G_RTYPE] = (int16_t)(r == 2u || r == 4u);
+        if (r == 2u) q->g[G_RMOD] = (int16_t)(96 + q->g[G_RMOD] / 4);   /* (SHIMMER: GRAIN's SHIM past the middle) */
+        if (r == 3u) q->g[G_RPRE] = 0;                  /* (RESO's PITCH no pre-delay) */
+        hit = 1;
+    }
+    if (q->phys < PROJ_REV) {
+        q->phys = PROJ_REV;
         hit = 1;
     }
     if (hit)
@@ -417,6 +479,7 @@ static int proj_import(project_t *q, const void *b, int n)
         if (q->t[k].p[P_AMODE] == AM_ORD && !(q->t[k].p[P_AORDER] & 1))
             q->t[k].p[P_AMODE] = AM_UP;
     proj_fm4(q);
+    proj_add_old(q);                                    /* (V10.9.31) ADD's of before: ANALOG */
     proj_phys_gone(q);
     return 1;
 }
@@ -1241,7 +1304,7 @@ static int proj_unpack_c(project_t *q, const uint8_t *b)
     }
     memset(q->dx_fml, 0, sizeof q->dx_fml);            /* (V10.7.74) DRUM-X's MATH modulators: as saved, else none */
     if (proj_at(b, pos, room, 18u, PB('D', 'F'))) {
-        for (i = 0; i < 16u; i++) q->dx_fml[i] = b[pos + 2u + i] <= (i < 8u ? 48u : 23u) ? b[pos + 2u + i] : 0u;
+        for (i = 0; i < 16u; i++) q->dx_fml[i] = b[pos + 2u + i] <= (i < 8u ? DR_BASE + DR_N - 1u : 23u) ? b[pos + 2u + i] : 0u;   /* (V10.9.30: the REF voices) */
         pos += 18u;
     }
     memset(q->clay, 0, sizeof q->clay);                 /* (V10.8.21) DRONE CLAY: as saved, else off */
@@ -1455,7 +1518,7 @@ static void project_capture(project_t *p)
     memcpy(p->split, split_cfg, sizeof split_cfg);
     p->sel = song.sel;
     p->parts = NPART;
-    p->phys = PROJ_PHYS;
+    p->phys = PROJ_REV;                                 /* (V10.9.31: past WAVE and MUTANT's, the reverbs' numbers) */
     p->chain = chain_config;
     for (i = 0; i < NTRK; i++) {
         for (uint32_t j = 0; j < P_COUNT; j++) p->t[i].p[j] = motion_base_value(&trk[i], j);
@@ -1464,7 +1527,6 @@ static void project_capture(project_t *p)
         p->t[i].preset = trk[i].preset;
         memcpy(p->t[i].step, trk[i].step, sizeof trk[i].step);
         fm6_pack(fm6_patch[i], p->fm6[i]);
-        if (p->t[i].engine == ENGI_WAVE) p->phys = PROJ_WAVE;
     }
     p->motion = motion;
     memcpy(p->dx, dx_kit, sizeof p->dx);
@@ -1628,6 +1690,7 @@ static void sound_put(project_t *p, uint32_t k)
     const proj_trk_t *s;
     uint32_t i, e;
     proj_fm4(p);
+    proj_add_old(p);
     proj_phys_gone(p);
     s = &p->t[k % NTRK];
     e = s->engine;
@@ -1679,6 +1742,7 @@ static int project_restore_runtime(const project_t *input)
     if (!proj_ok(input) || !proj_engines_ok(input)) return 1;
     if (p != input) memcpy(p, input, sizeof *p);
     proj_fm4(p);                                        /* .. that had DIGITAL tracks */
+    proj_add_old(p);                                    /* (V10.9.31) .. ADD tracks of before MUTANT */
     proj_phys_gone(p);                                  /* .. or tracks of a retired engine (core.h eng_gone: ANALOG) */
     transport_req = 2;
     panic_req = (1u << NTRK) - 1u;
@@ -1842,9 +1906,10 @@ static __attribute__((noinline)) void system_init(void)   /* (snd8: out of its c
     dx_tone = 0;
     dx_hands = 0;
     dx_glue = 0;
-    memset(dx_snd, 0, sizeof dx_snd);
+    memcpy(dx_snd, DX_KITS[0].snd, sizeof dx_snd);   /* (V10.9.54: the factory kit's, its snares and percussion to the REVERB) */
     memcpy(dx_lay, DX_LAY_DEF, sizeof dx_lay);
     memset(dx_fml, 0, sizeof dx_fml); memset(dx_frt, 0, sizeof dx_frt);   /* (V10.7.74, V10.7.75) */
+    dx_ref_set(DX_KREF[0]);                             /* (V10.9.30) the factory kit's KICK SNARE TOM: the REF voices */
     memset(fg_set, 0, sizeof fg_set);                   /* (0.6.52) no FUGUE */
     live_reset();                                       /* (p2) no LIVE modifier (seq_live.c) */
     dx_mute_set(0);

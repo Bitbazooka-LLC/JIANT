@@ -45,8 +45,9 @@ static int undo_do(void);                       /* .. back (and again: forward) 
 static uint8_t undo_ok;                         /* (V10.8.52) 2: undo_st[0] is part undo_sv & 3's stored music before
                                                  * SAVE + C4 (bit 7 a draft, 2..6 the project) */
 static void section_store(uint32_t s);
+static void save_all(void);                   /* (V10.9.47, song_main.c) */
 static void section_keep(uint32_t s);           /* (song_main.c) */
-static uint8_t undo_sv __attribute__((section(".pool"))), sv_ok __attribute__((section(".pool")));                  /* sv_ok: the parts said YES to (OVERWRITE A?) in this project */
+static uint8_t undo_sv __attribute__((section(".pool")));
 static int project_used(uint32_t slot);
 static int project_erase(uint32_t slot);       /* (V10.17) SAVE > PART SLOTS > ERASE */
 static uint32_t lib_scan(uint32_t n, char *b);           /* (0.8.5) project.c: SAVE > LIBRARY's tiles */
@@ -145,7 +146,7 @@ typedef char anim_st_fits[sizeof(anim_st_t) <= 2u * (DC_MAX - DC_USE) ? 1 : -1];
 #define anim_tk (anim_st.tk)
 #define ui_lod (anim_st.lod)
 #define lod_ms (anim_st.ms)
-static const uint8_t UI_ON[3] = {60u, 75u, 85u}, UI_OFF[3] = {50u, 65u, 78u};   /* SLOW, LITE, FREEZE: from, back under
+static const uint8_t UI_ON[3] = {70u, 75u, 85u}, UI_OFF[3] = {60u, 65u, 78u};   /* (V10.9.22, the owner: "las animaciones se entrecortan" at 60 %: SLOW from 70, back under 60) */   /* SLOW, LITE, FREEZE: from, back under
                                                          * (FREEZE from the voices' guard's own 85 %: voice.c GUARD_ON_AVG) */
 #define ANIM_TICK 15u                                  /* a tick of the animation: a frame at full pace (main.c) */
 #define LOD_MS 300u                                    /* a change of detail glided over this long (a few frames) */
@@ -226,6 +227,13 @@ static void prefs_update(void)
         prefs_rev = 7u;
         settings_save();
     }
+    if (prefs_rev < 8u) {                              /* (V10.9.16, the owner: "count in siempre activado por defecto en
+                                                        * 1 bar") once more: COUNT-IN 1 BAR; later choices persist */
+        favorites.factory[15][28] = (uint8_t)((favorites.factory[15][28] & ~0x30u) | 0x10u);
+        prefs_rev = 8u;
+        settings_save();
+    }
+
 }
 /* MENU > AUDIO CLICK, CLICK LEVEL, COUNT-IN (1.1, Discussion #131; click.c, seq.c): two bits each in another byte no
  * engine uses, saved with the settings: bits 0-1 CLICK (OFF REC ON), 2-3 CLICK LEVEL (stored 0 MID, 1 LOW, 2 HIGH),
@@ -243,10 +251,12 @@ static void prefs_update(void)
 #define PREF_SIX (0x80u << 8)                  /* (JIANT 0.6.18) MENU > TRACKS 6: all six tracks play; clear (the
                                                 * default): 4, T5 and T6 asleep (voice.c trk_live) */
 enum { RP_CLICK, RP_LEVEL, RP_COUNTIN };
+#define MO_ROW (&favorites.factory[15][4])          /* (V10.9.18) GLO > MIDI OUT: 6 bytes of engine 15's row no star reaches (INPUT
+                                                * has 12 presets: bytes 0, 1), 0 in every older setting */
 static uint32_t rp_get(uint32_t f)                     /* a field as the MENU steps it: 0..2 */
 {
     uint32_t v = (ui_rec_prefs >> (2u * f)) & 3u;
-    v = v == 3u ? 0u : v;
+    v = v == 3u && f != RP_COUNTIN ? 0u : v;           /* (V10.9.29: COUNT-IN 3, FREE) */
     return f == RP_LEVEL ? (v == 0u ? 1u : v == 1u ? 0u : 2u) : v;   /* (LEVEL: LOW MID HIGH, MID stored as 0) */
 }
 static void rp_apply(void)                             /* the settings into click.c / seq.c (every frame: ui_input) */
@@ -258,6 +268,9 @@ static void rp_apply(void)                             /* the settings into clic
     sys_load = (uint8_t)(ui_load <= LOAD_ECO ? ui_load : LOAD_FULL);   /* (0.6.30) LOAD (voice.c) */
     trks_ui = trk_live == NTRK;                         /* (GLO > SYSTEM's TRACKS and LOAD show them) */
     load_ui = (int16_t)(LOAD_ECO - sys_load);
+    memcpy(mo_ch, MO_ROW, NTRK);                        /* (V10.9.18) GLO > MIDI OUT's channels (usb.c, bt_seg.c), the */
+    moc_ui[0] = (int16_t)((uint32_t)(moc_ui[0] - 1) % NTRK + 1u);   /* page's views */
+    moc_ui[1] = (int16_t)(mo_ch[moc_ui[0] - 1] ? mo_ch[moc_ui[0] - 1] : moc_ui[0]);
     jam_q = (uint8_t)((((favorites.factory[15][31] >> 2) & 7u) ^ 1u) % 6u);   /* (V10.8) JAM's CAMBIO: bits 2..4 of
                                                         * HELP's byte, 1/16 stored as 0 (older settings: 1/16) */
 }
@@ -275,7 +288,7 @@ static void load_put(uint32_t v)
 }
 static void rp_put(uint32_t f, uint32_t v)
 {
-    uint32_t st = f == RP_LEVEL ? (v == 1u ? 0u : v == 0u ? 1u : 2u) : v % 3u;
+    uint32_t st = f == RP_LEVEL ? (v == 1u ? 0u : v == 0u ? 1u : 2u) : v % (f == RP_COUNTIN ? 4u : 3u);
     ui_rec_prefs = (uint8_t)((ui_rec_prefs & ~(3u << (2u * f))) | st << (2u * f));
     rp_apply();
 }
@@ -361,6 +374,7 @@ static struct {
     uint8_t plk_src;             /* parameter locks (ui_input.c lock_*): the sound page whose KNOB 1..4 a step held
                                   * locks, PAGES index + 1; 0 = HOME's four */
     uint8_t plk_lane, plk_trk;   /* .. the grid: the lane and the track of the hits plk_rm takes away */
+    uint8_t vis;                 /* (V10.9.08, ui_draw.c) the visual page's bar: 0 none, 1 gone, 2 shown (in the padding) */
     uint64_t plk_rm, plk_acc;    /* .. the grid's step keys pressed on a hit (bit = step): it goes when the key is let
                                   * go, unless the key was held for a lock (its accent: plk_acc) */
     uint8_t hot_col, hot_t;      /* column whose knob was just turned (drawn white) */
@@ -415,7 +429,7 @@ static uint16_t val_col(uint32_t c) { return c == ui.hot_col && ui.hot_t ? T_ACC
 enum { CF_NONE, CF_CLEAR_SEQ, CF_CLEAR_TRK, CF_OVR_PROJ, CF_OVR_USER, CF_LOAD_PAT,
        CF_DEL_ROW, CF_CLEAR_SONG, CF_INIT_SOUND, CF_CLEAR_MOTION, CF_ERASE_USER, CF_CLEAR_PFX,
        CF_RECALL_SOUND, CF_CLEAR_ALL, CF_DICE_ALL, CF_INIT_SYS, CF_DICE_SOUND, CF_DICE_SEQ, CF_DICE_LFO,
-       CF_DICE_FX, CF_CPU_TEST, CF_MUT_BACK, CF_LIVE_COMMIT, CF_ERASE_SECT, CF_OVR_SONG, CF_ERASE_SONG, CF_CLEAR_COMP, CF_STORE_SECT };   /* ui.confirm: TOOLS' clears; (0.6.21) HOME + SELECT:
+       CF_DICE_FX, CF_CPU_TEST, CF_MUT_BACK, CF_LIVE_COMMIT, CF_ERASE_SECT, CF_OVR_SONG, CF_ERASE_SONG, CF_CLEAR_COMP };   /* ui.confirm: TOOLS' clears; (0.6.21) HOME + SELECT:
                                    * everything diced; (0.6.65) EDIT + SELECT: keep the diced sound?; (0.6.67) SEQ / LFO / FX + SELECT:
                                    * keep the diced sequence / LFO / effects?;
                                    * SAVE over a used slot; a pattern over the user's steps;
@@ -611,17 +625,39 @@ static uint32_t large_kind(void)
 }
 /* the geometry of the page shown: the cards' height, the panel's top and height. (0.8.5) A lens page (lz_on): the
  * mock-up's (LZ_*), under its level tabs; a layer's map over it: the usual layout */
+/* (V10.9.08, the owner: "visual primero"; V10.9.11 his mock-ups) an EDIT/ENV/LFO/SCL/GLO lens page: the panel 32..182
+ * under the names, the knob last turned under it; a knob turning (ui.hot_t): the poster (ui_draw.c draw_vis, ui.vis) */
+#ifndef VIS_ON_HOOK
+#define VIS_ON_HOOK 0
+#endif
+/* Compile out the full-screen parameter overlay on the device. The host tests
+ * can still enable it with VIS_ON_HOOK. */
+#define UI_VISUAL_ACTIVE (VIS_ON_HOOK && ui.vis)
+#define VF_GY 80u   /* (the owner: "las visuales lo mas grandes posibles": the top line 24, the foot 66) */
+#define VF_GH 160u
 static uint32_t card_y(void) { return lz_on() ? LZ_CARD_Y : Y_LABEL; }
 static uint32_t foot_y(void) { return lz_on() ? LZ_FOOT_Y : Y_FOOT; }
 static uint32_t foot_h(void) { return lz_on() ? LZ_FOOT_H : H_FOOT; }
 static uint32_t card_h(void) { return large_kind() == LK_TALL ? LG_CARD_H : lz_on() ? LZ_CARD_H : CARD_H; }
+/* (V10.9.16, the owner: "todavia hay graficos mal puestos, descentrados y con figuras superpuestas") the visual page: the
+ * beings the whole screen (HOME, CLAY, an engine's being, a kit's, FM6's colony); every other picture (an envelope, a
+ * filter, a reverb, a colony with its gauge ..) in the band between the top line and the foot's names, VB_Y .. + VB_H */
+#define VB_Y 82u
+#define VB_H 156u
+static __attribute__((noinline)) int vis_full(void)
+{
+    const page_t *pg = cur_page();
+    uint32_t g = pg->graph;
+    return ui.home || g == GR_CLAY || g == GR_TRK || (g == GR_DXSND && pg->title[0] == 'S') || g - GR_FMOP < 2u ||
+           (pg->scope == SC_ENGINE && pg->id[0] == P_E0);
+}
 static uint32_t graph_y(void)
 {
-    return large_kind() == LK_TALL ? (lz_on() ? LZ_LG_Y_GRAPH : LG_Y_GRAPH) : lz_on() ? LZ_GRAPH_Y : Y_GRAPH;
+    return UI_VISUAL_ACTIVE ? (vis_full() ? VF_GY : VB_Y) : large_kind() == LK_TALL ? (lz_on() ? LZ_LG_Y_GRAPH : LG_Y_GRAPH) : lz_on() ? LZ_GRAPH_Y : Y_GRAPH;
 }
 static uint32_t graph_h(void)
 {
-    return large_kind() == LK_TALL ? LG_H_GRAPH : lz_on() ? LZ_GRAPH_H : H_GRAPH;
+    return UI_VISUAL_ACTIVE ? (vis_full() ? VF_GH : VB_H) : large_kind() == LK_TALL ? LG_H_GRAPH : lz_on() ? LZ_GRAPH_H : H_GRAPH;
 }
 static int face_has(const aafont_t *f, const char *s)   /* every glyph of s in a sparse face (L; V, the figures') */
 {
@@ -695,7 +731,8 @@ static int page_visible(uint32_t i)
                                                          * EDIT 2: SLOT first */
             return (trk_eng(TSEL) == ENGI_FM6) == (PAGES[i].id[0] == P_E7);
         if (trk_eng(TSEL) != ENGI_ANALOG) return !a2 && !a3;
-        return AN_OSC3(TSEL->p) ? a3 : a2;              /* (V10.7.22: SAW3 / PLS3, its three intervals on one page) */
+        return AN_ACID(TSEL->p) ? a3 : a2;              /* (V10.9.48: ACID's WAVE INT ENV MOD DECAY; SAW3 / PLS3's
+                                                         * page of their three intervals, V10.7.22) */
     }
     if (PAGES[i].scope == SC_TRACK && PAGES[i].id[0] == P_FTYPE)   /* (JIANT 0.5) FILTER: ANALOG's, or the part's */
         return (trk_eng(TSEL) == ENGI_ANALOG) == (PAGES[i].id[1] == P_E4);
@@ -793,6 +830,9 @@ static uint32_t lz_fam(void)                            /* which lens */
         return LZ_EDIT + pd_cur();
     return save_on() ? LZ_SAVE : fx_on() ? LZ_FX : LZ_SEQ;
 }
+static int vis_on(void) { return VIS_ON_HOOK && !ui.confirm && !ui.layer && !ui.menu && !name_on() && large_kind() != LK_TALL && cur_page()->graph != GR_SWARM &&
+                                 cur_page()->fam != FAM_SEQ && cur_page()->fam != FAM_ARP; }   /* (the owner: "la parte de
+                                 * secuenciadores se vuelve imposible de usar": SEQ and ARP as before) */
 static int lz_mock_cards(void) { return lz_on() && lz_fam() <= LZ_FX; }
 /* the tab lit: the section's group shown, the menu's tab, a layer's view */
 static uint32_t menu_tab(void);
@@ -875,6 +915,44 @@ static void song_rec_toggle(void);
 static int section_jump(uint32_t s);
 /* (0.6.22) ARRANGE: the rows 0..count-1, + ADD (while there is room), then the song's END row */
 static uint32_t song_end_row(void) { return chain_config.count < CHAIN_ROWS ? chain_config.count + 1u : CHAIN_ROWS; }
+/* (V10.9.23, the owner: "una especie de piano roll de partes para que sea facil de armar") ARRANGE's grid: the cursor a
+ * bar of the song (past the last: ADD while there is room, then END) and a lane: 0 the parts' strip (the rows), 1..6
+ * T1..T6 (the part each plays in that bar, or silent; its variation), 7 the rows' scenes */
+static uint16_t ar_bar, ar_w0;
+static uint8_t ar_k;
+static uint32_t quick_bars(uint32_t s);                 /* (song_main.c) */
+static void song_tap(uint32_t p);                       /* (V10.9.47) REC + F3..D4: the song (ui_input.c) */
+static uint32_t ar_start(uint32_t r)                    /* row r's first bar (r = count: the bar past the song) */
+{
+    uint32_t i, t = 0;
+    for (i = 0; i < r && i < chain_config.count; i++)
+        t += chain_config.row[i].bars;
+    return t;
+}
+static uint32_t ar_total(void) { return ar_start(CHAIN_ROWS); }
+static uint32_t ar_row(uint32_t b, uint32_t *off)       /* the row bar b is in (count: ADD, count + 1: END), off its bar */
+{
+    uint32_t i, t = 0, n = chain_config.count;
+    if (off) *off = 0;
+    for (i = 0; i < n; t += chain_config.row[i].bars, i++)
+        if (b < t + chain_config.row[i].bars) {
+            if (off) *off = b - t;
+            return i;
+        }
+    return n + (b > t);
+}
+static uint32_t ar_max(void) { return ar_total() + (chain_config.count < CHAIN_ROWS); }
+static void ar_sync(void)                               /* the row picked: the cursor's bar's */
+{
+    if (ar_bar > ar_max()) ar_bar = (uint16_t)ar_max();
+    ui.song_row = (uint8_t)ar_row(ar_bar, 0);
+}
+static void ar_to_row(void)                             /* the cursor to the row picked (a row added, deleted, shorter) */
+{
+    if (ar_row(ar_bar, 0) != ui.song_row)
+        ar_bar = (uint16_t)(ui.song_row <= chain_config.count ? ar_start(ui.song_row) : ar_max());
+    ar_sync();
+}
 /* Main loop only, with interrupts enabled. PLAY may be consumed between reads;
  * take one coherent snapshot before a flash operation or song preparation. */
 static int transport_busy(void)
@@ -925,7 +1003,7 @@ static uint8_t br_armed;
 static uint32_t tl_t0;                              /* (V10.24) TOOLS: OCT+ held since (0: not), its action and track */
 static uint8_t tl_kind, tl_trk;
 #define TL_HOLD 900u                                /* (ms: held this long, it is done; no dialog) */
-static const uint8_t TL_SC[6] = {0, 1, 2, 3, 3, 4};  /* (V10.24) TOOLS' actions' scopes: (V10.7.22) PROJECT (CLEAR PROJECT,
+static const uint8_t TL_SC[5] = {0, 1, 2, 3, 3};  /* (V10.9.11: SYSTEM's CPU TEST gone, the flash) */  /* (V10.24) TOOLS' actions' scopes: (V10.7.22) PROJECT (CLEAR PROJECT,
                                                      * the first) TRACK SOUND SONG SYSTEM */                            /* (V10.24) PRESETS: an UNDO mark taken at the browse's first turn */
 static void page_entered(void)
 {
@@ -1166,7 +1244,7 @@ static const char SFX_NM[16][13] = {"STUTTER", "STUTTER /2", "STUTTER /4", "RATC
                                     "RATCHET x8", "ARP UP", "ARP DOWN", "ARP UP-DOWN", "OCTAVE UP", "OCTAVE DOWN", "RANDOM",
                                     "TRANSPOSE +2", "CHORD", "MUTE"};
 /* (V10.6o) PARTS, TIMELINE: the keys are the page's (silent): F3..B3 the parts; T1..T6's mutes, F4..B4 a track's FROM */
-static int skeys_on(void) { return keys_pg(GR_SONG) && cur_page()->title[0] != 'A'; }
+static int skeys_on(void) { return keys_pg(GR_SONG) && (cur_page()->title[0] != 'A' || ar_k - 1u < NTRK); }   /* (V10.9.23: ARRANGE's track lanes, F3..B3 paint) */
 static void step_clear(step_t *st)
 {
     st->n = 0;
@@ -1569,7 +1647,6 @@ static const uint8_t *preset_order(const engine_t *e, uint32_t *n)
     if (e == &ENG_ANALOG) { *n = sizeof ANALOG_ORDER; return ANALOG_ORDER; }
     if (e == &ENG_FORMANT) { *n = sizeof VOICE_ORDER; return VOICE_ORDER; }
     if (e == &ENG_STRING) { *n = sizeof STRING_ORDER; return STRING_ORDER; }
-    if (e == &ENG_ADD) { *n = sizeof ADD_ORDER; return ADD_ORDER; }
     if (e == &ENG_PHASE) { *n = sizeof PHASE_ORDER; return PHASE_ORDER; }
     if (e == &ENG_WEST) { *n = sizeof WEST_ORDER; return WEST_ORDER; }
     if (e == &ENG_FM6) { *n = sizeof FM6_ORDER; return FM6_ORDER; }
@@ -2149,8 +2226,8 @@ static void sw_ui_knob(const page_t *pg, uint32_t k, int32_t s);   /* (V10.6z6) 
 static void sw_ui_cards_bt(const page_t *pg);
 #define SONG_TRK(pg) ((void)(pg), 0)   /* (V10.8: TIMELINE gone, the song mode redesigned; was title T) */   /* (add15-beta5) TIMELINE (was ARRANGE 2) */
 #define SONG_PARTS(pg) ((void)(pg), 0)   /* (V10.8: PARTS gone; was title P) */   /* (V10.6o) PARTS */
-#define SONG_CLIPS(pg) ((pg)->graph == GR_SONG && (pg)->title[0] == 'J')   /* (V10.6s) CLIPS; (V10.8.2) JAM */
-#define SONG_TAKE(pg) ((pg)->graph == GR_SONG && (pg)->title[0] == 'T' && (pg)->title[1] == 'A')   /* (V10.8.2) TAKE */
+#define SONG_CLIPS(pg) ((void)(pg), 0)   /* (V10.9.23: JAM gone, ARRANGE the grid; was title J) */   /* (V10.6s) CLIPS; (V10.8.2) JAM */
+#define SONG_TAKE(pg) ((void)(pg), 0)   /* (V10.9.23: TAKE gone; was title TA) */   /* (V10.8.2) TAKE */
 #define DX_KIT3(pg) ((void)(pg), 0)   /* (KIT 3 gone, V10.7.63) */ //   /* (0.6.58) GR_DXIMG: KIT 3, or STEREO (IMAGE) */
 static uint32_t dx_sig(void);
 
@@ -2207,11 +2284,11 @@ static const char *act_name(uint32_t c)          /* column c's action (the foote
     if (cur_page()->graph == GR_LYRSTEP) return "PLACE";
     if (cur_page()->graph == GR_TRACKGEN) return "MAKE";
     if (cur_page()->graph == GR_TOOLS) {
-        static const char actions[] = "CLEAR\0" "CLEAR\0" "INIT\0" "DELETE\0" "CLEAR\0" "INIT";   /* (V10.8.71: packed, str_nth) */
-        return str_nth(actions, (unsigned)(c < 6u ? c : 5u));
+        static const char actions[] = "CLEAR\0" "CLEAR\0" "INIT\0" "DELETE\0" "CLEAR";   /* (V10.8.71: packed, str_nth) */
+        return str_nth(actions, (unsigned)(c < 5u ? c : 4u));
     }
     if (cur_page()->graph == GR_SONG)                   /* (0.8.5) SAVE's lens: OCT+ adds a row (PLAY plays); PARTS: */
-        return SONG_PARTS(cur_page()) ? "LOOP" : SONG_CLIPS(cur_page()) ? "GO" : SONG_TAKE(cur_page()) ? "NEW" : "ADD";   /* the part loops; CLIPS: the cell */
+        return ar_k - 1u < NTRK ? "COPY BAR" : "ADD";   /* (V10.9.23: a track lane, the bar before's cell) */   /* the part loops; CLIPS: the cell */
     if (0 /* PHRASES gone */)
         return "LOAD";
     if (cur_page()->graph == GR_USER)
@@ -2238,9 +2315,9 @@ static int act_ready(void)
     if (cur_page()->graph == GR_LYRSTEP) return !chain_busy() && lyr_get(song.sel)[0];
     if (cur_page()->graph == GR_TRACKGEN) return !chain_busy() && trackgen_ok(TSEL);
     if (cur_page()->graph == GR_TOOLS)                  /* one case per action: CLEAR PROJECT (stopped), CLEAR SEQ, INIT,
-                                                         * DELETE ROW, CLEAR SONG, CPU TEST */
+                                                         * DELETE ROW, CLEAR SONG */
         return !c ? !transport_busy() : !chain_busy() && (c == 1u ? track_clearable(TSEL) :
-                                 c == 2u || c >= 5u ? 1 : c == 3u ? ui.song_row < chain_config.count : chain_config.count != 0u);
+                                 c == 2u ? 1 : c == 3u ? ui.song_row < chain_config.count : chain_config.count != 0u);
     if (SONG_PARTS(cur_page()) || SONG_CLIPS(cur_page()))
         return project_used(ui.part);
     if (SONG_TAKE(cur_page()))

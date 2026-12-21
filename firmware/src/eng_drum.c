@@ -538,6 +538,7 @@ static void drum_render(track_t *t, voice_t *v, int32_t *out, uint32_t n, const 
     vmod_t ml;                                           /* (only its amplitude ramp is read: voice_amp) */
     if (!L)
         return;
+    dx_roll = (uint8_t)clamp(p[P_E6], 0, 8);            /* (V10.9.46: KIT 2's ROLL, the CLAP's) */
     if (dx_lane_muted((uint32_t)v->s[0]) || L->mg < DXG_FADE) {   /* its group muted:
                                                           * fading (to the end, if unmuted meanwhile), then ended */
         uint32_t g0 = L->mg;
@@ -707,9 +708,10 @@ static __attribute__((noinline)) void drum_glue(uint32_t ti, int32_t *out, uint3
         g0 = g1;
         dg = 0;
     }
-    mk = 4096 + ((((x * x) >> 8) * x >> 8) * 2458 >> 8);   /* the makeup, Q12: 1 + 0.6 x^3 (the middle's peaks no
-                                                         * higher, the top's limit loud) */
-    kn = 24000 - x * 8000 / 256;
+    mk = 4096 + ((((x * x) >> 8) * x >> 8) * 6554 >> 8);   /* (V10.9.46, the owner: "el GLUE con mucho más power y
+                                                         * clipping") the makeup, Q12: 1 + 1.6 x^3 (was 0.6 x^3: x2.6 at
+                                                         * the top, the middle's x1.2) .. */
+    kn = 24000 - x * 15000 / 256;                       /* .. into a knee coming down to 9000 (was 16000): a clipper */
     for (i = 0; i < n; i++) {
         int32_t s = out[i] >> 1, gm = ((g0 + dg * (int32_t)(i + 1u)) * mk) >> 12;   /* Q15, < 2^16 */
         int32_t y = soft_knee((clamp(s, -65535, 65535) * (gm >> 1)) >> 14, kn);
@@ -734,26 +736,48 @@ static int32_t drum_keys(const track_t *t, uint32_t k)
 /* {MRPH, TUNE, TONE, DECY, NOIS, FM, FOLD, DRV}; the kit suggests the BEAT pattern (GM notes). (V10.6i) the kits as they
  * were; a few move the whole kit (the per-block destinations: the knobs, the sends; the LFO FREE, a hit does not restart
  * it): no RAND -> PAN (one pan for the kit: every hit would throw the kick about too) */
-static const preset_t DRUM_PRESETS[] = {                /* (0.7.2) one a factory kit: drumx_voice.c DX_KITS, this order */
-    {"DRUM-X", DRUM_KIT_E, {0, 100, 127, 100}, 0, TAG(DRUM), FX(0, 0, 0, 20), PAT(12), .mod = R_KIT},   /* (core.h: SAMPLE PERC's too) */
-    {"909 CLUB", {60, 64, 78, 64, 64, 0, 0, 10}, {0, 100, 127, 100}, 0, TAG(DRUM), FX(0, 0, 0, 16), PAT(12), .mod = R_KIT},
-    {"808 BOOM", {58, 60, 54, 76, 59, 0, 0, 0}, {0, 100, 127, 100}, 0, TAG(DRUM), FX(0, 0, 0, 24), PAT(12), .mod = R_KIT},
-    {"LOFI DUST", {70, 64, 46, 54, 78, 0, 0, 20}, {0, 100, 127, 100}, 0, TAG(DRUM), FX(8, 0, 0, 18), PAT(12),
+static const preset_t DRUM_PRESETS[] = {                /* (0.7.2) one a factory kit: drumx_voice.c DX_KITS, this order; (V10.9.54,
+                                                         * the owner) the track's REVERB 0: the kit's snares and percussion send */
+    {"DRUM-X", DRUM_KIT_E, {0, 100, 127, 100}, 0, TAG(DRUM), FX(0, 0, 0, 0), PAT(12), .mod = R_KIT},   /* (core.h: SAMPLE PERC's too) */
+    {"909 CLUB", {60, 64, 78, 64, 64, 0, 0, 10}, {0, 100, 127, 100}, 0, TAG(DRUM), FX(0, 0, 0, 0), PAT(12), .mod = R_KIT},
+    {"808 BOOM", {58, 60, 54, 76, 59, 0, 0, 0}, {0, 100, 127, 100}, 0, TAG(DRUM), FX(0, 0, 0, 0), PAT(12), .mod = R_KIT},
+    {"LOFI DUST", {70, 64, 46, 54, 78, 0, 0, 20}, {0, 100, 127, 100}, 0, TAG(DRUM), FX(8, 0, 0, 0), PAT(12),
      MODS(MLFO(LW_DRIFT, -3, 0, 0), P_LPHASE, -1, P_LD_SHP, 8)},                 /* MORPH wanders, a worn tape */
-    {"INDUSTRIAL", {72, 66, 99, 70, 75, 20, 0, 40}, {0, 100, 127, 100}, 0, TAG(DRUM), FX(16, 0, 10, 30), PAT(12),
+    {"INDUSTRIAL", {72, 66, 99, 70, 75, 20, 0, 40}, {0, 100, 127, 100}, 0, TAG(DRUM), FX(16, 0, 10, 0), PAT(12),
      MODS(MLFO(LW_SH, -10, 0, 0), P_LPHASE, -1, MMOD(1, PS_LFO, PD_E(6), 16))},   /* FOLD at random on the 16ths */
-    {"ACOUSTIC", {56, 64, 56, 62, 64, 0, 0, 0}, {0, 100, 127, 100}, 0, TAG(DRUM), FX(0, 0, 0, 34), PAT(12), .mod = R_KIT},
-    {"DUB ROOTS", {60, 60, 50, 70, 59, 0, 0, 0}, {0, 100, 127, 100}, 0, TAG(DRUM), FX(0, 0, 18, 36), PAT(12),
+    {"ACOUSTIC", {56, 64, 56, 62, 64, 0, 0, 0}, {0, 100, 127, 100}, 0, TAG(DRUM), FX(0, 0, 0, 0), PAT(12), .mod = R_KIT},
+    {"DUB ROOTS", {60, 60, 50, 70, 59, 0, 0, 0}, {0, 100, 127, 100}, 0, TAG(DRUM), FX(0, 0, 18, 0), PAT(12),
      MODS(MMOD(1, PS_RAND, PD_DLY, 20))},                                       /* each hit its own throw into the echo */
-    {"TECHNO RAW", {66, 64, 83, 62, 66, 10, 0, 30}, {0, 100, 127, 100}, 0, TAG(DRUM), FX(10, 0, 0, 14), PAT(12),
+    {"TECHNO RAW", {66, 64, 83, 62, 66, 10, 0, 30}, {0, 100, 127, 100}, 0, TAG(DRUM), FX(10, 0, 0, 0), PAT(12),
      MODS(MLFO(LW_TRI, -1, 0, 0), P_LPHASE, -1, MMOD(1, PS_LFO, PD_E(2), 10))},   /* TONE opens and closes over 4 bars */
-    {"BREAKS", {62, 66, 74, 62, 71, 0, 0, 10}, {0, 100, 127, 100}, 0, TAG(DRUM), FX(4, 0, 0, 22), PAT(12), .mod = R_KIT},
-    {"HIP HOP", {58, 62, 56, 64, 67, 0, 0, 18}, {0, 100, 127, 100}, 0, TAG(DRUM), FX(6, 0, 0, 20), PAT(14), .mod = R_KIT},   /* (V10.34) */
-    {"LATIN PERC", {60, 64, 64, 64, 64, 0, 0, 0}, {0, 100, 127, 100}, 0, TAG(DRUM), FX(0, 0, 0, 22), PAT(12), .mod = R_KIT},   /* (V10.7.8) */
-    {"GLITCH FM", {60, 66, 84, 50, 64, 30, 0, 50}, {0, 100, 127, 100}, 0, TAG(DRUM), FX(12, 0, 0, 16), PAT(12), .mod = R_KIT},   /* (V10.7.79) */
-    {"MATH LAB", {64, 64, 70, 60, 60, 0, 20, 20}, {0, 100, 127, 100}, 0, TAG(DRUM), FX(0, 0, 10, 24), PAT(12), .mod = R_KIT},   /* (V10.7.79: DRUM-X's kit) */
+    {"BREAKS", {62, 66, 74, 62, 71, 0, 0, 10}, {0, 100, 127, 100}, 0, TAG(DRUM), FX(4, 0, 0, 0), PAT(12), .mod = R_KIT},
+    {"HIP HOP", {58, 62, 56, 64, 67, 0, 0, 18}, {0, 100, 127, 100}, 0, TAG(DRUM), FX(6, 0, 0, 0), PAT(14), .mod = R_KIT},   /* (V10.34) */
+    {"LATIN PERC", {60, 64, 64, 64, 64, 0, 0, 0}, {0, 100, 127, 100}, 0, TAG(DRUM), FX(0, 0, 0, 0), PAT(12), .mod = R_KIT},   /* (V10.7.8) */
+    {"GLITCH FM", {60, 66, 84, 50, 64, 30, 0, 50}, {0, 100, 127, 100}, 0, TAG(DRUM), FX(12, 0, 0, 0), PAT(12), .mod = R_KIT},   /* (V10.7.79) */
+    {"MATH LAB", {64, 64, 70, 60, 60, 0, 20, 20}, {0, 100, 127, 100}, 0, TAG(DRUM), FX(0, 0, 10, 0), PAT(12), .mod = R_KIT},   /* (V10.7.79: DRUM-X's kit) */
 };
 _Static_assert(sizeof DRUM_PRESETS / sizeof DRUM_PRESETS[0] == DX_NKIT + 1u, "a DRUM preset a kit (MATH LAB DRUM-X's)");
+/* (V10.9.30, the owner: "snare and toms terrible, the kick could be better") a factory kit's KICK, SNARE and TOM the
+ * REF voices (drumx_ref.c: BYTE's radio drums), their knobs at the reference's (64) and MORPH's B a harder hit:
+ * bit 0 KICK 2 (else KICK 1), bit 1 SNARE 2 (else SNARE 1), bit 7 the kit's own (LATIN PERC: congas, a guiro; the MATH
+ * kits) */
+static const uint8_t DX_KREF[DXK_GLFM] = {0, 0x80, 0x80, 0x80, 0x80, 0x80, 0x80, 0x80, 0x80, 0x80, 0x80};   /* (V10.9.52,
+                                                         * JIANT BYTE's model: the REF voices the DRUM-X kit's alone, every other
+                                                         * kit its voices of always; a pad's WAVE still reaches them) */
+/* the REF voices on KICK SNARE TOM (r: bit 0 KICK 2, 1 SNARE 2, 2 the TOM kept, 7 none), their knobs the reference's */
+static __attribute__((noinline)) void dx_ref_set(uint32_t r)
+{
+    static const uint8_t LN[3] = {DV_KICK, DV_SNARE, DV_TOM}, B[DXP_N] = {0, 78, 0, 70, 82};
+    uint32_t i, j;
+    for (i = 0; !(r & 0x80u) && i < 3u - ((r >> 2) & 1u); i++) {
+        uint32_t l = LN[i], m = i == 0u ? (r & 1u) : i == 1u ? DR_SNARE1 + ((r >> 1) & 1u) : DR_TOM;
+        dx_fml[l] = (uint8_t)(DR_BASE + m);
+        for (j = 0; j < DXP_N; j++) { dx_kit[l].a[j] = 64; dx_kit[l].b[j] = B[j]; }
+        dx_kit[l].a[DXP_PITCH] = dx_kit[l].b[DXP_PITCH] = DR_PN[m];   /* (V10.9.52: the knobs DRUM-X's own: PITCH and DECAY
+                                                         * where the reference sits, MORPH's B shorter as before) */
+        dx_kit[l].a[DXP_DECAY] = DR_DN[m]; dx_kit[l].b[DXP_DECAY] = (uint8_t)(DR_DN[m] - 4u);
+    }
+}
 /* (0.7.2) a factory kit into the section's: the sounds, their LAYERs, their SENDs (the project saves them) */
 static void dx_kit_load(uint32_t k)
 {
@@ -775,6 +799,7 @@ static void dx_kit_load(uint32_t k)
             dx_kit[l].b[DXP_COLOR] = (uint8_t)(dx_kit[l].b[DXP_COLOR] * 5u / 8u);
         }
     }
+    dx_ref_set(k < DXK_GLFM ? DX_KREF[k] : 0x80u);
 }
 
 static const engine_t ENG_DRUM = {
@@ -789,7 +814,7 @@ static const engine_t ENG_DRUM = {
         {"SNAP", F_PCT, 0, 127, 0, 0},              /* (V10.7.63, the owner: KIT's KNOB 2, TUNE's place; was FM ENV; V10.7.64
                                                          * SNAP, was ATTACK: the hit's click) */             /* (JIANT: was ACC; 0.6.36: was FM, a fixed FM: the FM struck
                                                          * with the hit, gone with the pitch envelope) */
-        {"BODY", F_PCT, 0, 127, 0, 0},              /* (V10.7.63: the shell's resonator; was FOLD, WARP) */
+        {"ROLL", F_INT, 0, 8, 0, 0},                /* (V10.9.46: the CLAP's roll, 3 + ROLL claps; V10.9.31 BODY gone) */
         {"DRIVE", F_PCT, 0, 127, 0, 0},
     },
     .presets = DRUM_PRESETS,

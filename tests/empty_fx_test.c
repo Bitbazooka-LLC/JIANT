@@ -48,11 +48,11 @@ int main(int argc,char **argv)
         h=hash_bytes(h,&fx,sizeof fx);
         h=hash_bytes(h,&rng_state,sizeof rng_state);
         h=hash_bytes(h,cl_g,sizeof cl_g); h=hash_bytes(h,shim_fb,sizeof shim_fb);   /* (cpu5: every model's clocks) */
-        h=hash_bytes(h,&sh_tlp,sizeof sh_tlp); h=hash_bytes(h,&dlo,sizeof dlo);
+        h=hash_bytes(h,&dlo,sizeof dlo);
     }
     h=hash_bytes(h,cho_buf,sizeof cho_buf);
     h=hash_bytes(h,dly_buf,sizeof dly_buf); h=hash_bytes(h,rev_comb,sizeof rev_comb);
-    h=hash_bytes(h,&rev_u,sizeof rev_u); h=hash_bytes(h,&rev_x,sizeof rev_x);
+    h=hash_bytes(h,&rev_x,sizeof rev_x);
     if(!reference&&skips<1000) return 3;
     printf("empty-fx: hash=%016llx mode=%s quiet_blocks=%u\n",(unsigned long long)h,reference?"reference":"sleep",skips);
     return 0;

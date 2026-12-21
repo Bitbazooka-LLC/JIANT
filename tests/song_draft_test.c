@@ -113,8 +113,8 @@ int main(void)
  assert(!song_save_as(song_cur,"DRAFT BOOT"));
  song_draft=0;trk[0].step[0].note[0]=12;ui_prefs|=PREF_RESTORE_ON;
  song_index_load();song_index_boot();
- assert(autosave_boot(1)&&trk[0].step[0].note[0]==65&&live.mode&&chain_config.count==4);
- puts("save: in-place draft SONG restores its music and arrangement after reboot");
+ assert(autosave_boot(1)&&trk[0].step[0].note[0]==65&&!live.mode&&chain_config.count==4);   /* (V10.9.29c: opens in LOOP) */
+ puts("save: in-place draft SONG restores its music and arrangement after reboot (in LOOP)");
  song_fixture();assert(!song_draft_begin());draft_music(65);
  assert(!chain_prepare());events_block(CTL);song_poll();
  events_block(chain_bar());song_poll();assert(chain.running&&live.cur==1);
@@ -136,14 +136,12 @@ int main(void)
   song_index_load();song_index_boot();
   assert(song_cur==2&&autosave_boot(1)&&trk[0].step[0].note[0]==69);
   puts("restore: after a draft saved elsewhere, RESTORE LAST gives the newest music (was: the one before GEN)");
-  /* SAVE + C4 over a part with music asks first (OVERWRITE A?), the part kept until YES */
+  /* (V10.9.47) a part kept (SAVE + OCT+, PLAY + a key: part_keep), GLO + G4 gives it back */
   memcpy(draft_before,proj_slot,sizeof draft_before);
-  assert(project_used(0));ui.confirm=0;trk[0].step[0].note[0]=91;section_ask(0);
-  assert(ui.confirm==CF_STORE_SECT&&!memcmp(draft_before,proj_slot,sizeof draft_before));
-  ui.confirm=0;sv_ok|=1u;section_ask(0);assert(ui.confirm==0&&memcmp(draft_before,proj_slot,sizeof proj_slot[0]));
+  assert(project_used(0));ui.confirm=0;trk[0].step[0].note[0]=91;live.cur=0;section_keep(0);
+  assert(ui.confirm==0&&memcmp(draft_before,proj_slot,sizeof proj_slot[0]));
   assert(!undo_do()&&!memcmp(draft_before,proj_slot,sizeof draft_before));
-  assert(!song_erase_parts(song_cur,8u)&&!project_used(3));section_ask(3);assert(ui.confirm==0&&project_used(3));
-  puts("save: SAVE + C4 over music asks OVERWRITE A? once; GLO + G4 gives the part back");
+  puts("save: a part kept as it is now; GLO + G4 gives the part back");
  }
  return 0;
 }

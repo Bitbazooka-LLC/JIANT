@@ -60,7 +60,7 @@ static uint32_t scene(uint32_t mask, uint32_t nblk)
         gp.complex = 70; gp.swing = GA_AUTO; gp.human = 30;
         for (k = 0; k < GP_N; k++) gp.amt[k] = GA_AUTO;
         gen_go();
-        if (mask == 0x101u) { song.g[G_RTYPE] = 4; song.g[G_DFDBK] = 70;
+        if (mask == 0x101u) { song.g[G_RTYPE] = 1; song.g[G_DFDBK] = 70;
             for (k = 0; k < NTRK; k++) { trk[k].p[P_DLY] = 70; trk[k].p[P_REV] = 80; trk[k].p[P_CHOR] = 70; } }
     } else {                                             /* SAVE > TOOLS 6 CPU TEST's song, TRACKS 4 (the device's measure) */
         ui_rec_prefs &= (uint8_t)~(PREF_SIX >> 8); rp_apply();

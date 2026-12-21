@@ -131,7 +131,7 @@ static const char PNE[] =
     /* N_SCALE (params.c) */ "CHR\0" "MAJ\0" "MIN\0" "DOR\0" "MIX\0" "PEN\0" "MPEN\0" "HARM\0" "PHRY\0" "LYD\0" "LOC\0" "MEL\0" "BLUES\0" "WHOLE\0" "DIMHW\0" "DIMWH\0"
     /* N_DKEYMODE (params.c) */ "BASIC\0" "EXTRA\0" "KICK\0" "SNARE\0" "CLAP\0" "HH CL\0" "HH OP\0" "TOM\0" "RIM\0" "BELL\0"
     /* N_PD_WAVE2 (eng_phase.c; N_PD_WAVE from its second) */ "-\0" "SAW\0" "SQR\0" "PLS\0" "DSIN\0" "SPLS\0" "RSAW\0" "RTRI\0" "RTRP\0"
-    /* N_ANALOG_WAVE (eng_analog.c) */ "SAW\0" "SQR\0" "TRI\0" "SIN\0" "PWM\0" "SYNC\0" "RING\0" "SAW3\0" "PLS3\0"
+    /* N_ANALOG_WAVE (eng_analog.c) */ "SAW\0" "SQR\0" "TRI\0" "SIN\0" "PWM\0" "SYNC\0" "RING\0" "ACID\0"
     /* CLAY_RESN (clay_form.c; V10.8.74) */ "HOLD\0" "1/64\0" "1/32\0" "1/16\0" "1/8\0" "1/4\0" "1/2\0" "1BAR\0" "2BAR\0" "4BAR\0" "1/32D\0" "1/16D\0" "1/8D\0" "1/4D\0" "1/2D\0" "1/32T\0" "1/16T\0" "1/8T\0" "1/4T\0" "1/2T\0" "1/5\0" "1/10\0" "1/20\0" "1/7\0" "1/14\0" "1/28\0"
     /* N_CHIP N_RWAVE (eng_lofi.c), N_MTIME (params.c; math-pitch: packed, was three tables of pointers) */ "4BIT\0" "4B/2\0" "8BIT\0" "1BIT\0" "-\0" "-\0" "-\0" "-\0" "-\0" "BYTE\0" "FLOAT\0" "SYNC\0" "KEY\0" "LOCK\0" "TEMPO\0"
     /* N_ENGNAME (params.c; the last: its second name by the build) */ "ANALOG\0"
@@ -417,6 +417,8 @@ static void params_by_count(int16_t *out, const int16_t *in, uint32_t np, const 
 #define ENGI_ANIMAL 14u          /* (JIANT 0.8.3) eng_animal.c */
 #define ENGI_STRING 8u           /* (JIANT 0.9.9-snd5) eng_string.c: Karplus-Strong (GRAIN's number, retired in JIANT) */
 #define ENGI_INPUT 15u           /* (V10.54) eng_input.c: the audio input */
+#define ENGI_MUTANT 13u          /* (V10.9.31) eng_mutant.c: MUTANT LITE (ADD's number: ADD retired in V10.9.30; a sound of
+                                  * 13 stored before MUTANT is ADD's: ANALOG's first, eng_add_old) */
 #define ENGI_ADD 13u             /* (JIANT 0.9.9-snd5) eng_add.c: additive (SLICE's number, retired in JIANT) */
 #define ENGI_PHASE 2u            /* (0.9.9: named for the power-on parts and the display order, engines.c) */
 #define ENGI_LOFI 3u
@@ -445,6 +447,9 @@ static inline int eng_gone(uint32_t e)
  * plays as ANALOG as before (a user preset of a layout before 4: upreset.c; a project of before PROJ_WAVE: project.c);
  * one stored since is WAVE's */
 static inline int eng_phys_old(uint32_t e, int old) { return e == ENGI_PHYS && old; }
+/* (V10.9.31) engine 13 was ADD (retired in V10.9.30) and is MUTANT now: a record stored before MUTANT that names it is
+ * ADD's: ANALOG's first preset (a project of before PROJ_MUTANT: project.c proj_add_old; a user preset not UP_VER_MT) */
+static inline int eng_add_old(uint32_t e, int old) { return e == ENGI_MUTANT && old; }
 /* (JIANT 0.4) a sound stored before 0.4 -> today's E values, in place: LOFI (3) {.., SWP, VIB, ARP, TONE} -> {.., CUT
  * (its TONE), VIB, BEND 0, MASK 0}; ANALOG (0) KTR -> INT 0 (the key tracking fixed at its old default). Projects
  * (project.c: the kit's marker below 3, or an older format) and user presets (upreset.c: no UP_V04_MARK) */

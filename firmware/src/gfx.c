@@ -90,11 +90,23 @@ static uint32_t cv_w, cv_h;
 static uint16_t cv_bg;           /* what cv_begin cleared the canvas to */
 static uint8_t cv_scroll;        /* 1: drawing a scrolled view (its text may run past the canvas) */
 static int32_t cv_oy;            /* y offset for graph drawing */
+static int32_t cv_by;            /* (visual-ui) a band's offset: the canvas rows -cv_by .. -cv_by + cv_hb - 1 of a picture
+                                  * cv_h tall (the visual page's whole screen in bands, cv_band); 0 otherwise */
+static uint32_t cv_hb;           /* the rows the canvas holds (cv_h but in a band) */
+#define cv_oy_set(v) (cv_oy = cv_by + (v))   /* (the bands: every cv_oy the graph and the words write, through this) */
 static void (*cv_vm)(int32_t *p, uint16_t *c) __attribute__((section(".pool")));   /* (V10.8.67, in the pool) HOME > VISUAL's map (ui_lzhome.c vis_mp): while set, every line
                                                   * and box drawn passes through it (Q4 points; the colour once a line) */
 static int16_t cv_cy0, cv_cy1;   /* text clip: canvas rows cv_cy0 .. cv_cy1 - 1 (cv_begin: the whole canvas) */
 static uint8_t cv_flip;          /* cv_alpha_hc: the cell mirrored left <-> right (the header's metronome, ui_draw.c) */
 static uint8_t cv_turn;          /* cv_alpha_hc: the cell turned a quarter left (cv_text_up) */
+static uint8_t cv_zm __attribute__((section(".pool.vis")));   /* (0, 1: off) (V10.9.11) cv_alpha_hc: a Huffman face's glyph cv_zm times larger, smoothed (the visual
+                                 * page's poster: ui_draw.c draw_vis), its place cv_zx0 + (x - cv_zx0) x cv_zm (the same in y):
+                                 * text_run and cv_text_up as they are, the text cv_zm x round its origin */
+#define CV_ZB_N (40u * 40u)      /* .. its coverage, decoded: in cv_px's tail (the pool as it was; the canvases drawn
+                                  * meanwhile small: ui_draw.c draw_vis's), under the visual page's words (VZ) */
+#define CV_ZB ((uint8_t *)(cv_px + CV_MAX) - 120u - CV_ZB_N)
+#define cv_zx0 (((int16_t *)CV_ZB)[-2])
+#define cv_zy0 (((int16_t *)CV_ZB)[-1])
 /* (0.9.5) the texts drawn on the canvas since cv_begin (their ink boxes, canvas rows: x0 y0 x1 y1), so an overlay (ui_graph.c
  * toast_pill) can keep clear of them; past CV_NTXT the last one grows to take the rest in */
 #define CV_NTXT 32u
@@ -182,6 +194,8 @@ static void cv_begin(uint32_t w, uint32_t h, uint16_t bg)
     GFX_HOOK_BEGIN();
     cv_w = w;
     cv_h = h;
+    cv_hb = h;
+    cv_by = 0;
     cv_cy0 = 0;
     cv_cy1 = (int16_t)h;
     cv_bg = bg;
@@ -266,6 +280,26 @@ static void cv_blit(uint32_t x, uint32_t y)
     lcd_blit(x, y, cv_w, cv_h, cv_px);
 }
 
+/* (visual-ui, the owner: "que se pierda la idea de objeto chiquito en el medio de la pantalla y se sienta como pantalla
+ * con animacion") a band of a picture h tall: its rows r0 .. r0 + rows - 1 on a canvas rows tall, drawn as the whole
+ * (cv_h: h, its layout), sent with cv_band_blit */
+static void cv_band(uint32_t h, uint32_t r0, uint32_t rows, uint16_t bg)
+{
+    cv_begin(240, rows, bg);
+    cv_h = h;
+    cv_by = -(int32_t)r0;
+    cv_oy = cv_by;
+}
+static __attribute__((noinline)) void cv_blit_cells(uint32_t x, uint32_t y);
+static void cv_band_blit(uint32_t y)
+{
+    cv_h = cv_hb;
+    cv_by = 0;
+    cv_oy = 0;
+    cv_blit_cells(0, y);                                /* (V10.9.25, the owner: "las animaciones entrecortadas": only the
+                                                         * cells that changed to the panel, the top line and the four
+                                                         * mostly not, the picture's own) */
+}
 /* canvas rows r0 .. cv_h-1 only, to screen row y + r0 */
 static void cv_blit_from(uint32_t x, uint32_t y, uint32_t r0)
 {
@@ -412,7 +446,7 @@ static __attribute__((noinline)) void cv_blit_cells(uint32_t x, uint32_t y)   /*
 static inline void cv_pset(int32_t x, int32_t y, uint16_t c)
 {
     y += cv_oy;
-    if ((uint32_t)x < cv_w && (uint32_t)y < cv_h)
+    if ((uint32_t)x < cv_w && (uint32_t)y < cv_hb)
         cv_px[(uint32_t)y * cv_w + (uint32_t)x] = swap16(c);
 }
 
@@ -427,8 +461,8 @@ static void cv_rect(int32_t x, int32_t y, int32_t w, int32_t h, uint16_t c)
         y = 0;
     if (x1 > (int32_t)cv_w)
         x1 = (int32_t)cv_w;
-    if (y1 > (int32_t)cv_h)
-        y1 = (int32_t)cv_h;
+    if (y1 > (int32_t)cv_hb)
+        y1 = (int32_t)cv_hb;
     for (; y < y1; y++)
         for (i = x; i < x1; i++)
             cv_px[(uint32_t)y * cv_w + (uint32_t)i] = sc;
@@ -502,7 +536,7 @@ static void cv_corners(int32_t x, int32_t y, int32_t w, int32_t h, int32_t i, in
     uint32_t q;
     for (q = 0; a && q < 4u; q++) {
         int32_t px_ = q & 1u ? x + w - 1 - i : x + i, py = (q & 2u ? y + h - 1 - j : y + j) + cv_oy;
-        if ((uint32_t)px_ < cv_w && (uint32_t)py < cv_h) {
+        if ((uint32_t)px_ < cv_w && (uint32_t)py < cv_hb) {
             uint16_t *d = &cv_px[(uint32_t)py * cv_w + (uint32_t)px_];
             *d = swap16(ux_mix(swap16(*d), c, (int32_t)(a * 100u / 16u)));
         }
@@ -650,12 +684,55 @@ static const uint16_t *hc_lut(const uint8_t *hc)
     return hc_tab[k].lut;
 }
 
+/* (V10.9.11) a glyph cv_zm x from its coverage (CV_ZB): bilinear, each output pixel from the four nearest of the glyph's
+ * (16ths), the edge kept sharp; turned as cv_turn has it. Out of the recorded layout (new code goes after the tables) */
+static __attribute__((noinline)) void cv_zoom_out(int32_t x, int32_t y, uint32_t w, uint32_t h, const uint16_t *rv)
+{                                                   /* (V10.9.21, the owner: "siento todo mas laggeado en lo visual": the same
+                                                     * pixels, the rows outside the band skipped and no division a pixel) */
+    uint32_t z = cv_zm, ox, oy, wz = w * z, o0 = 0, o1 = h * z;
+#define ZDIV(n) (z == 2u ? (n) >> 1 : ((n) * 43691u) >> 17)   /* (n / z: z 2 or 3 (vis_zt), n under 2^15) */
+    x = cv_zx0 + (x - cv_zx0) * (int32_t)z;
+    y = cv_zy0 + (y - cv_zy0) * (int32_t)z;
+    if (!cv_turn) {                                 /* (only the rows the band holds) */
+        if (cv_cy0 > y) o0 = (uint32_t)(cv_cy0 - y);
+        if (cv_cy1 - y < (int32_t)o1) o1 = cv_cy1 > y ? (uint32_t)(cv_cy1 - y) : 0u;
+    }
+    for (oy = o0; oy < o1; oy++) {
+        int32_t sy = (int32_t)ZDIV(oy * 16u + 8u) - 8, fy = sy & 15, iy = sy >> 4;
+        const uint8_t *r0 = (uint32_t)iy < h ? CV_ZB + (uint32_t)iy * w : 0, *r1 = (uint32_t)(iy + 1) < h ? CV_ZB + (uint32_t)(iy + 1) * w : 0;
+        uint32_t qx = 8u / z, rx = 8u % z, st = 16u / z, sr = 16u % z;   /* ((ox * 16 + 8) / z, a step at a time) */
+        for (ox = 0; ox < wz; ox++, qx += st, rx += sr, rx >= z ? (rx -= z, qx++) : 0u) {
+            int32_t sx = (int32_t)qx - 8, fx = sx & 15, ix = sx >> 4, q0, q1, q2, q3, v, px, py;
+            uint32_t a0 = (uint32_t)ix < w, a1 = (uint32_t)(ix + 1) < w;
+            q0 = r0 && a0 ? r0[ix] : 0; q1 = r0 && a1 ? r0[ix + 1] : 0;
+            q2 = r1 && a0 ? r1[ix] : 0; q3 = r1 && a1 ? r1[ix + 1] : 0;
+            if (!(q0 | q1 | q2 | q3))
+                continue;
+            v = ((q0 * (16 - fx) + q1 * fx) * (16 - fy) + (q2 * (16 - fx) + q3 * fx) * fy + 128) >> 8;
+            v = v * 2 - 8;                       /* (the edge kept sharp: twice the slope round the middle) */
+            v = v < 0 ? 0 : v > 15 ? 15 : v;
+            px = cv_turn ? x + (int32_t)oy : x + (int32_t)ox;
+            py = cv_turn ? y - (int32_t)ox : y + (int32_t)oy;
+            if (v && (uint32_t)px < cv_w && py >= cv_cy0 && py < cv_cy1)
+                cv_px[(uint32_t)py * cv_w + (uint32_t)px] = rv[v];
+        }
+    }
+}
+#undef ZDIV
+
 static void cv_alpha_hc(int32_t x, int32_t y, uint32_t w, uint32_t h, const uint8_t *d, const uint8_t *hc,
                         const uint16_t *rv)
 {
     const uint16_t *lut = hc_lut(hc);
     uint32_t gy, v = 0, run = 0, acc = 0, nb = 0;
     y += cv_oy;
+    if (!cv_turn) {                                  /* (V10.9.25, the owner: "todavia estoy viendo todas las animaciones
+                                                      * entrecortadas") a glyph (as drawn: zoomed too) outside the band's
+                                                      * rows: not decoded at all */
+        int32_t y0 = cv_zm > 1u ? cv_zy0 + (y - cv_zy0) * (int32_t)cv_zm : y;
+        if (y0 >= cv_cy1 || y0 + (int32_t)(h * (cv_zm > 1u ? cv_zm : 1u)) <= cv_cy0)
+            return;
+    }
     for (gy = 0; gy < h; gy++) {
         int32_t py = y + (int32_t)gy;
         uint16_t *row = py < cv_cy0 || py >= cv_cy1 ? 0 : cv_px + (uint32_t)py * cv_w;
@@ -689,7 +766,11 @@ static void cv_alpha_hc(int32_t x, int32_t y, uint32_t w, uint32_t h, const uint
                 run = (s >> 4) + 1u;
             }
             n = run < w - gx ? run : w - gx;
-            if (v && cv_turn) {                      /* (cv_text_up) turned a quarter left: column x + its row, row y - its column */
+            if (cv_zm > 1u) {                        /* (V10.9.11) the coverage kept, drawn larger below */
+                uint32_t k;
+                for (k = 0; k < n; k++)
+                    CV_ZB[gy * w + gx + k] = (uint8_t)v;   /* (M glyphs: under 40 x 40) */
+            } else if (v && cv_turn) {                      /* (cv_text_up) turned a quarter left: column x + its row, row y - its column */
                 uint32_t k;
                 for (k = 0; k < n; k++) {
                     int32_t px = x + (int32_t)gy, py = y - (int32_t)(gx + k);
@@ -707,6 +788,8 @@ static void cv_alpha_hc(int32_t x, int32_t y, uint32_t w, uint32_t h, const uint
             run -= n;
         }
     }
+    if (cv_zm > 1u && w * h <= CV_ZB_N)
+        cv_zoom_out(x, y, w, h, rv);
     GFX_HOOK_PIXELS(w * h);
 }
 
@@ -898,6 +981,10 @@ static int32_t cv_text_flags(int32_t x, int32_t y, const aafont_t *f, const char
     cv_txt_note(b[0], b[1] + cv_oy, b[2], b[3] + cv_oy);
     if (GFX_HOOKS && b[2] > b[0]) {
         int32_t y0 = b[1], y1 = b[3];
+        if (cv_zm > 1u) {                            /* (V10.9.11) zoomed (cv_zoom_out): its box as drawn */
+            b[0] = cv_zx0 + (b[0] - cv_zx0) * cv_zm, b[2] = cv_zx0 + (b[2] - cv_zx0) * cv_zm;
+            y0 = cv_zy0 + (y0 + cv_oy - cv_zy0) * cv_zm - cv_oy, y1 = cv_zy0 + (y1 + cv_oy - cv_zy0) * cv_zm - cv_oy;
+        }
         if (b[0] < 0 || b[2] > (int32_t)cv_w || y0 + cv_oy < cv_cy0 || y1 + cv_oy > cv_cy1)
             flags |= 2u;                             /* cut by the canvas */
         if (cv_scroll) {                             /* a scrolled view: what lands on the screen is its visible part */
@@ -1038,8 +1125,15 @@ static int32_t cv_text_up(int32_t x, int32_t y, const aafont_t *f, const char *s
         pen += adv;
     }
     cv_txt_note(x0, y0, x1, y1);
-    if (GFX_HOOKS && x1 > x0)
-        GFX_HOOK_TEXT(x0, y0, x1, y1, s0, 0u);
+    if (GFX_HOOKS && x1 > x0) {                      /* (V10.9.11) a scrolled view (the poster's band, in halves): its part */
+        if (cv_zm > 1u) {                            /* (zoomed: its box as drawn) */
+            x0 = cv_zx0 + (x0 - cv_zx0) * cv_zm, x1 = cv_zx0 + (x1 - cv_zx0) * cv_zm;
+            y0 = cv_zy0 + (y0 - cv_zy0) * cv_zm, y1 = cv_zy0 + (y1 - cv_zy0) * cv_zm;
+        }
+        if (cv_scroll && y0 < cv_cy0) y0 = cv_cy0;
+        if (cv_scroll && y1 > cv_cy1) y1 = cv_cy1;
+        GFX_HOOK_TEXT(x0, y0, x1, y1, s0, cv_scroll ? 32u : 0u);
+    }
     (void)x0; (void)y0; (void)x1; (void)y1; (void)s0;
     return pen;
 }

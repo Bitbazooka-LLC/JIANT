@@ -9,7 +9,7 @@ import html, os
 
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(R, 'docs', 'cheatsheet')
-VERSION = 'V10.7.23'   # (the release; a rename is this one line)
+VERSION = 'V10.9.47'   # (the release; a rename is this one line)
 
 HEAT = ['#22d3ee', '#3b82f6', '#8b5cf6', '#d946ef', '#ef4444', '#ff7a00', '#facc15', '#f4f1ea']
 
@@ -153,8 +153,8 @@ def controls():
         ('KNOB 1–4', 'The four columns on screen; KNOB 1 picks (step, bar, slot, row). Fast sweeps the whole range, slow fine-tunes. With a layer held: '
                      'the layer\'s.'),
         ('OCT− · OCT+', 'The keyboard\'s octave (both together: back to 0); on DRUM the kit stays put: +1/+2/+3 ratchet x2/x4/x8, −1 SHORT, −2 GHOST, −3 FLAM, each sound its own (grid KNOB 3 HIT). On action pages and dialogs: back / confirm.'),
-        ('PLAY', 'Start / stop. GLO + PLAY: restart from the top.'),
-        ('REC', 'Arms live recording on the selected track (notes and knob moves, overdub).'),
+        ('PLAY', 'Start / stop (playing: it stops when let go). <b>PLAY + F3–B3</b>: play part A–D. GLO + PLAY: restart from the top. Held alone: PANIC.'),
+        ('REC', 'Arms live recording on the selected track (notes and knob moves, overdub). <b>REC + F3–B3</b>: write the song.'),
         ('HOME', 'Tap: HOME (on HOME the next group: ECO · BEING · GENE). <b>Hold: the MENU.</b>'),
         ('KEYS', '27 keys play the selected track in its scale; with a layer held they become that layer\'s.'),
     ]
@@ -170,8 +170,8 @@ def controls():
         ('LFO', 'MOD  |  LFO: LFO · LFO 2 · LFO DEST  |  MSEQ: MSEQ · MSEQ 2', 'MACROS M1–M4 (stay latched)'),
         ('SCL', 'KEY  |  CHORD  |  HARMONY', 'ROOT by key'),
         ('ARP', 'ARP: ARP · ARP 2', '—'),
-        ('SAVE', 'TOOLS: TOOLS (CLEAR PROJECT first)  |  SONG: TIMELINE · ARRANGE · PARTS · CLIPS  |  PROJECT: PART SLOTS · PROJECTS (pick · LOAD · ERASE · SAVE; NAME: K3 SONG / LOOP)  |  SOUND: USER · PRESETS (from outside, USER / PART SLOTS come armed)', 'SONG layer · C5 NAME'),
-        ('REC', '(transport)', 'CLEAR · CLICK · held alone: UNDO'),
+        ('SAVE', 'TOOLS: TOOLS (CLEAR PROJECT first)  |  SONG: TIMELINE · ARRANGE · PARTS · CLIPS  |  PROJECT: PART SLOTS · PROJECTS (pick · LOAD · ERASE · SAVE; NAME: K3 SONG / LOOP)  |  SOUND: USER · PRESETS (from outside, USER / PART SLOTS come armed)', 'F3–B3 capture A–D · REC all saved · K3 PART/SONG · C5 NAME'),
+        ('REC', '(transport)', 'the SONG: F3–B3 + A–D · C4 undo · D4 clear · held alone: UNDO'),
     ]
     t2 = ('<table class="pages"><tr><th>BUTTON</th><th>GROUPS (A TAP: THE NEXT) · PAGES (SELECT)</th><th>HOLD</th></tr>' +
           ''.join(f'<tr><td class="n">{e(n)}</td><td>{e(p)}</td><td class="dim">{e(h)}</td></tr>' for n, p, h in pb) +
@@ -191,8 +191,8 @@ def controls():
              'E4': 'ALL', 'F4': 'TAP', 'G4': 'UNDO'}
     glo_b = {'F#3': 'M1', 'G#3': 'M2', 'A#3': 'M3', 'C#4': 'M4', 'D#4': 'M5', 'F#4': 'M6', 'G#4': 'KICK',
              'A#4': 'SNR', 'C#5': 'HAT', 'D#5': 'PERC'}
-    sv_w = {'F3': 'PLAY A', 'G3': 'PLAY B', 'A3': 'PLAY C', 'B3': 'PLAY D', 'C4': 'STORE A', 'D4': 'STORE B',
-            'E4': 'STORE C', 'F4': 'STORE D', 'C5': 'NAME', 'D5': 'LOOP/ SONG', 'E5': 'SONG REC', 'G5': 'SONG'}
+    sv_w = {'F3': 'SAVE A', 'G3': 'SAVE B', 'A3': 'SAVE C', 'B3': 'SAVE D', 'C5': 'NAME', 'D5': 'PART/ SONG', 'G5': 'SONG'}
+    rec_w = {'F3': '+ A', 'G3': '+ B', 'A3': '+ C', 'B3': '+ D', 'C4': 'UNDO', 'D4': 'CLEAR'}
     ed_w = {'F3': 'INIT', 'G3': 'RECALL'}
     ed_b = {'F#3': 'BD', 'G#3': 'SD', 'A#3': 'CP', 'C#4': 'CH', 'D#4': 'OH', 'F#4': 'TM', 'G#4': 'RS', 'A#4': 'CB'}
     b.append('<div class="grid g2">')
@@ -207,10 +207,15 @@ def controls():
                   'F4 tap tempo, G4 <b>UNDO</b> the last big change (again: redo; V10.7: also REC held alone and let go). SELECT: the tempo. PLAY: restart.</p><h4>KNOBS</h4>' +
                   knobs('LEVEL T1', 'LEVEL T2', 'LEVEL T3', 'LEVEL T4') +
                   '<p class="dim" style="margin-top:4px">T5 or T6 selected: the knobs are T3–T6.</p>'))
-    b.append(card('SAVE · SONG', HEAT[6], keyboard(sv_w, {}) +
-                  '<p>PLAY A–D on the next bar (several in one hold: a quick chain), STORE the part into A–D. '
-                  'OCT+ stores the playing part, OCT− recalls it. C5 renames (USER, PART SLOTS, PROJECTS). On the SONG page KNOB 4 stores a scene.</p>'
-                  '<h4>KNOBS</h4>' + knobs('SONG 1–8', '-', '-', '-')))
+    b.append(card('SAVE · CAPTURE THE PARTS', HEAT[6], keyboard(sv_w, {}) +
+                  '<p>F3–B3 <b>capture</b> the music now into part A–D (editing on leaves it; GLO + G4 undoes). <b>SAVE + REC</b>: '
+                  'every part and the song into flash. OCT+ stores the playing part. C5 renames (USER, PART SLOTS, PROJECTS). '
+                  '<b>PLAY + F3–B3</b> plays a part on the next bar.</p>'
+                  '<h4>KNOBS</h4>' + knobs('PROJECT 1–6', '-', 'PART/SONG', '-')))
+    b.append(card('REC · WRITE THE SONG', '#ef4444', keyboard(rec_w, {}) +
+                  '<p>Each tap adds one pass of that part at the end (A A B A). C4 takes the last pass away, D4 empties the song; '
+                  'the song is shown large while REC is held. ARRANGE edits it after: tracks, VAR, fills, bridges, scenes.</p>'
+                  '<h4>KNOBS</h4>' + knobs('CLICK', 'REC GRID', '-', '-')))
     b.append(card('EDIT · SOUND', HEAT[3], keyboard(ed_w, ed_b) +
                   '<p>INIT: the factory sound (DRUM: the kit too). RECALL: the sound stored in the section. On a DRUM '
                   'track black 1–8 mute each DRUM-X sound.</p><h4>KNOBS</h4>' + knobs('EDIT 1', 'EDIT 2', 'EDIT 3', 'EDIT 4')))
@@ -222,7 +227,7 @@ def controls():
          ('ROOT', 'SCL', 'OFS', 'PIT')),
         ('SEQ · TOOLS', HEAT[4], 'On the SEQ pages: F3 CLEAR · G3 REVERSE · A3 B3 SHIFT · F4 CLR AUTO (the automation) · G5 CLR STEP (AUTO LIST: the record). DRUM: G4 CLR · A4 REV · B4 FILL the lane (black 1–8 pick it).',
          ('LEN', 'DIV', 'SWING', 'GATE')),
-        ('REC · RECORD', '#ef4444', 'F3 CLEAR the track (at once; GLO + G4 undoes it), G3 the metronome CLICK.', ('CLICK', '-', '-', '-')),
+        ('MENU · AUDIO', '#ef4444', 'CLICK OFF / REC (default) / ON · CLICK LEVEL · COUNT-IN OFF / 1 BAR (default) / 2 BARS / FREE.', ('-', '-', '-', '-')),
     ]
     b.append('<div class="grid g4" style="margin-top:22px">' + ''.join(
         card(t, c, f'<p>{e(d)}</p><h4>KNOBS</h4>' + knobs(*kn)) for t, c, d, kn in small) + '</div>')
@@ -237,7 +242,11 @@ def controls():
         (k('REC') + ' + ' + k('FX') + k('EDIT') + k('ENV') + k('LFO') + k('SCL') + k('ARP') + k('GLO'),
          'Clear that part\'s automation on the selected track (FX: the punch-in lane too).'),
         (k('SEQ') + ' + ' + k('REC'), 'CLEAR ALL SEQUENCES? (OCT+ confirms).'),
-        (k('SAVE') + ' + ' + k('OCT+') + ' / ' + k('OCT−'), 'Store / recall the playing section.'),
+        (k('SAVE') + ' + ' + k('F3–B3'), 'Capture the music into part A–D.'),
+        (k('PLAY') + ' + ' + k('F3–B3'), 'Play part A–D (next bar; stopped: from the top).'),
+        (k('REC') + ' + ' + k('F3–B3'), 'Write the song a pass at a time (C4 undo, D4 clear).'),
+        (k('SAVE') + ' + ' + k('REC'), 'ALL SAVED: every part and the song into flash.'),
+        (k('SAVE') + ' + ' + k('KNOB 3'), 'PLAY plays the PART (what you make now) or the SONG.'),
         (k('GLO') + ' + ' + k('PLAY'), 'Restart from the top.'),
         (k('GLO') + ' + ' + k('SELECT'), 'Tempo (from any page).'),
         (k('STEP HELD', cls='a') + ' + ' + k('KNOB'), 'A parameter lock on that step (roll, grid).'),
@@ -333,10 +342,10 @@ def sound():
          'metallic string, BODY / SIZE its box, <b>BOW</b> a bow\'s noise into the loop. RELEASE is its damper: the string '
          'rings after the step and dies out when let go. <b>FDBK</b>: guitar feedback (MOVE where POS was; EDIT 2 GAIN DIST SPEAKR '
          'BLOOM). NYLON, STEEL GTR, HARP, KOTO, PIANO, MARIMBA, BOWED…'),
-        ('ADD', HEAT[1], 'MODE MORPH BRIGHT PARTIAL', 'SHIFT COMB DECAY MOTION',
-         'Additive (snd5): partials by MODE HARM ODD WIDE BELL BAR DRUM <b>PRIME FIFTH SUB PLATE</b> (par6); MORPH between '
-         'spectra, PARTIAL how many, SHIFT stretches them, COMB carves notches, DECAY the highs die first, MOTION sweeps '
-         'the spectrum. Presets PRIME ORG, QUINT, DRONE, GONG, TOTEM…'),
+        ('MUTANT', HEAT[1], 'WAVE MORPH DRIVE ATTACK', 'PATTERN SPEED AMOUNT VOWEL',
+         'Dubstep bass (V10.9.31, ADD\'s place): WUB SAW GROWL SQR; ATTACK OFF T K CH W Y the consonant; YOY page: PATTERN '
+         'which steps speak, SPEED one yoy a step, AMOUNT, VOWEL three formants (EE EH AH OH OO, W, Y). A built-in CHAIN '
+         '(three bands like stacked OTTs, a clipper) gives it body. YOY, WUB, GROWL, RIDDIM, METAL, CRUSH, TALKER, YOI…'),
         ('VOICE', HEAT[6], 'VOWEL VOWEL2 TALK SHIFT', 'BUZZ BREATH Q RAND',
          'Formant voice (after klattsch): vowels, talk, breath. <b>WORDS</b> (0.8.5): LANG ES / EN / JA sings syllables, '
          'a note each (POS THEME ARTIC SHIFT · BUZZ BREATH Q LOOP); LYRIC TEXT (OCT+ on WORDS types it, KNOB 3 dice; '
@@ -350,7 +359,7 @@ def sound():
          '8 sounds BD SD CP CH OH TM RS CB, sides A / B: <b>MORPH</b> morphs the kit. The kit first: <b>KIT 3</b> BP FEEDBK, <b>X-MOD</b> RATE DEPTH SHAPE '
          'RAND. Then a sound (KNOB 1 the sound): SIDE PITCH PMOD · DECAY NOISE COLOR · MODE PM.TYPE DRIVE · <b>LAYER</b> (no note) FEEDBK '
          '<b>SEND</b> (CHO / DLY / REV). Last LEVELS and <b>STEREO</b> IMAGE (a knob through the kit\'s stereo placings). '
-         '<b>KIT 4 KEY MAP</b> (V10.6r): EXTENDED (default) +1 FILLS, −1 KICK / TOM or one sound chromatic, −2 FX KIT, −3 FLAM; or CLASSIC. Cowbell: classic CMOS (V10.6q). '
+         '<b>KIT 4 KEY MAP</b> (V10.6r): EXTENDED (default) +1 FILLS, −1 KICK / TOM or one sound chromatic, −2 FX KIT, −3 FLAM; or CLASSIC. Cowbell: classic CMOS (V10.6q). <b>REF</b> voices (V10.9.30) KICK 1/2 SNARE 1/2 TOM with punch; the CLAP the 808\'s; KIT 2 <b>ROLL</b> (claps more) and <b>OTT</b>; GLUE with clipping (V10.9.46). '
          'KIT, SOUND 1–4 and HOME › BEING draw the kit as little beings that squash and shout on each hit (0.9.4).'),
         ('EXT', HEAT[0], 'SOURCE GAIN GATE PLAY', 'WIDTH RING BITS RATE',
          '(V10.54; EXT since V10.6d) SOURCE <b>SWARM</b>: a melody from the Bluetooth around (PROX first, then AIR; FAR / NEAR morph, CHAOS). Else not a synth: the USB audio input on a track of its own (an interface on USB HOST behind a powered hub, or '
@@ -365,7 +374,7 @@ def sound():
          'GROUP: syllables + gaps; TEMP °C speeds a cricket up (Dolbear). A note is a call. <b>Its picture</b> (0.9.4): '
          'bird ↔ insect ↔ mammal by MODE, leaned by SIZE.'),
     ]
-    ORDER = ['DRUM-X', 'ANALOG', 'PHASE', 'FM6', 'VOICE', 'ANIMAL', 'MATH', 'WHEEL', 'NOISE', 'STRING', 'ADD', 'EXT']   # (V10.6e: the band first; EXT last)
+    ORDER = ['DRUM-X', 'ANALOG', 'PHASE', 'FM6', 'VOICE', 'ANIMAL', 'MATH', 'WHEEL', 'NOISE', 'STRING', 'MUTANT', 'EXT']   # (V10.6e: the band first; EXT last)
     eng.sort(key=lambda r: ORDER.index(r[0]))                     # (src/engines.c ENGINE_ORDER: PRESETS, KNOB 2 ENG)
     t = '<table><tr><th>ENGINE</th><th>EDIT 1</th><th>EDIT 2</th><th>WHAT TO KNOW</th></tr>'
     for n, c, e1, e2, d in eng:
@@ -432,8 +441,8 @@ def sound():
     b.append(card('SONGS', HEAT[6],
                   '<p><b>6 projects × 4 sections (A–D)</b> (V10.6p; 8 before), a song of up to 16 rows by bars (SAVE › PROJECT › ARRANGE, OCT+ adds a row, OCT− deletes one, PLAY plays; END: STOP, x2–x8, LOOP), SLOOP style. '
                   '<b>TIMELINE</b> (V10.6o, where SAVE opens; TOOLS before it): the song as blocks, the row picked opened by track: K1 row K2 part K3 bars K4 the track\'s <b>VAR</b> (MUTE THIN FILL HALF REV SHIFT OCT± VAR 1–4), F3–D4 mutes, F4–B4 <b>FROM</b> A–D, PLAY loops the row. <b>PARTS</b>: the four parts, OCT+ loops one. <b>CLIPS</b> (V10.6s): 6 tracks × 4 parts, OCT+ on the next bar, REC writes the rows. A sound changed while the song plays stays (V10.6z8; EDIT › RECALL). '
-                  'Each row can hold a <b>scene</b>: mutes, DRUM-X group mutes, macros and MIDI punch-ins. SAVE held '
-                  'plays sections live on the next bar, stores them, records the song (SONG REC). Each section keeps its '
+                  'Each row can hold a <b>scene</b>: mutes, DRUM-X group mutes, macros and MIDI punch-ins. <b>The song in three gestures</b> '
+                  '(V10.9.47): SAVE + F3–B3 captures a part, PLAY + F3–B3 plays it, REC + F3–B3 writes the song. Each part keeps its '
                   'sounds, steps, motion, kit and its SLICER.</p>'))
     b.append('</div>')
 
@@ -459,18 +468,14 @@ def sound():
     b.append('</div>')
     rv = [
         ('ROOM', 'Classic room', 'decay', 'darkens', 'chorus on the tail', 'its speed', 'stereo'),
-        ('SPRING', 'Amp spring tank', 'length · decay', 'darkens', 'wobble', 'wobble speed', 'stereo'),
-        ('SHIMR', 'Up an octave on every pass; <b>PRE → AIR</b> (±24 st: down darker and lower, up airier and higher)', 'decay', 'darkens', 'how much shimmer', '—', '—'),
-        ('RESO', '4 strings tuned to the scale; <b>PRE → PITCH</b> (0–14 steps up), <b>DAMP → FOLW</b> (OFF / T1–T6: the '
-                 'chord follows that track\'s notes)', 'how long they ring', 'FOLW', 'past half: the chord opens', '—', '—'),
-        ('CLOUD', 'Granular wash; SIZE max <b>freezes</b> it; <b>PRE → AIR</b> (±24 st: the cloud down / up, darker / airier)', 'decay · freeze', 'darkens', 'grains pitched + chorus',
+        ('GRAIN', 'Granular wash (V10.9.32, was CLOUD); SIZE max <b>freezes</b> it; <b>PRE → AIR</b> (±24 st: the cloud down / up, darker / airier)', 'decay · freeze', 'darkens', 'SHIM: 0 a cloud … 127 a shimmer',
          'grain density', 'grain spread'),
     ]
     t = ('<table><tr><th>TYPE</th><th>WHAT IT IS</th><th>SIZE</th><th>DAMP</th><th>MOD</th><th>RATE</th><th>WIDE</th></tr>' +
          ''.join(f'<tr><td class="n">{e(a)}</td><td>{b_}</td><td>{e(c)}</td><td>{e(d)}</td><td>{e(f)}</td><td>{e(g)}</td>'
                  f'<td>{e(h)}</td></tr>' for a, b_, c, d, f, g, h in rv) + '</table>')
     b.append('<div class="grid g2" style="margin-top:22px;grid-template-columns:2fr 1fr">')
-    b.append(card('REVERB · FIVE MODELS', HEAT[2], knobs('TYPE', 'SIZE', 'DAMP', 'PRE') + knobs('MOD', 'RATE', 'FILT', 'WIDE') +
+    b.append(card('REVERB · ROOM AND GRAIN', HEAT[2], knobs('TYPE', 'SIZE', 'DAMP', 'PRE') + knobs('MOD', 'RATE', 'FILT', 'WIDE') +
                   '<div style="margin-top:10px">' + t + '</div>'))
     b.append(card('MASTER', HEAT[6], knobs('CLIP', 'PNCH', 'DUCK', 'REL') +
                   '<p style="margin-top:8px"><b>CLIP</b> saturates without getting louder. <b>PNCH</b> drives the drums: '

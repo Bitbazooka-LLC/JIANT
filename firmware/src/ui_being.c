@@ -175,7 +175,7 @@ static void bg_excite(bfeat_t *f, int32_t en, int32_t k)
 }
 /* the page's being: its engine's genome, its four knobs by what they are */
 static void graph_being_at(const track_t *t, int32_t cx, int32_t cy, int32_t r);
-static void graph_being(const track_t *t) { graph_being_at(t, 120 * 16, 61 * 16, 36 * 16); }
+static void graph_being(const track_t *t) { graph_being_at(t, 120 * 16, (UI_VISUAL_ACTIVE ? (int32_t)graph_h() / 2 : 61) * 16, (UI_VISUAL_ACTIVE ? (int32_t)graph_h() * 3 / 10 : 36) * 16); }   /* (the visual page: centred in its picture, whole) */   /* (visual-ui: the whole screen's) */
 /* .. at (cx, cy), radius r (Q4: the EDIT lens's SOUND draws it on the left) */
 static void graph_being_at(const track_t *t, int32_t cx, int32_t cy, int32_t r)
 {

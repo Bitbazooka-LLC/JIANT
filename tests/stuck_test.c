@@ -62,7 +62,7 @@ static void reset(uint32_t mo)
     memset(midi_ch, 0, sizeof midi_ch); memset(midi_sel_on, 0, sizeof midi_sel_on);
     memset(midi_owners, 0, sizeof midi_owners); memset(&midi_map, 0, sizeof midi_map);
     memset(split_cfg, 0, sizeof split_cfg); memset(&um, 0, sizeof um);
-    memset(scn_role, 0, sizeof scn_role); memset(scn_pat, 0, sizeof scn_pat); scn_on = 0; scn_keys = 0;
+    memset(scn_role, 0, sizeof scn_role); memset(scn_pat, 0, sizeof scn_pat); scn_keys = 0;
     memset(scn_sl, 0, sizeof scn_sl); memset(mo_ks, 0, sizeof mo_ks); kb_lt = 0;
     mi_r = mi_w = 0; midi_in_overflow = 0;
     fm1_in.notes = kb_prev = 0; song.sel = 1; song.octave = 0;

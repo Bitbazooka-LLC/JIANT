@@ -11,6 +11,17 @@
  * with the sound's organ singled out (ui_plates.c graph_p_drum: the iris, its node lit). */
 static uint8_t dx_ui_seen = 0xFFu;                   /* the last key note followed */
 static const char DX_LANE_ABBR[] = "BD\0" "SD\0" "CP\0" "CH\0" "OH\0" "TM\0" "RS\0" "CB";   /* (V10.8.71: packed, str_nth) */
+/* (V10.9.52b) a sound's place in SOUND 3 > WAVE's list (drumx_voice.c DX_NW): the four, the REF voices, the ten
+ * families (a formula of before at its family's place) */
+static uint32_t dx_wpos(uint32_t mode, uint32_t fm)
+{
+    uint32_t k;
+    if (fm >= DR_BASE) return 4u + (fm - DR_BASE) % DR_N;
+    if (!fm || fm > 48u) return mode & 3u;
+    for (k = 0; k < 9u && DX_FC[k] != DX_FNEAR[fm]; k++)
+        ;
+    return 4u + DR_N + k;
+}
 
 /* a key struck on the track (seq.c key_on: last_note) picks the sound it plays */
 static void dx_follow(void)
@@ -71,14 +82,15 @@ static __attribute__((noinline)) void dx_knob(const page_t *pg, uint32_t k, int3
         int32_t d = s > 0 ? 1 : -1;
         if (k == 1u) {                                  /* (V10.7.74, the owner) WAVE: SINE FM METAL BELL, then F01..F48 (a
                                                          * MATH formula the FM's modulator; COLOR its index) */
-            int32_t w = clamp((dx_fml[dx_ui_lane & 7u] ? 3 + (int32_t)dx_fml[dx_ui_lane & 7u] : (int32_t)(m & 3u)) + d, 0, 51);
-            dx_fml[dx_ui_lane & 7u] = (uint8_t)(w > 3 ? w - 3 : 0);
+            int32_t w = clamp((int32_t)dx_wpos(m, dx_fml[dx_ui_lane & 7u]) + d, 0, (int32_t)DX_NW - 1);   /* (V10.9.52b, the owner:
+                                                         * BYTE's REF voices right after the four, then the ten families) */
+            dx_fml[dx_ui_lane & 7u] = (uint8_t)(w < 4 ? 0 : w < 4 + (int32_t)DR_N ? DR_BASE + (uint32_t)w - 4u : DX_FC[w - 4 - (int32_t)DR_N]);
             m = (m & ~3u) | (uint32_t)(w <= 3 ? w : DXW_FM);   /* (a formula: the FM's loop) */
         }
         else if (k == 2u) {
             f = (uint32_t)clamp((int32_t)f + d, 0, 7);
             m = (m & ~0x1Cu) | (f >> 1) << 2 | (f & 1u) << 4;
-        } else if (dx_fml[dx_ui_lane & 7u])            /* (V10.7.75) a formula: KNOB 4 its RATIO */
+        } else if (dx_fml[dx_ui_lane & 7u] && dx_fml[dx_ui_lane & 7u] < DR_BASE)   /* (V10.7.75) a formula: KNOB 4 its RATIO */
             dx_frt[dx_ui_lane & 7u] = (uint8_t)((clamp((int32_t)((dx_frt[dx_ui_lane & 7u] + 3u) % 24u) + accel(EN_K4, s, 23), 0, 23) + 21) % 24);
         else m = (m & ~0x60u) | (uint32_t)clamp((int32_t)((m >> 5) & 3u) + d, 0, 3) << 5;
         L->mode = (uint8_t)m;
@@ -145,12 +157,16 @@ static void dx_cards(const page_t *pg)
                                  *const F[4] = {"LP", "BP", "HP", "GUIRO"};
         uint32_t m = L->mode, f = (m >> 2) & 3u;
         {   /* (V10.7.74) a formula: "F07" */
+            static const char *const RF[DR_N] = {"KICK 1", "KICK 2", "SNARE 1", "SNARE 2", "TOM"};   /* (V10.9.30) */
             uint32_t fm = dx_fml[dx_ui_lane & 7u];
-            char wb[4] = {'F', (char)('0' + fm / 10u), (char)('0' + fm % 10u), 0};
-            hot_gauge_column(1, "WAVE", fm ? wb : W[m & 3u], fm ? (int32_t)(fm + 3u) * 1000 / 51 : (int32_t)(m & 3u) * 1000 / 51);
+            uint32_t w = dx_wpos(m, fm);
+            hot_gauge_column(1, "WAVE", w < 4u ? W[w] : w < 4u + DR_N ? RF[w - 4u] : DX_FCN[w - 4u - DR_N],
+                             (int32_t)w * 1000 / (int32_t)(DX_NW - 1u));
         }
         draw_column(2, "FILTER", F[f], (m >> 4) & 1u ? "SHORT" : "", VAL(2u), (int32_t)(f * 2u + ((m >> 4) & 1u)) * 1000 / 7, ICON_TONE);
-        if (dx_fml[dx_ui_lane & 7u])                    /* (V10.7.75) a formula: its RATIO */
+        if (dx_fml[dx_ui_lane & 7u] >= DR_BASE)         /* (V10.9.30) a REF voice: KNOB 4 nothing */
+            hot_gauge_column(3, "REF", "BYTE", 1000);
+        else if (dx_fml[dx_ui_lane & 7u])               /* (V10.7.75) a formula: its RATIO */
         {   /* "2.76": the ratio, two decimals at most */
             uint32_t ix = (dx_frt[dx_ui_lane & 7u] + 3u) % 24u, r = (DX_FRT[ix] * 100u + 2048u) >> 12;
             fmt_int(val, (int32_t)(r / 100u));
@@ -164,7 +180,7 @@ static void dx_cards(const page_t *pg)
         fmt_int(val, v[DXP_NOISE]);
         hot_gauge_column(1, "NOISE", val, v[DXP_NOISE] * 1000 / 127);
         fmt_int(val, v[DXP_COLOR]);
-        hot_gauge_column(2, dx_fml[dx_ui_lane & 7u] ? "MOD AMT" : "COLOR", val, v[DXP_COLOR] * 1000 / 127);   /* (V10.7.75) */
+        hot_gauge_column(2, dx_fml[dx_ui_lane & 7u] >= DR_BASE ? "DRIVE" : dx_fml[dx_ui_lane & 7u] ? "MOD AMT" : "COLOR", val, v[DXP_COLOR] * 1000 / 127);   /* (V10.7.75) */
         if ((dx_ui_lane & 7u) == DV_CLAP) {             /* (V10.7.63) the CLAP's HANDS */
             fmt_int(val, (int32_t)dx_hands);
             gauge_column(3, "HANDS", dx_hands ? val : "OFF", dx_hands ? VAL(3u) : T_DIM, (int32_t)dx_hands * 1000 / 15);

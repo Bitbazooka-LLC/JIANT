@@ -85,6 +85,17 @@ int main(void)
         clay[tr][CL_RUN] = 1;
         bad += check("clay KEYS OFF: the key plays its note, no strike", ok);
     }
+    {   /* (V10.9.14, the owner: "replantear los pinch in para que sean punch in .. oct up down, fills, stutters") KEYS ON:
+         * the FX layer's punch-in keys on the CLAY track alone, held; let go, as it was */
+        uint32_t k, o = (tr + 1u) % trk_live, okd;
+        for (k = 0; k < 27u && (key_black(k) || perf_key(k) != PF_OCTD); k++) {}
+        song.sel = (uint8_t)tr; kb_prev = 0;
+        fm1_in.notes = 1u << k; keyboard_block(); blocks(4);
+        okd = k < 27u && (kb_layer >> k & 1u) && trk[tr].pfx_pit == -192 && trk[o].pfx_pit == 0 && kb_note[k] == KB_SILENT;
+        fm1_in.notes = 0; keyboard_block(); blocks(4);
+        ok = okd && trk[tr].pfx_pit == 0 && !(kb_layer >> k & 1u) && !(perf_held & PF_BIT(PF_OCTD));
+        bad += check("clay KEYS ON: D4 OCT- a punch-in on the CLAY track alone while held, gone let go", ok);
+    }
     clay[tr][CL_ON] = 0;
     blocks(40);
     ok = !clay_dn[tr] && !clay_nn[tr] && !clay_vk(tr, 0) && !clay_vk(tr, 1) && !clay_vk(tr, 2) && !clay_vk(tr, 3);

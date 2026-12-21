@@ -471,7 +471,7 @@ static void draw_column_tall(uint32_t c, const char *label, const char *val, con
     char k[3] = {'K', (char)('1' + c), 0};
     uint32_t ic = mot ? ICON_X_MOTION : icon, isz = 16u;
     cv_begin(COL_W, LG_CARD_H, T_BG);
-    /* (V10.8.94, JIANT BIO: no box, no line; the gauge a pill with its ball) */
+    card_line(0, 0, COL_W, LG_CARD_H, 4, label[0] || val[0] ? vc : T_LINE, 1 + !!hot);
     {   /* the knob: "K1" .. "K4" on a pill */
         uint16_t fill = hot ? T_ACCENT : label[0] || val[0] ? T_KEY : T_DIM;
         mw = ink_w(&AF_M, k) + 10;
@@ -569,6 +569,15 @@ static void card_ico_draw(int32_t x, int32_t y, uint32_t i, uint16_t c)
                 cv_pset(x + (int32_t)b, y + (int32_t)r, c);
 }
 static struct { int16_t r; uint8_t b; char l[12], v[16]; } ly_card[4];   /* (b: bipolar) */
+#define VZ ((char *)(cv_px + CV_MAX) - 120u)   /* (V10.9.11) the visual page's four: label, value, unit (draw_column,
+                                                 * draw_vis), in cv_px's tail (gfx.c CV_ZB): the pool as it was */
+#define vz_l(c) (VZ + (c) * 12u)
+#define vz_v(c) (VZ + 48u + (c) * 12u)
+#define vz_u(c) (VZ + 96u + (c) * 6u)
+static int16_t vz_r[4];                                 /* (the visual page) each knob's value 0..1000 (-1 none): its heat */
+static int16_t vz_x[4];                                 /* .. each column's place now, gliding to where it goes (0: none yet) */
+static uint32_t vz_xf;                                  /* .. the frame it last moved on (two bands a frame: one step) */
+static uint8_t vz_b;                                    /* .. bipolar ones (bit c) */
 /* (0.9.1) GLO > MIXER KNOB 4, the DJ FILTER (fx.c djf_block): its value as "OFF", or the cutoff ("800", "1.2k", "12k")
  * with its side for unit ("LP" / "HP"); its card draws the response (djf_curve) where the gauge would be */
 #define DJF_NOCURVE 0x7FFF
@@ -635,6 +644,14 @@ static void draw_column(uint32_t c, const char *label, const char *val, const ch
 {
     card_bip = (uint8_t)(ratio >= 0 && ratio == ratio_last.r && ratio_last.bip);   /* (its ratio from RATIO: bipolar?) */
     ratio_last.bip = 0;
+    if (UI_VISUAL_ACTIVE && c < 4u) {                             /* (V10.9.11) the visual page: its words, drawn by draw_vis */
+        str_cpy(vz_l(c), label, 12);
+        str_cpy(vz_v(c), val, 12);
+        str_cpy(vz_u(c), unit, 6);
+        vz_r[c] = (int16_t)ratio;
+        vz_b = (uint8_t)((vz_b & ~(1u << c)) | (uint32_t)card_bip << c);
+        return;
+    }
     if (ui.layer && c < 4u) {
         ly_card[c].r = (int16_t)ratio;
         ly_card[c].b = card_bip;
@@ -730,7 +747,7 @@ static void draw_column(uint32_t c, const char *label, const char *val, const ch
     if (strip) {                                        /* rolling: the value strip only */
         cv_begin(COL_W, ROLL_H, cb);
         cv_oy = -ry;
-        cv_rect(0, ry, lw, ROLL_H, oc);                 /* (V10.7.23) the card's line, its sides */
+        cv_rect(0, ry, lw, ROLL_H, oc);                  /* Preserve the outline during a value-only redraw. */
         cv_rect(COL_W - lw, ry, lw, ROLL_H, oc);
     } else {
         char ov[16];                                    /* the value drawn before (in the cache key) */
@@ -752,7 +769,7 @@ static void draw_column(uint32_t c, const char *label, const char *val, const ch
             return;
         }
         cv_begin(COL_W, (uint32_t)ch, T_BG);
-        card_line(0, 0, COL_W, ch, lz_on() ? 5 : 0, oc, lw);   /* (the lens's rounded, the others' square) */
+        card_line(0, 0, COL_W, ch, 4, oc, lw);            /* Classic outlined parameter cards. */
     }
     if (label[0] || val[0]) {
         cv_scroll = (uint8_t)strip;                     /* (0.9.0) rolling: the label again where it reaches into the value's
@@ -947,9 +964,9 @@ static void draw_tabs(void)
                    n * 7919u;
     for (k = 0; k < n; k++)
         sig = (sig ^ str_hash(cnt[k], nm[k])) * 16777619u;
-    if (!ui.force && sig == drawn)
+    if (!ui.force && (uint16_t)sig == drawn)
         return;
-    drawn = sig;
+    drawn = (uint16_t)sig;
     k = tab_first(n, lv);                               /* (more than TAB_SHOWN groups: those round the one lit) */
     tabs_paint(n > TAB_SHOWN ? TAB_SHOWN : n, lv - k, nm + k, tab + k, cnt + k, at);
     if (n > TAB_SHOWN) {                                /* .. and a mark at the side where more lie */
@@ -1144,6 +1161,8 @@ static const char *lz_hint(void)
         return 0;
     if (ui.home)                                       /* (V10.8.56) HOME > VISUAL: OCT+ a new figure */
         return home_vis() ? "NEW FIGURE" : 0;
+    if (cur_page()->graph == GR_SONG && ar_k - 1u < NTRK)   /* (V10.9.23) ARRANGE's track lanes */
+        return "COPY BAR \xB7 F3-B3 PAINT";
     for (i = 0; i < 18u; i += 2u)
         if (str_eq(cur_page()->title, str_nth(LZ_HINT, i))) return str_nth(LZ_HINT, i + 1u);
     return 0;
@@ -1433,32 +1452,45 @@ static void draw_columns(void)
         text_column(3, val, str_nth(RV_NAME, v < RV_N ? v : 0), v ? VAL(3u) : T_DIM);
         return;
     }
-    if (cur_page()->graph == GR_SONG) {
-        uint32_t row = ui.song_row < CHAIN_ROWS ? ui.song_row : CHAIN_ROWS - 1u;
-        int used = row < chain_config.count;
-        if (ui.song_row >= song_end_row()) {            /* (0.6.22) the song's END: STOP / x2 .. x8 / LOOP */
+    if (cur_page()->graph == GR_SONG) {                 /* (V10.9.23) ARRANGE's grid: BAR, TRACK, then the lane's two */
+        uint32_t row = ui.song_row < CHAIN_ROWS ? ui.song_row : CHAIN_ROWS - 1u, n = chain_config.count, q = ar_k - 1u;
+        static const char LN[] = "SONG\0T1\0T2\0T3\0T4\0T5\0T6\0SCENE";
+        if (ui.song_row >= song_end_row()) str_cpy(val, "END", sizeof val);
+        else if (ui.song_row >= n) str_cpy(val, "ADD", sizeof val);
+        else fmt_frac(val, (int32_t)ar_bar + 1, (int32_t)ar_total());
+        hot_text_column(0, "BAR", val);
+        text_column(1, "TRACK", str_nth(LN, ar_k), q < NTRK ? trk_col(q) : VAL(1u));
+        if (ui.song_row >= song_end_row()) {            /* (0.6.22) the song's END: STOP / x2 .. x8 / REPEAT */
             uint32_t e = SONG_END(&chain_config);
-            hot_text_column(0, "ROW", "END");
             if (e == SONG_FOREVER) str_cpy(val, "REPEAT", sizeof val);
             else if (e >= 2u) { val[0] = 'x'; fmt_int(val + 1, (int32_t)e); }
             else str_cpy(val, "STOP", sizeof val);
-            hot_text_column(1, "END", val);
-            empty_column(2);
+            hot_text_column(2, "END", val);
             empty_column(3);
             return;
         }
-        if (row == chain_config.count) str_cpy(val, "ADD", sizeof val);
-        else {                                          /* (0.8.5, the mock-up: "2/6") */
-            fmt_frac(val, (int32_t)row + 1, (int32_t)chain_config.count);
+        if (ui.song_row >= n) {
+            text_column(2, "PART", "--", T_DIM);
+            text_column(3, "BARS", "--", T_DIM);
+            return;
         }
-        hot_text_column(0, "ROW", val);
-        if (used) { val[0] = (char)('A' + chain_config.row[row].slot); val[1] = 0; }
-        else str_cpy(val, "--", sizeof val);
-        text_column(1, "PART", val, used ? VAL(1u) : T_DIM);
-        if (used) fmt_int(val, chain_config.row[row].bars);
-        else str_cpy(val, "--", sizeof val);
-        text_column(2, "BARS", val, used ? VAL(2u) : T_DIM);
-        text_column(3, "SCENE", used && song_idx.scene[song_cur][row].on ? "ON" : "--", used && song_idx.scene[song_cur][row].on ? VAL(3u) : T_DIM);   /* (JIANT) */
+        if (q < NTRK) {                                 /* a track's cell: its part (or silent), its variation */
+            uint32_t v = row_var(row, q);
+            if (v == RV_MUTE) str_cpy(val, "--", sizeof val);
+            else { val[0] = (char)('A' + row_src(row, q, chain_config.row[row].slot & 3u)); val[1] = 0; }
+            text_column(2, "PART", val, v == RV_MUTE ? T_DIM : VAL(2u));
+            text_column(3, "VAR", v > RV_MUTE ? str_nth(RV_NAME, v < RV_N ? v : 0) : "--", v > RV_MUTE ? VAL(3u) : T_DIM);
+            return;
+        }
+        if (ar_k == 7u) {
+            text_column(2, "SCENE", song_idx.scene[song_cur][row].on ? "ON" : "--", song_idx.scene[song_cur][row].on ? VAL(2u) : T_DIM);
+            empty_column(3);
+            return;
+        }
+        val[0] = (char)('A' + (chain_config.row[row].slot & 3u)); val[1] = 0;
+        text_column(2, "PART", val, VAL(2u));
+        fmt_int(val, chain_config.row[row].bars);
+        text_column(3, "BARS", val, VAL(3u));
         return;
     }
     if (cur_page()->graph == GR_FUGUE) {               /* (0.6.52) HEAD RATE DIR INTERVAL */
@@ -1522,8 +1554,8 @@ static void draw_columns(void)
         return;
     }
     if (cur_page()->graph == GR_TOOLS) {                 /* (V10.24) KNOB 1 the scope, KNOB 2 the action; OCT+ held */
-        static const char *const SC[5] = {"PROJECT", "TRACK", "SOUND", "SONG", "SYSTEM"};
-        static const char *const AC[6] = {"CLEAR", "CLEAR", "INIT", "DEL ROW", "CLEAR", "CPU"};
+        static const char *const SC[4] = {"PROJECT", "TRACK", "SOUND", "SONG"};
+        static const char *const AC[5] = {"CLEAR", "CLEAR", "INIT", "DEL ROW", "CLEAR"};
         uint32_t a = ui.act ? ui.act - 1u : 0u;
         text_column(0, "TARGET", ui.act ? SC[TL_SC[a]] : "--", ui.act ? VAL(0u) : T_DIM);   /* (codex/coherence: was SCOPE,
                                                          * MENU's oscilloscope) */
@@ -1803,7 +1835,7 @@ static void draw_columns(void)
         } else {
             param_format(d, *vp, val, &unit);
             if (sys_load && cur_page()->scope == SC_GLOBAL &&   /* (0.6.29) LOAD LITE / ECO swaps it while it sounds */
-                ((cur_page()->id[c] == G_RTYPE && REV_LITE[sys_load % 3u][*vp <= 4 ? *vp : 0] != *vp) ||
+                ((cur_page()->id[c] == G_RTYPE && REV_LITE[sys_load % 3u][*vp <= 1 ? *vp : 0] != *vp) ||
                  ((cur_page()->id[c] == G_DPIT || cur_page()->id[c] == G_DSPRY) && *vp)))
                 unit = N_LOAD[LOAD_ECO - sys_load % 3u];
             if (sys_load == LOAD_ECO && cur_page()->scope == SC_TRACK && cur_page()->id[c] == P_CHOR && *vp)
@@ -2080,9 +2112,6 @@ static void confirm_text(char *a, char *b)
     case CF_CLEAR_ALL:
         str_cpy(a, "CLEAR ALL SEQUENCES?", 24);
         break;
-    case CF_CPU_TEST:                                /* (0.6.83) SAVE > TOOLS 6 */
-        str_cpy(a, "CPU TEST SONG?", 24);
-        break;
     case CF_INIT_SYS:                                /* (0.6.40) SAVE > TOOLS; (V10.7.22) CLEAR PROJECT, MENU > INIT */
         str_cpy(a, "CLEAR PROJECT?", 24);
         break;
@@ -2112,11 +2141,6 @@ static void confirm_text(char *a, char *b)
     case CF_ERASE_SONG:
         str_cpy(a, "ERASE PROJECT ", 24); fmt_cat(a, (int32_t)k + 1); str_cat(a, "?", 2);
         str_cpy(b, "ALL A-D + ARRANGEMENT", 24);
-        break;
-    case CF_STORE_SECT:                              /* (V10.8.52) SAVE + C4..F4 / OCT+ over music */
-        str_cpy(a, "OVERWRITE A?", 24);
-        a[10] = (char)('A' + (k & 3u));
-        str_cpy(b, "UNDO: GLO + G4", 24);
         break;
     case CF_ERASE_SECT:                              /* (V10.17) SAVE > PART SLOTS > ERASE */
         str_cpy(a, "ERASE PART A?", 24);
@@ -2279,6 +2303,185 @@ static void lz_frame_end(void)
     draw_tabs();
     ui.force = 0;
 }
+/* (V10.9.11, the owner's mock-ups: "Esto es lo que quiero") the visual page: the header, the panel 32..182, under it
+ * the four knobs in boxes, the name small; a knob turned: four blocks side by side, the value large, the name up the
+ * block. M's glyphs zoomed (cv_zm) */
+static void vis_zt(int32_t x, int32_t y, uint32_t z, const char *s, uint16_t fg, uint16_t bg, int up)
+{                                                       /* M's s, z x round (x, y) (gfx.c cv_zm); up: up the canvas */
+    cv_zm = (uint8_t)z;
+    cv_zx0 = (int16_t)x;
+    cv_zy0 = (int16_t)(y + cv_oy);
+    if (up)
+        cv_text_up(x, y, &AF_M, s, fg, bg, 240 / (int32_t)z);
+    else
+        cv_text_on(x, y, &AF_M, s, fg, bg);
+    cv_zm = 0;
+}
+/* the width vis_name draws s in, mw at most (its face and spacing as vis_name picks them) */
+static int32_t vis_name_w(const char *s, int32_t mw)
+{
+    int32_t n = 0, w;
+    while (s[n])
+        n++;
+    if ((w = text_w(&AF_M, s) + 2 * (n - 1)) <= mw) return w;
+    if ((w = text_w(&AF_S, s) + 2 * (n - 1)) <= mw) return w;
+    if ((w = text_w(&AF_S, s) + (n - 1)) <= mw) return w;
+    return mw;
+}
+static void vis_name(int32_t x, int32_t y, const char *s, uint16_t fg, int32_t mw)
+{                                                       /* (the owner: "las palabras chiquitas ... mas bulky y separadas
+                                                         * asi se leen desde mas lejos") a knob's name at the foot: M
+                                                         * spaced 2 where it fits its column, else S spaced, else S cut */
+    const aafont_t *f = &AF_M;
+    char ch[2] = {0, 0}, t[16];
+    int32_t sp = 2, n = 0, foot = y;
+    while (s[n])
+        n++;
+    if (text_w(f, s) + sp * (n - 1) > mw)
+        f = &AF_S;
+    if (text_w(f, s) + sp * (n - 1) > mw)
+        sp = 1;
+    if (text_w(f, s) + sp * (n - 1) > mw) {
+        text_fit(t, sizeof t, s, &AF_S, mw);
+        cv_text(x, foot - AF_S_CAP_H - AF_S_CAP_Y, &AF_S, t, fg);
+        return;
+    }
+    y = foot - (f == &AF_M ? AF_M_CAP_H + AF_M_CAP_Y : AF_S_CAP_H + AF_S_CAP_Y);
+    for (; *s; s++) {
+        ch[0] = *s;
+        x = cv_text(x, y, f, ch, fg) + sp;
+    }
+}
+static uint32_t vis_sig(void)
+{                                                       /* (visual-ui) what the words over the picture show (the page, the
+                                                         * engine: graph_signature's) */
+    uint32_t c, sig = ui.vis * 977u + (ui.hot_col & 3u) * 131u + ux.gen + song.playing * 7u + song.sel * 313u +
+                      (uint32_t)song.g[G_BPM] * 101u + (uint32_t)song.rec * 65537u +
+                      (uint32_t)seq_counting() * 8191u + (uint32_t)ui.page * 7919u;
+    if (toast_on()) sig = str_hash(sig, ui.msg);
+    for (c = 0; c < 4u; c++)
+        sig = str_hash(str_hash(str_hash(sig, vz_l(c)), vz_v(c)), vz_u(c)) + (uint32_t)vz_x[c] * 7u;   /* (a column still
+                                                         * gliding: drawn again) */
+    return sig;
+}
+/* The visual page keeps its context and parameters in the open space. */
+static void draw_vis_over(void)
+{
+    const page_t *pg = cur_page();
+    const char *e = pg->fam == FAM_GLO || pg->fam == FAM_TRK || pg->fam == FAM_SAVE ? pg->title : trk_engp(TSEL)->name;
+    uint8_t cnt[8], gi[8];
+    uint32_t lv, at, i, m, c, h = ui.hot_col & 3u;
+    int32_t z, w, x;
+    char t[16];
+    (void)nav_groups(cnt, gi, &lv, &at, &i, &m);
+    cv_oy_set(0);
+    /* Quiet context in the open margin. No background panels or rules. */
+    {
+        char label[64], fitted[48], pos[12], bpm[12];
+        const char *group = nav_group_name(gi[lv]);
+        int32_t y = 4 - AF_S_CAP_Y, right = 234, limit;
+        label[0] = 0;
+        if (head_trk()) {
+            label[0] = 'T'; label[1] = (char)('1' + song.sel % NTRK); label[2] = 0;
+            str_cat(label, "  ", sizeof label - str_len(label));
+        }
+        str_cat(label, e, sizeof label - str_len(label));
+        if (!str_eq(e, group)) {
+            str_cat(label, " \xB7 ", sizeof label - str_len(label));
+            str_cat(label, group, sizeof label - str_len(label));
+        }
+        if (m > 1u) {
+            fmt_frac(pos, (int32_t)i + 1, (int32_t)m);
+            str_cat(label, "  ", sizeof label - str_len(label));
+            str_cat(label, pos, sizeof label - str_len(label));
+        }
+        fmt_int(bpm, song.g[G_BPM]);
+        limit = right - text_w(&AF_S, bpm);
+        cv_text_r(right, y, &AF_S, bpm, T_DIM, T_BG);
+        if (song.rec) {
+            cv_rrect(limit - 17, 5, 6, 6, 3, T_REC, T_BG);
+        } else if (song.playing || seq_counting()) {
+            uint16_t col = seq_counting() ? T_ACCENT : T_THEME;
+            for (int32_t r = 0; r < 7; r++)
+                cv_rect(limit - 16, 4 + r, 1 + (3 - (r < 3 ? 3 - r : r - 3)), 1, col);
+        }
+        if (toast_on()) {
+            text_fit(fitted, sizeof fitted, ui.msg, &AF_S, limit - 26);
+            cv_text(8, y, &AF_S, fitted, T_ACCENT);
+        } else {
+            text_fit(fitted, sizeof fitted, label, &AF_S, limit - 28);
+            cv_text(8, y, &AF_S, fitted, T_MID);
+        }
+    }
+    cv_oy_set(24);                                         /* (the owner: "que el parametro seleccionado se haga grande en
+                                                         * su lugar con el numero y los otros se achiquen proporcionalmente
+                                                         * ... con la paleta termica") the four under the top line: at rest
+                                                         * 60 px each; a knob turning, its column 120 and its number large,
+                                                         * the other three 40 and small; each value its heat (JIANT; another
+                                                         * palette its knob's colour) */
+    {   /* each column's face and width first (its value with its unit, or its name, the wider), then the four spread
+         * with equal gaps across the screen (the owner: "equitativo y proporcional") */
+        int32_t cw[4] = {0, 0, 0, 0}, kind[4], zz[4], vw2[4], uw2[4], gap, tot = 0, n = 0;
+        for (m = 0; m < 2u; m++)                        /* (the three small ones first; then the one turning, in the room
+                                                         * they leave with 6 px gaps) */
+        for (c = 0; c < 4u; c++) {
+            int32_t mw = ui.vis != 1u ? (c == h ? 228 - tot - (n + 1) * 6 : 44) : 58, nw;
+            uint32_t big = ui.vis != 1u && c == h, small = ui.vis != 1u && c != h;
+            if ((uint32_t)big != m)
+                continue;
+            cw[c] = 40;                                 /* (V10.9.22, the owner: "cada parametro tiene que estar en su
+                                                         * espacio relativo al knob": a knob with none keeps its place) */
+            n++;
+            if (!vz_l(c)[0]) {
+                tot += 40;
+                continue;
+            }
+            uw2[c] = vz_u(c)[0] ? text_w(&AF_S, vz_u(c)) + 2 : 0;
+            zz[c] = 1;
+            if (big) {
+                for (z = 3; z > 1 && text_w(&AF_M, vz_v(c)) * z + uw2[c] > mw; z--)
+                    ;
+                kind[c] = 0; zz[c] = z; vw2[c] = text_w(&AF_M, vz_v(c)) * z;
+            } else if (!small && text_w(&AF_M, vz_v(c)) * 2 + uw2[c] <= mw)
+                kind[c] = 0, zz[c] = 2, vw2[c] = text_w(&AF_M, vz_v(c)) * 2;
+            else
+                kind[c] = 2, vw2[c] = text_w(&AF_M, vz_v(c)) < mw ? text_w(&AF_M, vz_v(c)) : mw;
+            nw = vis_name_w(vz_l(c), mw);
+            cw[c] = vw2[c] + uw2[c] > nw ? vw2[c] + uw2[c] : nw;
+            tot += cw[c];
+        }
+        gap = n > 1 ? (232 - tot) / (n - 1) : 0;
+        if (gap < 3)
+            gap = 3;
+        for (c = 0, x = 4; c < 4u; c++) {
+            int32_t mw = ui.vis != 1u ? (c == h ? 132 : 44) : 58, base = ui.vis != 1u ? 40 : 34, to = x;
+            uint16_t vc = knob_col(c, vz_r[c], (vz_b >> c) & 1u);
+            x += cw[c] + gap;                           /* (the next one's place) */
+            if (!vz_l(c)[0])
+                continue;
+            if (vz_xf != ui.frame) {                    /* (the owner: "si se puede hacer con transicion seria hermoso")
+                                                         * a column glides a third of the way left each frame, then is there */
+                int32_t d = to - vz_x[c];
+                vz_x[c] = (int16_t)(!vz_x[c] || (d < 3 && d > -3) ? to : vz_x[c] + d / 3);   /* (a third a frame: ~8 frames) */
+            }
+            {
+            int32_t x = vz_x[c];
+            if (kind[c] == 0) {
+                vis_zt(x, base - (AF_M_CAP_Y + AF_M_CAP_H) * zz[c], (uint32_t)zz[c], vz_v(c), vc, T_BG, 0);
+                w = x + vw2[c];
+            } else {
+                text_fit(t, sizeof t, vz_v(c), &AF_M, mw);
+                w = cv_text(x, base - AF_M_CAP_H - AF_M_CAP_Y, &AF_M, t, vc);
+            }
+            if (uw2[c])
+                cv_text(w + 2, base - AF_S_CAP_H - AF_S_CAP_Y, &AF_S, vz_u(c), T_MID);
+            vis_name(x, 54, vz_l(c), c == h && ui.vis != 1u ? vc : T_MID, mw);
+            }
+        }
+        vz_xf = ui.frame;
+    }
+    cv_oy_set(0);
+}
 static void ui_draw_page(uint32_t counting);
 static void ui_draw(void)
 {
@@ -2396,6 +2599,9 @@ static __attribute__((noinline)) void ui_timers(void)   /* (V10.8.71, flash: one
 }
 static void ui_draw_page(uint32_t counting)
 {
+    uint8_t v = (uint8_t)(vis_on() ? 1 + !!ui.hot_t : 0);   /* (V10.9.08) the visual page's bar shown or gone: all again */
+    if (v != ui.vis)
+        ui.vis = v, ui.force = 1;
     chord_say();                                        /* (V10.9.04) the keys' chord named */
     if (dlg_notice()) {
         const int16_t R[3][4] = {{0, LT_Y, 240, (int16_t)DLG_TAB_H}, {14, 66, 212, 140}, {0, LZ_FOOT_Y, 240, LZ_FOOT_H}};
@@ -2490,6 +2696,19 @@ static void ui_draw_body(uint32_t counting)
         page_entered();
     }
     cursor_fix();
+    if (UI_VISUAL_ACTIVE) {                            /* (V10.9.11) the visual page: its own, whole */
+        lcd_sync();                                     /* (the blit still reading cv_px) */
+        draw_columns();                                 /* (the words first, in cv_px's tail: the bands, 240 x 120, leave
+                                                         * it alone) */
+        draw_graph();                                   /* (visual-ui: the whole screen in two bands, the words over it:
+                                                         * draw_vis_over) */
+        if (ui.vis == 2u && (ui.frame & 3u))            /* (the owner: "que esten mas tiempo los valores en
+                                                         * pantalla": the value large four times as long) */
+            ui.hot_t++;
+        ui_timers();
+        ui.force = 0;
+        return;
+    }
     if (ui.force)
         draw_frame();
     felucca_dbg.stage = 3;

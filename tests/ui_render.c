@@ -599,7 +599,7 @@ static void state(void)                          /* a playing song with steps on
 {
     uint32_t i;
     ui_power_on();
-    scn_on = 0; memset(scn_role, 0, sizeof scn_role);   /* (V10.25: the session's NUDGE and SCENE off) */
+    memset(scn_role, 0, sizeof scn_role);   /* (V10.25: the session's NUDGE and SCENE off) */
     dx_mute_set(0);
     memset(macro_v, 0, sizeof macro_v);
     if (large_on) ui_prefs |= PREF_LARGE;
@@ -1026,7 +1026,7 @@ static void setup(int s)
 {
     memset(kb_on, 0, sizeof kb_on);               /* no key held (roll_playing holds one) */
     memset(clay, 0, sizeof clay); memset(form_st, 0, sizeof form_st); memset(form_lit, 0, sizeof form_lit);   /* (V10.8.95: CLAY off) */
-    live.req = live.cur = -1; live.mode = live.srec = live.dirty = 0; lys.nqc = 0;   /* (the song layer: off) */
+    live.req = live.cur = -1; live.mode = live.srec = live.dirty = 0;   /* (the song layer: off) */
     memset(clip_now, 0, sizeof clip_now); memset(clip_go, 0, sizeof clip_go);   /* (V10.6s: CLIPS, nothing known) */
     trk_live = NTRK;                              /* (the six awake but on *_tracks4) */
     if (s >= S_TOAST_ENV && s < S_CLAY) {                       /* (0.9.5) a toast over a page with words to its foot: the pill keeps clear
@@ -1454,8 +1454,8 @@ static void setup(int s)
         perf_held = perf_act = PF_BIT(PF_FRZ);
         macro_v[3] = 76; ui.hot_col = 3; ui.hot_t = 30;
         break;
-    case S_REVERB: go_title("REVERB"); song.g[G_RTYPE] = 1; ui.hot_col = 0; ui.hot_t = 30; break;   /* TYPE: SPRING */
-    case S_REVERB_RESO: go_title("REVERB"); song.g[G_RTYPE] = 3; song.g[G_RDAMP] = 2; song.g[G_RPRE] = 4; break;   /* (0.6.5) PITCH, FOLW */
+    case S_REVERB: go_title("REVERB"); song.g[G_RTYPE] = 1; ui.hot_col = 0; ui.hot_t = 30; break;   /* TYPE: CLOUD (V10.9.31) */
+    case S_REVERB_RESO: go_title("REVERB"); song.g[G_RTYPE] = 1; song.g[G_RDAMP] = 2; song.g[G_RPRE] = 4; break;   /* (0.6.5) PITCH, FOLW */
     case S_MENU_HOLD: ui.menu = 1; ui.menu_sel = MI_HOLD; settings_hold = 2; break;
     case S_MENU_LEDS: ui.menu = 1; ui.menu_sel = MI_LEDS; settings_leds = LEDS_INV; break;
     case S_MENU_END: ui.menu = 1; ui.menu_sel = MI_COUNT - 1u; ui_prefs = 0xFF; ui_rec_prefs = 0x2A; break;   /* the last row,
@@ -1491,11 +1491,10 @@ static void setup(int s)
     /* #83: locked open by a double tap (the lock after the header's name): EDIT and FX */
     case S_LAYER_LOCK: go_title("ENV"); ui.layer = LAYER_EDIT; break;   /* (TONIC: no lock; the map as held) */
     case S_LAYER_LOCK_FX: go_title("ENV"); ui.layer = LAYER_FX; break;
-    /* JIANT: the song layer, section B playing, SONG mode, SONG REC on; then a quick chain being tapped */
-    case S_LAYER_SONG: go_home(); ui.layer = LAYER_SAVE; live.cur = 1; live.mode = 1; live.srec = 2; live.dirty = 4; break;
+    /* JIANT: the song layer, section B playing, SONG mode, SONG REC on; (V10.9.47: the quick chain gone) a jump asked */
+    case S_LAYER_SONG: go_home(); ui.layer = LAYER_SAVE; live.cur = 1; live.mode = 1; live.dirty = 4; break;
     case S_LAYER_SONG_CHAIN:
         go_home(); ui.layer = LAYER_SAVE; live.cur = 0; live.req = 2;
-        lys.nqc = 4; lys.qc[0] = 0; lys.qc[1] = 1; lys.qc[2] = 1; lys.qc[3] = 2;
         break;
     /* 1.2 SEQ TOOLS (SEQ held on STEP): a melodic track (the sequence's tools), the DRUM grid (+ BEAT, the lane's tools,
      * the lanes; CLAP selected), a song playing (every tool dimmed: STOP TO EDIT) */
@@ -2329,6 +2328,7 @@ int main(int argc, char **argv)
     const char *out = argc > 1 ? argv[1] : "build/ui_new";
     char path[600];
     uint32_t p, s;
+    ut_vis = 1;                                         /* (V10.9.09) the pages as the device draws them: visual first */
     static const char *const SHOW[] = {"JIANT", "SELVA", "CONTRAST", "BRASA", "ABISAL", "HUESO", "NEON"};   /* (the family: all seven) */
     snprintf(path, sizeof path, "%s/report.txt", out);
     rep = fopen(path, "w");

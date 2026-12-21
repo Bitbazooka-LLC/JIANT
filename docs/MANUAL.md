@@ -2,7 +2,7 @@
 
 *BIO Synthetic System*
 
-**JIANT FM V10.7.23 for the M-VAVE FM-1**
+**JIANT FM V10.9.47 for the M-VAVE FM-1**
 
 > *Versión en español: [MANUAL.es.md](MANUAL.es.md).*
 
@@ -39,6 +39,27 @@ public version) or earlier: [What's new in this version](#whats-new-in-this-vers
 ## What's new in this version
 
 Everything since V10.6c, the last public version, in one list; each item links to its place in the manual.
+
+**New in V10.9.28 – V10.9.47 (December 2026)**
+- **The song in three gestures** (V10.9.47): **SAVE + F3–B3** captures the music into part A–D, **PLAY + F3–B3**
+  plays a part, **REC + F3–B3** writes the song a pass at a time (C4 undo, D4 clear, the song shown large),
+  **SAVE + REC** saves everything, **SAVE + KNOB 3** PLAY: PART / SONG. The quick chain, SAVE + C4–F4, SAVE + OCT−
+  RECALL, SONG REC and REC's CLEAR / UNDO / Q keys are gone. See [The song in three gestures](#the-song-in-three-gestures-v10947).
+- **CLICK REC and COUNT-IN 1 BAR by default** (V10.9.47; MENU > AUDIO). **COUNT-IN FREE** (V10.9.29): PLAY with a
+  track armed records a free take, PLAY again closes the loop and its length sets the tempo. A project opens in
+  **LOOP**: PLAY loops the part. SCL > CHORD names the chord you hold (IN KEY).
+- **MUTANT** (V10.9.31 – V10.9.45), engine 13 in ADDITIVE's place: a dubstep bass generator. Waves WUB / SAW / GROWL
+  / SQR (WAVE, MORPH), DRIVE, **ATTACK** (OFF, T, K, CH, W, Y: the consonant of each yoy); page YOY: **PATTERN** (which
+  steps speak), **SPEED** (one yoy a step from the note's start), **AMOUNT**, **VOWEL** (three formants: EE EH AH OH OO,
+  W, Y). A built-in **CHAIN** (three bands levelled like stacked OTTs, then a clipper) gives it body. Presets YOY, WUB,
+  GROWL, RIDDIM, METAL, CRUSH, TALKER, YOI, WAH, SQUELCH, OI BOI. An ADDITIVE sound of before plays as ANALOG's first.
+- **WHEEL**: past the 16 registrations, BARS 16–19 are additive spectra (HARM, ODD, WIDE, BELL).
+- **DRUM-X** (V10.9.30 – V10.9.46): the **REF** voices (KICK 1, KICK 2, SNARE 1, SNARE 2, TOM; SOUND 3 > WAVE past F48)
+  in every factory kit, with a front and a click / crack for punch, snares with a low-mid tone under the sweep; the
+  **CLAP** as the 808 makes it (claps over a reverb, band near 1 kHz, a longer tail); **KIT 2**: **ROLL** (0–8 claps
+  more) and **OTT** (the track's OTT depth); **GLUE** with much more power and clipping. BODY is gone.
+- **Reverbs**: **ROOM** and **GRAIN** (V10.9.32; CLOUD renamed, MOD 0 a cloud … 127 a shimmer). SPRING, SHIMMER and
+  RESO are gone: an older project's SHIMMER becomes GRAIN past the middle, SPRING and RESO become ROOM.
 
 **Before you update**
 - **6 songs, not 8** (V10.6p). Songs 7 and 8 no longer open: their flash is kept for a drum sample bank. Move them
@@ -188,11 +209,11 @@ The names below are the ones the firmware uses (the HARDWARE CALIBRATION screen 
 | **SCL** | The SCL section (0.9.2: its own, ARP apart): **KEY → CHORD → HARMONY** (V10.8.99: SCENE removed, to return redesigned). | **SCL** layer: keys set the root. |
 | **EDIT** | The EDIT section: from elsewhere the page last shown (one memory for the synths, one each for FM6 and DRUM); inside the next group: **SOUND → TONE → FOCUS** (FM6: SOUND → TONE → OPERATOR; DRUM: KIT → SOUND → LEVELS → TONE). Always EDIT (0.9.2: clearing a step is SEQ + G5, renaming SAVE + C5). A step held + EDIT still clears that step's locks. | **EDIT** layer: INIT, RECALL, DRUM-X sound mutes, SELECT the sound dice. Held + KNOB 1–4: **MOMENTARY** (the page under, put back when let go). |
 | **GLO** | The GLO section: from elsewhere the page last shown; inside **PADS → MIX → SETUP → ENV**, round (at power-on MIXER; PADS, the keys as pads, first, where LIVE was until V10.8.3; G.COMP gone in V10.8.21; SETUP holds GLOBAL, SYSTEM and KEY SPLIT; ENV, V10.8.89, the GLOBAL ENVELOPE). | **GLO** layer: mutes, solos, levels, tap tempo, UNDO. |
-| **SAVE** | The SAVE section: from elsewhere the page last shown, and USER or PART SLOTS come with their **SAVE already picked** (SAVE, OCT+, OCT+ as before); inside **TOOLS → SONG → PROJECT → SOUND**, round (V10.2: the song first; at power-on TIMELINE; V10.7.22: TOOLS, with CLEAR PROJECT, the first page, one SELECT left of TIMELINE). | **SAVE** layer: play/store parts live; C5 NAME. |
+| **SAVE** | The SAVE section: from elsewhere the page last shown, and USER or PART SLOTS come with their **SAVE already picked** (SAVE, OCT+, OCT+ as before); inside **TOOLS → SONG → PROJECT → SOUND**, round (V10.2: the song first; at power-on TIMELINE; V10.7.22: TOOLS, with CLEAR PROJECT, the first page, one SELECT left of TIMELINE). | **SAVE** layer (V10.9.47): F3–B3 **capture** the music into part A–D; with **REC**: save everything; KNOB 3 PLAY: PART / SONG; C5 NAME. |
 | **ARP** | The ARP section (ARP · ARP 2, one group): from elsewhere the page last shown; inside, back to ARP. A chord held + ARP during step recording still arpeggiates it. | (no layer) |
 | **SEQ** | The SEQ section: from elsewhere the page last shown (at power-on STEP, the piano roll); inside the next group (V10.6): **STEP → PATTERN → EUCLID → PLAYHEADS → STRETCH → COMP → AUTO → TRACK GEN**, round. | **SEQ TOOLS** layer (on every SEQ page); G5 CLR STEP. |
-| **PLAY** | Start / stop. Held (~0.7 s): **PANIC**. | — |
-| **REC** | Arms / disarms recording on the selected track. | **REC** layer: CLEAR, CLICK. (V10.7) Held past HOLD and let go with nothing else touched: **UNDO** (again: redo). |
+| **PLAY** | Start / stop (V10.9.47: while playing it stops when you let go, so it can be held). Held + **F3–B3**: play part A–D. Held alone (~0.7 s): **PANIC**. | — |
+| **REC** | Arms / disarms recording on the selected track. | **REC** layer (V10.9.47): F3–B3 add part A–D to the **song**, C4 takes the last one away, D4 empties it; the song is shown large. KNOB 1 CLICK, KNOB 2 REC GRID. (V10.7) Held past HOLD and let go with nothing else touched: **UNDO** (again: redo). |
 | **OCT− / OCT+** | Keyboard octave (−3 to +3; both together: back to 0; on a DRUM track the kit stays on its keys: ratchets above, SHORT / GHOST / FLAM below, see [5](#5-drum-x)). On action pages and in dialogs: **OCT−** = back / NO, **OCT+** = do it / YES. | — |
 
 ### The keys
@@ -211,7 +232,12 @@ layer's shortcuts; on the DRUM grid they are steps and lanes; on the NAME screen
 | **REC** held alone, let go | (V10.7) **UNDO** too: held past HOLD (~0.5 s) with no key, knob, button or OCT touched; again: redo. Anything used while held keeps it the REC layer; a tap still arms recording. |
 | **SEQ** held + **REC** | **CLEAR ALL SEQUENCES?** — all six tracks' steps and automation, and the punch-in lane. |
 | **REC** held + **FX / EDIT / ENV / LFO / SCL / ARP / GLO** | Clears that part's automation on the selected track (GLO: the level and pan automation of all tracks; FX: also the punch-in lane). No dialog. |
-| **SAVE** held + **OCT+** / **OCT−** | Store the music into the section playing / recall that section as stored. |
+| **SAVE** held + **F3–B3** | (V10.9.47) **Capture** the music as it is now into part A–D (SAVED A). Go on editing: the part keeps the capture until you capture it again. GLO + G4 gives the part before back. |
+| **PLAY** held + **F3–B3** | (V10.9.47) **Play part A–D**: on the next bar while playing; stopped, PLAY starts and the part plays from the top. The keys make no sound while PLAY is held. |
+| **REC** held + **F3–B3** | (V10.9.47) **Write the song**: each tap adds one pass of that part (its longest pattern's bars) at the end of the song; **C4** takes the last pass away, **D4** empties the song. The song is shown large in the middle of the screen. |
+| **SAVE** held + **REC** | (V10.9.47) **ALL SAVED**: every part and the song into flash now (stop first: STOP TO SAVE ALL). |
+| **SAVE** held + **KNOB 3** | (V10.9.47) What PLAY plays: **PART** (what you are making now, saved or not) or **SONG**. |
+| **SAVE** held + **OCT+** | Store the music into the part playing (as SAVE + its key). (V10.9.47: SAVE + OCT−'s RECALL is gone.) |
 | **HOME** held + **SELECT** | **GEN**, the song generator (HOME's last pages; see [8](#8-dice-and-undo)). |
 | **EDIT / SEQ / LFO / FX** held + **SELECT** | The dice: the sound / the sequence / the LFO / the effects (see [8](#8-dice-and-undo)). |
 | **ENV / SCL / ARP / SAVE** held + **SELECT** | Into that section and along its chain, as SELECT inside it. (0.9.2: a button held + **PRESETS** no longer walks pages.) |
@@ -719,22 +745,28 @@ the whole turn back (and the selection with it), again brings it forward. STRETC
 then STRETCH x3. The other actions (SQUEEZE, REPEAT, VEL RND, NOTE RND, HUMANIZE, THIN, STUTTER, ARP, MUTATE, GEN,
 RANDOM, PASTE …) keep KNOB 4 as a setting (a factor, a %, a grid, a genre) and are done with **OCT+ / D5**, one UNDO each.
 
-**REC** — F3 **CLEAR** the selected track's steps and automation (no dialog; UNDO can bring it back), G3 **CLICK**
-(OFF / REC / ON). KNOB 1: CLICK. (V10.7) REC held past HOLD and let go with **nothing else touched** is **UNDO** (held
-alone again: redo); once a key, knob, button or OCT is used while it is held, it is the REC layer as before.
+**REC — the song** (V10.9.47) — F3 G3 A3 B3 add one pass of part A / B / C / D at the end of the song (an empty part
+says A IS EMPTY), **C4** takes the last pass away, **D4** empties the song. While REC is held the song fills the middle
+of the screen, a chip a row (**A2** = part A, 2 bars); ARRANGE edits it afterwards. KNOB 1: CLICK, KNOB 2: REC GRID.
+(V10.7) REC held past HOLD and let go with **nothing else touched** is **UNDO** (held alone again: redo). (V10.9.47:
+the old REC keys moved: CLEAR is **SEQ + REC** or SEQ TOOLS F3, UNDO **GLO + G4**, the quantize SEQ > TRACK **REC
+GRID**, the CLICK and COUNT-IN MENU > AUDIO.)
 
 **SAVE — song layer** (details in [7](#7-arrange-songs-sections-and-scenes))
 
 | Keys | Action |
 | --- | --- |
-| F3 G3 A3 B3 | play part A / B / C / D (next bar while playing; at once when stopped). Several in one hold: a quick chain. |
-| C4 D4 E4 F4 | STORE the music into A / B / C / D |
-| D5 | LOOP / SONG: what PLAY plays |
-| E5 | SONG REC |
+| F3 G3 A3 B3 | (V10.9.47) **capture** the music now into part A / B / C / D (SAVED A); editing on leaves the capture as it is |
+| D5 | PART / SONG: what PLAY plays (KNOB 3 too) |
 | G5 | go to the ARRANGE page |
 | C5 | **NAME** (0.9.2; was the EDIT tap): rename the slot on USER, the part on PART SLOTS, the project on PROJECTS (elsewhere dim) |
-| OCT+ / OCT− | store into / recall the section playing |
+| **REC** | (V10.9.47) **ALL SAVED**: every part and the song into flash (stopped) |
+| OCT+ | store into the part playing |
 | **KNOB 1** | the project (1–6); applied when you let go of SAVE, stopped only |
+| **KNOB 3** | (V10.9.47) PLAY: **PART** (what you are making, saved or not) / **SONG** |
+
+Playing a part is **PLAY + F3–B3**; the song is written with **REC + F3–B3** (above). (V10.9.47: the quick chain,
+C4–F4's stores with their OVERWRITE? question, OCT−'s RECALL and E5's SONG REC are gone; these gestures replace them.)
 
 **LFO — macros**: KNOB 1–4 are M1–M4. Let go and they stay **latched** (the header says [LFO] LATCH, and KNOB 1–4
 keep controlling the macros on every page) until you press LFO again. F3 rolls new routes, G3 clears them.
@@ -745,13 +777,13 @@ keep controlling the macros on every page) until you press LFO again. F3 rolls n
 ## 4. Engines
 
 Twelve engines, all synthesis, no samples: ANALOG, FM6, PHASE, **MATH** (LOFI until V10.6e), VOICE, WHEEL, NOISE,
-DRUM-X, ANIMAL, **STRING** (a plucked, struck or bowed string, and guitar feedback), **ADD** (additive) and **EXT**
+DRUM-X, ANIMAL, **STRING** (a plucked, struck or bowed string, and guitar feedback), **MUTANT** (V10.9.31: dubstep bass, in ADD's place) and **EXT**
 (external signals: the USB audio input, or SWARM, the Bluetooth around it). Any engine can go on any track. Pick them
 with **PRESETS** (one list over every engine) or with KNOB 2 (ENG) on SAVE > PRESETS. Each track's four HOME knobs are
 listed too.
 
 **The order** (V10.6e): PRESETS, KNOB 2 (ENG) and the web editor's lists show the engines as **DRUM-X, ANALOG, PHASE,
-FM6, VOICE, ANIMAL** (the tracks at power-on, T1–T6), then MATH, WHEEL, NOISE, STRING, ADD, EXT. Only the order you see
+FM6, VOICE, ANIMAL** (the tracks at power-on, T1–T6), then MATH, WHEEL, NOISE, STRING, MUTANT, EXT. Only the order you see
 changed: projects, user presets, favourites and backups name engines by their numbers, which stay, so everything saved
 before loads as it was. PROGRAM CHANGE keeps 0.9.8's numbers (see [14](#14-midi-and-usb)).
 
@@ -771,7 +803,7 @@ before loads as it was. PROGRAM CHANGE keeps 0.9.8's numbers (see [14](#14-midi-
 | **DRUM** (DRUM-X) | MORPH, TUNE, TONE, DECAY | NOISE, FM ENV, FOLD, DRIVE | MORPH, TUNE, TONE, DECAY |
 | **ANIMAL** (0.8.3) | MODE, PRESS, CHAOS, SIZE | SWEEP, RATE, GROUP, TEMP | PRESS, SWEEP, RATE, SIZE |
 | **STRING** | EXCITE, DECAY, BRIGHT, POS | STRETCH, BODY, SIZE, BOW | (EXCITE FDBK: the guitar feedback's MOVE, GAIN, DIST, SPEAKR, BLOOM) |
-| **ADD** | MODE (ten spectra), MORPH, BRIGHT, PARTIAL | SHIFT, COMB, DECAY, MOTION | |
+| **MUTANT** (V10.9.31) | SOUND: WAVE (WUB, SAW, GROWL, SQR), MORPH, DRIVE, ATTACK (OFF, T, K, CH, W, Y) | YOY: PATTERN, SPEED, AMOUNT, VOWEL | |
 | **EXT** (V10.6d) | SOURCE (IN 1, IN 2, 1+2, STEREO, SWARM), GAIN, GATE, MODE (THRU / KEYS; was PLAY) | WIDTH, RING, BITS, RATE | (SWARM: its own, see [EXT › SWARM](#ext--swarm-a-melody-from-how-near-you-are-v106z6)) |
 
 - **ANALOG**: two oscillators. WAVE: SAW, SQR, TRI, SIN, PWM, SYNC, RING, SAW3, **PLS3** (V10.22: three pulses, oscillator 3 detuned the other way;
@@ -1349,7 +1381,7 @@ step; a note held to the step's end, or tied, plays the track's GATE), a **legat
 one is up) on a LEGATO / UNISON track records a **SLIDE** so it plays back as one gliding envelope, even when the next
 note came in late (MONO and POLY: the notes touch, retriggered), and the **velocity** is kept as played (only 127 marks an
 accent; 111–126 used to come back as 127). REC Q (100 % by default) snaps where notes start, not how long they are; set
-it to 0 % (REC + B3) to keep your timing too. A note played in the very first moment after PLAY goes to step 1 (it went
+it to 0 % (SEQ > TRACK **REC GRID**, or REC + KNOB 2) to keep your timing too. A note played in the very first moment after PLAY goes to step 1 (it went
 to the last step).
 
 ### Pattern pages
@@ -1710,7 +1742,7 @@ note's broken triad from the notes held; **SHUFFL** every note once a cycle, in 
 
 | To clear | Do |
 | --- | --- |
-| The selected track's steps and automation | **REC held + F3**, or SAVE > TOOLS > CLEAR SEQ, or SEQ TOOLS F3 |
+| The selected track's steps and automation | SEQ TOOLS **F3** (SEQ held), or SAVE > TOOLS > CLEAR SEQ (V10.9.47: REC + F3 writes the song now) |
 | All six tracks' steps, automation and the punch-in lane | **SEQ held + REC**, then OCT+ |
 | **Everything** (CLEAR PROJECT, V10.7.22; was NEW PROJECT): the music as at power-on: every track its power-on sound (V10.7.11: T1 DRUM-X ACOUSTIC, T2 ANALOG PLUCK, T3 PHASE INIT SAW, T4 FM6 FM BASS, T5 VOICE CHANT, T6 ANIMAL WHISTLE, dry), no steps, lengths or automation, the mix, effects, master EQ / TAPE, tempo and SLICER at their defaults, the song's rows and parts A–D empty, no name, macros at 0, no lyrics, the factory DRUM-X kit, GEN on EXPLORE. Stopped only (**STOP TO CLEAR**). The **saved** project is not touched: the cleared music is a draft (as GEN's) until you SAVE it in PROJECTS; PROJECTS > LOAD brings the saved one back. User presets, MENU, CLOCK, TUNE and MIDI stay | **SAVE > TOOLS** (SAVE's first page; KNOB 1 picks **CLEAR PROJECT**, the first action) (codex/coherence: MENU's INIT SYSTEM, the same dialog, gone): **CLEAR PROJECT?** OCT+ yes, OCT− no (UNDO brings the music back, not the rows or A–D) |
 | Only one part's automation on the selected track | **REC held + FX / EDIT / ENV / LFO / SCL / ARP / GLO** |
@@ -1736,15 +1768,29 @@ A track clear says **T3 CLEARED** with **SEQ+REC: ALL TRACKS** under it as a rem
 
 That's 24 parts in total (6 × 4).
 
+### The song in three gestures (V10.9.47)
+
+Building the whole structure of a song takes three gestures, all with a button held and the white keys F3–B3 (A–D):
+
+| Gesture | What it does |
+| --- | --- |
+| **SAVE + F3–B3** | **Capture**: the music as it is now becomes part A–D (SAVED A). Keep editing or clearing: the capture stays as it was until you capture again. GLO + G4 undoes a capture. |
+| **PLAY + F3–B3** | **Play** part A–D: on the next bar while playing; stopped, from the top. PLAY alone, while playing, stops when you let go. |
+| **REC + F3–B3** | **Write the song**: each tap adds one pass of that part at the end (A A B A: two passes of A, one of B, one of A). **C4** takes the last pass away, **D4** empties the song. The song fills the middle of the screen while REC is held. |
+
+Then **SAVE + REC** saves everything (ALL SAVED), and **SAVE + KNOB 3** chooses what PLAY plays: **PART** (what you
+are making now, even with no part saved) or **SONG**. **ARRANGE** is where the fine editing happens afterwards: which
+tracks sound in each row, their variations (VAR), fills and bridges, scenes and the END.
+
 ### Your first song, step by step
 
 1. **Make a loop**: record it (REC), write steps, use [EUCLID](#euclid-and-modes-v106) or GEN
    ([Your first song (5 minutes)](#your-first-song-5-minutes)).
-2. **Store it as part A**: hold **SAVE** and press **C4**. The screen says **STORED A**. It works while playing; the
-   store goes to flash when you stop (stop before switching off). To give it a name, save it on SAVE › PART SLOTS
-   instead ([12](#to-save-a-project-section)).
-3. **Make B, C, D**: change the music (steps, sounds, a track muted…) and hold SAVE + **D4** (STORED B), then
-   **E4** (C) and **F4** (D). SAVE + F3–B3 plays a section back to check it (playing: on the next bar).
+2. **Capture it as part A**: hold **SAVE** and press **F3**. The screen says **SAVED A**. It works while playing; the
+   capture goes to flash when you stop (stop before switching off), or at once with **SAVE + REC**. To give it a name,
+   save it on SAVE › PART SLOTS instead ([12](#to-save-a-project-section)).
+3. **Make B, C, D**: change the music (steps, sounds, a track muted…) and hold SAVE + **G3** (SAVED B), then
+   **A3** (C) and **B3** (D). **PLAY + F3–B3** plays a part back to check it (playing: on the next bar).
 4. **Open the song**: stop (PLAY), press **SAVE**. At power-on it opens on **TIMELINE**, the song's first page; if it
    comes back to another SAVE page, turn **SELECT** left to TIMELINE (one more left: TOOLS). With no rows it says **NO ROWS: OCT+ ADDS ONE**.
 5. **Add the rows**: **OCT+** adds a row (ROW ADDED): the first is A, 4 bars; each next one is a copy of the row
@@ -1764,9 +1810,10 @@ That's 24 parts in total (6 × 4).
    song won't start (**PATTERN A EMPTY**).
 9. **Delete a row**: stopped, on ARRANGE or TIMELINE, **KNOB 1** to the row, **OCT−**: **DELETE SONG ROW?**. **OCT+**
    deletes it, OCT− keeps it. It cannot be undone.
-10. **Or record it live: SONG REC.** Play a section (SAVE + F3), hold SAVE + **E5** (**SONG REC NEXT BAR**; stopped:
-    **SONG REC: PLAY**), then play the sections in turn with SAVE + F3–B3: each becomes a row with the bars it played
-    and a scene. SAVE + E5 again (or stopping) ends it. It replaces the rows there were.
+10. **Or tap it in: REC + F3–B3** (V10.9.47; SONG REC is gone). Hold REC, tap **D4** to start empty, then tap the
+    parts in order, as many times as each repeats: every tap is one pass of that part (its longest pattern's bars),
+    added at the end. **C4** takes the last pass away. Let go of REC, choose SONG with SAVE + KNOB 3 (or SAVE + D5),
+    and PLAY plays it.
 
 ### The ARRANGE page (SAVE > ARRANGE)
 
@@ -1853,8 +1900,8 @@ dashed until the next bar. **KNOB 1** the track, **KNOB 2** the part; **OCT+** l
 armed, each launch is written as a **song row** (FROM per track, a stopped track in the row's mutes): play the clips and
 the song is written.
 
-- Quick chains and live jumps (the SAVE layer) play whole sections, without FROM or VAR. Rows added, deleted or
-  recorded with SONG REC keep the tracks in step; CLEAR SONG clears them too.
+- Parts played with PLAY + F3–B3 play whole sections, without FROM or VAR. Rows added, deleted or tapped in with
+  REC + F3–B3 keep the tracks in step; CLEAR SONG clears them too.
 - (V10.6z8) **A sound you change while the song plays stays** over the next sections (see the ARRANGE page above);
   a CLIPS launch, a load or a new GENE throw lets the sections bring their sounds again.
 
@@ -1890,23 +1937,20 @@ you copied from open and unchanged; LOAD the copy on PROJECTS.
 
 A scene is stored per row and recalls, when that row starts: the track mutes (T1–T6), the DRUM-X group mutes, the
 macros M1–M4 and the punch-in note effects being held. It stays in effect through the following rows that have none.
-Scenes apply when a song plays, not in a quick chain. SONG REC also stores one per row as it begins.
+Scenes apply when a song plays, not when a part is played alone.
 
-### Playing sections live (SAVE layer)
+### Playing parts live (PLAY, SAVE and REC held)
 
-Hold **SAVE**:
-
-- **F3–B3**: play part A–D. While playing it comes in on the **next bar**; stopped, it loads at once.
-- Tap **two or more** of F3–B3 in one hold: a **quick chain** — they play in turn, each for its longest pattern's
-  length, round and round, starting on the next bar (stopped: at once).
-- **C4–F4**: **store** the music now into A–D (works while playing; see [12](#12-saving-and-loading) for when it
-  reaches flash).
-- **OCT+**: store into the part playing (PLAY A PART FIRST if none). **OCT−**: recall it as stored.
-- **D5**: **LOOP / SONG** — in SONG mode, PLAY from any page plays the arrangement.
-- **E5**: **SONG REC** — the sections you play live (and their bars) are written into the arrangement's rows, with a
-  scene each. It replaces the current rows.
-- **G5**: jump to ARRANGE.
-- **KNOB 1**: pick another project; it switches when you let go of SAVE (stopped only) and **loads its part A**.
+- **PLAY + F3–B3**: play part A–D. While playing it comes in on the **next bar**; stopped, PLAY starts and the part
+  plays from the top. While PLAY is held the keys make no sound; PLAY alone, playing, stops when you let go.
+- **SAVE + F3–B3**: **capture** the music now into A–D (works while playing; see [12](#12-saving-and-loading) for
+  when it reaches flash). **SAVE + OCT+**: the same into the part playing (PLAY A PART FIRST if none).
+- **SAVE + REC**: everything into flash now (**ALL SAVED**; stopped).
+- **SAVE + KNOB 3** or **SAVE + D5**: **PART / SONG** — in SONG, PLAY from any page plays the arrangement; in PART it
+  plays what you are making, saved or not.
+- **REC + F3–B3**: one pass of the part more at the end of the song, **C4** the last pass away, **D4** the song empty.
+- **SAVE + G5**: jump to ARRANGE. **SAVE + KNOB 1**: pick another project; it switches when you let go of SAVE
+  (stopped only) and **loads its part A**.
 
 ---
 
@@ -1922,7 +1966,7 @@ ECO (the piece stays; **UNDO**, GLO + G4, brings back what was there before); ev
 their density and heat, the FORM's sections as coloured chips, the last piece and **OCT+ MAKE**. **PLAY** runs and stops
 the transport without leaving the screen (0.6.97).
 
-**GEN can't generate while a song plays** (SONG mode, SAVE + D5, ARRANGE / TIMELINE PLAY, or a quick chain): OCT+
+**GEN can't generate while a song plays** (SONG mode, SAVE + D5, ARRANGE / TIMELINE PLAY): OCT+
 says **SONG PLAYS: STOP IT TO EDIT**. Stop the song, or turn SONG mode off with **SAVE + D5** so PLAY plays the loop.
 
 **A part set OFF stays off** (V10.8). The piece always has two melodic parts at least, but only parts left on
@@ -2218,17 +2262,18 @@ G3 clears them. See [10](#10-modulation-and-macros).
 
 One step back over the **last big change**. Pressing it again goes forward (redo). The transport keeps playing.
 (V10.7) **REC held alone** does the same: hold REC past HOLD (~0.5 s) and let go without touching anything else (no
-key, knob, button or OCT): UNDO; hold it alone again: redo. Used with anything else it stays the REC layer (CLICK,
-REC Q, A3 …), and a REC tap still arms recording. GLO + G4 still works.
+key, knob, button or OCT): UNDO; hold it alone again: redo. Used with anything else it stays the REC layer (the
+song's keys, CLICK, REC GRID), and a REC tap still arms recording. GLO + G4 still works, and (V10.9.47) undoing
+disarms REC so the recovered take is safe.
 G4 breathes on the GLO map when there is something to undo; with nothing, it says **NOTHING TO UNDO**.
 
-**UNDO covers**: DICE ALL, a sound diced, a track cleared (REC F3, TOOLS CLEAR SEQ), CLEAR ALL SEQUENCES (SEQ + REC),
+**UNDO covers**: DICE ALL, a sound diced, a track cleared (SEQ TOOLS F3, TOOLS CLEAR SEQ), a part captured (SAVE + F3–B3, V10.9.47), CLEAR ALL SEQUENCES (SEQ + REC),
 CLEAR PROJECT, INIT and RECALL (EDIT layer or TOOLS), clearing the automation (SEQ > AUTOMATION),
 and a part loaded with **SAVE > PART SLOTS > LOAD**. It restores the music as it was: sounds, steps, automation, the
 kit, the punch-in lane, the macros, the tempo and global effects.
 
-**UNDO does not cover**: section jumps, quick chains and RECALL from the SAVE layer, switching project with the SAVE
-layer's KNOB 1, CLEAR SONG, deleting a row, SONG REC, anything saved (sections, user presets), user preset loads,
+**UNDO does not cover**: parts played with PLAY + F3–B3, switching project with the SAVE
+layer's KNOB 1, CLEAR SONG, deleting a row, the song tapped in (REC + C4 takes a pass away), anything else saved (sections, user presets), user preset loads,
 sounds picked with PRESETS, SEQ TOOLS actions, or ordinary knob turns. It is not available while a song plays
 (**SONG PLAYS: STOP IT TO EDIT**). It keeps only one step, in RAM: it's gone after power-off.
 
@@ -2605,7 +2650,7 @@ OFF; not the DJ FILTER, a mixer setting). Latched effects are not recorded into 
 
 ### Live layers and the song
 
-The SAVE layer (section jumps on the bar, quick chains, store, recall, SONG REC) is described in
+Playing, capturing and tapping in parts (PLAY, SAVE and REC + F3–B3) is described in
 [7](#7-arrange-songs-sections-and-scenes). GLO + PLAY restarts from the top without stopping.
 
 ---
@@ -2876,9 +2921,9 @@ the footer **MENU · DISPLAY · SCOPE  2/33**. The header says MENU · DISPLAY.
 | CONTROL | VEL LEARN | **ON** (default), OFF, RESET — each key learns your soft, normal and hard strikes as you play (kept in the settings); RESET puts the factory calibration back, then learns again |
 | AUDIO | SPEAKER EQ | FLAT, LOWCUT, BASS+ (an EQ on the master for the small speaker; also reaches the outputs and USB) |
 | AUDIO | USB LEVEL | MASTER (USB follows the MASTER knob), FIXED (USB at full level), −6 / −12 / −18 / −24 dB (USB fixed and attenuated: for a phone or a computer whose input clips at the full level) |
-| AUDIO | CLICK | OFF, REC (while a track is armed and playing), ON |
+| AUDIO | CLICK | OFF, **REC** (default since V10.9.47: while a track is armed and playing), ON |
 | AUDIO | CLICK LEVEL | LOW, MID, HIGH |
-| AUDIO | COUNT-IN | OFF, 1 BAR, 2 BARS |
+| AUDIO | COUNT-IN | OFF, **1 BAR** (default since V10.9.47), 2 BARS, FREE (V10.9.29: the loop's length sets the tempo) |
 | AUDIO | TRACKS | **4** (default), 6 |
 | AUDIO | LOAD | ECO, LITE, **FULL** (default) — the same as GLO › SYSTEM KNOB 2 |
 | AUDIO | OCT BEND | OFF, 1, **2** (default), 3, 4, 5, 7, 12 ST — (V10.6z4) the expression keys: OCT+ held on a note bends up this far, OCT− a vibrato; OFF: OCT is the octave even with a note held (see Useful combinations) |
@@ -3205,7 +3250,7 @@ core then (V10.6z2: the second core starts only on the stock power settings); th
 MENU > AUDIO > TRACKS). The screen tells you when you play into an asleep track.
 
 **After clearing a sequence, notes still played on all tracks.** This was fixed in v0.6.28: a clear now ends the
-punch-in lane's repeats (STUTTER, ARP), a DRUM track with no steps gets no ARP fill, and a section jump or quick chain
+punch-in lane's repeats (STUTTER, ARP), a DRUM track with no steps gets no ARP fill, and a part jump
 waiting for the bar is called off. If something still plays after a clear, it may be the **punch-in lane**: hold
 **REC and press FX** to erase it (or **SEQ + REC** to clear everything).
 
@@ -3243,7 +3288,7 @@ tell us the version (MENU › SYSTEM › ABOUT). How to read it:
 3. If it still crashes: the photo, the version and LAST CRASH, please.
 
 **Clicks, stutters, the load meter full.** Keep TRACKS on 4, try **LOAD LITE** or **ECO**, use fewer voices (MONO,
-fewer FM6 tracks), lighter reverbs (CLOUD and SHIMMER are the heaviest). Check MENU > SYSTEM > ABOUT > AUDIO LOAD.
+fewer FM6 tracks), the ROOM reverb (GRAIN is the heavier one). Check MENU > SYSTEM > ABOUT > AUDIO LOAD.
 
 **SELECT doesn't change the tempo.** Since 0.6.67 SELECT alone scrolls the pages; the tempo is **GLO held + SELECT**
 (or GLO's F4 TAP, or GLO > GLOBAL's BPM knob).
@@ -3253,8 +3298,8 @@ fewer FM6 tracks), lighter reverbs (CLOUD and SHIMMER are the heaviest). Check M
 **A song won't start: "PATTERN A EMPTY" / "ADD A SONG ROW".** A row points to an empty section, or there are no rows.
 Save music into that section, or change the row.
 
-**It says SONG PLAYS: STOP IT TO EDIT.** A song (SONG mode, SAVE + D5, or ARRANGE /
-TIMELINE PLAY) or a quick chain is playing; stop it to edit steps, use GEN, EUCLID, tools or UNDO (or turn SONG mode
+**It says SONG PLAYS: STOP IT TO EDIT.** A song (SONG mode, SAVE + D5 or KNOB 3, or ARRANGE /
+TIMELINE PLAY) is playing; stop it to edit steps, use GEN, EUCLID, tools or UNDO (or turn SONG mode
 off with SAVE + D5 so PLAY plays the loop).
 
 **The keys feel inverted / a button does the wrong thing.** Run HARDWARE CALIBRATION: hold OCT− and OCT+ while powering

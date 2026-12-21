@@ -2,7 +2,7 @@
  * Copyright (C) 2026 Juan Ignacio Antonucci (Juan Jiant) */
 /* (0.9.2) The navigation, as the approved mock-up (navegacion.html): six rules, the same in every section.
  *   1 SELECT walks the section's pages as one chain (no levels, no zoom), stopping at its first and last page.
- *   2 The section's button: from another section, the page last shown there; already inside, the first page of the
+ *   2 The section's button: from another section, its first page (V10.9.16; was the page last shown); already inside, the first page of the
  *     next group (round).
  *   3 PRESETS loads presets: the sounds everywhere, the patterns in SEQ (the PHRASES loader), the genre in GEN; never a
  *     page, a track or a module (ui_input.c presets_turn).
@@ -47,11 +47,11 @@ typedef struct { const nv_t *e; const ng_t *g; uint8_t n, ng; } ch_t;
  * HOME's tabs, breadcrumb and header (nav_sec). SAVE keeps saving and loading */
 enum { SV_LIB, SV_PROJ, SV_SOUND };
 #define HE_SONG 5u                                      /* CE_HOME: the song's first entry, */
-#define HE_GEN 8u                                       /* .. GENE 1's */
+#define HE_GEN 6u                                       /* .. GENE 1's */
 static const nv_t CE_HOME[] = {NV(0, "ECOSYSTEM", 0, 0), NV(0, "LIFE", 0, 0), NV(0, "MACROS", 0, 0),   /* (V10.8.64, the owner:
                                                          * "la página de macros en HOME con DICE, es clave") */
                                NV(0, "BEING", 1, 1), NV(0, "VISUAL", 1, 1),
-                               NV("JAM", 0, 2, SV_PROJ), NV("TAKE", 0, 2, SV_PROJ), NV("ARRANGE", 0, 2, SV_PROJ),   /* (V10.8: JAM's CLIPS first;
+                               NV("ARRANGE", 0, 2, SV_PROJ),   /* (V10.9.23, the owner: "una especie de piano roll de partes": JAM and TAKE gone, ARRANGE the grid) */   /* (V10.8: JAM's CLIPS first;
                                                          * TIMELINE, PARTS gone, the song mode's redesign) */
                                NV(0, "GENERATOR 1", 3, 2), NV(0, "GENERATOR 2", 3, 2), NV(0, "GENERATOR 3", 3, 2),
                                NV(0, "GENERATOR 4", 3, 2)};   /* (V10.8.11, the owner: the words whole where they fit) */
@@ -128,7 +128,7 @@ static const nv_t CE_GLO[] = {NV("PADS", 0, 0, 0),   /* GLO > PADS: the performi
                               NV("MIXER", 0, 1, 0), NV("SENDS", 0, 1, 0),   /* (V10.8.3, the owner: LIVE's KEYS RAILS gone for the
                                                          * song mode's flash; JAM plays the sequences live) */
                               NV("GLOBAL", 0, 2, 1),   /* (V10.8.21, the owner: G.COMP gone for DRONE CLAY's flash) */
-                              NV("SYSTEM", 0, 2, 2), NV("KEY SPLIT", 0, 2, 2), NV("KEY SPLIT 2", 0, 2, 2),
+                              NV("SYSTEM", 0, 2, 2), NV("KEY SPLIT", 0, 2, 2), NV("KEY SPLIT 2", 0, 2, 2), NV("MIDI OUT", 0, 2, 2),
                               NV("GLOBAL ENVELOPE", 0, 3, 1)};   /* (V10.8.89, the owner) every track's ENV scaled: a tab of
                                                          * its own after SETUP (SETUP a GLO tap from MIXER as before) */   /* (V10.37) the performing pages first, the
                                                          * settings (GLOBAL, SYSTEM) last */   /* (0.9.9-seq2f) the global lane; (p2) LIVE first
@@ -342,8 +342,9 @@ static void nav_button(uint32_t sec)
 {
     const ch_t *c = nav_ch(sec);
     uint32_t e, g, j, k;
-    if (nav_sec() != sec || (sec != SEC_HOME && ui.home)) {
-        nav_go(sec, nav_mem(nav_key(sec)), 1);
+    if (nav_sec() != sec || (sec != SEC_HOME && ui.home)) {   /* (V10.9.16, the owner: "cambiás de sección, las páginas
+                                                         * vuelven a la 1": its first page, not one left in the middle) */
+        nav_go(sec, sec == SEC_HOME || sec == SEC_SAVE ? nav_mem(nav_key(sec)) : NAV_DEF[nav_key(sec)], 1);   /* (HOME and SAVE: the page left; SAVE . OCT+ . OCT+ saves the sound) */
         return;
     }
     e = nav_cur();

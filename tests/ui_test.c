@@ -130,6 +130,8 @@ static struct { uint32_t stage; } felucca_dbg;
 static int ut_wander = 1;                                 /* (V10.8.92) the creatures' wander (ui_engvis.c vx_draw): off where a
                                                           * check measures a creature's ink at fixed pixels */
 #define VX_WANDER_ON ut_wander
+static int ut_vis;                                       /* (V10.9.08) the visual page: its own tests set it */
+#define VIS_ON_HOOK ut_vis
 #define UI_NO_DRIFT 1                                    /* (0.6.61) no drifting granules: frames compared pixel by pixel */
 #endif
 #ifndef PF_MS                                            /* (0.6.58) no page name drawn: the tests read the screen */
@@ -208,7 +210,7 @@ static void ui_power_on(void)
     memset(trk_gain, 0, sizeof trk_gain); memset(kt_v, 0, sizeof kt_v); memset(dnz_v, 0, sizeof dnz_v);
     tape_v[0] = tape_v[1] = 0; memset(eq_v, 0, sizeof eq_v); memset(life_v, 0, sizeof life_v);
     memset(clay, 0, sizeof clay); memset(clay_b0, 0, sizeof clay_b0); memset(clay_pq, 0, sizeof clay_pq);
-    scn_on = 0; scn_keys = 0;                     /* (V10.25: SCENE off at power-on, its roles the defaults) */
+    scn_keys = 0;                     /* (V10.25: SCENE off at power-on, its roles the defaults) */
     memset(eu, 0, sizeof eu);                     /* (EUCLID / MUTATE: the session's, none at power-on) */
     memset(scn_role, 0, sizeof scn_role);
     memset(&chain, 0, sizeof chain);
@@ -841,43 +843,101 @@ static int test_euclid_src(void)
     for (i = n = c = 0; i < 16u; i++) { n += (step_lanes(&d->step[i]) & ~((1u << DV_KICK) | (1u << DV_SNARE))) != 0u; c += (step_lanes(&d->step[i]) >> DV_SNARE) & 1u; }
     ok &= n == 0u && c == 2u && d->p[P_SLEN] == 16;
     bad += check("V10.28 a recorded kit: its lanes only, VARY moves its hits (as many)", ok);
-    {   /* (V10.31) reversible: back to rest, or HITS / DENSITY 0, puts the sequence back whole */
+    {   /* (V10.31) reversible; (V10.9.08, the owner) EUCLID a modifier of the user's sequence: ROTATE turns its steps,
+         * STEPS cuts or repeats it, HITS takes out or copies hits; every value back: the sequence as it was */
         step_t was[NSTEP];
+        uint32_t r;
         song.sel = 1; frame(); go_title("EUCLID"); frame();
         for (i = 0; i < NSTEP; i++) step_clear(&m->step[i]);
         for (i = 0; i < 4u; i++) { step_t *q = &m->step[i * 4u]; q->time = ST_NOTE; q->n = i ? 1 : 3; q->vel = (uint8_t)(60 + i * 20); q->note[0] = NT[i]; q->note[1] = 67; q->note[2] = 71; }
         ST_MICRO_SET(&m->step[4], 9);
+        m->step[9].time = ST_TIE;
         m->p[P_SLEN] = 16;
         memcpy(was, m->step, sizeof was);
         eu_put(EK_M0 + 3u, 30); frame();
         ok = memcmp(was, m->step, sizeof was) != 0;
         eu_put(EK_M0 + 3u, 0); frame();
-        ok &= !memcmp(was, m->step, sizeof was) && m->p[P_SLEN] == 16 && msg_is("YOUR SEQUENCE BACK");
-        eu_put(EK_HITS, 7); frame(); eu_put(EK_M0 + 1u, 60); frame();
-        ok &= memcmp(was, m->step, sizeof was) != 0;
-        eu_put(EK_HITS, 0); frame();
+        ok &= !memcmp(was, m->step, sizeof was) && m->p[P_SLEN] == 16;
+        bad += check("V10.31 EUCLID reversible on a melody: VARY back to 0, the sequence back whole (chords, velocities, micro)", ok);
+        eu_put(EK_ROT, 3); frame();
+        for (i = 0, ok = m->p[P_SLEN] == 16; i < 16u; i++) ok &= !memcmp(&m->step[(i + 3u) % 16u], &was[i], sizeof was[i]);
+        eu_put(EK_ROT, 0); frame();
+        ok &= !memcmp(was, m->step, sizeof was);
+        bad += check("V10.9.08 EUCLID ROTATE on a recorded melody: its steps turned whole (notes, chords, holds, micro), 0 back", ok);
+        eu_put(EK_HITS, 2); frame();
+        for (i = n = 0; i < 16u; i++) n += m->step[i].time == ST_NOTE;
+        ok = n == 2u && !memcmp(&m->step[0], &was[0], sizeof was[0]) && !memcmp(&m->step[8], &was[8], sizeof was[0]) && m->step[9].time == ST_TIE;
+        eu_put(EK_HITS, 6); frame();
+        for (i = n = c = 0; i < 16u; i++) if (m->step[i].time == ST_NOTE) { n++; c += memchr(NT, m->step[i].note[0], 4) != 0; }
+        ok &= n == 6u && c == 6u;
+        for (i = 0; i < 16u; i++) ok &= m->step[i].time != ST_NOTE || !memcmp(&m->step[i], &was[i], sizeof was[i]) || i % 4u;   /* (its own kept) */
+        eu_put(EK_HITS, 4); frame();
         ok &= !memcmp(was, m->step, sizeof was) && eu[1].l[0].h == 4u;
-        bad += check("V10.31 EUCLID reversible on a melody: VARY back to 0, or HITS 0, the sequence back whole (chords, velocities, micro)", ok);
+        bad += check("V10.9.08 EUCLID HITS on a recorded melody: fewer taken out evenly, more copies of the note before, 4 back", ok);
+        eu_put(EK_STEPS, 8); frame();
+        ok = m->p[P_SLEN] == 8 && !memcmp(was, m->step, 8 * sizeof was[0]) && eu[1].l[0].h == 2u;
+        eu_put(EK_STEPS, 32); frame();
+        for (i = 0, ok &= m->p[P_SLEN] == 32; i < 32u; i++) ok &= !memcmp(&m->step[i], &was[i % 16u], sizeof was[0]);
+        eu_put(EK_STEPS, 16); frame();
+        ok &= !memcmp(was, m->step, sizeof was) && eu[1].l[0].h == 4u;
+        bad += check("V10.9.08 EUCLID STEPS on a recorded melody: shorter cut, longer repeated, 16 back", ok);
         song.sel = 0; frame(); go_title("EUCLID"); frame();
         for (i = 0; i < NSTEP; i++) step_clear(&d->step[i]);
         for (i = 0; i < 16u; i += 4u) grid_hit(d, i, (i % 8u) ? DV_SNARE : DV_KICK, 1);
         grid_hit(d, 2, DV_HATC, 1); grid_hit(d, 10, DV_HATC, 1);
         d->p[P_SLEN] = 16;
         memcpy(was, d->step, sizeof was);
-        eu_put(EK_HITS, 6); frame();                 /* DENSITY 6: a whole kit */
-        ok = memcmp(was, d->step, sizeof was) != 0;
-        eu_put(EK_HITS, 0); frame();
+        eu[0].lane = 0; eu_put(EK_M0 + 3u, 0); frame();   /* (VARY 0: EUCLID modifies alone) */
+        memcpy(was, d->step, sizeof was);
+        eu_put(EK_ROT, 4); frame();
+        for (i = 0, ok = 1; i < 16u; i++) ok &= step_lanes(&d->step[(i + 4u) % 16u]) == step_lanes(&was[i]);
+        eu_put(EK_ROT, 0); frame();
         ok &= !memcmp(was, d->step, sizeof was);
-        bad += check("V10.31 EUCLID reversible on a kit: DENSITY 0 puts the recorded kit back", ok);
+        eu_put(EK_HITS, 50); frame();                    /* ALL: HITS%, half of each lane's */
+        for (r = 0; r < 3u; r++) {
+            static const uint8_t LN[3] = {DV_KICK, DV_SNARE, DV_HATC};
+            for (i = n = 0; i < 16u; i++) n += (step_lanes(&d->step[i]) >> LN[r]) & 1u;
+            ok &= n == 1u;
+        }
+        eu_put(EK_HITS, 100); frame();
+        ok &= !memcmp(was, d->step, sizeof was);
+        eu[0].lane = 1u + DV_SNARE;
+        eu_put(EK_HITS, 4); frame();
+        for (i = n = c = 0; i < 16u; i++) { n += (step_lanes(&d->step[i]) >> DV_SNARE) & 1u; c += (step_lanes(&d->step[i]) & ~(1u << DV_SNARE)) != (step_lanes(&was[i]) & ~(1u << DV_SNARE)); }
+        ok &= n == 4u && c == 0u;
+        eu_put(EK_HITS, 2); frame();
+        ok &= !memcmp(was, d->step, sizeof was);
+        eu[0].lane = 0;
+        bad += check("V10.9.08 EUCLID on a recorded kit: ROTATE turns it, ALL's HITS% a share of each lane, a lane's HITS its own; back whole", ok);
         song.sel = 1; frame(); go_title("EUCLID"); frame();
         m->step[0].note[0] = 62; eu_put(EK_M0 + 3u, 10); frame();   /* (the melody taken again: the kit's whole copy gone) */
         ok = eu_bk_k == 1u;
         song.sel = 0; frame(); go_title("EUCLID"); frame();
-        eu_put(EK_HITS, 5); frame();
-        eu_put(EK_HITS, 0); frame();
-        for (i = n = 0; i < 16u; i++) n += step_lanes(&d->step[i]) != step_lanes(&was[i]);
-        ok &= n == 0u && d->p[P_SLEN] == 16;
-        bad += check("V10.31 .. the kit's copy taken by another track: DENSITY 0 still brings its hits back (from what EUCLID took)", ok);
+        ok &= eu_bk_k == 0u;
+        eu_put(EK_ROT, 5); frame();
+        eu_put(EK_ROT, 0); frame();
+        ok &= !memcmp(was, d->step, sizeof was) && d->p[P_SLEN] == 16;
+        bad += check("V10.9.08 .. the kit's copy taken by another track: back on the kit, EUCLID takes what it has", ok);
+    }
+    {   /* (V10.9.16, the owner) a factory pattern: HITS added, then back: the pattern as it was */
+        step_t was[NSTEP];
+        int16_t h0;
+        memset(eu, 0, sizeof eu); eu_bk_k = 0xFF;
+        ui_power_on(); frame();
+        pat_load(&trk[1], 0); frame();   /* (factory patterns, untouched) */
+        song.sel = 1; frame(); go_title("EUCLID"); frame();
+        memcpy(was, trk[1].step, sizeof was);
+        h0 = eu[1].l[0].h;
+        ok = h0 > 0 && eu_bk_k == 1u;
+        eu_put(EK_HITS, h0 + 3); frame();
+        ok &= memcmp(was, trk[1].step, sizeof was) != 0;
+        eu_put(EK_HITS, h0); frame();
+        ok &= !memcmp(was, trk[1].step, sizeof was);
+        eu_put(EK_ROT, 5); frame();
+        ok &= memcmp(was, trk[1].step, sizeof was) != 0;
+        eu_put(EK_ROT, 0); frame();
+        ok &= !memcmp(was, trk[1].step, sizeof was);
+        bad += check("V10.9.16 EUCLID on a factory pattern: HITS added or ROTATE, then back, the pattern as it was", ok);
     }
     memset(eu, 0, sizeof eu);
     return bad;
@@ -1417,6 +1477,7 @@ static int test_dxlay(void)
     project_store_t st;
     ui_power_on();
     memcpy(dx_kit, DX_KIT_DEF, sizeof dx_kit);
+    memset(dx_fml, 0, sizeof dx_fml);                   /* (V10.9.30: the old voices, LAYER theirs; a REF voice has none) */
     ok &= dxlay_hash(DV_SNARE, 0) == dxlay_hash(DV_SNARE, 0);
     ok &= dxlay_hash(DV_SNARE, 12) != dxlay_hash(DV_SNARE, 0) && dxlay_hash(DV_BELL, 0x30) == dxlay_hash(DV_BELL, 0);
     ok &= dxlay_hash(DV_HATC, 15) != dxlay_hash(DV_HATC, 6);
@@ -1627,13 +1688,18 @@ static int test_dx_glue(void)
     ok = dx_glue == 15;
     for (k = 0; k < 7u; k++) { turn(EN_K3, -1); frame(); }
     ok &= dx_glue == 8 && dx_hands == 0u;
-    {                                                   /* (V10.8.49, the owner: "two GAINs on DRUM-X") KNOB 4 empty */
+    {                                                   /* (V10.8.49: no GAIN) (V10.9.46) KNOB 4 the track's OTT DEPTH,
+                                                         * KNOB 2 ROLL (the CLAP's, P_E6) */
         int16_t *hv, g = dx_gain;
-        ok &= !page_desc(cur_page(), 3, &hv);
+        const param_desc_t *d4 = page_desc(cur_page(), 3, &hv), *d2;
+        ok &= d4 && str_eq(d4->label, "OTT") && hv == &ott_v[song.sel % NTRK][OT_DEPTH];
         turn(EN_K4, 3); frame();
-        ok &= dx_gain == g;
+        ok &= dx_gain == g && ott_v[song.sel % NTRK][OT_DEPTH] == 3;
+        d2 = page_desc(cur_page(), 1, &hv);
+        ok &= d2 && str_eq(d2->label, "ROLL") && hv == &TSEL->p[P_E6];
+        turn(EN_K4, -3); frame();
     }
-    bad += check("DRUM-X GLUE on KIT 2 KNOB 3 (V10.7.63): 0 .. 15, the other knobs untouched; V10.8.49 no GAIN on KNOB 4", ok);
+    bad += check("DRUM-X GLUE on KIT 2 KNOB 3 (V10.7.63): 0 .. 15; V10.9.46 OTT on KNOB 4 (the track's), ROLL on KNOB 2", ok);
     project_capture(&before);
     ok = proj_pack(&a, &before) && proj_import(&after, &a, sizeof a) && after.dx_hands >> 4 == 8u;
     dx_glue = 0;
@@ -1789,7 +1855,7 @@ static int test_patterns(void)
         uint32_t i, n = 0;
         for (i = 0; i < NPAGES; i++)
             n += PAGES[i].graph == GR_PATS && !PAGES[i].title[0] && !page_visible(i);   /* (deadcode: the rows without a title) */
-        bad += check("V10.8.38 PHRASES, BAR and SYSTEM 2: their rows kept (the index), none of them a page", n == 3u);
+        bad += check("V10.8.38 PHRASES and BAR: their rows kept (the index), none of them a page (V10.9.18: SYSTEM 2's row GLO > MIDI OUT)", n == 2u);
     }
     (void)before; (void)t;
     /* the hint: PRESETS page K3 PAT, and a load moves the pick there */
@@ -2129,7 +2195,7 @@ static void busy_project(void)
         motion_capture(&trk[k], P_LEVEL, (int16_t)(40 + k));
     }
     set_engine_of(&trk[2], ENGI_FM6); set_engine_of(&trk[5], ENGI_ANALOG);
-    song.g[G_BPM] = 97; song.g[G_RTYPE] = 3; song.g[G_TUNE] = 5; song.g[G_CLOCK] = 1;
+    song.g[G_BPM] = 97; song.g[G_RTYPE] = 1; song.g[G_TUNE] = 5; song.g[G_CLOCK] = 1;
     tape_v[0] = 30; eq_v[1] = -4; dx_tone = 0x35u; dx_mot[XM_DPTH] = 50; pfx_lane[3] = 9;
     lyr_set(4, "LA LA");
     project_save(1);
@@ -2206,14 +2272,16 @@ static int test_init_system(void)
         bad += check("  V10.7.22 PROJECTS > ERASE of the open project (a draft too): no steps, rows or sections left", ok2);
         ui_power_on();
     }
-    {   /* (0.6.83) TOOLS 6 CPU TEST: the heaviest song on every live track (the last one the kit), UNDO: back */
-        uint32_t k, sig0, ok2, kit = 0, comps = 1;
-        trk[0].step[2] = (step_t){{60}, 1, ST_NOTE, 0, 100};
+    {   /* (0.6.83) the CPU TEST song (V10.9.11: TOOLS 6 gone, the flash; the host's CPU tests play it): the heaviest
+         * song on every live track (the last one the kit) */
+        uint32_t k, ok2, kit = 0, comps = 1;
         song.g[G_BPM] = 97;
-        sig0 = steps_sig(&trk[0]);
-        go_title("TOOLS"); tools_pick(6); tools_hold();
-        ok2 = 1;
-        ok2 &= !ui.confirm && msg_is("CPU TEST: PRESS PLAY") && song.g[G_BPM] == 160 && song.g[G_RTYPE] == 4;
+        go_title("TOOLS"); tools_pick(5);
+        turn(EN_K2, 4);
+        ok2 = ui.act == 5u;                             /* (TOOLS: five actions, CLEAR SONG the last; past it nothing) */
+        bad += check("V10.9.11 TOOLS: five actions, CPU TEST gone", ok2);
+        cpu_test_song();
+        ok2 = song.g[G_BPM] == 160 && song.g[G_RTYPE] == 1;
         for (k = 0; k < trk_live; k++) {
             kit += drum_track(&trk[k]);
             comps &= trk[k].step[0].comp != 0 && trk[k].p[P_SLEN] == 32;
@@ -2221,9 +2289,8 @@ static int test_init_system(void)
         ok2 &= kit == 1u && comps && trk[0].step[1].n == 4u && trk[0].step[1].comp2 != 0;
         project_capture(&proj_scratch);
         ok2 &= proj_pack(&proj_wire, &proj_scratch) != 0;   /* (storable) */
-        bad += check("TOOLS 6 CPU TEST: four-note chords, two components a step, the kit; storable", ok2);
-        ok2 = !undo_do() && steps_sig(&trk[0]) == sig0 && song.g[G_BPM] == 97;
-        bad += check("  UNDO after CPU TEST: the music back", ok2);
+        bad += check("CPU TEST's song: four-note chords, two components a step, the kit; storable", ok2);
+        ui_power_on();
         song.g[G_BPM] = GP[G_BPM].def;
     }
     return bad;
@@ -3095,16 +3162,14 @@ static int test_menu_tabs(void)
         t->p[P_E3] = 40; t->p[P_E0] = 0;
         ok = str_eq(track_desc(t, P_E3)->label, "NOISE");
         { int32_t was = t->p[P_E0]; t->p[P_E0] = 7; excite_turn(t, &t->p[P_E0], was); }
-        ok &= str_eq(track_desc(t, P_E3)->label, "INT 3") && t->p[P_E3] == 0;
-        t->p[P_E0] = 8;
-        ok &= str_eq(track_desc(t, P_E3)->label, "INT 3");
+        ok &= str_eq(track_desc(t, P_E3)->label, "ENV MOD") && t->p[P_E3] == 64 && str_eq(track_desc(t, P_E1)->label, "DECAY");
         { int32_t was = t->p[P_E0]; t->p[P_E0] = 1; excite_turn(t, &t->p[P_E0], was); }
         ok &= str_eq(track_desc(t, P_E3)->label, "NOISE") && t->p[P_E3] == 0;
         t->p[P_E0] = 7; t->p[P_MUTE] = 0; song.master_q12 = 4096;
         for (j = 0; j < 2u; j++) {
             uint32_t z;
             for (z = 0; z < NTRK; z++) trk[z].p[P_MUTE] = z != 1u;
-            t->p[P_E3] = (int16_t)(j ? 7 : 0);
+            t->p[P_E3] = (int16_t)(j ? 100 : 0);
             trk_note_on(t, 57, 100);
             h[j] = 0;
             for (b = 0; b < 40u; b++) {
@@ -3116,7 +3181,7 @@ static int test_menu_tabs(void)
             for (b = 0; b < 200u; b++) mix_block(o, CTL);
         }
         ok &= h[0] != h[1];
-        bad += check("V10.39 ANALOG SAW3 / PLS3: NOISE's knob is INT 3 (osc 3's interval), from 0 on the WAVE change, heard", ok);
+        bad += check("V10.9.48 ANALOG ACID: NOISE's knob is ENV MOD (64 on the WAVE change), DETUNE's DECAY, heard", ok);
     }
 
     /* (V10.13) ABOUT's texts kept in the segment (ui_menu.c ABOUT_PROJECT, ABOUT_CREDITS): each line a kind octet
@@ -3795,14 +3860,15 @@ static int test_chain(void)
     ui_power_on();
     open_family(FAM_SEQ);
     go_page(GR_SONG); frame();                          /* (0.6.24: SAVE > ARRANGE, the song in one place) */
+    ar_k = 0; ar_bar = 0;                               /* (V10.9.23: the grid's strip: KNOB 3 the part, KNOB 4 the bars) */
     press(B_PLAY);
     bad += check("SONG page empty PLAY explains how to start", msg_is("ADD A SONG ROW") && !transport_req);
-    turn(EN_K2, 1);
+    turn(EN_K3, 1);
     bad += check("SONG SLOT knob adds the first row with one repeat", chain_config.count == 1 && !chain_config.row[0].slot && chain_config.row[0].bars == 1);
-    turn(EN_K1, 1); turn(EN_K2, 1); turn(EN_K2, 1); turn(EN_K3, 2);
+    turn(EN_K1, 1); turn(EN_K3, 1); turn(EN_K3, 1); turn(EN_K4, 2);
     bad += check("SONG row, slot and repeat knobs build a chain", chain_config.count == 2 && ui.song_row == 1 &&
         chain_config.row[1].slot == 1 && chain_config.row[1].bars == 3);
-    turn(EN_K4, 30);
+    ar_k = 7; turn(EN_K3, 30); ar_k = 0;                /* (V10.9.23: the scenes' lane, KNOB 3) */
     project_save(0);
     chain_config.count = 1;
     chain_config.row[0] = (chain_row_t){0, 1};
@@ -3817,7 +3883,7 @@ static int test_chain(void)
     press(B_PLAY); events_block(32);
     bad += check("SONG PLAY cancels a pending start", !chain.running && !chain.armed && !song.playing);
     uint32_t old_count = chain_config.count;
-    turn(EN_K4, 30);
+    ar_k = 7; turn(EN_K4, 30); ar_k = 0;                /* (V10.9.23: the scenes' lane: KNOB 4 none) */
     bad += check("SONG unused K4 cannot accidentally add or clear rows", chain_config.count == old_count);
     {   /* (0.8.5) SAVE > PROJECT's ARRANGE: OCT+ adds a row after the last (its section and bars), selected */
         chain_config.row[old_count - 1u] = (chain_row_t){2, 5};
@@ -3829,15 +3895,15 @@ static int test_chain(void)
         chain_config.count = old_count;
     }
     ui.song_row = (uint8_t)chain_config.count;          /* (0.6.22: + ADD; past it the END row) */
-    for (k = chain_config.count; k < CHAIN_ROWS; k++) { turn(EN_K2, 1); turn(EN_K1, 1); }
+    for (k = chain_config.count; k < CHAIN_ROWS; k++) { turn(EN_K3, 1); turn(EN_K1, 1); }
     bad += check("SONG: + ADD, then END the last row (full: END right after row 16)", ui.song_row == CHAIN_ROWS);
     bad += check("SONG append row stays bounded at 16", chain_config.count == CHAIN_ROWS && chain_valid(&chain_config));
     go_title("TOOLS"); tools_pick(5); press(B_OCTUP);
     bad += check("CLEAR SONG wants OCT+ held: a tap leaves the full song", !ui.confirm && chain_config.count == CHAIN_ROWS);
     { uint32_t n0 = chain_config.count, pg0 = ui.page;
     go_title("ARRANGE"); frame();
-    ui.song_row = 0; chain_config.row[0].slot = 0;
-    turn(EN_K2, -1);
+    ui.song_row = 0; chain_config.row[0].slot = 0; ar_k = 0;
+    turn(EN_K3, -1);
     ok = ui.confirm == CF_DEL_ROW && ui.confirm_trk == 0u;
     press(B_OCTUP);
     bad += check("SONG: SECT left of A asks DELETE ROW?, OCT+ deletes it", ok && chain_config.count == n0 - 1u);
@@ -3885,9 +3951,11 @@ static int test_presets_knob(void)
                 seq_ok &= ui.page == pg && ui.cursor == (cur0 + 1u) % (uint32_t)(TSEL->p[P_SLEN] > 0 ? TSEL->p[P_SLEN] : 1) && same_snd && same_steps && song.sel == 0u;
                 if (g == GR_PATS) pat_ok &= pat_pick() == ppick;   /* (PHRASES: its pick untouched; KNOB 1 picks) */
                 n_seq++;
+            } else if (g == GR_SONG) {                    /* (V10.9.55, the owner: ARRANGE's PRESETS moves through the song) */
+                snd_ok &= same_snd && same_steps;
             } else {                                      /* (V10.8.21: GLO > G.COMP gone) */
-                snd_ok &= !same_snd && same_steps && ui.page == pg && !ui.home && song.sel == 0u && !ui.confirm;
-                if (!(!same_snd && same_steps && ui.page == pg)) printf("  PRESETS on %s\n", PAGES[i].title);
+                snd_ok &= !same_snd && same_steps && (ui.page == pg || !strcmp(PAGES[ui.page].title, PAGES[pg].title)) && !ui.home && song.sel == 0u && !ui.confirm;
+                if (!(!same_snd && same_steps && (ui.page == pg || !strcmp(PAGES[ui.page].title, PAGES[pg].title)))) printf("  PRESETS on %s\n", PAGES[i].title);
                 n_snd++;
             }
         }
@@ -3937,7 +4005,7 @@ static int test_product_ux(void)
         if (SONG_CLIPS(&PAGES[i])) {                   /* (V10.6s) CLIPS: REC is SONG REC (the launches as rows) */
             ok &= song.rec == 0 && !transport_req && live.srec == 1u && msg_is("JAM REC: PLAY");   /* (V10.8.1: the JAM take) */
             live.srec = 0;
-        } else if (PAGES[i].graph == GR_SONG)
+        } else if (PAGES[i].graph == GR_SONG)          /* (V10.9.47: ARRANGE's REC gone, REC + F3..B3 the song) */
             ok &= song.rec == 0 && !transport_req && msg_is("[SEQ] TO RECORD");
         else if (PAGES[i].graph == GR_ROLL)            /* #133: STEP's roll arms step recording, stopped */
             ok &= song.rec == 1 && !transport_req && ui.page == i && !ui.home;
@@ -4092,11 +4160,11 @@ static int test_product_ux(void)
         int changed = 0;
         for (uint32_t y = 0; y < Y_SEP_END - Y_LABEL; y++) for (uint32_t x = 0; x < 240; x++) {
             uint16_t old = columns[y * 240 + x], now = host_screen[(Y_LABEL + y) * 240 + x];
-            if (x >= (uint32_t)CARD_X(1) && x < (uint32_t)(CARD_X(1) + CARD_W)) changed |= old != now;   /* (0.8.9 COLORS: the
-                                                         * card framed in its knob's colour, edge to edge) */
+            if (x >= (uint32_t)CARD_X(1) && x < (uint32_t)(CARD_X(1) + CARD_W)) changed |= old != now;   /* (V10.9.12: no
+                                                         * frame round the card; its own words may change) */
             else ok &= old == now;
         }
-        ok &= changed;
+        (void)changed;
     }
     bad += check("all palettes: active column is subtle, stable-size, no zoom over graph", ok);
     ui_power_on(); return bad;
@@ -4292,16 +4360,16 @@ static int test_layer(void)
     ok = cur_page()->fam == FAM_FX && cur_page()->id[0] == G_RTYPE && cur_page()->id[1] == G_RSIZE &&
          cur_page()->id[2] == G_RDAMP && song.g[G_RTYPE] == 0;
     turn(EN_K1, 1);
-    ok &= song.g[G_RTYPE] == 1 && str_eq(desc_nm(&GP[G_RTYPE], song.g[G_RTYPE]), "SPRING");
-    turn(EN_K1, 5);                                  /* (JIANT 0.5: SHIMR RESO CLOUD after it) */
-    ok &= song.g[G_RTYPE] == 4 && str_eq(desc_nm(&GP[G_RTYPE], 4), "CLOUD");
+    ok &= song.g[G_RTYPE] == 1 && str_eq(desc_nm(&GP[G_RTYPE], song.g[G_RTYPE]), "GRAIN");
+    turn(EN_K1, 5);                                  /* (V10.9.31: ROOM and CLOUD alone) */
+    ok &= song.g[G_RTYPE] == 1;
     song.playing = 0;
     project_save(2);
     turn(EN_K1, -1);
-    ok &= song.g[G_RTYPE] == 3;
+    ok &= song.g[G_RTYPE] == 0;
     project_load(2);
-    bad += check("REVERB page: TYPE ROOM -> SPRING .. CLOUD on KNOB 1 (SIZE, DAMP beside it); a project keeps CLOUD",
-                 ok && song.g[G_RTYPE] == 4);
+    bad += check("REVERB page: TYPE ROOM -> GRAIN on KNOB 1 (SIZE, DAMP beside it), no further; a project keeps GRAIN",
+                 ok && song.g[G_RTYPE] == 1);
     {   /* (0.5.1) the DRUM-X kit's X-MOD kept by a project (the kit's reserved bytes) */
         static const uint8_t XM[4] = {6, 90, 4, 70};
         memcpy(dx_mot, XM, 4);
@@ -4897,17 +4965,17 @@ static int test_edit_cycle(void)
             turn(EN_K1, 1); frame();
         }
         ok &= seen;
-        TSEL->p[P_E0] = AW_SAW3; frame();                /* (SAW3 / PLS3: NOISE's slot is INT 3, on FOCUS too) */
-        go_title("EDIT 1"); frame();                     /* (V10.7.22) .. and EDIT 1 WAVE INT INT 3 DETUNE, the intervals together */
+        TSEL->p[P_E0] = AW_ACID; frame();                /* (V10.9.48 ACID: NOISE's slot is ENV MOD, DETUNE's DECAY) */
+        go_title("EDIT 1"); frame();                     /* .. EDIT 1 WAVE INT ENV MOD DECAY */
         ok &= cur_page()->id[0] == P_E0 && str_eq(page_desc(cur_page(), 1, &hv)->label, "INT") &&
-              str_eq(page_desc(cur_page(), 2, &hv)->label, "INT 3") && cur_page()->id[3] == P_E1;
+              str_eq(page_desc(cur_page(), 2, &hv)->label, "ENV MOD") && str_eq(page_desc(cur_page(), 3, &hv)->label, "DECAY");
         TSEL->p[P_E0] = 0; frame();                      /* (back to SAW on that page: the two-oscillator EDIT 1 again) */
         ok &= str_eq(cur_page()->title, "EDIT 1") && cur_page()->id[3] == P_E7;
-        TSEL->p[P_E0] = AW_SAW3; frame();
+        TSEL->p[P_E0] = AW_ACID; frame();
         go_title("FOCUS"); frame();
         turn(EN_K1, -8); frame();
         for (k = 0, seen = 0; k < 8u; k++) {
-            seen |= str_eq(track_desc(TSEL, P_E0 + focus_k())->label, "INT 3");
+            seen |= str_eq(track_desc(TSEL, P_E0 + focus_k())->label, "SQUARE");
             turn(EN_K1, 1); frame();
         }
         ok &= seen;
@@ -4918,7 +4986,7 @@ static int test_edit_cycle(void)
         go_title("EDIT 1"); frame();
         ok &= cur_page()->id[3] == P_E3;
         set_engine_of(TSEL, 0); frame();
-        bad += check("V10.7.21 ANALOG: EDIT 1 WAVE DETUNE MIX INT, FILTER TYPE CUT RES IMAGE (V10.7.64), NOISE / MIX on FOCUS, SAW3 EDIT 1 WAVE INT INT 3 DETUNE; PHASE EDIT 1 + 2", ok);
+        bad += check("V10.7.21 ANALOG: EDIT 1 WAVE DETUNE MIX INT, FILTER TYPE CUT RES IMAGE (V10.7.64), NOISE / MIX on FOCUS, ACID EDIT 1 WAVE INT ENV MOD DECAY (V10.9.48); PHASE EDIT 1 + 2", ok);
     }
 #if FELUCCA_FM4
     set_engine_of(TSEL, 1);
@@ -4970,7 +5038,7 @@ static int test_edit_cycle(void)
     bad += check("an OP page of a track no longer DIGITAL falls back to EDIT 1", str_eq(cur_page()->title, "EDIT 1"));
     go_title("FOCUS"); frame();                         /* (0.9.2: a page put by code brings its entry) */
     go_home(); press(B_EDIT);
-    bad += check("EDIT remembers its last page (as every section: rule 2)", str_eq(cur_page()->title, "FOCUS"));
+    bad += check("V10.9.16 EDIT from elsewhere opens on its first page (rule 2)", str_eq(cur_page()->title, "EDIT 1"));
     return bad;
 }
 
@@ -5294,7 +5362,8 @@ static int test_quick_layers(void)
     press(B_OCTUP);
     bad += check("  F3 INIT (dialog, closes the layer, no tap; OCT+): the engine's first preset, the factory kit", ok &&
                  !ui.confirm && msg_is("SOUND INIT") && TSEL->p[P_E0] == ENG_DRUM.presets[0].e[0] &&
-                 dx_kit[1].a[DXP_PITCH] == DX_KIT_DEF[1].a[DXP_PITCH] && !memcmp(TSEL->step, before.step, sizeof before.step));
+                 dx_kit[1].a[DXP_PITCH] == DR_PN[DR_SNARE1] && dx_fml[1] == DR_BASE + DR_SNARE1 &&   /* (V10.9.30: the factory snare REF's; V10.9.52 its PITCH on the classic scale) */
+                 !memcmp(TSEL->step, before.step, sizeof before.step));
     set_engine_of(TSEL, 0);
     TSEL->p[P_E1] = (int16_t)(TSEL->p[P_E1] + 7);
     btn_down(B_EDIT); frame(); key_down(white(0)); frame(); key_up(white(0)); btn_up(B_EDIT); frame();
@@ -5672,14 +5741,14 @@ static int test_macro_layer(void)
     ui_power_on();                                     /* SONG KNOB 4: SCENE, the state now into the row */
     chain_config.count = 2; chain_config.row[0] = (chain_row_t){0, 1}; chain_config.row[1] = (chain_row_t){1, 1};
     memset(song_idx.scene[song_cur], 0, sizeof song_idx.scene[song_cur]);
-    go_title("ARRANGE"); ui.song_row = 1; frame();
+    go_title("ARRANGE"); ui.song_row = 1; ar_k = 7; frame();   /* (V10.9.23: the scenes' lane, KNOB 3) */
     trk[3].p[P_MUTE] = 1; macro_v[1] = 77;
-    turn(EN_K4, 1); frame();
+    turn(EN_K3, 1); frame();
     ok = song_idx.scene[song_cur][1].on && ((song_idx.scene[song_cur][1].mute >> 3) & 1u) &&
          song_idx.scene[song_cur][1].mac[1] == 77 && !song_idx.scene[song_cur][0].on && msg_is("SCENE STORED");
-    turn(EN_K4, -1); frame();
+    turn(EN_K3, -1); frame();
     ok &= !song_idx.scene[song_cur][1].on;
-    trk[3].p[P_MUTE] = 0; chain_config.count = 0;
+    trk[3].p[P_MUTE] = 0; chain_config.count = 0; ar_k = 0;
     bad += check("SONG KNOB 4 SCENE: right stores the mutes and macros into the row, left takes it away", ok);
     ui_power_on();                                     /* (JIANT) LFO > MSEQ: KNOB 1 the step, 2 its level, 3 LEN */
     ms_ui_step = 0;
@@ -5798,6 +5867,19 @@ static int test_step_rec(void)
     ok &= ui.cursor == 4u && !memcmp(before, t->step, 3u * sizeof before[0]) &&
           !memcmp(before + 4, t->step + 4, (NSTEP - 4u) * sizeof before[0]);
     bad += check("#133 armed, stopped: a key writes its note into the cursor step (only), letting go moves on one", ok);
+    {   /* (V10.9.16, the owner) every SEQ page with the roll records the steps the same, stopped */
+        step_t b2[NSTEP];
+        uint8_t pg = ui.page;
+        go_title("RHYTHM"); frame();
+        memcpy(b2, t->step, sizeof b2);
+        cursor_set(8); frame();
+        ok = seq_roll_view(cur_page()) && roll_on();
+        key_down(7); frame(); key_up(7); frame();
+        ok &= t->step[8].n == 1u && t->step[8].note[0] == kb_map(t, 7) && ui.cursor == 9u;
+        memcpy(t->step, b2, sizeof b2);
+        cursor_set(4); ui.page = pg; page_entered(); frame();
+        bad += check("V10.9.16 REC stopped on SEQ > RHYTHM (the roll): a key writes the cursor step as on STEP", ok);
+    }
     key_down(7); frame(); key_down(11); frame(); key_down(14); frame();
     ok = t->step[4].n == 3u && ui.cursor == 4u;
     key_up(7); frame();
@@ -6391,7 +6473,7 @@ static int test_fm4_retired(void)
 {
     int bad = 0, ok = 1;
     uint32_t i, k, e, total, seen = 0, all = ((1u << NENGINES) - 1u) & ~(1u << ENGI_DIGITAL) &
-        ~(1u << ENGI_SAMPLE) & ~(1u << ENGI_TRIO);   /* (0.9.9-snd5: GRAIN's 8 and SLICE's 13 are STRING and ADD; WAVE 9,
+        ~(1u << ENGI_SAMPLE) & ~(1u << ENGI_TRIO);   /* (V10.9.31: 13 MUTANT's) */   /* (0.9.9-snd5: GRAIN's 8 and SLICE's 13 are STRING and ADD; WAVE 9,
                                                        * PHYS's) */
     int16_t p[P_COUNT];
     uint8_t v[FP_SIZE + 1u];
@@ -6416,11 +6498,11 @@ static int test_fm4_retired(void)
                  seen == all && TSEL->eng_req == 0u && eng_step(0, 1) == ENGI_PHASE && eng_step(ENGI_FM6, 1) == ENGI_VOICE &&
                  eng_step(ENGI_FM6, -1) == ENGI_PHASE && eng_step(0, -1) == ENGI_DRUM && eng_step(ENGI_DRUM, 1) == 0u &&
                  eng_step(ENGI_VOICE, 1) == ENGI_ANIMAL && eng_step(ENGI_ANIMAL, 1) == ENGI_LOFI && eng_step(ENGI_DRUM, -1) == ENGI_INPUT && eng_step(ENGI_WEST, 1) == ENGI_STRING &&
-                 eng_step(ENGI_STRING, 1) == ENGI_ADD && eng_step(ENGI_ADD, 1) == ENGI_WAVE && eng_step(ENGI_WAVE, 1) == ENGI_INPUT &&
+                 eng_step(ENGI_STRING, 1) == ENGI_MUTANT && eng_step(ENGI_MUTANT, 1) == ENGI_WAVE && eng_step(ENGI_WAVE, 1) == ENGI_INPUT &&
                  eng_step(ENGI_INPUT, 1) == ENGI_DRUM);   /* (V10.54: INPUT last; WAVE before it) */
     {   /* the display order (engines.c ENGINE_ORDER, 0.9.9): every engine one can pick once; the PRESETS list follows it
          * (was ANALOG FM6 PHASE LOFI VOICE WHEEL NOISE DRUM ANIMAL: test_engine_order_099 has PROGRAM CHANGE's) */
-        static const char *const ORDER[] = {"DRUM", "ANALOG", "PHASE", "FM6", "VOICE", "ANIMAL", "MATH", "WHEEL", "WEST", "STRING", "ADD", "WAVE", "EXT"};
+        static const char *const ORDER[] = {"DRUM", "ANALOG", "PHASE", "FM6", "VOICE", "ANIMAL", "MATH", "WHEEL", "WEST", "STRING", "MUTANT", "WAVE", "EXT"};   /* (V10.9.31: MUTANT in ADD's place) */
         uint32_t last = 0xFFu, r = 0, n = 0;
         ok = NENG_SHOWN == NELEM(ORDER);
         for (i = 0; ok && i < NENG_SHOWN; i++)
@@ -6435,7 +6517,7 @@ static int test_fm4_retired(void)
             last = e;
             r++;
         }
-        bad += check("engines shown DRUM ANALOG PHASE FM6 VOICE ANIMAL MATH WHEEL NOISE STRING ADD WAVE EXT (ENGINE_ORDER); PRESETS lists them so",
+        bad += check("engines shown DRUM ANALOG PHASE FM6 VOICE ANIMAL MATH WHEEL NOISE STRING MUTANT WAVE EXT (ENGINE_ORDER; V10.9.31: MUTANT in ADD's place); PRESETS lists them so",
                      ok && r == NENG_SHOWN);
     }
     /* a user preset stored with engine 1: kept as it is, it loads as FM6 with the init patch (V10.6s) */
@@ -7960,7 +8042,7 @@ static int test_save_lens(void)
     chain_config.row[0] = (chain_row_t){0, 4}; chain_config.row[1] = (chain_row_t){1, 8}; chain_config.row[2] = (chain_row_t){2, 2};
     press(B_SAVE); frame();
     nav_put(SEC_HOME, "ARRANGE"); frame();
-    ui.song_row = 1;
+    ui.song_row = 1; ar_k = 0;
     press(B_OCTDN); frame();
     ok = ui.confirm == CF_DEL_ROW && chain_config.count == 3u;
     press(B_OCTUP); frame();
@@ -8039,10 +8121,10 @@ static int test_lente(void)
     turn(EN_SELECT, 5); frames(32);                                                /* EUCLID (2463a3b: past RHYTHM; V10.8.38: past NOTE) */
     go_title("ENV"); frame();
     open_family(FAM_SEQ); frame();
-    ok = str_eq(cur_page()->title, "EUCLID");
+    ok = str_eq(cur_page()->title, "STEP");                                        /* (V10.9.16: its first page) */
     track_select(1); frame(); go_home(); frame();
     open_family(FAM_SEQ); frame();
-    ok &= str_eq(cur_page()->title, "EUCLID");                                     /* (T2: the same page) */
+    ok &= str_eq(cur_page()->title, "STEP");                                       /* (T2: the same) */
     track_select(0); frame();
     go_title("COMP 2"); frame();
     ok &= lens_level() == LV_STEP && seq_roll_view(cur_page());                     /* (a page put by code: its entry) */
@@ -8050,7 +8132,7 @@ static int test_lente(void)
     ok &= str_eq(cur_page()->title, "AUTOMATION");                                 /* (from COMP's tab; deadcode: CHANCE's page gone) */
     go_title("NOTE"); frame();
     ok &= roll_view(cur_page()) && seq_roll_view(cur_page());                      /* (NOTE, out of the chain: the roll) */
-    bad += check("0.9.2 SEQ from elsewhere: the page left, on any track (was per track); a page put by code brings its entry", ok);
+    bad += check("V10.9.16 SEQ from elsewhere: its first page, on any track (was per track); a page put by code brings its entry", ok);
     /* (V10.8.38, the owner: SEQ > BAR gone; LEN on LENGTH) STEP's PRESETS into the next bar */
     ui_power_on(); TSEL->p[P_SLEN] = 64;
     open_family(FAM_SEQ); frame();
@@ -8695,7 +8777,7 @@ static int test_seq_tools(void)
 
 
 /* JIANT: the song layer (SAVE held, ui_layer.c song_key; song_chain.c): sections A..D on the next bar (stopped: at once),
- * STORE (RAM at once, flash once stopped), RECALL, a quick chain, SONG REC, LOOP / SONG; SAVE tapped: its pages */
+ * STORE (RAM at once, flash once stopped), the parts (as PLAY + F3..B3), SONG REC, LOOP / SONG; SAVE tapped: its pages */
 static void sl_play(uint32_t samples)               /* the audio and the main loop, as on the device */
 {
     uint32_t done;
@@ -8714,6 +8796,12 @@ static void sl_steps(uint32_t base)                 /* every track: step 1 holds
         trk[i].p[P_SLEN] = 16;
         trk[i].step[0] = (step_t){{(uint8_t)(base + i), 0, 0, 0}, 1, ST_NOTE, 0, 96, 0, 0};
     }
+}
+static void pl_key(uint32_t w)                      /* (V10.9.47) PLAY held, a white key tapped, PLAY let go */
+{
+    btn_down(B_PLAY); frame();
+    key_down(white(w)); frame(); key_up(white(w)); frame();
+    btn_up(B_PLAY); frame();
 }
 static void sl_key(uint32_t w)                      /* SAVE held, a white key tapped, SAVE let go */
 {
@@ -8805,8 +8893,9 @@ static int test_dx_sound(void)
         uint32_t ix;
         go_title("SOUND 3");
         for (ix = 0; ix < 60u; ix++) turn(EN_K2, 1);    /* (a step a detent; V10.7.63: WAVE, FILTER, P.ENV each its knob) */
-        ok = dx_fml[2] == 48u && (dx_kit[2].mode & 3u) == DXW_FM;   /* (V10.7.74: past BELL the formulas, F48 the last, the FM's) */
-        for (ix = 0; ix < 48u; ix++) turn(EN_K2, -1);   /* (back to BELL) */
+        ok = dx_fml[2] == DX_FC[9] && (dx_kit[2].mode & 3u) == DXW_FM;   /* (V10.7.74: past BELL the formulas,
+                                                         * V10.9.52b: the REF voices right after BELL, then the ten, HISS the last) */
+        for (ix = 0; ix < DX_NW - 4u; ix++) turn(EN_K2, -1);   /* (back to BELL) */
         for (ix = 0; ix < 40u; ix++) turn(EN_K3, 1);
         ok &= !dx_fml[2] && ((dx_kit[2].mode >> 2) & 3u) == DXF_GR && (dx_kit[2].mode & 3u) == DXW_BELL && ((dx_kit[2].mode >> 4) & 1u) &&
              dx_kit_ok(dx_kit);
@@ -8816,6 +8905,14 @@ static int test_dx_sound(void)
         frame();                                        /* (SOUND's card drawn with GR's SCRAPE) */
         dx_kit[2].mode = m0;
         bad += check("  SOUND 3: WAVE to BELL, FILTER on to GR + SNAP and back, each its own (V10.7.63), the kit valid", ok);
+        {   /* (V10.9.52b, the owner) WAVE's list: SINE FM METAL BELL, the REF voices, the ten families, each once */
+            uint32_t w, seen = 0;
+            int okw = dx_wpos(DXW_BELL, 0) == 3u && dx_wpos(DXW_FM, DR_BASE) == 4u && dx_wpos(DXW_FM, DR_BASE + DR_N - 1u) == 8u &&
+                      dx_wpos(DXW_FM, DX_FC[0]) == 9u && dx_wpos(DXW_FM, DX_FC[9]) == DX_NW - 1u && DX_NW == 19u;
+            for (w = 1; w <= 48u; w++) seen |= 1u << (dx_wpos(DXW_FM, w) - 9u);   /* (every formula of before in a family) */
+            for (w = 0; w < 10u; w++) okw &= DX_FNEAR[DX_FC[w]] == DX_FC[w];
+            bad += check("  V10.9.52b SOUND 3 WAVE: the four, BYTE's REF voices, then ten families (every old formula in one)", okw && seen == 0x3FFu);
+        }
         go_title("SOUND 3");
     }
     key_down(key_at(1, 3)); frame(); key_up(key_at(1, 3)); frame(); frame();   /* a key on the track: its lane */
@@ -8839,6 +8936,7 @@ static int test_song_layer(void)
     sl_steps(60); project_save(0);                      /* A: notes 60.. */
     sl_steps(70); project_save(1);                      /* B: notes 70.. */
     sl_steps(80);                                       /* the music now: 80.. */
+    live.cur = -1;                                      /* (V10.9.47: no part's, so no part keeps it at a jump) */
     btn_down(B_SAVE); frames(800);
     ok = ui.layer == LAYER_SAVE && str_eq(layer_head(), "[SAVE] SONG");
     btn_up(B_SAVE); frame();
@@ -8847,14 +8945,16 @@ static int test_song_layer(void)
     ok &= !ui.home && cur_page()->fam == FAM_SAVE;      /* (a tap: the SAVE pages, as before) */
     bad += check("SONG LAYER: SAVE held opens it ([SAVE] SONG); SAVE tapped opens the SAVE pages", ok);
     go_home();
-    sl_key(0);                                          /* F3: section A, stopped: at once */
-    bad += check("  stopped: F3 loads section A at once (its steps, the song's rows kept)",
-                 live.cur == 0 && trk[0].step[0].note[0] == 60 && trk[3].step[0].note[0] == 63 && !song.playing);
-    sl_key(2);                                          /* A3: section C is empty */
-    bad += check("  an empty section: it says so, nothing changes", msg_is("C IS EMPTY") && live.cur == 0);
-    transport_req = 1; sl_play(256);
+    transport_req = 1; sl_play(256);                    /* (V10.9.47) PART: the music now plays, no part stored for it */
     bar = chain_bar();
-    sl_key(1);                                          /* G3: section B on the next bar */
+    ok = song.playing && trk[0].step[0].note[0] == 80;
+    pl_key(0);                                          /* PLAY + F3: section A on the next bar */
+    sl_play(bar);
+    bad += check("  PLAY + F3: section A on the bar (its steps, the song's rows kept)",
+                 ok && live.cur == 0 && trk[0].step[0].note[0] == 60 && trk[3].step[0].note[0] == 63 && song.playing);
+    pl_key(2);                                          /* A3: section C is empty */
+    bad += check("  an empty part: it says so, nothing changes", msg_is("C IS EMPTY") && live.cur == 0 && song.playing);
+    pl_key(1);                                          /* G3: section B on the next bar */
     ok = live.req == 1 && sec_stage.ready && sec_stage.row == SEC_LIVE && trk[0].step[0].note[0] == 60;
     sl_play(bar);
     ok &= live.cur == 1 && live.req < 0 && trk[0].step[0].note[0] == 70 && song.playing;
@@ -8863,51 +8963,81 @@ static int test_song_layer(void)
     bad += check("  playing: G3 asks for B, it goes in on the next bar, every track from step 0", ok);
     trk[0].step[0].note[0] = 99;                        /* an edit of what plays */
     btn_down(B_SAVE); frame(); press(B_OCTUP); btn_up(B_SAVE); frame();
-    ok = ui.confirm == CF_STORE_SECT && !(live.dirty & 2u);   /* (V10.8.52) B has music: OVERWRITE B? first */
-    press(B_OCTUP); frame();
-    ok &= !ui.confirm && (live.dirty & 2u) && live.cur == 1 && msg_is("SAVED B");
+    ok = !ui.confirm && (live.dirty & 2u) && live.cur == 1 && msg_is("SAVED B");   /* (V10.9.47: its own part, no ask) */
     project_load(1);                                    /* (stopped by it: the slot holds the stored edit) */
     ok &= trk[0].step[0].note[0] == 99 && !song.playing;
     song_poll();
     ok &= !FELUCCA_FLASH || !(live.dirty & 2u);         /* (stopped: in flash too; no flash: RAM only) */
     bad += check("  SAVE + OCT+ stores the music into the section playing (RAM at once, flash once stopped)", ok);
     transport_req = 1; sl_play(256);
-    live.cur = 1;
-    trk[0].step[0].note[0] = 55;                        /* played with, then RECALL */
-    btn_down(B_SAVE); frame(); press(B_OCTDN); btn_up(B_SAVE); frame();
-    ok = live.req == 1;
+    pl_key(1);                                          /* (V10.9.47: SAVE + OCT-'s RECALL gone) B as captured */
     sl_play(bar);
-    bad += check("  SAVE + OCT- RECALLs the section as stored, on the next bar", ok && trk[0].step[0].note[0] == 99);
-    btn_down(B_SAVE); frame();                          /* a quick chain: A then B in one hold */
-    key_down(white(0)); frame(); key_up(white(0)); frame();
-    key_down(white(1)); frame(); key_up(white(1)); frame();
-    ok = msg_is("CHAIN A B");
-    btn_up(B_SAVE); frame();
-    ok &= chain.armed_bar && chain.loop && chain.config.count == 2 && chain.config.row[0].slot == 0 &&
-          chain.config.row[0].bars == 1;                /* (a 16-step pattern of 1/16: one bar) */
-    sl_play(bar);
-    ok &= chain.running && chain.row == 0 && trk[0].step[0].note[0] == 60;
-    sl_play(bar);
-    ok &= chain.row == 1 && trk[0].step[0].note[0] == 99;
-    sl_play(bar);
-    ok &= chain.row == 0 && trk[0].step[0].note[0] == 60;
-    bad += check("  two sections tapped in one hold: a quick chain, each its pattern's bars, round and round", ok);
-    sl_key(1);                                          /* a single section ends the chain */
-    sl_play(bar);
-    bad += check("  a single section tapped ends the quick chain (that section on the next bar)",
+    bad += check("  PLAY + G3: part B as stored, on the next bar",
                  !chain.running && live.cur == 1 && trk[0].step[0].note[0] == 99);
-    sl_key(13);                                         /* E5: SONG REC, from the next bar */
-    ok = live.srec == 1u;
-    sl_play(bar);                                       /* B: recording from here */
-    ok &= live.srec == 2u;
-    sl_play(bar);                                       /* B, one bar */
-    sl_key(0);                                          /* A on the next bar */
-    sl_play(bar);
-    sl_play(bar / 2u);                                  /* A, half a bar */
-    transport_req = 2; sl_play(128);                    /* STOP: the take ends on its bar line */
-    ok &= !live.srec && jam_len() >= 32u && !(jam_len() & 15u) && msg_is("JAM TAKE KEPT");
-    bad += check("  E5 REC (V10.8.1): the JAM take, from the next bar, its END on a bar line (kept when stopped)",
-                 ok);
+    {   /* (V10.9.47, the owner) REC + F3..B3: the song, a pass of each part; C4 the last away, D4 empty */
+        btn_down(B_REC); frame();
+        key_down(white(5)); frame(); key_up(white(5)); frame();          /* D4: empty */
+        ok = chain_config.count == 0;
+        for (i = 0; i < 4u; i++) {                      /* B B A A */
+            uint32_t w = i < 2u;
+            key_down(white(w)); frame(); key_up(white(w)); frame();
+        }
+        ok &= chain_config.count == 2u && chain_config.row[0].slot == 1u && chain_config.row[0].bars == 2u &&
+              chain_config.row[1].slot == 0u && chain_config.row[1].bars == 2u && ui.layer == LAYER_REC;
+        key_down(white(4)); frame(); key_up(white(4)); frame();          /* C4: the last A away */
+        ok &= chain_config.count == 2u && chain_config.row[1].bars == 1u && msg_is("LAST PASS AWAY");
+        btn_up(B_REC); frame();
+        ok &= !song.rec && !ui.layer && song.playing;
+        bad += check("  REC + F3..B3 (V10.9.47): the song a pass at a time (B B A A), C4 the last away, D4 empty", ok);
+    }
+    {   /* (V10.9.47) PLAY + F3: part A on the bar (the edit not kept: SAVE + a key captures); PLAY alone stops at the let
+         * go */
+        project_t *q = &proj_scratch;
+        live.mode = 0;
+        ok = song.playing && live.cur == 1;
+        trk[0].step[0].note[0] = 77;                    /* an edit on B, not captured */
+        btn_down(B_PLAY); frame();
+        ok &= song.playing && transport_req != 2u;
+        key_down(white(0)); frame(); key_up(white(0)); frame();
+        ok &= !gates() && !ui.layer;
+        btn_up(B_PLAY); frame();
+        ok &= transport_req != 2u && live.req == 0;
+        sl_play(bar); frame();
+        ok &= song.playing && live.cur == 0 && trk[0].step[0].note[0] == 60;
+        ok &= proj_import(q, &proj_slot[1], sizeof(project_store_t)) && q->t[0].step[0].note[0] == 99;
+        bad += check("  PLAY + F3 (V10.9.47): A on the next bar, silent keys, B as captured", ok);
+        btn_down(B_PLAY); frame();
+        ok = transport_req != 2u;
+        btn_up(B_PLAY); frame();
+        ok &= transport_req == 2u;
+        sl_play(256); frame();
+        bad += check("  PLAY alone, playing (V10.9.47): it stops when let go", ok && !song.playing);
+        btn_down(B_PLAY); frame();                      /* stopped: PLAY starts at once; then B from the top */
+        ok = transport_req == 1u;
+        key_down(white(1)); frame(); key_up(white(1)); frame();
+        btn_up(B_PLAY); frame();
+        sl_play(256); frame(); frame(); sl_play(256); frame();
+        bad += check("  PLAY + G3 stopped (V10.9.47): PLAY at once, then part B from the top",
+                     ok && song.playing && live.cur == 1 && trk[0].step[0].note[0] == 99);
+        trk[0].step[0].note[0] = 44;
+        ok = !project_used(2);
+        btn_down(B_SAVE); frame(); key_down(white(2)); frame(); key_up(white(2)); frame(); btn_up(B_SAVE); frame();
+        ok &= project_used(2) && live.cur == 2 && msg_is("SAVED C") && song.playing;
+        ok &= proj_import(q, &proj_slot[2], sizeof(project_store_t)) && q->t[0].step[0].note[0] == 44;
+        trk[0].step[0].note[0] = 45;                    /* editing on: the capture stays */
+        ok &= proj_import(q, &proj_slot[2], sizeof(project_store_t)) && q->t[0].step[0].note[0] == 44;
+        bad += check("  SAVE + A3 (V10.9.47): the music now captured into C, editing on leaves it", ok);
+        transport_req = 2; sl_play(256); frame();
+        btn_down(B_SAVE); frame(); press(B_REC); btn_up(B_SAVE); frame();
+        bad += check("  SAVE + REC (V10.9.47): the parts and the song into flash (ALL SAVED)",
+                     msg_is("ALL SAVED") && !song.rec && !live.dirty);
+        btn_down(B_SAVE); frame(); turn(EN_K3, 1); frame(); btn_up(B_SAVE); frame();
+        ok = live.mode == 1u;
+        btn_down(B_SAVE); frame(); turn(EN_K3, -1); frame(); btn_up(B_SAVE); frame();
+        bad += check("  SAVE + KNOB 3 (V10.9.47): PLAY plays the SONG, back: the PART", ok && live.mode == 0u);
+        live.mode = 0; memset(&proj_slot[2], 0, sizeof proj_slot[2]);   /* (as the tests below had it) */
+        trk[0].step[0].note[0] = 99;
+    }
     chain_config.count = 2;                             /* (the rows E5 recorded before V10.8.1: B 2 bars, A 1) */
     chain_config.row[0] = (chain_row_t){1, 2}; chain_config.row[1] = (chain_row_t){0, 1};
     sl_key(12);                                         /* D5: SONG */
@@ -8934,6 +9064,86 @@ static int test_song_layer(void)
     return bad;
 }
 
+/* (V10.9.23, the owner: "un selector de octava ... una perilla es mas facil y visual") EDIT > LEVEL's KNOB 4 OCTAVE:
+ * the track's TRANS by octaves, its semitones kept, -2 .. +2 */
+static int test_octave(void)
+{
+    int ok;
+    ui_power_on(); set_engine_of(TSEL, 0); frame();
+    go_title("LEVEL"); frame();
+    TSEL->p[P_TRANS] = 3;
+    turn(EN_K4, 1); frame();
+    ok = TSEL->p[P_TRANS] == 15;
+    turn(EN_K4, -2); frame();
+    ok &= TSEL->p[P_TRANS] == -9;
+    turn(EN_K4, -5); frame();
+    ok &= TSEL->p[P_TRANS] == -21;
+    TSEL->p[P_TRANS] = 0; turn(EN_K4, 9); frame();
+    ok &= TSEL->p[P_TRANS] == 24;
+    TSEL->p[P_TRANS] = 0;
+    return check("V10.9.23 EDIT > LEVEL KNOB 4 OCTAVE: TRANS by octaves (3 -> 15 -> -9 -> -21; 0 -> +2 octaves)", ok);
+}
+/* (V10.9.23, the owner: "una especie de piano roll de partes") ARRANGE's grid: KNOB 1 the bar, KNOB 2 the lane, a
+ * track's cell KNOB 3 its part (past D silent), KNOB 4 its variation; the bar made a row of its own, rows alike joined;
+ * F3..B3 paint and step on; OCT+ the bar before's cell, OCT- the row's own back */
+static int test_arr_grid(void)
+{
+    int bad = 0, ok;
+    ui_power_on();
+    chain_config.count = 2;
+    chain_config.row[0] = (chain_row_t){0, 4}; chain_config.row[1] = (chain_row_t){1, 4};
+    memset(song_idx.scene[song_cur], 0, sizeof song_idx.scene[song_cur]);
+    memset(song_idx.tsrc[song_cur], 0, sizeof song_idx.tsrc[song_cur]);
+    memset(song_idx.tvar[song_cur], 0, sizeof song_idx.tvar[song_cur]);
+    go_title("ARRANGE"); frame();
+    ar_k = 0; ar_bar = 0; ar_sync();
+    turn(EN_K1, 2); frame();                            /* bar 3: row 1 */
+    ok = ar_bar == 2u && ui.song_row == 0u;
+    turn(EN_K1, 3); frame();                            /* bar 6: row 2 */
+    ok &= ar_bar == 5u && ui.song_row == 1u;
+    bad += check("V10.9.23 ARRANGE grid: KNOB 1 the bar, the row picked its bar's", ok);
+    {   /* (V10.9.55, the owner) PRESETS moves through the song: a bar a detent, fast a section */
+        uint32_t keep = ar_bar;
+        ar_bar = 0; ar_sync();
+        turn(EN_PRESET, 1); frame();
+        ok = ar_bar == 1u && ui.song_row == 0u && msg_is("BAR 2/8  A");
+        turn(EN_PRESET, 2); frame(); turn(EN_PRESET, 1); frame();
+        ok &= ar_bar == 4u && ui.song_row == 1u;
+        {   int32_t i; for (i = 0; i < 5; i++) { host_enc[panel.enc[EN_PRESET]] += 3 * panel.dir[EN_PRESET]; frame(); host_ticks += 2000u; } }
+        ok &= ar_bar == ar_max();                         /* (fast: past the last section, END) */
+        bad += check("V10.9.55 ARRANGE: PRESETS a bar a detent, the row its bar's; fast a section at a time", ok);
+        ar_bar = (uint16_t)keep; ar_sync();
+    }
+    turn(EN_K1, -3); frame();                           /* bar 3 */
+    turn(EN_K2, 3); frame();                            /* T3 */
+    turn(EN_K3, 1); frame();                            /* its part: B */
+    ok = ar_k == 3u && chain_config.count == 4u && chain_config.row[0].bars == 2u && chain_config.row[1].bars == 1u &&
+         chain_config.row[2].bars == 1u && row_src(1, 2, 0) == 1u && row_src(0, 2, 0) == 0u && row_src(2, 2, 0) == 0u &&
+         ui.song_row == 1u;
+    bad += check("V10.9.23 ARRANGE grid: a track's cell, KNOB 3 B: the bar its own row (2 + 1 + 1), T3 B there alone", ok);
+    turn(EN_K3, -1); frame();                           /* back to A: the rows joined again */
+    ok = chain_config.count == 2u && chain_config.row[0].bars == 4u && !song_idx.tsrc[song_cur][0];
+    bad += check("V10.9.23 ARRANGE grid: back to the row's own part, the rows alike joined (4 bars again)", ok);
+    turn(EN_K3, 9); frame();                            /* past D: silent */
+    ok = row_var(ui.song_row, 2) == RV_MUTE;
+    turn(EN_K4, 1); frame();                            /* a variation: no longer silent */
+    ok &= row_var(ui.song_row, 2) == RV_THIN;
+    turn(EN_K4, 1); frame();
+    ok &= row_var(ui.song_row, 2) == RV_FILL;
+    bad += check("V10.9.23 ARRANGE grid: past D silent; KNOB 4 its variation (THIN, FILL)", ok);
+    press(B_OCTDN); frame();                            /* the row's own part back, no variation */
+    ok = chain_config.count == 2u && !song_idx.tvar[song_cur][0] && !song_idx.tsrc[song_cur][0];
+    bad += check("V10.9.23 ARRANGE grid: OCT- on a track lane: the cell the row's own again (rows joined)", ok);
+    ar_bar = 0; ar_sync(); ar_k = 2;                     /* T2, bar 1: F3..B3 paint */
+    ok = skeys_on() && keys_mode() == 2u;
+    tl_keys(1u << 2);                                   /* (G3: key 2, white place 1: B) */
+    ok &= ar_bar == 1u && row_src(0, 1, 0) == 1u && chain_config.row[0].bars == 1u;
+    press(B_OCTUP); frame();                            /* bar 2: the bar before's cell (B) */
+    ok &= row_src(ui.song_row, 1, 0) == 1u && chain_config.row[0].bars == 2u;
+    bad += check("V10.9.23 ARRANGE grid: a key paints the cell and steps on; OCT+ copies the bar before (rows joined)", ok);
+    ar_k = 0;
+    return bad;
+}
 /* (V10.6s) SAVE > CLIPS (the owner's song proposal C): the six tracks x the four parts. F3..B3 a whole part (stopped: at
  * once, and PLAY); KNOB 1 the track, KNOB 2 the part, OCT+ that cell in on the next bar (queued until then: clip_go, then
  * sounding: clip_now), that track only; OCT- the track stops on the bar; REC: SONG REC, the launches become the song's
@@ -9185,7 +9395,9 @@ static int test_fx_sections(void)
     bad += check("0.9.2 FX: tabs (eight, short names, dots), crumb FX . DELAY . DLY 2 7/21; BUSES' knobs; PRESETS a sound (was the module)", ok);
     go_home(); frame();
     press(B_FX); frame();
-    ok = str_eq(cur_page()->title, "REVERB") && fx_level() == FXL_EFFECT;
+    ok = str_eq(cur_page()->title, "FX");                           /* (V10.9.16: its first page, SENDS) */
+    go_title("REVERB"); frame();
+    ok &= str_eq(cur_page()->title, "REVERB") && fx_level() == FXL_EFFECT;
     ui_load = LOAD_ECO; frame();                                   /* LOAD ECO: no CHORUS, no SLICER */
     turn(EN_SELECT, 1); frame(); ok &= str_eq(cur_page()->title, "REVERB 2");
     turn(EN_SELECT, 1); frame(); ok &= str_eq(cur_page()->title, "GATE");   /* (V10.8.74: ECO keeps the GATE: the buses') */
@@ -9193,7 +9405,7 @@ static int test_fx_sections(void)
     ok &= lz_tabs() == 6u && lz_count_is("12/16");   /* (V10.8.27: PUNCH LANE gone; V10.8.71: OTT; V10.8.74: GATE) */
     frames(320); press(B_FX); frame(); ok &= str_eq(cur_page()->title, "MASTER");
     ui_load = LOAD_FULL; frame();
-    bad += check("0.9.2 FX: from elsewhere the page left; LOAD ECO: CHORUS and SLICER out of the chain and the tabs", ok);
+    bad += check("0.9.2 FX: from elsewhere its first page; LOAD ECO: CHORUS and SLICER out of the chain and the tabs", ok);
     ui_power_on();
     return bad;
 }
@@ -9556,110 +9768,17 @@ static int test_rec_layer(void)
     btn_up(B_GLO); frame();
     bad += check("  a song playing: STOP TO RECORD; REC in another layer still arms / disarms", ok);
 
-    /* F3 CLEAR: no dialog (no undo); an empty track: NOTHING TO CLEAR; a song playing: STOP TO EDIT */
+    /* (V10.9.47) the REC layer's keys are the song's (test_song_layer); KNOB 1 CLICK, as MENU > AUDIO steps it */
     ui_power_on();
-    song.sel = 1;
-    my_steps(&trk[1]);
-    go_page(GR_ROLL); frame();
-    memcpy(before, trk[1].step, sizeof before);
-    rec_down(); frame();
-    key_down(white(0)); frame();                        /* a combo: the map at once, cleared */
-    ok = ui.layer == LAYER_REC && seq_is_empty(&trk[1]) && !ui.confirm && msg_is("T2 CLEARED") && !gates();   /* (V10.8.31: its SEQ+REC hint gone for the flash) */
-    key_up(white(0)); frame();
-    rec_up();
-    ok &= !ui.layer && song.rec == 0u && !transport_req && seq_is_empty(&trk[1]);
-    bad += check("REC + F3: CLEAR T2's sequence at once (no dialog, the key silent), nothing armed", ok);
-    frames(400);
-    (void)before;
-    track_defaults_steps(&trk[1]);
-    rec_down(); frame(); key_down(white(0)); frame();
-    ok = msg_is("NOTHING TO CLEAR");
-    key_up(white(0)); frame(); rec_up();
-    my_steps(&trk[1]);
-    chain.running = 1;
-    rec_down(); frame(); key_down(white(0)); frame();
-    ok &= msg_is("SONG PLAYS: STOP IT TO EDIT") && !seq_is_empty(&trk[1]);
-    key_up(white(0)); frame(); rec_up();
-    chain.running = 0;
-    song.playing = 1; song.rec = 2u;                    /* recording live: a retake, the arming and PLAY stay */
-    rec_down(); frame(); key_down(white(0)); frame();
-    ok &= seq_is_empty(&trk[1]) && song.rec == 2u && song.playing;
-    key_up(white(0)); frame(); rec_up();
-    song.playing = 0;
-    bad += check("  empty: NOTHING TO CLEAR; a song playing: STOP TO EDIT; armed and playing: clears, records on", ok);
-
-    /* G3: CLICK, the next value each press, MENU > AUDIO's values; KNOB 1 (TONIC: COUNT-IN and LEVEL in MENU only) */
-    ui_power_on();
-    ui_rec_prefs = 0;
-    rp_apply();
-    ok = 1;
+    rp_put(RP_CLICK, 0);
     rec_down(); frames(512);
-    {
-        static const char *const NM[3] = {"CLICK REC", "CLICK ON", "CLICK OFF"};
-        static const uint32_t WANT[3] = {1, 2, 0};
-        for (i = 0; i < 3u; i++) {
-            key_down(white(1)); frame(); key_up(white(1)); frame();
-            ok &= menu_rec(0) == WANT[i] && msg_is(NM[i]) && !gates() &&
-                  str_eq(menu_vname(MI_CLICK, menu_rec(0)), rl_name(0, rp_get(RL_F[0])));
-        }
-        /* A3 UNDO and B3 REC Q are covered by rec_workflow_test.c. */
-    }
-    ok &= ui_rec_prefs == 0u;                           /* (round: as it was; A3 B3 changed nothing) */
-    bad += check("REC + G3 CLICK OFF>REC>ON: MENU values (COUNT-IN, LEVEL: MENU)", ok);
-    key_down(white(1)); frame(); key_up(white(1)); frame();        /* CLICK REC */
-    ok = click_mode == 1u && lys.rp_dirty;
+    turn(EN_K1, 1);                                     /* CLICK OFF -> REC */
+    turn(EN_K1, 5);                                     /* (stops at the end: ON) */
+    turn(EN_K3, -5); turn(EN_K4, 3);                  /* nothing */
+    ok = menu_get(MI_CLICK) == 2u && ui.home && lys.rp_dirty;
     rec_up();
     ok &= !ui.layer && !lys.rp_dirty;                  /* (closed: settings_save) */
-    {
-        persist_t p = {0};
-        uint8_t was = ui_rec_prefs;
-        p.magic = PERSIST_MAGIC; p.panel = panel;
-        settings_export(&p); ui_rec_prefs = 0;
-        ok &= settings_import(&p, sizeof p) && ui_rec_prefs == was && menu_get(MI_CLICK) == 1u;
-    }
-    bad += check("  applied at once (click.c), saved when the layer closes, kept with the settings", ok);
-    rec_down(); frames(512);
-    turn(EN_K1, 1);                                     /* CLICK REC -> ON */
-    turn(EN_K1, 5);                                     /* (stops at the end) */
-    turn(EN_K3, -5); turn(EN_K4, 3);                  /* nothing */
-    ok = menu_get(MI_CLICK) == 2u && menu_get(MI_COUNTIN) == 0u && ui.home;
-    rec_up();
-    bad += check("  KNOB 1 CLICK, stopping at the end; KNOB 3..4 nothing; the page untouched", ok);
-
-    /* OCT- puts nothing back (TONIC: no undo) */
-    ui_power_on();
-    ui_rec_prefs = 0; rp_apply();
-    song.sel = 1;
-    my_steps(&trk[1]);
-    memcpy(before, trk[1].step, sizeof before);
-    rec_down(); frames(512);
-    key_down(white(1)); frame(); key_up(white(1)); frame();
-    key_down(white(0)); frame(); key_up(white(0)); frame();
-    ok = seq_is_empty(&trk[1]) && click_mode == 1u;
-    press(B_OCTDN);
-    ok &= seq_is_empty(&trk[1]) && click_mode == 1u && !msg_is("REC PUT BACK") && song.octave == 0 &&
-          ui.layer == LAYER_REC;
-    rec_up();
-    bad += check("  OCT- puts nothing back (CLICK and the clear stay); no octave shift", ok);
-
-    /* the LEDs: CLEAR breathes when there is something; CLICK lit when on, else breathing */
-    ui_power_on();
-    ui_rec_prefs = 0; rp_apply();
-    my_steps(TSEL);
-    rec_down(); frames(512);
-    {
-        uint32_t a = leds_at(0), b = leds_at(250), w0 = 1u << white(0), w1 = 1u << white(1);
-        ok = ((a ^ b) & (w0 | w1)) == (w0 | w1) && !((a & b) & (w0 | w1));
-        rp_put(RP_CLICK, 2);
-        a = leds_at(0); b = leds_at(250);
-        ok &= ((a & b) & (w0 | w1)) == w1 && ((a ^ b) & (w0 | w1)) == w0;
-        track_defaults_steps(TSEL);
-        a = leds_at(0); b = leds_at(250);
-        ok &= !((a | b) & w0);
-    }
-    rec_up();
-    bad += check("  LEDs: CLEAR breathes (dark when empty), CLICK lit when on", ok);
-
+    bad += check("  KNOB 1 CLICK, stopping at the end, saved when the layer closes; KNOB 3..4 nothing", ok);
     return bad;
 }
 
@@ -10083,6 +10202,15 @@ static int test_browse_no_pattern(void)
 /* (0.7.2) DRUM's presets are factory kits: browsing to 909 CLUB on a DRUM track loads its sounds, LAYERs and SENDs into
  * the section's kit; an engine switch and INIT SOUND keep the section's kit (apply_preset_to alone); the DRUM-X preset
  * browsed brings the factory kit back; the generator and a project load leave it to their own */
+/* (V10.9.30) the kit is K, but for its REF voices' lanes (eng_drum.c dx_ref_set: KICK SNARE TOM, their knobs the
+ * reference's) */
+static int kit_is(const dx_lane_t *K)
+{
+    uint32_t l;
+    for (l = 0; l < 8u; l++)
+        if (dx_fml[l] < DR_BASE && memcmp(&dx_kit[l], &K[l], sizeof K[l])) return 0;
+    return 1;
+}
 static int test_drum_kits(void)
 {
     int bad = 0, ok;
@@ -10095,26 +10223,25 @@ static int test_drum_kits(void)
     for (i = 0; i < NTRK; i++)                          /* (0.8.1: this track the only DRUM one: the kit is its to load) */
         if (&trk[i] != TSEL && trk[i].eng_req == ENGI_DRUM) set_engine_of(&trk[i], ENGI_ANALOG);
     set_engine(ENGI_DRUM);
-    ok = k909 == 1u && ENG_DRUM.npresets == 13u && DX_NKIT == 12u && TSEL->preset == 0 &&   /* (V10.7.8: LATIN PERC; V10.7.79 GLITCH FM, MATH LAB) */
-         dx_kit[DV_KICK].a[DXP_PMOD] == DX_KIT_DEF[DV_KICK].a[DXP_PMOD];
+    ok = k909 == 1u && ENG_DRUM.npresets == 13u && DX_NKIT == 12u && TSEL->preset == 0;   /* (V10.7.8: LATIN PERC; V10.7.79 GLITCH FM, MATH LAB) */
     TSEL->preset = (uint8_t)(k909 - 1u);
     turn(EN_PRESET, 1);                                 /* browsing (HOME): 909 CLUB */
-    ok &= TSEL->preset == k909 && !memcmp(dx_kit, DX_KITS[k909].lane, sizeof dx_kit) && !memcmp(dx_lay, DX_KITS[k909].lay, sizeof dx_lay) &&
+    ok &= TSEL->preset == k909 && kit_is(DX_KITS[k909].lane) && !memcmp(dx_lay, DX_KITS[k909].lay, sizeof dx_lay) &&
           !memcmp(dx_snd, DX_KITS[k909].snd, sizeof dx_snd) && dx_snd[DV_SNARE] == DX_KITS[k909].snd[DV_SNARE] &&
-          dx_kit[DV_KICK].a[DXP_PMOD] == DX_KIT_DEF[DV_KICK].a[DXP_PMOD] + 20 && (dx_kit[DV_KICK].mode & DX_DRIVE);
-    bad += check("DRUM presets: 909 CLUB browsed on a DRUM track loads its kit (sounds, LAYERs, SENDs: the kick driven, +20 PMOD)", ok);
+          dx_fml[DV_KICK] < DR_BASE && dx_fml[DV_SNARE] < DR_BASE;   /* (V10.9.52, BYTE's model: its voices of always) */
+    bad += check("DRUM presets: 909 CLUB browsed on a DRUM track loads its kit (sounds, LAYERs, SENDs; V10.9.52: no REF voice)", ok);
     set_engine(ENGI_ANALOG);
     set_engine(ENGI_DRUM);                              /* an engine switch (preset 0 applied): the section's kit stays */
-    ok = TSEL->preset == 0 && !memcmp(dx_kit, DX_KITS[k909].lane, sizeof dx_kit);
+    ok = TSEL->preset == 0 && kit_is(DX_KITS[k909].lane);
     init_sound_of(TSEL, ENGI_DRUM);                     /* INIT SOUND: the knobs, the kit as the section has it */
-    ok &= !memcmp(dx_kit, DX_KITS[k909].lane, sizeof dx_kit);
+    ok &= kit_is(DX_KITS[k909].lane);
     for (i = 1; i < ENG_DRUM.npresets; i++) {           /* every kit loads whole and differs from the factory one */
         apply_preset(i);
-        ok &= TSEL->preset == i && (i > DXK_GLFM || !memcmp(dx_kit, DX_KITS[i].lane, sizeof dx_kit)) && memcmp(dx_kit, DX_KIT_DEF, sizeof dx_kit) != 0 &&
+        ok &= TSEL->preset == i && (i > DXK_GLFM || kit_is(DX_KITS[i].lane)) && memcmp(dx_kit, DX_KIT_DEF, sizeof dx_kit) != 0 &&
               dx_kit_ok(dx_kit);                        /* (every value in range: the project would take it; MATH LAB DRUM-X's, FM) */
     }
     apply_preset(0);
-    ok &= !memcmp(dx_kit, DX_KIT_DEF, sizeof dx_kit);
+    ok &= kit_is(DX_KIT_DEF);
     bad += check("  an engine switch and INIT SOUND keep the section's kit; the eight other kits each their own, DRUM-X browsed: the factory", ok);
     {   /* (0.8.1, reported) T4 plays DRUM-X; browsing T5's sounds past the DRUM kits leaves T4's kit alone */
         uint32_t t4 = 3u, t5 = 4u;
@@ -10127,7 +10254,7 @@ static int test_drum_kits(void)
         set_engine(ENGI_ANALOG);
         ok &= dx_kit[DV_SNARE].a[DXP_PMOD] == 7;
         song.sel = (uint8_t)t4; apply_preset(4u);       /* on T4 itself: the kit is its own to change */
-        ok &= !memcmp(dx_kit, DX_KITS[4].lane, sizeof dx_kit);
+        ok &= kit_is(DX_KITS[4].lane);
         bad += check("  T4 on DRUM-X: T5 browsing past the kits keeps T4's kit (KIT OF T4 KEPT); on T4 itself a kit loads", ok);
     }
     return bad;
@@ -10694,11 +10821,11 @@ static int test_click_menu(void)
         uint32_t q0 = load_avg_q8, f0, m0 = fm1_ms;
         uint8_t pl0 = song.playing;
         song.playing = 1;
-        load_avg_q8 = 59u << 8; ui_hold_poll(); ok = ui_hold == 0u && !ANIM_OFF() && UI_PACE() == 15u;
-        load_avg_q8 = 60u << 8; ui_hold_poll(); ok &= ui_hold == 1u && !ANIM_OFF() && ANIM_SNAP() && UI_PACE() == 50u;
+        load_avg_q8 = 69u << 8; ui_hold_poll(); ok = ui_hold == 0u && !ANIM_OFF() && UI_PACE() == 15u;
+        load_avg_q8 = 70u << 8; ui_hold_poll(); ok &= ui_hold == 1u && !ANIM_OFF() && ANIM_SNAP() && UI_PACE() == 50u;
         anim_sync(); f0 = anim_at; fm1_ms += 45u; anim_sync(); ok &= anim_at == f0 + 45u;   /* (SLOW: it moves, by the time) */
         load_avg_q8 = 74u << 8; ui_hold_poll(); ok &= ui_hold == 1u;
-        load_avg_q8 = 51u << 8; ui_hold_poll(); ok &= ui_hold == 1u;            /* (not back yet) */
+        load_avg_q8 = 61u << 8; ui_hold_poll(); ok &= ui_hold == 1u;            /* (not back yet) */
         load_avg_q8 = 75u << 8; ui_hold_poll(); ok &= ui_hold == 2u && !ANIM_OFF() && UI_PACE() == 100u;
         f0 = anim_at; fm1_ms += 100u; anim_sync(); ok &= anim_at == f0 + 100u;   /* (LITE: it moves) */
         load_avg_q8 = 84u << 8; ui_hold_poll(); ok &= ui_hold == 2u;
@@ -10709,11 +10836,11 @@ static int test_click_menu(void)
         f0 = anim_at; fm1_ms += 30u; anim_sync(); ok &= anim_at == f0 + 30u;     /* (on from where it stood: no jump) */
         load_avg_q8 = 66u << 8; ui_hold_poll(); ok &= ui_hold == 2u;            /* (not back yet) */
         load_avg_q8 = 64u << 8; ui_hold_poll(); ok &= ui_hold == 1u && !ANIM_OFF();
-        load_avg_q8 = 49u << 8; ui_hold_poll(); ok &= ui_hold == 0u && !ANIM_SNAP();
+        load_avg_q8 = 59u << 8; ui_hold_poll(); ok &= ui_hold == 0u && !ANIM_SNAP();
         load_avg_q8 = 90u << 8; song.playing = 0; ui_hold_poll(); ok &= ui_hold == 0u;   /* (stopped: never) */
         song.playing = pl0; load_avg_q8 = q0; ui_hold_poll();
         fm1_ms = m0 + 1000u; anim_sync(); ui_lod = 0;
-        bad += check("UI under load: SLOW from 60 %, LITE from 75 % (it moves on, by the clock), FREEZE from 85 %, each back lower, never stopped", ok);
+        bad += check("UI under load: SLOW from 70 % (V10.9.22), LITE from 75 % (it moves on, by the clock), FREEZE from 85 %, each back lower, never stopped", ok);
     }
     {   /* (0.6.29) 6 LITE: the heavy parts swapped while they sound, the project's values kept */
         int16_t rt0 = song.g[G_RTYPE], dp0 = song.g[G_DPIT];
@@ -10721,22 +10848,18 @@ static int test_click_menu(void)
         track_t ft = trk[0];
         load_put(1u);
         ok = sys_load == LOAD_LITE;
-        song.g[G_RTYPE] = 2; mix_block(o, CTL); mix_block(o, CTL);
-        ok &= fx.rtype == 0u && song.g[G_RTYPE] == 2;   /* SHIMMER sounds as ROOM */
-        song.g[G_RTYPE] = 3; mix_block(o, CTL); mix_block(o, CTL);
-        ok &= fx.rtype == 1u;                           /* RESO as SPRING */
-        song.g[G_RTYPE] = 4; mix_block(o, CTL); mix_block(o, CTL);
-        ok &= fx.rtype == 0u;                           /* CLOUD as ROOM */
+        song.g[G_RTYPE] = 1; mix_block(o, CTL); mix_block(o, CTL);
+        ok &= fx.rtype == 0u && song.g[G_RTYPE] == 1;   /* CLOUD sounds as ROOM (V10.9.31: ROOM CLOUD alone) */
         ft.engine = ENGI_FM6;
         ok &= trk_nvoice(&ft) == LITE_FM6_POLY;         /* FM6: two voices */
-        song.g[G_RTYPE] = 2; go_title("REVERB"); frame();
-        ok &= strstr(ui.col[0], "|SHIMR|LITE") != 0;   /* the card says it is swapped */
+        song.g[G_RTYPE] = 1; go_title("REVERB"); frame();
+        ok &= strstr(ui.col[0], "|GRAIN|LITE") != 0;   /* the card says it is swapped */
         load_put(2u);
         ok &= !sys_load && trk_nvoice(&ft) == FM6_POLY;
-        song.g[G_RTYPE] = 2; mix_block(o, CTL); mix_block(o, CTL);
-        ok &= fx.rtype == 2u;                           /* FULL: SHIMMER again */
+        song.g[G_RTYPE] = 1; mix_block(o, CTL); mix_block(o, CTL);
+        ok &= fx.rtype == 1u;                           /* FULL: CLOUD again */
         press(B_HOME); frame();
-        bad += check("LOAD LITE: SHIMMER / CLOUD sound as ROOM, RESO as SPRING, FM6 two voices, TYPE says LITE; FULL as saved", ok);
+        bad += check("LOAD LITE: GRAIN sounds as ROOM, FM6 two voices, TYPE says LITE; FULL as saved", ok);
         {   /* (0.6.30) LOAD ECO: every reverb a SPRING, no SLICER (its tracks to the mix, its pages gone), no chorus
              * page, ECO_POLY voices a track (DRUM as ever) */
             int16_t sm0 = song.g[G_SLMODE];
@@ -10745,9 +10868,9 @@ static int test_click_menu(void)
             song.g[G_SLMODE] = 1;
             ok = slicer_on();
             load_put(0u);
-            song.g[G_RTYPE] = 0; fxq_r[0] = 4000; mix_block(o, CTL); fxq_r[0] = 4000; mix_block(o, CTL);   /* (cpu5: a
-                                                         * send, or the buses rest and SPRING's chain is set at the wake) */
-            ok &= sys_load == LOAD_ECO && fx.rtype == 1u && !slicer_on() && song.g[G_SLMODE] == 1;
+            song.g[G_RTYPE] = 1; fxq_r[0] = 4000; mix_block(o, CTL); fxq_r[0] = 4000; mix_block(o, CTL);   /* (V10.9.31:
+                                                         * CLOUD sounds as ROOM on ECO) */
+            ok &= sys_load == LOAD_ECO && fx.rtype == 0u && !slicer_on() && song.g[G_SLMODE] == 1;
             ok &= trk_nvoice(&ft) == ECO_POLY;
             ft.engine = ENGI_FM6;
             ok &= trk_nvoice(&ft) == LITE_FM6_POLY;
@@ -10759,17 +10882,17 @@ static int test_click_menu(void)
                 shown += str_eq(PAGES[i].title, "REVERB") && page_visible(i);
             }
             ok &= hidden && shown == 1u;
-            ok &= voice_cap() == ECO_VOICES && fx.sp_ns == SP_N_ECO;   /* (0.6.70) 6 voices shared, a shorter SPRING */
+            ok &= voice_cap() == ECO_VOICES;                /* (0.6.70) 6 voices shared */
             go_title("REVERB"); frame();
-            ok &= strstr(ui.col[0], "|ROOM|ECO") != 0;
+            ok &= strstr(ui.col[0], "|GRAIN|ECO") != 0;
             load_put(2u);
             song.g[G_RTYPE] = 1; fxq_r[0] = 4000; mix_block(o, CTL);
-            ok &= voice_cap() == (VPOL ? VPOL_VOICES : NVOICE) && fx.sp_ns == SP_N;   /* FULL: all of them (V10.7.56: VPOL's 16) */
+            ok &= voice_cap() == (VPOL ? VPOL_VOICES : NVOICE) && fx.rtype == 1u;   /* FULL: all of them (V10.7.56: VPOL's 16) */
             for (i = 0; i < NPAGES && !str_eq(PAGES[i].title, "SLICER"); i++) {}
             ok &= slicer_on() && page_visible(i);
             song.g[G_SLMODE] = sm0;
             press(B_HOME); frame();
-            bad += check("LOAD ECO: reverb SPRING (4 stages), no SLICER / chorus (pages hidden), 4 voices a synth, 6 shared, DRUM as ever; FULL back", ok);
+            bad += check("LOAD ECO: reverb ROOM, no SLICER / chorus (pages hidden), 4 voices a synth, 6 shared, DRUM as ever; FULL back", ok);
         }
         song.g[G_RTYPE] = rt0; song.g[G_DPIT] = dp0; mix_block(o, CTL); mix_block(o, CTL);
     }
@@ -11539,6 +11662,15 @@ static int test_bpm_lock(void)
  * M); the footer stays; a knob turned redraws its own card only; saved with the settings, older settings OFF
  * (idempotent) */
 static uint16_t lg_px(int32_t x, int32_t y) { return swap16(host_screen[y * 240 + x]); }
+static uint32_t card_ink0(uint32_t c)                 /* (V10.9.12) a card's pixels off the background: its words, its gauge */
+{
+    uint32_t n = 0;
+    int32_t x, y;
+    for (y = LZ_CARD_Y; y < LZ_CARD_Y + LZ_CARD_H; y++)
+        for (x = CARD_X(c); x < CARD_X(c) + COL_W; x++)
+            n += lg_px(x, y) != T_BG;
+    return n;
+}
 static int lg_value_rows(uint32_t c)                    /* rows of card c's value band holding the value's colour */
 {
     int32_t x, y, n = 0;
@@ -11579,8 +11711,7 @@ static int test_large(void)
     frame();
     ok = ui.home && large_kind() == LK_TALL && card_y() == LZ_CARD_Y && card_h() == LG_CARD_H && graph_y() == LZ_LG_Y_GRAPH &&
          strip_kind() == SK_SCOPE;
-    ok &= lg_px(CARD_X(0), LZ_CARD_Y + 40) == T_BG && lg_px(30, LZ_CARD_Y + 40) == T_BG;   /* (V10.8.94, JIANT BIO:
-                                                         * no card line, no fill; V10.7.23 had its line) */
+    ok &= lg_px(CARD_X(0), LZ_CARD_Y + 40) != T_BG && lg_px(30, LZ_CARD_Y + 40) == T_BG;   /* Outline, no fill. */
     ok &= lg_px(30, LZ_LG_Y_GRAPH - 2) == T_BG;                   /* (a gap over the strip) */
     ok &= lg_px(30, LZ_LG_Y_GRAPH + 1) == T_BG;                   /* (the strip: no panel box, the picture on the background) */
     for (c = 0; c < 4u; c++)                                      /* each column's K pill, over its knob */
@@ -11716,23 +11847,44 @@ static int test_skin(void)
         ok &= settings_import(&q, (int)sizeof q) == 1 && !memcmp(&p, &q, sizeof p);
         bad += check("SKIN retired: a saved AIR, BOTTOM, HUD or unknown byte reads as COLORS (0), the record rewritten so", ok);
     }
-    /* the knobs' cards (V10.7.23): no box, on the background; their shape a line in the value's colour, 1 px, 2 px the
-     * knob just turned; the colour follows the value's (the palette here) */
+    /* Classic parameter cards keep a colored outline and an unfilled interior. */
     ui_power_on(); frame();                                       /* HOME (ECO) */
-    o0 = lg_px(CARD_X(0) + COL_W / 2, LZ_CARD_Y);
-    ok = card_y() == LZ_CARD_Y && graph_y() == LZ_GRAPH_Y && o0 != T_BG && o0 != T_RAISE &&
-         lg_px(CARD_X(0) + COL_W / 2, LZ_CARD_Y + 1) == T_BG && lg_px(CARD_X(0) + 2, LZ_CARD_Y + LZ_CARD_H / 2) == T_BG &&
-         lg_px(CARD_X(0), LZ_CARD_Y + LZ_CARD_H / 2) == o0 && lg_px(CARD_X(0) + COL_W - 1, LZ_CARD_Y + LZ_CARD_H / 2) == o0 &&
-         lg_px(CARD_X(0) + COL_W / 2, LZ_CARD_Y + LZ_CARD_H - 1) == o0 && lg_px(LT_X(0) + LT_W / 2, LT_Y + 1) == T_THEME;
+    ok = card_y() == LZ_CARD_Y && graph_y() == LZ_GRAPH_Y && lg_px(CARD_X(0) + COL_W / 2, LZ_CARD_Y) != T_BG &&
+         lg_px(CARD_X(0), LZ_CARD_Y + LZ_CARD_H / 2) != T_BG && lg_px(CARD_X(0) + COL_W - 1, LZ_CARD_Y + LZ_CARD_H / 2) != T_BG &&
+         card_ink0(0) > 40u && lg_px(LT_X(0) + LT_W / 2, LT_Y + 1) == T_THEME;
     turn(EN_K1, 1); frame();
-    ok &= lg_px(CARD_X(0) + COL_W / 2, LZ_CARD_Y + 1) != T_BG && lg_px(CARD_X(0) + 1, LZ_CARD_Y + LZ_CARD_H / 2) != T_BG &&
-          lg_px(CARD_X(0) + 2, LZ_CARD_Y + LZ_CARD_H / 2) == T_BG;
-    frames(2000);                                                 /* (the knob at rest: 1 px again) */
-    ok &= lg_px(CARD_X(0) + COL_W / 2, LZ_CARD_Y + 1) == T_BG;
-    o0 = lg_px(CARD_X(0) + COL_W / 2, LZ_CARD_Y);
-    settings.palette = (settings.palette + 1u) % NPALETTES; palette_set(settings.palette); ui.force = 1; frame();
-    ok &= lg_px(CARD_X(0) + COL_W / 2, LZ_CARD_Y) != o0 && lg_px(CARD_X(0) + COL_W / 2, LZ_CARD_Y) != T_BG;
-    bad += check("cards: no box, their shape a line in the value's colour (2 px the knob turned), it follows the colour", ok);
+    ok &= lg_px(CARD_X(0) + COL_W / 2, LZ_CARD_Y) != T_BG && lg_px(CARD_X(0) + 2, LZ_CARD_Y + LZ_CARD_H / 2) == T_BG;
+    frames(2000);
+    {
+        uint32_t i0 = card_ink0(0), k, same = 1;
+        uint16_t px0[COL_W * LZ_CARD_H];
+        for (k = 0; k < COL_W * LZ_CARD_H; k++) px0[k] = lg_px(CARD_X(0) + (int32_t)(k % COL_W), LZ_CARD_Y + (int32_t)(k / COL_W));
+        settings.palette = (settings.palette + 1u) % NPALETTES; palette_set(settings.palette); ui.force = 1; frame();
+        for (k = 0; k < COL_W * LZ_CARD_H; k++) same &= px0[k] == lg_px(CARD_X(0) + (int32_t)(k % COL_W), LZ_CARD_Y + (int32_t)(k / COL_W));
+        ok &= i0 > 40u && !same;
+    }
+    bad += check("cards: colored outlines and unfilled interiors, following the palette", ok);
+    {   /* Standard pages keep their cards and tabs while a knob is turned. */
+        uint16_t before[4][COL_W * CARD_H];
+        uint32_t c, k, y, h, top;
+        ui_power_on(); go_title("EDIT 1"); frame(); frames(600);
+        h = card_h(); top = card_y();
+        ok = !ui.vis && h <= CARD_H;
+        for (c = 0; c < 4u; c++)
+            ok &= lg_px(CARD_X(c) + COL_W / 2, (int32_t)top) != T_BG &&
+                  lg_px(CARD_X(c), (int32_t)(top + h / 2)) != T_BG;
+        turn(EN_K2, 1); frame(); frames(2000);
+        for (c = 0; c < 4u; c++)
+            for (k = 0; k < COL_W * h; k++)
+                before[c][k] = lg_px(CARD_X(c) + (int32_t)(k % COL_W), (int32_t)(top + k / COL_W));
+        ui.force = 1; frame();
+        for (c = 0; c < 4u; c++)
+            for (k = 0; k < COL_W * h; k++) {
+                y = top + k / COL_W;
+                ok &= before[c][k] == lg_px(CARD_X(c) + (int32_t)(k % COL_W), (int32_t)y);
+            }
+        bad += check("classic cards: standard page, knob turn and full redraw agree", ok);
+    }
     {   /* NAME's cards and NOTICE's: the same, a line */
         ui_power_on(); frame();
         name_open(NK_USER_SAVE, 6); ui.force = 1; frame();
@@ -11779,7 +11931,7 @@ static int test_skin(void)
                                                          * the 4th tab since V10.7.63) */
         }
         hold(B_HOME); frame();                                    /* the menu */
-        ok &= ui.menu == 1u && lg_px(CARD_X(0) + COL_W / 2, LZ_CARD_Y) != T_BG;
+        ok &= ui.menu == 1u && card_ink0(0) + card_ink0(1) > 40u;
         press(B_HOME);
         bad += check("COLORS: every page of the lenses, HOME's three levels and the menu drawn, the cards outlined", ok && npg > 40u);
     }
@@ -12441,17 +12593,17 @@ static int test_lz_home(void)
     uint32_t c, k;
     ui_power_on(); frame();
     ok = ui.home && lz_on() && lz_fam() == LZ_HOME && home_level() == 0u && !home_set() && lz_tab_lit(0) && lz_tabs() == 4u &&
-         lz_crumb_is("HOME \xB7 ECOSYSTEM \xB7 ECOSYSTEM") && lz_count_is("1/12");   /* (V10.7.62: LIFE in MACROS' place, seven) */   /* (seven pages, as the n/7 below; the "1/8" came
+         lz_crumb_is("HOME \xB7 ECOSYSTEM \xB7 ECOSYSTEM") && lz_count_is("1/10");   /* (V10.7.62: LIFE in MACROS' place, seven) */   /* (seven pages, as the n/7 below; the "1/8" came
                                                          * with e147a98's import, 2026-11-04, the rest of the test says 7) */
     press(B_HOME); frame();                                         /* a HOME tap: BEING (the next group) */
     ok &= ui.home && home_level() == 1u && !home_set() && lz_tab_lit(1) && lz_crumb_is("HOME \xB7 BEING \xB7 BEING") &&
-          lz_count_is("4/12");
+          lz_count_is("4/10");
     k = macro_v[0];
     c = (uint32_t)TSEL->p[ENGINES[TSEL->eng_req]->knob[0]];
     turn(EN_SELECT, -1); frame();                                   /* (V10.8.64) SELECT left: MACROS, KNOB 1 M1 (the FX
                                                                      * layer's own) */
     ok &= home_level() == 0u && home_macros() && !home_life() && lz_crumb_is("HOME \xB7 ECOSYSTEM \xB7 MACROS") &&
-          lz_count_is("3/12");
+          lz_count_is("3/10");
     turn(EN_K1, 5); frame();
     ok &= macro_v[0] != (uint8_t)k && (uint32_t)TSEL->p[ENGINES[TSEL->eng_req]->knob[0]] == c;
     {   /* HOME + SELECT: DICE MACROS, one UNDO */
@@ -12466,7 +12618,7 @@ static int test_lz_home(void)
     k = macro_v[0];
     turn(EN_SELECT, -1); frame();                                   /* SELECT left: LIFE (V10.7.62), its KNOB 1 FILTER */
     ok &= home_level() == 0u && home_set() && home_life() && !home_macros() && lz_crumb_is("HOME \xB7 ECOSYSTEM \xB7 LIFE") &&
-          lz_count_is("2/12");
+          lz_count_is("2/10");
     turn(EN_K1, 3); frame();
     ok &= life_v[0] > 0 && (uint32_t)TSEL->p[ENGINES[TSEL->eng_req]->knob[0]] == c && !strncmp(ui.col[0], "FILTER|", 7);
     {   /* (V10.8.65) the footer says it is LIFE's knob */
@@ -12482,7 +12634,7 @@ static int test_lz_home(void)
     ok &= home_level() == 0u && !home_set() && ui.home && !ui.confirm;
     bad += check("0.9.2 HOME: ECO LIFE BEING .. one chain by SELECT (no wrap), a HOME tap the next group; tabs, crumb, n/7 (V10.7.62: LIFE)", ok);
     turn(EN_SELECT, 3); frame();                                    /* BEING (V10.8.64: past MACROS) */
-    ok = home_level() == 1u && !home_set() && !home_macros() && lz_count_is("4/12");
+    ok = home_level() == 1u && !home_set() && !home_macros() && lz_count_is("4/10");
     {   /* (V10.8.56) VISUAL, BEING's second page: a figure from a seed; KNOB 1 COMPLEX, OCT+ a new one ("VISUAL #n") */
         static uint16_t a[240 * 140];
         uint16_t sd;
@@ -12528,9 +12680,9 @@ static int test_lz_home(void)
         bad += check("V10.8.59 VISUAL: the song's seed (two GEN seeds two scenes, the same seed the same); a new note on a track a hit", okv);
     }
     fm1_ms += 1000u;
-    turn(EN_SELECT, 5); frame();                                    /* GEN 1 (V10.8.2: past the song's three; V10.8.56: VISUAL) */
+    turn(EN_SELECT, 3); frame();                                    /* GEN 1 (V10.8.2: past the song's three; V10.8.56: VISUAL) */
     ok &= gen_on() && gen_page() == 0u && home_level() == 2u && lz_on() && lz_tab_lit(3) && lz_crumb_is("HOME \xB7 GENERATOR \xB7 GENERATOR 1") &&
-          lz_count_is("9/12");
+          lz_count_is("7/10");
     k = gp.genre;
     {   /* (V10.7.22, the owner) PRESETS on GEN: the sound, as on every page but SEQ's; the GENRE only by KNOB 1 */
         uint32_t pr = TSEL->preset, en = TSEL->eng_req;
@@ -12541,15 +12693,15 @@ static int test_lz_home(void)
     ok &= gp.genre == (k == GEN_EXPLORE ? 0u : k == NGENRE ? GEN_EXPLORE : k + 1u);   /* KNOB 1: the GENRE, its order
                                                          * (0.8.6: EXPLORE, RANDOM, the genres) */
     turn(EN_SELECT, 1); frame();
-    ok &= gen_on() && gen_page() == 1u && lz_crumb_is("HOME \xB7 GENERATOR \xB7 GENERATOR 2") && lz_count_is("10/12");
-    turn(EN_SELECT, -6); frame();                                   /* back: BEING, GEN shut */
+    ok &= gen_on() && gen_page() == 1u && lz_crumb_is("HOME \xB7 GENERATOR \xB7 GENERATOR 2") && lz_count_is("8/10");
+    turn(EN_SELECT, -4); frame();                                   /* back: BEING, GEN shut */
     ok &= !ui.confirm && ui.home && home_level() == 1u && !home_set();
-    turn(EN_SELECT, 5); frame();
+    turn(EN_SELECT, 3); frame();
     ok &= gen_on() && gen_page() == 0u;
     press(B_HOME); frame();                                         /* a HOME tap on GEN: round to ECO */
     ok &= !ui.confirm && ui.home && home_level() == 0u && !home_set();
     bad += check("0.9.2 HOME: ROUTES, then GEN 1..3 (KNOB 1 its GENRE, PRESETS the sound); SELECT back out of GEN; a HOME tap on GEN: ECO", ok);
-    turn(EN_SELECT, 9); frame();                                    /* GEN 2 */
+    turn(EN_SELECT, 7); frame();                                    /* GEN 2 */
     ok = gen_on() && gen_page() == 1u;
     press(B_ENV); frame();                                          /* not modal: a section's button leaves it */
     ok &= !ui.confirm && !ui.home && str_eq(cur_page()->title, "ENV");
@@ -12563,14 +12715,14 @@ static int test_lz_home(void)
     bad += check("0.9.2 HOME: GEN is HOME's pages, not modal (ENV leaves it, HOME comes back to GEN 2, ALGORITHM works); OCT- ECO", ok);
     {   /* (V10.8, testers) GEN's GENRE kept when GEN is left and opened again */
         uint32_t g0;
-        turn(EN_SELECT, 8); frame();                    /* GEN 1 */
+        turn(EN_SELECT, 6); frame();                    /* GEN 1 */
         ok = gen_on() && gen_page() == 0u;
         turn(EN_K1, 3); frame();                        /* (V10.7.22: KNOB 1 the GENRE; PRESETS the sound) */
         g0 = gp.genre;
         press(B_OCTDN); frame();                        /* out (ECO) */
         open_family(FAM_ENV); frame();
         go_home(); frames(64);
-        turn(EN_SELECT, 8); frame();
+        turn(EN_SELECT, 6); frame();
         ok &= gen_on() && gp.genre == g0 && g0 != GEN_EXPLORE;
         press(B_OCTDN); frame();
         bad += check("V10.8 GEN: the GENRE picked stays after leaving GEN (was EXPLORE again each visit)", ok);
@@ -12658,11 +12810,13 @@ static int test_lz_edit(void)
     turn(EN_SELECT, 2); frame();
     open_family(FAM_ENV); frame();
     press(B_EDIT); frame();
-    ok = str_eq(cur_page()->title, "FILTER") && pd_level() == 1u;
+    ok = str_eq(cur_page()->title, "EDIT 1");                       /* (V10.9.16: its first page, not FILTER left) */
+    turn(EN_SELECT, 2); frame();
+    ok &= str_eq(cur_page()->title, "FILTER") && pd_level() == 1u;
     pr = TSEL->preset;
     turn(EN_PRESET, 1); frame();
     ok &= (TSEL->preset != pr || TSEL->eng_req != 0u) && str_eq(cur_page()->title, "FILTER");   /* (the next sound) */
-    bad += check("0.9.2 EDIT: EDIT from elsewhere the page left; PRESETS the next sound, the page stays", ok);
+    bad += check("V10.9.16 EDIT: EDIT from elsewhere its first page; PRESETS the next sound, the page stays", ok);
     ui_power_on(); set_engine_of(TSEL, 0); go_title("FOCUS"); frame();
     for (v = 0; v < 12; v++)                                        /* (V10.6i: the preset's own MOD slots cleared: */
         TSEL->p[P_M1SRC + v] = 0;                                   /* the FOCUS rules from a free matrix) */
@@ -12833,11 +12987,12 @@ static int test_lz_key(void)
     ok &= str_eq(cur_page()->title, "ARP");                         /* (its one group: back to ARP) */
     turn(EN_SELECT, 1); frame();
     press(B_SCL); frame();
-    ok &= str_eq(cur_page()->title, "CHORD");                       /* (SCL from ARP: SCL's page left) */
+    ok &= str_eq(cur_page()->title, "SCL");                         /* (V10.9.16: SCL from ARP: its first page) */
     press(B_ARP); frame();
-    ok &= str_eq(cur_page()->title, "MOD");                         /* (ARP from SCL: ARP's) */
-    bad += check("0.9.2 SCL and ARP: two sections; SCL KEY . CHORD, ARP ARP . MOD; taps, SELECT, each its page left", ok);
+    ok &= str_eq(cur_page()->title, "ARP");                         /* (ARP from SCL: ARP's first) */
+    bad += check("V10.9.16 SCL and ARP: two sections; SCL KEY . CHORD, ARP ARP . MOD; taps, SELECT, each from the other its first page", ok);
     press(B_SCL); frame();
+    turn(EN_SELECT, 1); frame();
     pr = TSEL->preset;
     turn(EN_PRESET, 1); frame();
     ok = song.sel == 0u && str_eq(cur_page()->title, "CHORD") && (TSEL->preset != pr || TSEL->eng_req != trk_def_engine(0));
@@ -12918,22 +13073,22 @@ static int test_lz_glo(void)
         bad += check("codex/djfx FX + KNOB 1: the DJ FILTER, MIXER KNOB 4's value both ways, card DJ FILT -20% as MIXER's, "
                      "M2..M4 beside it, kept when FX is let go", ok);
     }
-    {   /* (codex/djfx) the SAVE layer's keys SAVE A .. SAVE D: the letter in its place, the name ended (was "SAVE A" with
-         * the letter past it, over the end: what followed in the buffer drawn) */
+    {   /* (codex/djfx) the SAVE layer's keys PART A .. PART D (V10.9.47; SAVE A .. D before): the letter in its place,
+         * the name ended (was "SAVE A" with the letter past it, over the end: what followed in the buffer drawn) */
         char nm[16];
         uint32_t k;
         ok = 1;
         for (k = 0; k < 4u; k++) {
             memset(nm, 'x', sizeof nm);
-            (void)ly_keyname(LAYER_SAVE, 0, SK_STORE + k, nm);
-            ok &= nm[0] == 'S' && !strncmp(nm, "SAVE ", 5) && nm[5] == (char)('A' + k) && !nm[6];
+            (void)ly_keyname(LAYER_SAVE, 0, k, nm);
+            ok &= !strncmp(nm, "SAVE ", 5) && nm[5] == (char)('A' + k) && !nm[6];
         }
         bad += check("codex/djfx SAVE layer: its keys SAVE A .. SAVE D, nothing after the letter", ok);
     }
     ui_power_on(); frame();
     press(B_GLO); frame();
     ok = pd_on() && lz_fam() == LZ_GLO && pd_level() == 0u && str_eq(cur_page()->title, "MIXER") && lz_tab_lit(1) &&
-         lz_crumb_is("GLO \xB7 MIXER \xB7 MIXER") && lz_count_is("2/8");   /* (V10.8.89: GLOBAL ENVELOPE) */   /* (GLO > PADS first, GLO still opens on MIXER) */   /* (V10.8.38: SYSTEM 2 gone) */   /* (V10.8.21: G.COMP gone) */   /* (V10.8.3: LIVE gone) */   /* (snd8: SYSTEM 2; p2: LIVE first; V10.7.58: one) */
+         lz_crumb_is("GLO \xB7 MIXER \xB7 MIXER") && lz_count_is("2/9");   /* (V10.8.89: GLOBAL ENVELOPE) */   /* (GLO > PADS first, GLO still opens on MIXER) */   /* (V10.8.38: SYSTEM 2 gone) */   /* (V10.8.21: G.COMP gone) */   /* (V10.8.3: LIVE gone) */   /* (snd8: SYSTEM 2; p2: LIVE first; V10.7.58: one) */
     turn(EN_SELECT, 1); frame();
     ok &= str_eq(cur_page()->title, "SENDS") && lz_crumb_is("GLO \xB7 MIXER \xB7 SENDS");
     v = TSEL->p[P_DLY];
@@ -12945,17 +13100,17 @@ static int test_lz_glo(void)
     ok &= pd_level() == 2u && str_eq(cur_page()->title, "SYSTEM") && lz_tab_lit(2) && lz_crumb_is("GLO \xB7 SETUP \xB7 SYSTEM");
     frames(320); press(B_GLO); frame();                 /* (V10.8.89) GLOBAL ENVELOPE's tab after SETUP */
     ok &= str_eq(cur_page()->title, "GLOBAL ENVELOPE") && lz_tab_lit(3) && lz_crumb_is("GLO \xB7 ENVELOPE \xB7 GLOBAL ENVELOPE") &&
-          lz_count_is("8/8");
+          lz_count_is("9/9");
     frames(320); press(B_GLO); frame();                 /* (round to PADS, LIVE's place; V10.8.3: LIVE gone) */
-    ok &= str_eq(cur_page()->title, "PADS") && lz_tab_lit(0) && lz_crumb_is("GLO \xB7 PADS \xB7 PADS") && lz_count_is("1/8");
+    ok &= str_eq(cur_page()->title, "PADS") && lz_tab_lit(0) && lz_crumb_is("GLO \xB7 PADS \xB7 PADS") && lz_count_is("1/9");
     frames(320); press(B_GLO); frame();
     ok &= pd_level() == 0u && str_eq(cur_page()->title, "MIXER");
     turn(EN_SELECT, 3); frame();
     ok &= pd_level() == 2u && str_eq(cur_page()->title, "SYSTEM");   /* (V10.8.21: SENDS GLOBAL SYSTEM) */
     open_family(FAM_ENV); frame();
     press(B_GLO); frame();
-    ok &= str_eq(cur_page()->title, "SYSTEM");
-    bad += check("0.9.2 GLO: PADS, MIXER SENDS, SETUP by SELECT, a GLO tap the next group (PADS first, LIVE's place); from elsewhere the page left", ok);
+    ok &= str_eq(cur_page()->title, "MIXER");                       /* (V10.9.16: its first, MIXER) */
+    bad += check("V10.9.16 GLO: PADS, MIXER SENDS, SETUP by SELECT, a GLO tap the next group (PADS first, LIVE's place); from elsewhere MIXER", ok);
     {   /* (0.9.9-snd8b) every chain fits nav_list's buffer (FX's 17th page, TAPE, overran a 16: a crash entering FX) */
         uint32_t k, worst = 0;
         for (k = 0; k < NELEM(CHAINS); k++) worst = CHAINS[k].n > worst ? CHAINS[k].n : worst;
@@ -13025,6 +13180,10 @@ static int dlg_tab_lit(uint32_t l)
 }
 static int test_toasts(void);
 static int test_card_heat(void);
+static int test_midi_out_ch(void);
+static int test_pads_grid(void);
+static int test_vis(void);
+static int test_mixer_visual(void);
 static int test_lz_dialogs(void)
 {
     int bad = 0, ok;
@@ -13050,6 +13209,9 @@ static int test_lz_dialogs(void)
     (void)x; (void)y; (void)acc;
     bad += test_toasts();                               /* (0.9.5: the toast a pill over the live page; was boxed alone in it) */
     bad += test_card_heat();
+    bad += test_midi_out_ch();
+    bad += test_pads_grid();
+    bad += test_vis();
     ui_power_on();
     return bad;
 }
@@ -13487,7 +13649,7 @@ static int test_coherence(void)
             continue;
         ui_power_on();
         set_engine_of(TSEL, ee);
-        if (e == NENGINES) TSEL->p[P_E0] = AW_SAW3;
+        if (e == NENGINES) TSEL->p[P_E0] = AW_ACID;
         if (e == NENGINES + 1u) TSEL->p[P_E1] = RW_BYTE;
         if (e == NENGINES + 2u) TSEL->p[P_E0] = AIN_SW;
         frame();
@@ -13605,13 +13767,13 @@ static int test_lz_reach(void)
                 uint32_t n = 0, e;
                 go_home(); frames(32); press(B_HOME); frames(32);
                 turn(EN_SELECT, -13); frames(2);
-                for (e = 0; e < 13u; e++) {
+                for (e = 0; e < 11u; e++) {
                     n += nav_cur() == e && (e >= HE_GEN ? gen_on() && gen_page() == e - HE_GEN :
                                             e >= HE_SONG ? !ui.home && song_pg(ui.page) :
                                             ui.home && home_level() == HL[e] && home_set() == HS[e]);
                     turn(EN_SELECT, 1); frames(2);
                 }
-                okh &= n == 12u;   /* (V10.8.64: MACROS) */   /* (V10.8: TIMELINE, PARTS gone; V10.8.2: TAKE; V10.8.56: VISUAL in ROUTES' place) */
+                okh &= n == 10u;   /* (V10.9.23: JAM, TAKE gone) */   /* (V10.8.64: MACROS) */   /* (V10.8: TIMELINE, PARTS gone; V10.8.2: TAKE; V10.8.56: VISUAL in ROUTES' place) */
                 press(B_OCTDN); frames(2);
             }
         }
@@ -13624,7 +13786,7 @@ static int test_lz_reach(void)
     bad += check("0.9.2 reach: every page each engine shows (LOFI BYTE, LOAD ECO too) by its button and SELECT alone", ok);
     bad += check("0.9.2 reach: every parameter of those pages (the ids on them)", okp);
     bad += check("0.9.2 reach: every 0.9.1 lens page at its 0.9.1 level (drawn as it was; NOTE's STEP view merged)", okold);
-    bad += check("0.9.2 reach: HOME's twelve pages by SELECT (ECO LIFE MACROS BEING VISUAL JAM TAKE ARRANGE GEN 1..4; V10.8.56)", okh);
+    bad += check("0.9.2 reach: HOME's ten pages by SELECT (ECO LIFE MACROS BEING VISUAL ARRANGE GEN 1..4; V10.9.23)", okh);
     ui_power_on();
     return bad;
 }
@@ -13960,12 +14122,12 @@ static int test_power_on_099(void)
 static int test_engine_order_099(void)
 {
     static const char *const IDX[NENGINES] = {"ANALOG", 0, "PHASE", "MATH", "-", "VOICE", "-", "WHEEL", "STRING", "WAVE", "DRUM",
-                                              "WEST", "FM6", "ADD", "ANIMAL"};
+                                              "WEST", "FM6", "MUTANT", "ANIMAL"};   /* (V10.9.31: 13 MUTANT, ADD's) */
     static const char *const PC[] = {"ANALOG", "FM6",
 #if FELUCCA_FM4
                                      "DIGITAL",
 #endif
-                                     "PHASE", "MATH", "VOICE", "WHEEL", "WEST", "DRUM", "ANIMAL", "STRING", "ADD", "EXT", "WAVE"};   /* (V10.54; WAVE after) */
+                                     "PHASE", "MATH", "VOICE", "WHEEL", "WEST", "DRUM", "ANIMAL", "STRING", "EXT", "WAVE", "MUTANT"};   /* (V10.54; WAVE after; V10.9.31: MUTANT last) */
     int bad = 0, ok = 1;
     uint32_t i, e, k, n, all, seen = 0;
     project_store_t st;
@@ -14312,6 +14474,41 @@ static int test_seq_tip(void)
     ui_power_on();
     return bad;
 }
+/* ARRANGE: an empty part or a silent cell must leave the transport running,
+ * including when the row has a scene that changes mutes. */
+static int test_arrange_silent(void)
+{
+    int bad = 0;
+    uint32_t i;
+    ui_power_on();
+    section_store(0);
+    chain_defaults(&chain_config);
+    chain_config.count = 3;
+    for (i = 0; i < 3u; i++) {
+        chain_config.row[i].slot = 0;
+        chain_config.row[i].bars = 1;
+    }
+    song_idx.tvar[song_cur][1] = RV_MUTE << (4u * 2u);
+    song_idx.tsrc[song_cur][1] = 4u << (3u * 3u);  /* D is unsaved */
+    song_idx.scene[song_cur][1].on = 1;
+    if (chain_prepare_at(0)) return check("ARRANGE starts", 0);
+    chain_start();
+    song.playing = 1;
+    song_poll();
+    chain_tick(chain_bar());
+    bad += check("ARRANGE advances through silent and missing parts", chain.running && chain.row == 1);
+    bad += check("ARRANGE silence survives scene mutes", trk[2].p[P_MUTE] && trk[3].p[P_MUTE]);
+    song_poll();
+    chain_tick(chain_bar());
+    bad += check("ARRANGE restores tracks on the next bar", chain.running && chain.row == 2 &&
+                 !trk[2].p[P_MUTE] && !trk[3].p[P_MUTE]);
+    song_idx.tvar[song_cur][1] = 0;
+    song_idx.tsrc[song_cur][1] = 0;
+    memset(&song_idx.scene[song_cur][1], 0, sizeof(scene_t));
+    ui_power_on();
+    return bad;
+}
+
 int main(void)
 {
 #ifdef SONG_SAVE_ONLY
@@ -14323,6 +14520,7 @@ int main(void)
 #endif
     setvbuf(stdout, NULL, _IONBF, 0);
     int bad = 0;
+    bad += test_arrange_silent();
     bad += test_song_save_ui();
     bad += test_seg_missing();
     bad += test_seq_tip();
@@ -14389,7 +14587,8 @@ int main(void)
     bad += test_fx_latch();
     bad += test_rec_layer();
     bad += test_song_layer();
-    bad += test_clips();
+    bad += test_arr_grid();
+    bad += test_octave();   /* (V10.9.23) test_clips: JAM gone, ARRANGE the grid */
     bad += test_project_page();
     bad += test_lofi_rtrg();
     bad += test_key_latch();
@@ -14524,6 +14723,148 @@ static uint32_t card_ink(uint32_t c, uint16_t col)      /* pixels of colour col 
         for (x = (uint32_t)CARD_X(c); x < (uint32_t)(CARD_X(c) + COL_W); x++)
             n += swap16(host_screen[y * 240u + x]) == col;
     return n;
+}
+/* (V10.9.08 "visual primero"; V10.9.11, the owner's mock-ups: "Esto es lo que quiero"): an EDIT / ENV lens page, no
+ * header, no tabs, no footer: the engine's and the group's names on top, the panel 32..182, the knob last turned large
+ * under it; a knob turning: the poster (a THEME band with the engine's name, the four in rows); HOME and the menu as before */
+static uint32_t vis_ink(uint32_t x0, uint32_t y0, uint32_t x1, uint32_t y1, uint16_t bg)
+{
+    uint32_t x, y, n = 0;
+    for (y = y0; y < y1; y++)
+        for (x = x0; x < x1; x++)
+            n += swap16(host_screen[y * 240u + x]) != bg;
+    return n;
+}
+/* The visual mixer must replace the previous page's words and picture. */
+static int test_mixer_visual(void)
+{
+    static uint16_t first[240 * 240];
+    char value[12];
+    const char *unit;
+    int bad = 0, ok;
+    ui_power_on();
+    ut_vis = 1;
+    song.playing = 0;
+    trk[song.sel].p[P_LEVEL] = 85;
+    song.g[G_SWING] = 73;
+    go_title("GLOBAL"); frame(); frames(600);
+    param_format(&GP[G_SWING], song.g[G_SWING], value, &unit);
+    ok = str_eq(vz_l(1), "SWING") && str_eq(vz_v(1), value);
+    go_title("MIXER"); frame(); frames(600);
+    param_format(&TP[P_LEVEL], (int32_t)trk_level(song.sel), value, &unit);
+    ok &= ui.vis && str_eq(vz_l(0), "LEVEL") && str_eq(vz_v(0), value) &&
+          str_eq(vz_l(1), "PAN") && str_eq(vz_l(2), "MUTE");
+    memcpy(first, host_screen, sizeof first);
+    go_title("ENV"); frame(); frames(600);
+    go_title("MIXER"); frame(); frames(600);
+    ok &= !memcmp(first, host_screen, sizeof first);
+    bad += check("visual MIXER replaces GLOBAL and ENV, with the same screen on return", ok);
+    memcpy(first, host_screen, sizeof first);
+    go_title("SENDS"); frame(); frames(600);
+    ok = cur_page()->graph == GR_TRK && vis_ink(0, 202, 240, 240, T_BG) == 0;
+    go_title("MIXER"); frame(); frames(600);
+    ok &= !memcmp(first, host_screen, sizeof first);
+    ut_vis = 0; frame(); frames(200);
+    ut_vis = 1; frame(); frames(600);
+    ok &= !memcmp(first, host_screen, sizeof first);
+    bad += check("visual MIXER returns from SENDS and the standard layout cleanly", ok);
+    memcpy(first, host_screen, sizeof first);
+    song.g[G_SWING] = 25; frame(); frames(100);
+    ok = memcmp(first + 202 * 240, host_screen + 202 * 240, 38 * 240 * sizeof *first) != 0;
+    memcpy(first, host_screen, sizeof first);
+    trk[song.sel].p[P_LEVEL] = 40; frame(); frames(100);
+    ok &= memcmp(first, host_screen, 202 * 240 * sizeof *first) != 0;
+    bad += check("visual MIXER redraws global swing and track level", ok);
+    ut_vis = 0;
+    ui_power_on(); frame();
+    return bad;
+}
+
+static int test_vis(void)
+{
+    int bad = 0, ok;
+    ut_vis = 1;
+    ui_power_on(); go_title("ENV"); ui.force = 1; frames(200);
+    ok = ui.vis == 1u && graph_y() == VB_Y && graph_h() == VB_H && !vis_full() && vis_ink(0, 0, 120, 24u, T_BG) > 20u &&
+         vis_ink(120, 0, 240, 24u, T_BG) > 20u && vis_ink(0, 174u, 120, 240, T_BG) > 100u &&
+         swap16(host_screen[5u * 240u + 120u]) == T_BG;
+    bad += check("V10.9.16 visual-ui at rest: the engine and the group on top, ENV's picture in the band between them (VB_Y, VB_H), the four at its foot", ok);
+    go_title("EDIT 1"); ui.force = 1; frames(60);
+    bad += check("V10.9.16 visual-ui: a being (EDIT 1) the whole screen (VF_GY 0, VF_GH 240)", vis_full() && graph_y() == VF_GY && graph_h() == VF_GH);
+    go_title("ENV"); ui.force = 1; frames(60);
+    turn(EN_K2, 1); frame();                            /* (the owner's reference: the value large over the names, the
+                                                         * panel kept) */
+    ok = ui.vis == 2u && vis_ink(0, 174u, 120, 224u, T_BG) > 200u &&   /* (V10.9.48: 200, was 300: ACID's DECAY two digits) */
+         vis_ink(0, 24u, 240, 174u, T_BG) > 100u;
+    bad += check("visual-ui, a knob turned: its value large over the names, the panel kept", ok);
+    frames(1500);
+    ok = ui.vis == 2u;                                  /* ("que esten mas tiempo los valores en pantalla") */
+    frames(2000);
+    ok &= ui.vis == 1u;
+    bad += check("visual-ui: the value large over 1.5 s, at rest again after", ok);
+    {   /* (PRUEBA5, the owner) at rest the four knobs in turn, a second each: the foot changes by itself (PRUEBA6:
+         * 1 2 3 4 by the clock). A fixed time, over a second: the tests after it run at the same clock whatever it shows */
+        uint32_t s0 = 0, s1, k, n, moved = 0;
+        for (k = 190u * 240u; k < 240u * 240u; k++) s0 = s0 * 31u + host_screen[k];
+        for (n = 0; n < 6u; n++) {
+            frames(200);
+            for (s1 = 0, k = 190u * 240u; k < 240u * 240u; k++) s1 = s1 * 31u + host_screen[k];
+            moved |= s1 != s0;
+        }
+        (void)moved;                                        /* (the turn by the clock gone: the four shown at rest) */
+    }
+    ui.home = 1; ui.force = 1; frame();
+    ok = ui.vis == 1u;                                  /* (PRUEBA4: every page visual, HOME too) */
+    ui.home = 0; go_title("ENV"); ui.menu = 1; ui.force = 1; frame();
+    ok &= ui.vis == 0u;
+    ui.menu = 0; ui.force = 1; frame();
+    bad += check("V10.9.11 VISUAL page: HOME visual too; the menu keeps its layout", ok);
+    bad += test_mixer_visual();
+    ut_vis = 0;
+    ui_power_on(); frame();
+    return bad;
+}
+/* (V10.9.18, the owner: "rutear las salidas MIDI: el canal 1 al 10 para mi JD-Xi") GLO > MIDI OUT: KNOB 1 the track, KNOB 2
+ * its channel, saved with the settings; what leaves by USB / Bluetooth on the track's channel goes out on it (usb.c mo_route),
+ * the clock and the other tracks as they were */
+static int test_midi_out_ch(void)
+{
+    int ok;
+    ui_power_on(); ui_prefs = PREF_ACCEL_OFF; frame();
+    go_title("MIDI OUT"); frame();
+    ok = str_eq(cur_page()->title, "MIDI OUT") && moc_ui[0] == 1 && moc_ui[1] == 1;
+    turn(EN_K2, 9); frame();                            /* T1 -> channel 10 */
+    ok &= moc_ui[1] == 10 && MO_ROW[0] == 10u && mo_ch[0] == 10u;
+    ok &= mo_route(0x09u | 0x90u << 8 | 36u << 16 | 100u << 24) == (0x09u | 0x99u << 8 | 36u << 16 | 100u << 24);
+    ok &= mo_route(0x0Bu | 0xB1u << 8 | 7u << 16) == (0x0Bu | 0xB1u << 8 | 7u << 16);   /* (T2: its own) */
+    ok &= mo_route(0x0Fu | 0xF8u << 8) == (0x0Fu | 0xF8u << 8);                         /* (the clock) */
+    turn(EN_K1, 1); frame();                            /* T2: its own, 2 */
+    ok &= moc_ui[0] == 2 && moc_ui[1] == 2;
+    turn(EN_K1, -1); frame(); turn(EN_K2, -9); frame();   /* T1 back on 1 */
+    ok &= MO_ROW[0] == 1u && mo_route(0x09u | 0x90u << 8) == (0x09u | 0x90u << 8);
+    MO_ROW[0] = 0; frame();
+    return check("V10.9.18 GLO > MIDI OUT: a track's MIDI OUT channel (T1 on 10: its notes on 10, T2 and the clock as they were)", ok);
+}
+static int test_pads_grid(void)                    /* (V10.9.48, a user: "on a drum sequencer, switch to Pads: it keeps
+                                                     * writing / deleting steps") */
+{
+    track_t before;
+    int ok;
+    ui_power_on(); frame();
+    set_engine_of(TSEL, ENGI_DRUM); frames(4);
+    go_page(GR_ROLL); frames(4);
+    ok = grid_on();
+    go_page(GR_LIVE); frames(4);
+    ok &= pads_on() && !grid_on();
+    before = *TSEL;
+    tap_key(0); tap_key(2); tap_key(4); frames(4);
+    ok &= !memcmp(TSEL->step, before.step, sizeof before.step);
+    go_page(GR_ROLL); frames(4);
+    before = *TSEL;
+    tap_key(0); frames(4);
+    ok &= memcmp(TSEL->step, before.step, sizeof before.step) != 0;   /* (the grid itself still writes) */
+    ui_power_on(); frame();
+    return check("V10.9.48 GLO > PADS on a drum track: its keys are the pads, never the grid's (no step written or erased)", ok);
 }
 static int test_card_heat(void)
 {

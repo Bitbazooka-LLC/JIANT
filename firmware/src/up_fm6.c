@@ -234,7 +234,7 @@ static void upk_load(const track_t *t, uint32_t k)   /* up_load: record k's kit 
     if (dx_mot[XM_RATE] > 8u) dx_mot[XM_RATE] = 0;
     if (dx_mot[XM_SHPE] > 4u) dx_mot[XM_SHPE] = 0;
     for (i = 0; i < 8u; i++) {
-        dx_fml[i] = raw[111 + i] > 48u ? 0u : raw[111 + i];
+        dx_fml[i] = raw[111 + i] > DR_BASE + DR_N - 1u ? 0u : raw[111 + i];   /* (V10.9.30: the REF voices) */
         dx_frt[i] = raw[119 + i] > 23u ? 0u : raw[119 + i];
     }
     fm1_irq_on();

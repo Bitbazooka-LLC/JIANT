@@ -36,18 +36,27 @@ static __attribute__((noinline)) void graph_sound_lz(const track_t *t)
     /* (V10.7.15, the owner) no parameter list beside the being: the knobs' cards above say the same. SCOPE OFF (the
      * default): the creature (or the generic being) on the whole panel; SCOPE ON: the being left, the scope tall right */
     if (!ui_scope) {
-        if (!vx_draw(t, 4, 2, 232, (int32_t)cv_h - 4, -1))
+        const engine_t *e = trk_engp(t);                /* (visual-ui, the owner: each creature its own size round
+                                                         * (120, 106), Q8: "West esta chico, y todos los otros menos cuerda
+                                                         * enormes"; STRING's web "que ocupe toda la pantalla") */
+        int32_t k = e == &ENG_ANALOG ? 318 : e == &ENG_WEST ? 256 : e == &ENG_INPUT ? 170 : e == &ENG_FORMANT && UI_VISUAL_ACTIVE ? 132 :
+                    e == &ENG_STRING ? 376 : e == &ENG_LOFI || e == &ENG_WAVE ? 300 : 240, w = 232 * k >> 8, h = 236 * k >> 8;
+                                                        /* (still, not wandering: the sizes they had wandering, 0.8 x) */
+        int32_t gh = (int32_t)graph_h(), cy = gh / 2 + (e == &ENG_FORMANT ? 18 : 4);   /* (the visual page: their sizes for a 240 tall picture,
+                                                         * scaled to the one under the four: whole, not cut at the foot) */
+        if (UI_VISUAL_ACTIVE) w = w * gh / 200, h = h * gh / 200;
+        if (UI_VISUAL_ACTIVE ? !vx_draw(t, 120 - w / 2, cy - h / 2, w, h, -1) : !vx_draw(t, 4, 2, 232, (int32_t)cv_h - 4, -1))
             graph_being_at(t, 120 * 16, ((int32_t)cv_h / 2) * 16, 34 * 16);
     } else {
-        if (!vx_draw(t, 8, 14, 108, 112, -1))          /* (0.9.4 / 0.9.6: the engines' own creatures: ui_engvis.c) */
-            graph_being_at(t, 60 * 16, 68 * 16, 22 * 16);
+        if (!vx_draw(t, 8, 14, 108, (int32_t)cv_h - 28, -1))          /* (0.9.4 / 0.9.6: the engines' own creatures: ui_engvis.c) */
+            graph_being_at(t, 60 * 16, ((int32_t)cv_h / 2 - 2) * 16, 22 * 16);
         cv_rect(0, 0, 4, (int32_t)cv_h, T_BG);
         cv_rect(116, 0, 60, (int32_t)cv_h, T_SURF);
         /* (V10.7.19, the owner: the users like the trace on the background) no tile behind the scope in any skin
          * (COLORS drew a RAISE card): the trace and its title on the panel itself */
         GFX_HOOK_ALIGN(0, ty + 4, 0, ty + 4 + AF_X_CAP_H, AL_V | AL_PASS, "EDIT scope title");
         cv_text_on(x, ty + 4 - AF_X_CAP_Y, &AF_X, "SCOPE", T_TEXT, T_SURF);
-        scope_at(x + 4, w - 8, ty + 68, 48, T_THEME);
+        scope_at(x + 4, w - 8, (int32_t)cv_h / 2, (int32_t)cv_h / 2 - 22, T_THEME);   /* (V10.9.09: as tall as the panel) */
     }
     /* (the page's name stood at the top left and the sound's at the foot: the breadcrumb and the header say them) */
 }

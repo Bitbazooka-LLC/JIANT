@@ -314,13 +314,13 @@ static int framing(void)
     for (i = 0; i < sizeof rt; i++) sysex_byte(rt[i]);
     ed_service(); host_drain();
     bad += check("realtime bytes interleaved in SysEx do not enter the editor frame",
-                 host_wire_n == 7u && host_wire[4] == ED_PING && host_wire[5] == 0);
+                 host_wire_n == 11u && host_wire[4] == ED_PING && host_wire[5] == 0);   /* (V10.9.14: then the load, 4 bytes) */
     ota_frame_done(); host_wire_n = 0;
     for (i = 0; i < sizeof aborted; i++) sysex_byte(aborted[i]);
     ed_service(); host_drain();
     bad += check("a non-realtime status aborts SysEx without changing parameters",
                  !sx_ready && !host_wire_n && TSEL->p[P_LEVEL] == TP[P_LEVEL].def);
-    bad += check("a valid request works after an aborted frame", request(ED_PING, 0, 0) == 7u);
+    bad += check("a valid request works after an aborted frame", request(ED_PING, 0, 0) == 11u);
     ota_frame_done();
     midi_in_event(0x467DF004u);                          /* F0 7D 46 */
     midi_in_event(0x00004C04u);                          /* unfinished SysEx */

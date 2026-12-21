@@ -138,6 +138,14 @@ static __attribute__((noinline)) int32_t dx_sq(uint32_t ph, int32_t k) { return 
  * they were) */
 static uint8_t dx_fml[8], dx_frt[8];                    /* (V10.7.75: dx_frt its RATIO, DX_FRT's place) */                               /* (V10.7.74, the owner) each sound's MATH formula as its FM's
                                                          * modulator: 0 the sine, 1..48 F01..F48 (project.c 'D' 'F') */
+/* (V10.9.52b, the owner: "una lista enorme de wavetables inútiles ... no hay variedad") the 48 formulas as ten families
+ * (measured: the brightness, the noise, the movement of each as the modulator of a hit, clustered): each formula plays as
+ * its family's own (DX_FNEAR), the list SOUND 3 > WAVE shows them dark to bright (DX_FC, DX_FCN) */
+static const uint8_t DX_FC[10] = {22, 35, 6, 15, 9, 1, 44, 21, 4, 11};
+static const char *const DX_FCN[10] = {"DEEP", "WOOD", "WARP", "PIPE", "GRIT", "CHOP", "GLASS", "ZAP", "BUZZ", "HISS"};
+static const uint8_t DX_FNEAR[49] = {0, 1, 11, 6, 4, 22, 6, 1, 21, 9, 6, 11, 35, 11, 44, 15, 4, 35, 9, 35, 35, 21, 22, 11, 4,
+                                     6, 6, 6, 15, 11, 11, 6, 35, 1, 11, 35, 9, 9, 15, 9, 9, 44, 21, 35, 44, 21, 9, 4, 11};
+#define DX_NW (4u + DR_N + 10u)                         /* WAVE's list: SINE FM METAL BELL, the REF voices, the ten */
 static uint8_t dx_cur_ln;                               /* (V10.7.74) the sound dx_run_fx renders */
 static __attribute__((noinline)) uint32_t dx_frt_q12(uint32_t ln) { return DX_FRT[(dx_frt[ln & 7u] + 3u) % 24u]; }   /* (V10.7.75) */
 static __attribute__((noinline)) void dx_layer(dx_voice_t *v, int32_t *y, uint32_t n, uint32_t *php, uint32_t *ph2p,
@@ -145,7 +153,7 @@ static __attribute__((noinline)) void dx_layer(dx_voice_t *v, int32_t *y, uint32
                                                int32_t ix, int32_t dix, uint32_t ratio, int32_t fbk, int32_t lay)
 {
     static int32_t aux;                                  /* (V10.7.74: a MATH formula's own state, the kit's) */
-    uint32_t fl = dx_fml[dx_cur_ln & 7u] <= 48u ? dx_fml[dx_cur_ln & 7u] : 0u;   /* (V10.7.74, the owner) a MATH formula
+    uint32_t fl = dx_fml[dx_cur_ln & 7u] <= 48u ? DX_FNEAR[dx_fml[dx_cur_ln & 7u]] : 0u;   /* (V10.9.52b: its family's) */   /* (V10.7.74, the owner) a MATH formula
                                                          * the modulator (its WAVE FM: ui_dx.c), (V10.7.75) its RATIO */
     uint32_t i, ph = *php, ph2 = *ph2p, ph4 = v->ph4, t0 = (uint32_t)v->hpos << 1, mc = v->mc;
     int32_t md = 0, mp = 0, mn = v->ml;                 /* (V10.7.76) the formula's two last values; (V10.8.32, the owner:
@@ -211,7 +219,7 @@ static uint8_t dx_tone;
  * mute groups' low nibble: 0 in older projects, off): 1..15 more hands on the CLAP, each the hit's noise struck again
  * at a moment of its own (~3 .. 45 ms after it, the dice thrown again each hit: no tempo in it) and at a level of its
  * own, then dying as the hit does: a few people clapping, then a crowd. 0: the clap as it was */
-static uint8_t dx_hands;
+static uint8_t dx_hands, dx_roll;                       /* (V10.9.46) dx_roll: the CLAP's claps 3 + it (KIT 2's ROLL) */
 static dx_lane_t dx_kit[8] __attribute__((section(".data.dx_kit")));                              /* (the music's kit: DX_KITS below; V10.6o: no initializer, the
                                                           * power-on and a project set it) */
 /* (JIANT 0.6.49) EDIT > LAYER, each sound's (the kit's: project.c keeps it, FUNC's 'D' 'L' block; 0 before it): low
@@ -233,12 +241,18 @@ static __attribute__((noinline)) int32_t dx_hands_step(dx_voice_t *v, uint32_t n
     uint32_t k, nh = dx_hands ? 1u + (uint32_t)dx_hands * 5u / 15u : 0u, span = 60u + (uint32_t)dx_hands * 60u, p0 = v->hpos;
     int32_t s0 = v->hsum, s = s0, w = 2 * 23 / (int32_t)(2u * nh + 1u);   /* (V10.6q: the more hands the softer each: the
                                                           * crowd about as loud as a few, was +10.6 dB at 15) */
-    if (p0 < 768u) {                                     /* (V10.6q) the 808's: three claps 11.6 ms apart, each a falling
+    if (p0 < 256u * (3u + dx_roll)) {   /* (V10.9.46: ROLL more claps before the tail) */                                     /* (V10.6q) the 808's: three claps 11.6 ms apart, each a falling
                                                           * saw (squared) on the noise, then the tail */
         int32_t a = 256 - (int32_t)(p0 & 255u), b = 255 - (int32_t)((p0 + n - 1u) & 255u);
-        gn = (gn >> 16) * a * a;
-        if (p0 + n < 768u)
-            *g1 = (*g1 >> 16) * b * b;
+        a = (a * a >> 8) * a >> 8; b = (b * b >> 8) * b >> 8;   /* (V10.9.40, the owner: "mejorá los claps": each clap a
+                                                          * cube, was a square: a sharper snap, the gap between them
+                                                          * clearer) */
+        a = 77 + (a * 179 >> 8); b = 77 + (b * 179 >> 8);   /* (V10.9.41, the 808's own: its "reverb" VCA runs beside the
+                                                          * claps from the first, its long decay under them (~0.3), the
+                                                          * fourth strike the tail's onset; was silent between them) */
+        gn = (gn >> 8) * a;
+        if (p0 + n < 256u * (3u + dx_roll))
+            *g1 = (*g1 >> 8) * b;
     }
     for (k = 0; k < nh && p0 < 1200u; k++) {             /* (all in by ~54 ms: then the sum alone) */
         uint32_t h = ((uint32_t)v->hseed + k * 0x9E37u) * 2654435761u, on = 66u + (h >> 8) % span;
@@ -268,12 +282,13 @@ static __attribute__((noinline)) int dx_scrape(dx_voice_t *v, int32_t *y, uint32
         v->hpos = (uint16_t)(sp + n);
     return ((sp + n) * sinc) >> 16 > kl;
 }
+#include "drumx_ref.c"                                   /* (V10.9.30) the REF voices: BYTE's radio drums */
 static __attribute__((noinline)) void dx_run_fx(const dx_lane_t *L, dx_voice_t *v, int32_t morph, int32_t tune16,
                                              int32_t dofs, int32_t cofs, int32_t nofs, int32_t warp, int32_t fm, int32_t *y,
                                              uint32_t n, uint32_t feedback)
 {
     int32_t q[DXP_N], p16, depth, ea0, ea1, en1, ep1, og, ng, ga, dga, gn, dgn, kd, inc, dinc, mt, cw, cx;
-    int32_t body = clamp(warp, 0, 127);
+    (void)warp;                                          /* (V10.9.31: BODY gone) */
     uint32_t i, k, wave = L->mode & 3u, flt = (L->mode >> 2) & 3u, ta, tn, tp, kb, inc1, sp, gr = flt == DXF_GR, slen = 0, sinc = 0;
     tsvf_t c;
     uint32_t nf = n, ln = L >= dx_kit && L < dx_kit + 8 ? (uint32_t)(L - dx_kit) : 0u;
@@ -281,6 +296,10 @@ static __attribute__((noinline)) void dx_run_fx(const dx_lane_t *L, dx_voice_t *
                                                           * the kit's, the sound's, a hit's; LAYER off the panel, a kit's own) */
     (void)feedback;
     dx_cur_ln = (uint8_t)ln;                             /* (V10.7.74) dx_layer: the sound's MATH formula */
+    if (dx_fml[ln] >= DR_BASE && dx_fml[ln] < DR_BASE + DR_N && L == dx_kit + ln) {   /* (V10.9.30) a REF voice */
+        dx_ref(L, v, dx_fml[ln] - DR_BASE, morph, tune16, dofs, y, nf);
+        return;
+    }
     if (!v->live && !v->trig) {
         for (i = 0; i < n; i++)
             y[i] = 0;
@@ -397,7 +416,7 @@ static __attribute__((noinline)) void dx_run_fx(const dx_lane_t *L, dx_voice_t *
     gn = mulq15(ng >> 3, v->en >> 15) << 11;             /* the noise's (ng up to x8: >> 3) */
     {
         int32_t g1 = mulq15(ng >> 3, en1 >> 15) << 11;
-        if (ln == DV_CLAP && (v->hpos < 1200u || v->hsum))   /* (V10.6q) the 808's claps; (0.7.9) HANDS: more hands */
+        if (ln == DV_CLAP && (v->hpos < 1200u + 256u * dx_roll || v->hsum))   /* (V10.6q) the 808's claps; (0.7.9) HANDS: more hands */
             gn = dx_hands_step(v, n, gn, &g1, en1);
         dgn = (g1 - gn) / (int32_t)n;
     }
@@ -502,26 +521,14 @@ static __attribute__((noinline)) void dx_run_fx(const dx_lane_t *L, dx_voice_t *
     }
     if (gr && dx_scrape(v, y, n, sp, slen, sinc))      /* (V10.7.8) GR: past its last tick, the hit is over */
         ea1 = en1 = 0;
-    if (body) {                                          /* (V10.7.63, the owner: FOLD "a more interesting timbre") BODY:
-                                                          * the shell, a resonator a membrane's second mode over the
-                                                          * sound's pitch (x1.59; the metals a bar's, x2.76) rung by the
-                                                          * hit, the oscillator and the noise: more ring, a longer note
-                                                          * and louder as it goes up (its state TONE's BP's, gone) */
-        int32_t b1 = v->b1, b2 = v->b2, kq = 1600 - body * 11;
-        tsvf_t cb;
-        tsvf_coef_k(&cb, ((((p16 + ((0xD8u >> ln) & 1u ? 281 : 128) - 1104) * 4785) >> 8) + 13909) + (14 << 8), kq);
-        for (i = 0; i < n; i++) {                        /* (its band as it rings: x Q at the centre, Q 2.6 .. 20) */
-            int32_t v3 = y[i] - b2, v1 = (cb.a1 * b1 + cb.a2 * v3) >> 13, v2 = b2 + ((cb.a2 * b1 + cb.a3 * v3) >> 13);
-            b1 = clamp(2 * v1 - b1, -150000, 150000);
-            b2 = clamp(2 * v2 - b2, -150000, 150000);
-            v3 = y[i] - ((y[i] * body) >> 10) + ((v1 * body) >> 7);
-            v1 = v3 < 0 ? -v3 : v3;                      /* (a knee over 20000: a kick's ring round, not cut) */
-            if (v1 > 20000) v1 = 20000 + ((softclip((v1 - 20000) * 2) * 12000) >> 15);
-            y[i] = v3 < 0 ? -v1 : v1;
-        }
-        v->b1 = b1;
-        v->b2 = b2;
-    }
+    /* (V10.9.31, the owner: its room for WHEEL's additive spectra; DRUM-X to be reworked) BODY, the shell's resonator, gone */
+    for (i = 0; i < n; i++)                              /* (V10.9.48, the owner: "agregar drive al resto de las voces",
+                                                          * beside the REF ones) driven x1.6 into a soft clip: ~4 dB more
+                                                          * body, the peaks held; (V10.9.52, the owner: "está glitcheando
+                                                          * en el generador") x1.6 alone: the clip a voice's table
+                                                          * lookup each sample, ~80 instructions a sample of the mix
+                                                          * (2.6 % of CPU TEST's), the peaks to the kit's own clip */
+        y[i] = y[i] * 13 >> 3;
     for (i = n; i-- > 0;) {                              /* (0.6.17) back to full rate: each half-rate sample and the
                                                           * mean of it and the one before (the last block's: v->hl) */
         int32_t a = y[i], b = i ? y[i - 1] : v->hl;
@@ -555,132 +562,132 @@ static const dx_kit_t DX_KITS[] = {
         {
             {DX_MODE(DXW_SINE, DXF_LP, 1), {9, 70, 72, 4, 20}, {14, 100, 88, 10, 60}},   /* KICK */
             {DX_MODE(DXW_FM, DXF_BP, 0), {40, 30, 52, 80, 90}, {46, 18, 64, 104, 70}},   /* SNARE */
-            {DX_MODE(DXW_SINE, DXF_BP, 0), {60, 0, 46, 127, 84}, {54, 0, 58, 127, 76}},   /* CLAP */
+            {DX_MODE(DXW_SINE, DXF_BP, 0), {60, 0, 58, 127, 70}, {54, 0, 63, 127, 70}},   /* CLAP (V10.9.41: every kit's band ~0.6x lower, toward the 808's 1 kHz; its tail longer, DECAY + 12 up to 63, GEN's rule) */
             {DX_MODE(DXW_METAL, DXF_HP, 0), {100, 0, 22, 96, 116}, {108, 0, 14, 112, 122}},   /* HAT CL */
             {DX_MODE(DXW_METAL, DXF_HP, 0), {100, 0, 62, 96, 112}, {108, 0, 74, 112, 118}},   /* HAT OP */
             {DX_MODE(DXW_SINE, DXF_HP, 1), {30, 40, 66, 14, 54}, {36, 60, 76, 20, 74}},   /* TOM */
             {DX_MODE(DXW_BELL, DXF_HP, 1), {63, 10, 14, 16, 46}, {70, 24, 20, 30, 60}},   /* RIM */
             {DX_MODE(DXW_METAL, DXF_BP, 1), {64, 0, 44, 34, 6}, {68, 0, 54, 46, 28}},   /* BELL */
         },
-        {0, 6, 0, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0, 0, 0},   /* the layers; the sends (bus << 6 | amount: V10.7.10 none, every kit dry) */
+        {0, 6, 0, 0, 0, 0, 0, 0}, {0, 207, 207, 0, 0, 203, 203, 203},   /* the layers; the sends (bus << 6 | amount: V10.9.54, the owner: "sácale el reverb a los presets ... solo a snares y percs": REVERB on SNARE CLAP 15, TOM RIM BELL 11, the rest dry) */
     },
     {   /* 909 CLUB */
         {
             {DX_MODE(DXW_SINE, DXF_LP, 1) | DX_DRIVE, {7, 90, 68, 4, 50}, {12, 120, 84, 10, 90}},   /* KICK */
             {DX_MODE(DXW_FM, DXF_BP, 0), {40, 34, 60, 92, 104}, {46, 22, 72, 116, 84}},   /* SNARE */
-            {DX_MODE(DXW_SINE, DXF_BP, 0), {60, 0, 52, 127, 88}, {54, 0, 64, 127, 80}},   /* CLAP */
+            {DX_MODE(DXW_SINE, DXF_BP, 0), {60, 0, 63, 127, 74}, {54, 0, 64, 127, 70}},   /* CLAP */
             {DX_MODE(DXW_METAL, DXF_HP, 0), {106, 0, 16, 96, 126}, {114, 0, 8, 112, 127}},   /* HAT CL */
             {DX_MODE(DXW_METAL, DXF_HP, 0), {106, 0, 66, 96, 122}, {114, 0, 78, 112, 127}},   /* HAT OP */
             {DX_MODE(DXW_SINE, DXF_HP, 1), {32, 54, 66, 14, 68}, {38, 74, 76, 20, 88}},   /* TOM */
             {DX_MODE(DXW_BELL, DXF_HP, 1), {65, 10, 12, 16, 50}, {72, 24, 18, 30, 64}},   /* RIM */
             {DX_MODE(DXW_METAL, DXF_BP, 1), {64, 0, 44, 34, 6}, {68, 0, 54, 46, 28}},   /* BELL */
         },
-        {0, 6, 0, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0, 0, 0},   /* the layers; the sends (bus << 6 | amount: V10.7.10 none, every kit dry) */
+        {0, 6, 0, 0, 0, 0, 0, 0}, {0, 207, 207, 0, 0, 203, 203, 203},   /* the layers; the sends (bus << 6 | amount: V10.9.54, the owner: "sácale el reverb a los presets ... solo a snares y percs": REVERB on SNARE CLAP 15, TOM RIM BELL 11, the rest dry) */
     },
     {   /* 808 BOOM */
         {
             {DX_MODE(DXW_SINE, DXF_LP, 1) | DXM_LONG << 5, {3, 40, 102, 0, 6}, {8, 70, 118, 6, 46}},   /* KICK */
             {DX_MODE(DXW_SINE, DXF_BP, 0), {36, 18, 46, 90, 66}, {42, 6, 58, 114, 46}},   /* SNARE */
-            {DX_MODE(DXW_SINE, DXF_BP, 0), {56, 0, 50, 127, 70}, {50, 0, 62, 127, 62}},   /* CLAP */
+            {DX_MODE(DXW_SINE, DXF_BP, 0), {56, 0, 62, 127, 70}, {50, 0, 63, 127, 62}},   /* CLAP */
             {DX_MODE(DXW_METAL, DXF_HP, 0), {92, 0, 14, 96, 118}, {100, 0, 6, 112, 124}},   /* HAT CL */
             {DX_MODE(DXW_METAL, DXF_HP, 0), {92, 0, 60, 96, 114}, {100, 0, 72, 112, 120}},   /* HAT OP */
             {DX_MODE(DXW_SINE, DXF_HP, 1) | DXM_LONG << 5, {24, 26, 82, 14, 42}, {30, 46, 92, 20, 62}},   /* TOM */
             {DX_MODE(DXW_BELL, DXF_HP, 1), {65, 10, 14, 16, 38}, {72, 24, 20, 30, 52}},   /* RIM */
             {DX_MODE(DXW_METAL, DXF_BP, 1), {62, 0, 56, 34, 0}, {66, 0, 66, 46, 16}},   /* BELL */
         },
-        {0, 4, 0, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0, 0, 0},   /* the layers; the sends (bus << 6 | amount: V10.7.10 none, every kit dry) */
+        {0, 4, 0, 0, 0, 0, 0, 0}, {0, 207, 207, 0, 0, 203, 203, 203},   /* the layers; the sends (bus << 6 | amount: V10.9.54, the owner: "sácale el reverb a los presets ... solo a snares y percs": REVERB on SNARE CLAP 15, TOM RIM BELL 11, the rest dry) */
     },
     {   /* LOFI DUST */
         {
             {DX_MODE(DXW_SINE, DXF_LP, 1), {11, 78, 58, 14, 0}, {16, 108, 74, 20, 40}},   /* KICK */
             {DX_MODE(DXW_FM, DXF_BP, 1), {44, 30, 36, 104, 68}, {50, 18, 48, 127, 48}},   /* SNARE */
-            {DX_MODE(DXW_SINE, DXF_BP, 0), {62, 0, 36, 127, 60}, {56, 0, 48, 127, 52}},   /* CLAP */
+            {DX_MODE(DXW_SINE, DXF_BP, 0), {62, 0, 48, 127, 60}, {56, 0, 60, 127, 52}},   /* CLAP */
             {DX_MODE(DXW_METAL, DXF_BP, 0), {104, 0, 12, 96, 124}, {112, 0, 4, 112, 127}},   /* HAT CL */
             {DX_MODE(DXW_METAL, DXF_BP, 0), {104, 0, 48, 96, 120}, {112, 0, 60, 112, 126}},   /* HAT OP */
             {DX_MODE(DXW_SINE, DXF_HP, 1), {32, 40, 52, 20, 34}, {38, 60, 62, 30, 54}},   /* TOM */
             {DX_MODE(DXW_BELL, DXF_HP, 1), {69, 10, 8, 16, 30}, {76, 24, 14, 30, 44}},   /* RIM */
             {DX_MODE(DXW_METAL, DXF_BP, 1), {66, 0, 32, 34, 10}, {70, 0, 42, 46, 36}},   /* BELL */
         },
-        {0, 9, 0, 0, 0, 0, 5, 0}, {0, 0, 0, 0, 0, 0, 0, 0},   /* the layers; the sends (bus << 6 | amount: V10.7.10 none, every kit dry) */
+        {0, 9, 0, 0, 0, 0, 5, 0}, {0, 207, 207, 0, 0, 203, 203, 203},   /* the layers; the sends (bus << 6 | amount: V10.9.54, the owner: "sácale el reverb a los presets ... solo a snares y percs": REVERB on SNARE CLAP 15, TOM RIM BELL 11, the rest dry) */
     },
     {   /* INDUSTRIAL */
         {
             {DX_MODE(DXW_FM, DXF_LP, 1) | DX_DRIVE, {7, 104, 80, 18, 64}, {12, 127, 96, 24, 104}},   /* KICK */
             {DX_MODE(DXW_METAL, DXF_HP, 0), {42, 54, 64, 102, 124}, {48, 42, 76, 126, 104}},   /* SNARE */
-            {DX_MODE(DXW_SINE, DXF_BP, 0), {60, 0, 54, 127, 108}, {54, 0, 66, 127, 100}},   /* CLAP */
+            {DX_MODE(DXW_SINE, DXF_BP, 0), {60, 0, 63, 127, 94}, {54, 0, 66, 127, 86}},   /* CLAP */
             {DX_MODE(DXW_METAL, DXF_HP, 0), {100, 0, 32, 106, 127}, {108, 0, 24, 122, 127}},   /* HAT CL */
             {DX_MODE(DXW_METAL, DXF_HP, 0), {100, 0, 76, 106, 127}, {108, 0, 88, 122, 127}},   /* HAT OP */
             {DX_MODE(DXW_SINE, DXF_HP, 1) | DX_DRIVE, {30, 64, 76, 20, 88}, {36, 84, 86, 30, 108}},   /* TOM */
             {DX_MODE(DXW_BELL, DXF_HP, 1) | DXM_NOISE << 5, {63, 22, 20, 28, 70}, {70, 36, 26, 42, 84}},   /* RIM */
             {DX_MODE(DXW_METAL, DXF_BP, 1) | DXM_NOISE << 5, {64, 0, 48, 46, 96}, {68, 0, 58, 58, 120}},   /* BELL */
         },
-        {0, 12, 0, 0, 0, 0, 6, 0}, {0, 0, 0, 0, 0, 0, 0, 0},   /* the layers; the sends (bus << 6 | amount: V10.7.10 none, every kit dry) */
+        {0, 12, 0, 0, 0, 0, 6, 0}, {0, 207, 207, 0, 0, 203, 203, 203},   /* the layers; the sends (bus << 6 | amount: V10.9.54, the owner: "sácale el reverb a los presets ... solo a snares y percs": REVERB on SNARE CLAP 15, TOM RIM BELL 11, the rest dry) */
     },
     {   /* ACOUSTIC */
         {
             {DX_MODE(DXW_SINE, DXF_LP, 1), {9, 60, 64, 12, 0}, {14, 90, 80, 18, 34}},   /* KICK */
             {DX_MODE(DXW_BELL, DXF_BP, 0), {38, 30, 56, 98, 74}, {44, 18, 68, 122, 54}},   /* SNARE */
-            {DX_MODE(DXW_SINE, DXF_BP, 0), {58, 0, 48, 127, 66}, {52, 0, 60, 127, 58}},   /* CLAP */
+            {DX_MODE(DXW_SINE, DXF_BP, 0), {58, 0, 60, 127, 66}, {52, 0, 63, 127, 58}},   /* CLAP */
             {DX_MODE(DXW_METAL, DXF_HP, 0), {96, 0, 18, 96, 116}, {104, 0, 10, 112, 122}},   /* HAT CL */
             {DX_MODE(DXW_METAL, DXF_HP, 0), {96, 0, 66, 96, 112}, {104, 0, 78, 112, 118}},   /* HAT OP */
             {DX_MODE(DXW_BELL, DXF_HP, 1), {28, 28, 70, 20, 8}, {34, 48, 80, 30, 28}},   /* TOM */
             {DX_MODE(DXW_BELL, DXF_HP, 1), {61, 10, 16, 16, 26}, {68, 24, 22, 30, 40}},   /* RIM */
             {DX_MODE(DXW_METAL, DXF_BP, 1), {62, 0, 46, 34, 20}, {66, 0, 56, 46, 44}},   /* BELL */
         },
-        {0, 5, 0, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0, 0, 0},   /* the layers; the sends (bus << 6 | amount: V10.7.10 none, every kit dry) */
+        {0, 5, 0, 0, 0, 0, 0, 0}, {0, 207, 207, 0, 0, 203, 203, 203},   /* the layers; the sends (bus << 6 | amount: V10.9.54, the owner: "sácale el reverb a los presets ... solo a snares y percs": REVERB on SNARE CLAP 15, TOM RIM BELL 11, the rest dry) */
     },
     {   /* DUB ROOTS */
         {
             {DX_MODE(DXW_SINE, DXF_LP, 1) | DXM_LONG << 5, {3, 58, 92, 4, 0}, {8, 88, 108, 10, 38}},   /* KICK */
             {DX_MODE(DXW_FM, DXF_BP, 0), {34, 30, 64, 88, 80}, {40, 18, 76, 112, 60}},   /* SNARE */
-            {DX_MODE(DXW_SINE, DXF_BP, 0), {58, 0, 52, 127, 72}, {52, 0, 64, 127, 64}},   /* CLAP */
+            {DX_MODE(DXW_SINE, DXF_BP, 0), {58, 0, 63, 127, 72}, {52, 0, 64, 127, 64}},   /* CLAP */
             {DX_MODE(DXW_METAL, DXF_HP, 0), {98, 0, 20, 96, 122}, {106, 0, 12, 112, 127}},   /* HAT CL */
             {DX_MODE(DXW_METAL, DXF_HP, 0), {98, 0, 68, 96, 118}, {106, 0, 80, 112, 124}},   /* HAT OP */
             {DX_MODE(DXW_SINE, DXF_HP, 1), {26, 40, 76, 14, 44}, {32, 60, 86, 20, 64}},   /* TOM */
             {DX_MODE(DXW_BELL, DXF_HP, 1), {59, 10, 24, 16, 46}, {66, 24, 30, 30, 60}},   /* RIM */
             {DX_MODE(DXW_METAL, DXF_BP, 1), {64, 0, 52, 34, 8}, {68, 0, 62, 46, 40}},   /* BELL */
         },
-        {0, 6, 0, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0, 0, 0},   /* the layers; the sends (bus << 6 | amount: V10.7.10 none, every kit dry) */
+        {0, 6, 0, 0, 0, 0, 0, 0}, {0, 207, 207, 0, 0, 203, 203, 203},   /* the layers; the sends (bus << 6 | amount: V10.9.54, the owner: "sácale el reverb a los presets ... solo a snares y percs": REVERB on SNARE CLAP 15, TOM RIM BELL 11, the rest dry) */
     },
     {   /* TECHNO RAW */
         {
             {DX_MODE(DXW_FM, DXF_LP, 1) | DX_DRIVE, {7, 96, 74, 10, 56}, {12, 126, 90, 16, 96}},   /* KICK */
             {DX_MODE(DXW_FM, DXF_HP, 0), {40, 40, 46, 102, 110}, {46, 28, 58, 126, 90}},   /* SNARE */
-            {DX_MODE(DXW_SINE, DXF_BP, 0), {60, 0, 48, 127, 94}, {54, 0, 60, 127, 86}},   /* CLAP */
+            {DX_MODE(DXW_SINE, DXF_BP, 0), {60, 0, 60, 127, 80}, {54, 0, 63, 127, 72}},   /* CLAP */
             {DX_MODE(DXW_METAL, DXF_HP, 0), {104, 0, 14, 100, 127}, {112, 0, 6, 116, 127}},   /* HAT CL */
             {DX_MODE(DXW_METAL, DXF_HP, 0), {104, 0, 62, 100, 127}, {112, 0, 74, 116, 127}},   /* HAT OP */
             {DX_MODE(DXW_METAL, DXF_HP, 1), {30, 52, 68, 16, 46}, {36, 72, 78, 26, 66}},   /* TOM */
             {DX_MODE(DXW_BELL, DXF_HP, 1), {65, 10, 10, 22, 58}, {72, 24, 16, 36, 72}},   /* RIM */
             {DX_MODE(DXW_METAL, DXF_BP, 1), {64, 0, 44, 40, 70}, {68, 0, 54, 52, 96}},   /* BELL */
         },
-        {0, 7, 0, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0, 0, 0},   /* the layers; the sends (bus << 6 | amount: V10.7.10 none, every kit dry) */
+        {0, 7, 0, 0, 0, 0, 0, 0}, {0, 207, 207, 0, 0, 203, 203, 203},   /* the layers; the sends (bus << 6 | amount: V10.9.54, the owner: "sácale el reverb a los presets ... solo a snares y percs": REVERB on SNARE CLAP 15, TOM RIM BELL 11, the rest dry) */
     },
     {   /* BREAKS */
         {
             {DX_MODE(DXW_SINE, DXF_LP, 1), {11, 78, 68, 12, 32}, {16, 108, 84, 18, 72}},   /* KICK */
             {DX_MODE(DXW_FM, DXF_BP, 1), {42, 38, 54, 96, 112}, {48, 26, 66, 120, 92}},   /* SNARE */
-            {DX_MODE(DXW_SINE, DXF_BP, 0), {60, 0, 48, 127, 94}, {54, 0, 60, 127, 86}},   /* CLAP */
+            {DX_MODE(DXW_SINE, DXF_BP, 0), {60, 0, 60, 127, 80}, {54, 0, 63, 127, 72}},   /* CLAP */
             {DX_MODE(DXW_METAL, DXF_BP, 0), {100, 0, 26, 102, 116}, {108, 0, 18, 118, 122}},   /* HAT CL */
             {DX_MODE(DXW_METAL, DXF_BP, 0), {100, 0, 70, 102, 112}, {108, 0, 82, 118, 118}},   /* HAT OP */
             {DX_MODE(DXW_SINE, DXF_HP, 1), {32, 48, 66, 18, 66}, {38, 68, 76, 28, 86}},   /* TOM */
             {DX_MODE(DXW_BELL, DXF_HP, 1), {63, 10, 14, 20, 56}, {70, 24, 20, 34, 70}},   /* RIM */
             {DX_MODE(DXW_METAL, DXF_BP, 1), {64, 0, 44, 34, 6}, {68, 0, 54, 46, 28}},   /* BELL */
         },
-        {0, 6, 0, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0, 0, 0},   /* the layers; the sends (bus << 6 | amount: V10.7.10 none, every kit dry) */
+        {0, 6, 0, 0, 0, 0, 0, 0}, {0, 207, 207, 0, 0, 203, 203, 203},   /* the layers; the sends (bus << 6 | amount: V10.9.54, the owner: "sácale el reverb a los presets ... solo a snares y percs": REVERB on SNARE CLAP 15, TOM RIM BELL 11, the rest dry) */
     },
     {   /* HIP HOP (V10.34, a user's ask): boom bap: a round kick with a knock, a fat cracking snare, a tight clap,
          * dusty hats (band-passed), a low tom, a woody rim, a shaker in the BELL's place */
         {
             {DX_MODE(DXW_SINE, DXF_LP, 1), {6, 84, 74, 8, 26}, {10, 112, 90, 16, 62}},   /* KICK */
             {DX_MODE(DXW_FM, DXF_BP, 1), {38, 34, 62, 106, 82}, {44, 22, 76, 124, 62}},   /* SNARE */
-            {DX_MODE(DXW_SINE, DXF_BP, 0), {58, 0, 42, 127, 76}, {52, 0, 54, 127, 66}},   /* CLAP */
+            {DX_MODE(DXW_SINE, DXF_BP, 0), {58, 0, 54, 127, 70}, {52, 0, 63, 127, 66}},   /* CLAP */
             {DX_MODE(DXW_METAL, DXF_BP, 0), {98, 0, 12, 96, 116}, {106, 0, 6, 112, 122}},   /* HAT CL */
             {DX_MODE(DXW_METAL, DXF_BP, 0), {98, 0, 54, 96, 110}, {106, 0, 66, 112, 116}},   /* HAT OP */
             {DX_MODE(DXW_SINE, DXF_HP, 1), {26, 36, 70, 14, 40}, {32, 56, 80, 20, 60}},   /* TOM */
             {DX_MODE(DXW_BELL, DXF_HP, 1), {61, 10, 10, 16, 34}, {68, 24, 16, 30, 48}},   /* RIM */
             {DX_MODE(DXW_METAL, DXF_BP, 0), {84, 0, 20, 110, 70}, {92, 0, 28, 124, 80}},   /* SHAKER */
         },
-        {0, 8, 0, 0, 0, 0, 4, 0}, {0, 0, 0, 0, 0, 0, 0, 0},   /* the layers; the sends (bus << 6 | amount: V10.7.10 none, every kit dry) */
+        {0, 8, 0, 0, 0, 0, 4, 0}, {0, 207, 207, 0, 0, 203, 203, 203},   /* the layers; the sends (bus << 6 | amount: V10.9.54, the owner: "sácale el reverb a los presets ... solo a snares y percs": REVERB on SNARE CLAP 15, TOM RIM BELL 11, the rest dry) */
     },
     {   /* LATIN PERC (V10.7.8, the owner: a guiro, the percussion of cumbia, reggaeton, baile funk): a bombo, a timbal,
          * the llamador, the GUIRO on the closed hat (the filter GR: an accent its long stroke, a soft hit its "chk"),
@@ -695,20 +702,20 @@ static const dx_kit_t DX_KITS[] = {
             {DX_MODE(DXW_BELL, DXF_HP, 1), {76, 6, 10, 8, 30}, {82, 14, 14, 16, 44}},   /* CLAVE */
             {DX_MODE(DXW_METAL, DXF_BP, 1), {64, 0, 44, 34, 6}, {68, 0, 54, 46, 28}},   /* COWBELL */
         },
-        {0, 4, 0, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0, 0, 0},   /* the layers; the sends (bus << 6 | amount: V10.7.10 none, every kit dry) */
+        {0, 4, 0, 0, 0, 0, 0, 0}, {0, 207, 207, 0, 0, 203, 203, 203},   /* the layers; the sends (bus << 6 | amount: V10.9.54, the owner: "sácale el reverb a los presets ... solo a snares y percs": REVERB on SNARE CLAP 15, TOM RIM BELL 11, the rest dry) */
     },
     {   /* GLITCH FM (V10.7.79): short, high ratios, the formulas hard on the noise's band */
         {
             {DX_MODE(DXW_FM, DXF_LP, 1) | DX_DRIVE, {6, 100, 50, 0, 40}, {10, 127, 64, 6, 80}},   /* KICK */
             {DX_MODE(DXW_FM, DXF_BP, 0), {52, 50, 30, 60, 90}, {60, 30, 40, 90, 120}},   /* SNARE */
-            {DX_MODE(DXW_FM, DXF_HP, 0), {72, 20, 24, 100, 80}, {80, 0, 34, 120, 110}},   /* CLAP */
+            {DX_MODE(DXW_FM, DXF_HP, 0), {72, 20, 36, 100, 70}, {80, 0, 46, 120, 96}},   /* CLAP */
             {DX_MODE(DXW_FM, DXF_HP, 0), {116, 0, 8, 70, 100}, {124, 0, 4, 90, 127}},   /* HAT CL */
             {DX_MODE(DXW_FM, DXF_BP, 0), {110, 30, 40, 70, 96}, {118, 60, 54, 90, 120}},   /* HAT OP */
             {DX_MODE(DXW_FM, DXF_LP, 1), {24, 90, 40, 6, 70}, {30, 120, 50, 10, 100}},   /* TOM */
             {DX_MODE(DXW_FM, DXF_BP, 1), {84, 60, 8, 10, 90}, {96, 90, 12, 20, 120}},   /* RIM */
             {DX_MODE(DXW_FM, DXF_HP, 1), {90, 0, 30, 20, 80}, {100, 40, 40, 30, 110}},   /* BELL */
         },
-        {0, 8, 0, 4, 0, 0, 6, 9}, {0, 0, 0, 0, 0, 0, 0, 0},
+        {0, 8, 0, 4, 0, 0, 6, 9}, {0, 207, 207, 0, 0, 203, 203, 203},
     },
 };
 /* (V10.7.79) the MATH kits' formulas (F01 .. F48) and their RATIOs (dx_frt: stored as ui_dx.c keeps them) */

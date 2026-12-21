@@ -292,6 +292,24 @@ static int clay_keys(const track_t *t)               /* (seq.c kb_map, the page'
     uint32_t tr = trk_index(t);
     return clay_on(tr) && !(clay[tr][CL_RUN] & 2);
 }
+/* (V10.9.14, the owner: "replantear los pinch in para que sean punch in, algo que sea liviano y potente, oct up down,
+ * fills, stutters") DRONE CLAY ON and KEYS ON: the FX layer's punch-ins on the notes (D4 OCT- .. F5 RANDOM, G#4 LOOP 3:
+ * OCT-/+, 1/2 TEMPO, DEC-/+, STUTTER 1/8 1/16, ATK+, ARP / a kit's FILL, RANDOM) on the CLAY track alone, held (or as
+ * the key's MODE), recorded on the punch-in lane as the FX layer's; the other keys play and strike its MOD as before.
+ * keyboard_block (RAM) through CLAY_PK; let go, PERF_KP as a layer's key */
+static __attribute__((noinline)) int clay_pk(uint32_t k)
+{
+    uint32_t e = perf_key(k), s = perf_slot(k);
+    if (!clay_keys(&trk[song.sel]) || e >= PF_N || !(PF_BIT(e) & (PF_MIDI | PF_LOOPS)) || pk.edit ||
+        (s < PK_KEYS && pk.e[s] && (pk.o[s] >> 4 & 3u)))   /* (a key LATCH or QUANT in the editor: its note) */
+        return 0;
+    pk.exd |= PF_BIT(e); pk.exs |= PF_BIT(e);           /* (seq.c pk_target's, its track alone; not called: it stays
+                                                         * inlined in the sound's perf_kpress. The FX layer's own press
+                                                         * sets the key's back) */
+    for (s = 0; s < NTRK; s++) pk.mt[s] = s == song.sel ? pk.mt[s] | PF_BIT(e) : pk.mt[s] & ~PF_BIT(e);
+    perf_press(e, 1);
+    return 1;
+}
 /* Latest action, stamped so repeated presses refresh the notice. */
 static volatile uint32_t clay_key_event;
 static __attribute__((noinline)) void clay_kb(uint32_t k, track_t *t)

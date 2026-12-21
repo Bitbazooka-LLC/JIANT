@@ -236,11 +236,33 @@ int main(void)
     q.t[2].p[P_M2AMT] = -17;
     q.t[0].engine = ENGI_DRUM;
     q.t[0].step[0] = (step_t){{36, 42, 0, 0}, 2, ST_NOTE, 0, 96, 1u << DV_SNARE, 1u << DV_SNARE};
+    q.phys = PROJ_REV;                                  /* (V10.9.31: today's format, its reverbs' numbers) */
     q.sum = proj_sum(&q);
     memcpy(&buf, &q, sizeof q);
     bad += check("RAM slot -> RAM slot: as stored (a matrix slot, engine 7, a DRUM step with notes and hits)",
                  proj_import(&q2, &buf, (int)sizeof q) && !memcmp(&q, &q2, sizeof q) && q2.t[1].engine == 7 &&
                  q2.t[2].p[P_M2AMT] == -17 && q2.t[0].step[0].n == 2u && q2.t[0].step[0].hit == 1u << DV_SNARE);
+    {   /* (V10.9.31) the reverbs of before (phys below PROJ_REV): SHIMMER and CLOUD now CLOUD (1), SPRING and RESO ROOM */
+        static const int16_t OLD[5] = {0, 0, 1, 0, 1};
+        uint32_t r, okr = 1;
+        for (r = 0; r < 5u; r++) {
+            q.phys = PROJ_MUTANT; q.g[G_RTYPE] = (int16_t)r; q.sum = proj_sum(&q);
+            memcpy(&buf, &q, sizeof q);
+            okr &= proj_import(&q2, &buf, (int)sizeof q) && q2.g[G_RTYPE] == OLD[r] && q2.phys == PROJ_REV;
+        }
+        bad += check("a project of before V10.9.31: its reverb ROOM or CLOUD (SHIMMER CLOUD, SPRING RESO ROOM)", okr);
+        q.phys = PROJ_REV; q.g[G_RTYPE] = 0; q.sum = proj_sum(&q);
+    }
+    {   /* (V10.9.50) a project of V10.9.48 / 49 (phys 7): MUTANT's WAVE x 3 / 5 (six waves), ANALOG's ACID kept */
+        __typeof__(q.t[0]) t3 = q.t[3], t4 = q.t[4];
+        q.t[3].engine = ENGI_MUTANT; q.t[3].p[P_E0] = 127;
+        q.t[4].engine = ENGI_ANALOG; q.t[4].p[P_E0] = 7;
+        q.phys = 7u; q.sum = proj_sum(&q);
+        memcpy(&buf, &q, sizeof q);
+        bad += check("V10.9.50 a project of V10.9.48: MUTANT WAVE 127 (SQUARE) -> 76 (SQUARE over six), ANALOG ACID kept",
+                     proj_import(&q2, &buf, (int)sizeof q) && q2.t[3].p[P_E0] == 76 && q2.t[4].p[P_E0] == 7 && q2.phys == PROJ_REV);
+        q.t[3] = t3; q.t[4] = t4; q.phys = PROJ_REV; q.sum = proj_sum(&q);
+    }
     q.t[0].engine = 3;
     q.t[0].step[0] = q.t[0].step[1];
     q.chain.count = 2;

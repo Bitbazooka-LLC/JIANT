@@ -66,8 +66,8 @@ presets (as PHYS, 9, was until WAVE took its number); a sound of theirs that arr
 ANALOG's first preset, a SAMPLE PERC sound (SET 4) as DRUM's kit. The factory samples left the firmware.
 
 **WAVE (engine 9):** JIANT BYTE's wavetable synth, in PHYS's number (retired in TONIC, named `-` until now). EDIT:
-A (enum 0..21: 0..15 the factory tables SINE FM2 FMR TRISY SAWSQ DRIVE RING FOLD ODD PULSE STEP BITS FORMT NOISE SINTR
-SATUR, 16..21 the user tables U1..U6, see "1.7"; 22 and 23, U7 and U8 before 1.7, play SINE), POS (0..127, eight frames), WARP (0 OFF, 1 SYNC, 2 BEND, 3 MIRROR, 4 QUANT, 5 FM),
+A (enum 0..15: 0..9 the factory tables SINE SAWSQ PWM BRITE ORGAN FM VOCAL FOLD SYNC RESO (V10.9.52, the curated ten;
+BYTE's sixteen before, a project of before moved to the nearest), 10..15 the user tables U1..U6, see "1.7"; 16 and up play SINE), POS (0..127, eight frames), WARP (0 OFF, 1 SYNC, 2 BEND, 3 MIRROR, 4 QUANT, 5 FM),
 AMT, B (as A), MIX (A..B), DETUNE (0: one voice, else three), SUB (an octave down, a sine). An empty, damaged or 16-bit
 user table plays SINE, silently. Matrix: E1 (A), E3 (WARP) and E5 (B) are lists, not destinations; SHP moves POS. Old PHYS data
 stays told apart: a user preset record of version 1..3 with engine 9, and a project whose `phys` byte (64) is below 4
@@ -495,7 +495,7 @@ at 1..3 and hides 6 5 8: what it sets still plays the right kit, and the device 
 | 22 WATCH | on (0/1; v4: 3 = also `TRACK_CHANGED`; 1.0: bit 2 `TRANSPORT`, bit 3 `PUNCH`, bit 4 `MUTATE`; V10.8.33: bit 5 `UI`) | the bits it took: on (bit 0), bit 1 (v4 firmware), bits 2..4 (1.0 firmware; older answers 3 or 1), bit 5 (V10.8.33 on). While on, the device pushes cmds 23, 24, 26 (and 32 with bit 1, 40 / 41 / 42 / 43 with bits 2 / 3 / 4 / 5) |
 | 23 CHANGED (push) | — | scope, id, v14 |
 | 24 RELOAD (push) | — | engine, preset, then (v3) the selected track |
-| 25 PING | — | 0 |
+| 25 PING | — | 0, then (V10.9.14) the audio's load now (Q8 / 2: × 200 / 256 for %), its peak since power-on (% / 2), the late halves and the voices shed (7 bits each, wrapping): JIANT Studio's CPU TEST reads them while its song plays; older firmware: 0 alone |
 | 26 STEP_CHANGED (push) | — | index, then (v3) the selected track |
 
 | cmd (v3) | Request args | Reply args |

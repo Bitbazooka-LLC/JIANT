@@ -310,8 +310,9 @@ static void requests(void)
     /* PING */
     APP0(C_PING);
     r = frame(C_PING, &n);
-    g_new(); g_b(0, "0");
-    g_check("PING: 0", r, n);
+    g_new(); g_b(0, "0"); g_b((song.cpu_q8 >> 1) & 127u, "load"); g_b((load_diag.peak >> 1) & 127u, "peak");
+    g_b(load_diag.late & 127u, "late"); g_b(load_diag.shed & 127u, "shed");   /* (V10.9.14: Studio's CPU TEST) */
+    g_check("PING: 0, the load", r, n);
     /* a VIS FEED subscription (F0 7D 4A 56 01 00 seq 0 0 rate 0 F7): not this firmware's; never answered */
     {
         static const uint8_t vis[] = {0xF0, 0x7D, 0x4A, 0x56, 1, 0, 0, 0, 0, 30, 0, 0xF7};

@@ -501,4 +501,5 @@ BTAPP_FN static uint32_t tl_reshape(track_t *t, int32_t k, uint32_t q, uint32_t 
     t->p[P_SLEN] = (int16_t)nlen;
     return nlen;
 }
-
+/* (V10.9.18) GLO > MIDI OUT's knobs (params.c page_desc): here, among the late tables (tools/build.py late_tables) */
+static const param_desc_t MOC_DESC[3] = {{"TRACK", F_INT, 1, NTRK, 1, 0}, {"MIDI CH", F_INT, 1, 16, 1, 0}, {"OCTAVE", F_INT, -2, 2, 0, 0}};

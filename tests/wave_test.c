@@ -10,7 +10,7 @@
  * 3. no clicks: POS swept over the eight frames, MIX swept, a WARP's AMT swept, against the same note held still (the
  *    largest second difference no larger); A changed under a held note (a dip and back, no step); a COMB TYPE asked
  *    for on a sounding WAVE part (it plays BP: the line is the tables').
- * 4. an empty user slot (U1..U6: none stored here; tests/wt_store_test.c stores them) and a U7 / U8 of before (22, 23)
+ * 4. an empty user slot (U1..U6: none stored here; tests/wt_store_test.c stores them) and a U7 / U8 of before (16, 17 now)
  *    play SINE, silently: A and B alike.
  * 5. the line shared: tables in, the part STRING for a while (its lines over WAVE's), WAVE again: the tables back,
  *    byte for byte; the part asleep meanwhile: kept.
@@ -141,16 +141,16 @@ static void test_tables(void)
     }
     ck("SINE is a sine (correlation > 0.999, peak 120..127)", c / sqrt(a * q) > 0.999 && F[32] >= 120);
     {
-        int16_t e[8] = {7, 0, 0, 0, 12, 0, 0, 0};       /* A FOLD, B FORMT */
+        int16_t e[8] = {7, 0, 0, 0, 6, 0, 0, 0};        /* A FOLD, B VOCAL */
         static int8_t G[WV_HALF];
         setup(e);
         for (i = 0; i < 8u; i++)
             block(b);
         for (s = 0; !wv_step(F, 7, s); s++)
             ;
-        for (s = 0; !wv_step(G, 12, s); s++)
+        for (s = 0; !wv_step(G, 6, s); s++)
             ;
-        ck("a part's line holds its A and B (FOLD, FORMT) as decoded, after a few blocks",
+        ck("a part's line holds its A and B (FOLD, VOCAL) as decoded, after a few blocks",
            wv_ready(&wv[0]) && !memcmp(comb_buf[0], F, WV_HALF) && !memcmp((int8_t *)comb_buf[0] + WV_HALF, G, WV_HALF));
     }
 }
@@ -168,7 +168,7 @@ static void test_values(void)
     ck("a note renders the same twice", !memcmp(y0, y1, sizeof y0) && rms(y0, NS) > 0.02);
     {
         static const struct { uint32_t k; int16_t v, mix, warp; } CH[] = {
-            {0, 9, 0, 0}, {1, 110, 0, 0}, {4, 13, 100, 0}, {5, 100, 0, 0}, {6, 60, 0, 0}, {7, 100, 0, 0}};
+            {0, 9, 0, 0}, {1, 110, 0, 0}, {4, 9, 100, 0}, {5, 100, 0, 0}, {6, 60, 0, 0}, {7, 100, 0, 0}};
         for (k = 0; k < NELEM(CH); k++) {
             double d;
             memcpy(e, base_e, sizeof e);
@@ -222,9 +222,12 @@ static void test_clicks(void)
 {
     static double y[NS * 4], z[NS * 4];
     static const struct { uint32_t k; int16_t a, warp, mix; const char *what; } SW[] = {
-        {1, 1, WW_OFF, 0, "POS swept 0 .. 127 over FM2's eight frames"},
-        {1, 2, WW_OFF, 0, "POS swept over FMR's"},
-        {1, 4, WW_OFF, 0, "POS swept over SAWSQ's (two kept, the six between their blend)"},
+        {1, 5, WW_OFF, 0, "POS swept 0 .. 127 over FM's eight frames"},
+        {1, 2, WW_OFF, 0, "POS swept over PWM's"},
+        {1, 1, WW_OFF, 0, "POS swept over SAWSQ's"},
+        {1, 4, WW_OFF, 0, "POS swept over ORGAN's"},
+        {1, 6, WW_OFF, 0, "POS swept over VOCAL's"},
+        {1, 9, WW_OFF, 0, "POS swept over RESO's"},
         {5, 1, WW_OFF, 0, "MIX swept A .. B"},
         {3, 1, WW_SYNC, 0, "SYNC's AMT swept"},
         {3, 1, WW_BEND, 0, "BEND's AMT swept"},
@@ -240,6 +243,7 @@ static void test_clicks(void)
             still = d2max(z, NS) > still ? d2max(z, NS) : still;
         }
         sweep_k = (int16_t)SW[k].k;
+        e[SW[k].k] = 0;                                /* (the sweep from where it starts: not a jump from 127 first) */
         render(e, 40, y, NS * 4, sweep);
         sw = d2max(y, NS * 4);
         snprintf(what, sizeof what, "no click: %s in 1 s (largest 2nd difference %.4f, held still %.4f)", SW[k].what, sw, still);
@@ -250,7 +254,7 @@ static void test_clicks(void)
         double still, ch;
         render(e, 40, z, NS * 2, 0);
         still = d2max(z, NS * 2);
-        change_v = 8;                                  /* A FM2 -> ODD under the note */
+        change_v = 4;                                  /* A SAWSQ -> ORGAN under the note */
         render(e, 40, y, NS * 2, change);
         ch = d2max(y, NS * 2);
         snprintf(what, sizeof what, "no click: A changed under a held note (a dip and back: %.4f, held %.4f), it sounds after",
@@ -278,7 +282,7 @@ static void test_fallback(void)
         render(e, 52, y1, NS, 0);
         ok &= !memcmp(y0, y1, sizeof y0);
     }
-    ck("an empty user slot U1..U6, and 22 / 23 (U7 / U8 before 1.7: gone), as A play SINE, the same samples", ok && rms(y0, NS) > 0.02);
+    ck("an empty user slot U1..U6, and 16 / 17 (U7 / U8 before 1.7: gone), as A play SINE, the same samples", ok && rms(y0, NS) > 0.02);
     memcpy(e, base_e, sizeof e);
     e[4] = 0, e[5] = 90;
     render(e, 52, y0, NS, 0);
@@ -286,8 +290,8 @@ static void test_fallback(void)
     render(e, 52, y1, NS, 0);
     ck("an empty user slot as B plays SINE too (MIX 90)", !memcmp(y0, y1, sizeof y0));
     ck("U1..U6 named (A's list: the 16 factory names, then U1..U6)",
-       !strcmp(N_WAVEF[0], "SINE") && !strcmp(N_WAVEF[15], "SATUR") && !strcmp(N_WAVEF[16], "U1") &&
-       !strcmp(N_WAVEF[21], "U6") && ENG_WAVE.edit[0].max == 21 && WV_NU == 6u);
+       !strcmp(N_WAVEF[0], "SINE") && !strcmp(N_WAVEF[9], "RESO") && !strcmp(N_WAVEF[10], "U1") &&
+       !strcmp(N_WAVEF[15], "U6") && ENG_WAVE.edit[0].max == 15 && WV_NU == 6u);
 }
 
 /* ------------------------------------------------------------ 5. the line shared --- */
@@ -400,8 +404,8 @@ static void test_old(void)
     ui_power_on();
     host_preset(&trk[1], ENGI_WAVE, 3);
     project_capture(&q);
-    ck("a project with a WAVE track is written with phys 4 and opens, the track WAVE",
-       q.phys == 4u && proj_pack(&st, &q) && st.raw[64] == 4u && proj_import(&back, &st, sizeof st) &&
+    ck("a project with a WAVE track is written with today's phys (PROJ_REV) and opens, the track WAVE",
+       q.phys == PROJ_REV && proj_pack(&st, &q) && st.raw[64] == PROJ_REV && proj_import(&back, &st, sizeof st) &&
        back.t[1].engine == ENGI_WAVE && back.t[1].p[P_E0] == ENG_WAVE.presets[3].e[0]);
     st.raw[64] = 3u;
     sum = proj_hash(st.raw, sizeof st.raw - 4u);
@@ -410,7 +414,14 @@ static void test_old(void)
        !proj_import(&back, &st, sizeof st) && proj_sl_found == 2);
     host_preset(&trk[1], ENGI_ANALOG, 0);
     project_capture(&q);
-    ck("a project without WAVE keeps phys 3 (its bytes as before)", q.phys == 3u && proj_pack(&st, &q) && st.raw[64] == 3u);
+    ck("a project without WAVE written so too (PROJ_REV)", q.phys == PROJ_REV && proj_pack(&st, &q) && st.raw[64] == PROJ_REV);
+    {   /* (V10.9.52) a WAVE project of before: BYTE's sixteen tables to the curated ten, U1..U6 after them */
+        project_t o = q;
+        o.phys = 8u; o.t[1].engine = ENGI_WAVE; o.t[1].p[P_E0] = 12; o.t[1].p[P_E4] = 17;   /* FORMT, U2 */
+        proj_phys_gone(&o);
+        ck("V10.9.52 a WAVE track of phys 8: A FORMT -> VOCAL, B U2 -> U2 (11), phys today's",
+           o.t[1].p[P_E0] == 6 && o.t[1].p[P_E4] == 11 && o.phys == PROJ_REV);
+    }
 }
 
 /* ------------------------------------------------------------ 8. cost --- */
