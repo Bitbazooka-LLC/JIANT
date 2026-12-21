@@ -483,7 +483,11 @@ static void play_bot(void)
             } else
 #endif
             {
+#ifdef EAR_LED
+            f = pl_face(vs, w - 6);                     /* (beta128: L, M; V's glyphs out of Noir, the room) */
+#else
             f = pl_vface(vs, w - 6);
+#endif
             text_fit(b, sizeof b, vs, f, w - 6);
             tw = text_w(f, b);
             cv_text_on(x + (w - tw) / 2, f == &AF_V ? PL_CAPY(V, cy) : f == &AF_L ? PL_CAPY(L, cy) : f == &AF_M ? PL_CAPY(M, cy) : PL_CAPY(S, cy), f, b, ik, bc);
@@ -2132,9 +2136,6 @@ static const uint32_t pc_at = 0;                        /* (beta127, the owner: 
 static uint8_t fl_gk = 255;
 static uint32_t fl_gt;
 static int fl_gon(void) { return fl_gk != 255u && fm1_ms - fl_gt <= 1800u; }
-#ifdef EAR_NOIR
-C2_FN
-#endif
 static int fl_grid(uint32_t k)
 {
     uint32_t j, i;
@@ -4424,7 +4425,7 @@ static void ik_post(int32_t c) { int32_t y; for (y = 4; y < gm_n - 8; y++) gm_se
 #endif
 /* EDIT REC: the take growing as it records (the head a post), the slot's waveform when it is in; where from, large */
 static const char *const FL_SRC[] = {"USB", "MAIN", "USB+MAIN", "T1", "T2", "T3", "T4", "T5", "T6", "THIS"};
-C2_FN static void pm_rec(void)
+static void pm_rec(void)
 {
     uint32_t i, st = srec.st, k = st != RQ_OFF ? srec.slot : (uint32_t)clamp(rs_v[2], 0, 15), upto = 60u;
     uint32_t src = st != RQ_OFF ? srec.src : (uint32_t)clamp(rs_v[0], 0, 9), rate = (uint32_t)clamp(rs_v[3], 0, 5);

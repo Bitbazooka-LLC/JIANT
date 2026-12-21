@@ -1310,7 +1310,7 @@ static void led_stext(int32_t x, int32_t y, const char *s, uint16_t fg)   /* s i
 static int32_t text_run(int32_t x, int32_t y, const aafont_t *f, const char *s, const uint16_t *rv, int32_t *bb)
 {
     if (led_aa) return aa_text_run(x, y, f, s, rv, bb);
-    int32_t S = 3 * led_scale, cy = y - f->rise + (f == &AF_L ? AF_L_CAP_Y + AF_L_CAP_H / 2 : f == &AF_V ? AF_V_CAP_Y + AF_V_CAP_H / 2 :
+    int32_t S = 3 * led_scale, cy = y - f->rise + (f == &AF_L ? AF_L_CAP_Y + AF_L_CAP_H / 2 :   /* (beta128: no V on LED: its glyphs not in Noir) */
             f == &AF_M ? AF_M_CAP_Y + AF_M_CAP_H / 2 : f == &AF_X ? AF_X_CAP_Y + AF_X_CAP_H / 2 + 2 : AF_S_CAP_Y + AF_S_CAP_H / 2);
     int32_t gy = cy + cv_oy - 7 * S / 2, gx = x, n;
     gy -= ((gy % 3) + 3) % 3;                            /* (on the grid) */
