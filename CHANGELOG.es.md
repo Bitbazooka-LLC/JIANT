@@ -6,7 +6,8 @@ Firmware personalizado para el M-VAVE FM-1, de Juan Jiant. Primero la versión m
 
 | Versión | Fecha | Estado |
 | --- | --- | --- |
-| V10.9.53 | 2026-12-20 | Beta (la beta del instalador, el emulador del sitio) |
+| V10.9.54 | 2026-12-21 | Beta (la beta del instalador, el emulador del sitio) |
+| V10.9.53 | 2026-12-20 | Beta |
 | V10.9.52 | 2026-12-20 | Beta |
 | V10.9.51 | 2026-12-20 | Beta |
 | V10.9.50 | 2026-12-20 | Beta |
@@ -81,6 +82,11 @@ Antes de instalar, revisá los apartados **Compatibilidad**.
 
 ---
 
+## V10.9.54 (beta) — Kicks REF con pegada y low end, presets de batería secos (2026-12-21)
+
+- **DRUM-X**: KICK 1 y KICK 2 vuelven a su volumen con un sub debajo del barrido; en un kick NOISE es su click y COLOR pasado 64 satura el doble.
+- **Presets de DRUM**: el REVERB del track en 0; solo snares y percusión mandan al reverb. El SIZE del reverb de un proyecto nuevo es 40 (antes 90).
+
 ## V10.9.53 (beta) — La lista de WAVE de DRUM-X ordenada (2026-12-20)
 
 - **DRUM-X**: SOUND 3 › WAVE es SINE FM METAL BELL, después las voces REF de BYTE (KICK 1 … TOM), después diez familias de fórmulas, de oscura a brillante: DEEP WOOD WARP PIPE GRIT CHOP GLASS ZAP BUZZ HISS (las F01–F48 agrupadas; un sonido de antes suena como el de su familia).
@@ -113,7 +119,7 @@ Antes de instalar, revisá los apartados **Compatibilidad**.
 
 ## V10.9.47 (beta) — la canción en tres gestos, MUTANT, DRUM-X REF, ROOM y GRAIN (2026-12-19)
 
-Todo lo de las betas V10.9.28 a V10.9.47 (ver el manual, [Lo nuevo en la beta V10.9.48](docs/MANUAL.es.md#lo-nuevo-en-la-beta-v10953-desde-v10926)):
+Todo lo de las betas V10.9.28 a V10.9.47 (ver el manual, [Lo nuevo en la beta V10.9.48](docs/MANUAL.es.md#lo-nuevo-en-la-beta-v10954-desde-v10926)):
 
 - **La canción en tres gestos**: SAVE + F3–B3 captura la música en la parte A–D, PLAY + F3–B3 toca una parte, REC + F3–B3 escribe la canción de a una vuelta (C4 deshace, D4 vacía, la canción se ve grande); SAVE + REC guarda todo; SAVE + KNOB 3 PLAY: PART / SONG. Ya no están: la cadena rápida, SAVE + C4–F4 y OVERWRITE?, el RECALL de SAVE + OCT−, SONG REC, las teclas CLEAR / UNDO / Q de REC.
 - **MUTANT**, un motor de bajos de dubstep en el lugar de ADDITIVE; WHEEL suma los BARS aditivos 16–19.
