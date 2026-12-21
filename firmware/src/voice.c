@@ -66,15 +66,30 @@ static int16_t comb_p16[NTRK];
 static uint32_t comb_pq[NTRK];                          /* (snd1) the line's length at the block's end, Q16 (0: new) */
 static int32_t comb_fb[NTRK], comb_lp[NTRK];            /* .. the feedback there (signed, Q15), the damping's state */
 /* (V10.9.56, the owner: "en wavetable no se puede usar comb") WAVE keeps its frames in comb_buf (eng_wave.c): its COMB a
- * line of its own, half as long (down to ~86 Hz), 6 KB of the pool's spare */
+ * line of its own, half as long (down to ~86 Hz), one for the project (1 KB: the pool's headroom kept), the first WAVE
+ * part to ask holds it while it plays a COMB; another WAVE part meanwhile plays BP (eng_wave.c wave_block) */
 #define WV_CLEN 512u
-static int16_t wv_cline[NTRK][WV_CLEN] __attribute__((section(".pool")));
+static int16_t wv_cline[WV_CLEN] __attribute__((section(".pool")));
+static uint8_t wv_cown;                                 /* 1 + the part holding it (0: free) */
 static uint16_t comb_ag[NTRK];                          /* (V10.9.56) the make-up gain, Q12 (0: x1, new) */
+static uint32_t wv_comb_ok(const track_t *t)
+{
+    uint32_t ti = (uint32_t)(t - trk) % NTRK, o = wv_cown;
+    if (o && o - 1u != ti) {
+        const track_t *h = &trk[(o - 1u) % NTRK];
+        if (h->engine == ENGI_WAVE && (h->p[P_FTYPE] == FT_COMB || h->p[P_FTYPE] == FT_COMBN))
+            return 0;                                   /* (held by another WAVE part, still on a COMB) */
+    }
+    if (o - 1u != ti)
+        memset(wv_cline, 0, sizeof wv_cline);
+    wv_cown = (uint8_t)(ti + 1u);
+    return 1;
+}
 static int16_t *comb_line(const track_t *t, uint32_t *len)
 {
     uint32_t ti = (uint32_t)(t - trk) % NTRK;
     *len = t->engine == ENGI_WAVE ? WV_CLEN : COMB_LEN;
-    return t->engine == ENGI_WAVE ? wv_cline[ti] : comb_buf[ti];
+    return t->engine == ENGI_WAVE ? wv_cline : comb_buf[ti];
 }
 static __attribute__((noinline)) void track_comb(track_t *t, int32_t *out, uint32_t n, int32_t cut, int32_t res,
                                                  uint32_t neg)

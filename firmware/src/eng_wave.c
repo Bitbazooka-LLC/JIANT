@@ -257,12 +257,16 @@ static int32_t wv_fpos(const wv_t *w, uint32_t h, int32_t p)
 
 /* once a block and part: A's and B's frames into the line when they are not there (a factory table's decoded, the
  * part held silent until they are; a user table's grid drawn: wv_user); MIX's ramp */
+static uint32_t wv_comb_ok(const track_t *t);   /* (voice.c) */
 static void wave_block(track_t *t)
 {
     uint32_t ti = (uint32_t)(t - trk) % NTRK, h, n = 0, hm, u = 0;
     wv_t *w = &wv[ti];
     int8_t *F = (int8_t *)comb_buf[ti];
-    /* (V10.9.56) a COMB TYPE its own line (voice.c wv_cline): the frames keep comb_buf */
+    if (FT_IS_COMB(ft_of(t->p)) && !wv_comb_ok(t))   /* (V10.9.56: a COMB TYPE the project's WAVE line, voice.c
+                                                         * wv_cline, the frames keeping comb_buf; held by another WAVE
+                                                         * part: BP) */
+        t->p[P_FTYPE] = FT_BP;
     if ((hm = wv_whole(w)) && wv_sig(comb_buf[ti], hm) != w->sig) {   /* (the line another's meanwhile) */
         w->have[0] = w->have[1] = 0;
         w->gk[0][0] = w->gk[1][0] = 0;
