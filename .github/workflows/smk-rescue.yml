@@ -1,0 +1,62 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# JIANT SMK Rescue (android/smk-rescue): its tests against a simulated SMK-37 with the real packages, then the APK with
+# JIANT FM for the SMK-37 inside (the smk37-out branch: smk37.yml's packages, by their SHA-256). The APK goes to the
+# smk-rescue-out branch (files only). Publishes nothing on the site.
+name: SMK rescue
+on:
+  push:
+    branches: ["smk37/rescue"]
+    paths: ["android/smk-rescue/**", ".github/workflows/smk-rescue.yml"]
+  workflow_dispatch:
+permissions:
+  contents: write
+env:
+  FM_VERSION: V10.9.55
+  FM_COMMIT: 18919c24557f56d48f0cd7529be2452f4dd8affb
+  OLD: 966fa0621722178388482e89f96091cc0a044498   # (v0.9.18, the first SMK release: the tests' installed firmware)
+jobs:
+  apk:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          filter: blob:none
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
+      - name: the firmware inside
+        shell: bash
+        run: |
+          set -euo pipefail
+          git worktree add -f /tmp/fw origin/smk37-out
+          test "$(cat /tmp/fw/SOURCE_COMMIT)" = "$FM_COMMIT"
+          (cd /tmp/fw && sha256sum -c SHA256SUMS)
+          A=android/smk-rescue/app/src/main/assets-firmware; mkdir -p $A
+          for m in pro elite; do
+            cp /tmp/fw/felucca-smk37-$m.fwsc $A/smk37-$m.fwsc
+            cp /tmp/fw/midi/felucca-smk37-$m-MIDI.fwsc $A/smk37-$m-MIDI.fwsc
+            git show "$OLD:web/studio/smk37/felucca-smk37-$m.fwsc" > /tmp/old-$m.fwsc
+          done
+          echo "$FM_VERSION" > $A/version.txt
+          cp LICENSE $A/LICENSE-GPL-3.0.txt; cp LICENSES/Apache-2.0.txt $A/LICENSE-Apache-2.0.txt
+      - name: the tests
+        run: |
+          A=android/smk-rescue/app/src/main
+          sh android/smk-rescue/test/run.sh $A/assets/wl82loader.bin /tmp/old-pro.fwsc $A/assets-firmware/smk37-pro.fwsc \
+            $A/assets-firmware/smk37-pro-MIDI.fwsc $A/assets-firmware/smk37-elite.fwsc /tmp/old-elite.fwsc
+      - name: the APK
+        run: gradle -p android/smk-rescue assembleDebug lintDebug --no-daemon
+      - name: to smk-rescue-out
+        shell: bash
+        run: |
+          set -e
+          git config user.name "SMK rescue build"; git config user.email "smk-rescue-build@users.noreply.github.com"
+          git worktree add -f --detach /tmp/o HEAD; cd /tmp/o; git checkout -q --orphan smk-rescue-out; git rm -rqf .
+          cp "$GITHUB_WORKSPACE/android/smk-rescue/app/build/outputs/apk/debug/app-debug.apk" JIANT-SMK-Rescue.apk
+          sha256sum JIANT-SMK-Rescue.apk > SHA256SUMS; echo "$GITHUB_SHA" > SOURCE_COMMIT
+          git add -A; git commit -qm "SMK rescue build of $GITHUB_SHA"; git push -q -f origin HEAD:refs/heads/smk-rescue-out

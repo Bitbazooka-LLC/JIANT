@@ -1,0 +1,33 @@
+plugins {
+    id "com.android.application"
+}
+android {
+    namespace "fm.jiant.smkrescue"
+    compileSdk 34
+    defaultConfig {
+        applicationId "fm.jiant.smkrescue"
+        minSdk 24
+        targetSdk 34
+        versionCode 1
+        versionName "0.1"
+    }
+    signingConfigs {
+        debug {                        // (one key for every build: a new APK installs over the last one)
+            storeFile file("rescue-debug.keystore")
+            storePassword "android"
+            keyAlias "androiddebugkey"
+            keyPassword "android"
+        }
+    }
+    buildTypes {
+        debug { signingConfig signingConfigs.debug }
+    }
+    sourceSets {
+        // assets-firmware: JIANT FM for the SMK-37, from the smk37-out branch (.github/workflows/smk-rescue.yml; not in git)
+        main { assets.srcDirs += ["src/main/assets-firmware"] }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}

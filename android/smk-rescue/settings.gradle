@@ -1,0 +1,9 @@
+// JIANT SMK Rescue (android/smk-rescue/LEEME.md)
+pluginManagement {
+    repositories { google(); mavenCentral(); gradlePluginPortal() }
+}
+dependencyResolutionManagement {
+    repositories { google(); mavenCentral() }
+}
+rootProject.name = "smk-rescue"
+include ":app"
