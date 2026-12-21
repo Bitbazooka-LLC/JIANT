@@ -3142,7 +3142,7 @@ static void ui_input_frame(void)
                     if (drum_track(TSEL) && !drum_elsewhere(TSEL)) {   /* (0.8.3: not another track's kit) */
                         memcpy(dx_kit, DX_KIT_DEF, sizeof dx_kit);
                         memset(dx_mot, 0, sizeof dx_mot);   /* (0.5.1: X-MOD off) */
-                        memset(dx_snd, 0, sizeof dx_snd);   /* (0.6.48: no SEND) */
+                        memcpy(dx_snd, DX_KITS[0].snd, sizeof dx_snd);   /* (0.6.48: no SEND; V10.9.54 the factory kit's) */
                         memcpy(dx_lay, DX_LAY_DEF, sizeof dx_lay);   /* (0.6.49: the factory LAYERs) */
                         memset(dx_fml, 0, sizeof dx_fml);   /* (V10.9.30: the factory kit's formulas, its REF voices) */
                         dx_ref_set(DX_KREF[0]);

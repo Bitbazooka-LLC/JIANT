@@ -1877,7 +1877,7 @@ static __attribute__((noinline)) void system_init(void)   /* (snd8: out of its c
     dx_tone = 0;
     dx_hands = 0;
     dx_glue = 0;
-    memset(dx_snd, 0, sizeof dx_snd);
+    memcpy(dx_snd, DX_KITS[0].snd, sizeof dx_snd);   /* (V10.9.54: the factory kit's, its snares and percussion to the REVERB) */
     memcpy(dx_lay, DX_LAY_DEF, sizeof dx_lay);
     memset(dx_fml, 0, sizeof dx_fml); memset(dx_frt, 0, sizeof dx_frt);   /* (V10.7.74, V10.7.75) */
     dx_ref_set(DX_KREF[0]);                             /* (V10.9.30) the factory kit's KICK SNARE TOM: the REF voices */

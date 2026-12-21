@@ -102,8 +102,9 @@ static const uint16_t DR_P[DR_N][4] = {{3000, 12, 45, 112}, {1000, 70, 50, 80}, 
                                        {700, 6, 130, 40}};
 /* each voice's level (Q8) in the kit: the kicks about the old ones', the snares and the tom under (louder than the
  * old over their first quarter second, and GEN's mix is tuned to the old kit: tests/gen_test.c's mix pass) */
-static const uint8_t DR_G[DR_N] = {146, 126, SN_G1 / 2, SN_G2 / 2, 56};   /* (V10.9.52, the owner: "el kick y el snare nuevos
-                                                         * suenan altísimos y el resto bajito": the kicks and the tom x0.8, the snares x0.5, as loud as the classic ones at DECAY 64) */
+static const uint8_t DR_G[DR_N] = {184, 160, SN_G1 / 2, SN_G2 / 2, 56};   /* (V10.9.52, the owner: "el kick y el snare nuevos
+                                                         * suenan altísimos y el resto bajito": the tom x0.8, the snares x0.5, as loud as the classic ones at DECAY 64; V10.9.54, the
+                                                         * owner: "los kicks no tienen pegada": the kicks back at theirs) */
 /* (V10.9.52) where each one's knobs sit as the reference: PITCH where its tone settles (45, 50, 185, 185, 130 Hz on the
  * classic scale), DECAY its length on the classic one */
 static const uint8_t DR_PN[DR_N] = {7, 10, 40, 40, 32}, DR_DN[DR_N] = {57, 57, 63, 63, 60};
@@ -111,7 +112,7 @@ static __attribute__((noinline)) void dx_ref(const dx_lane_t *L, dx_voice_t *v, 
                                              int32_t dofs, int32_t *y, uint32_t n)
 {
     int32_t q[DXP_N], k0[3], k1[3], kl, drv, on, act = 1;
-    uint32_t i, e, j, z = 0, ratio, *A = &v->ph2;
+    uint32_t i, e, j, z = 0, ratio, sub, *A = &v->ph2;
     dr_par_t P;
     if (!v->live && !v->trig) {
         for (i = 0; i < n; i++) y[i] = 0;
@@ -121,7 +122,7 @@ static __attribute__((noinline)) void dx_ref(const dx_lane_t *L, dx_voice_t *v, 
     for (i = 0; i < DXP_N; i++) q[i] = L->a[i] + ((L->b[i] - L->a[i]) * morph) / 127;
     if (v->trig) {
         if (!v->live) v->ic1 = v->ic2 = 0;               /* (struck again ringing: its filter as it is) */
-        v->ph = 0; *A = 0; v->trig = 0; v->live = 1;
+        v->ph = 0; *A = 0; v->ph4 = 0; v->trig = 0; v->live = 1;
     }
     /* (V10.9.52, the owner: "DRUM-X quedó partido, los sonidos anteriores no se pueden volver a hacer, el kick con el sine
      * queda muy agudo, los nuevos no tienen rango") the knobs DRUM-X's own, as every WAVE reads them: PITCH the note on
@@ -136,7 +137,12 @@ static __attribute__((noinline)) void dx_ref(const dx_lane_t *L, dx_voice_t *v, 
     P.dk = dx_pow2((uint32_t)clamp(32768 + ((int32_t)DR_DN[m] - clamp(q[DXP_DECAY] + dofs, 0, 127)) * 290, 0, 61440)) >> 16;
     P.dk += !P.dk;                                       /* (Q8, the rates: DECAY up longer) */
     P.nz = q[DXP_NOISE] * q[DXP_NOISE] >> 6;
-    drv = (int32_t)dr_sc(4096u, q[DXP_COLOR] - 64);     /* (Q12: the drive) */
+    drv = (int32_t)dr_sc(4096u, m <= DR_KICK2 && q[DXP_COLOR] > 64 ? (q[DXP_COLOR] - 64) * 2 : q[DXP_COLOR] - 64);   /* (Q12: the
+                                                         * drive; V10.9.54 a kick's past 64 twice as steep: up to ~16x, fat) */
+    sub = m <= DR_KICK2 ? dr_inc(DR_P[m][2] * 256u, ratio) : 0u;   /* (V10.9.54, the owner: "no tienen low end") a kick's sub: a
+                                                         * sine at the note it settles on, under the sweep from the hit on,
+                                                         * the body's envelope, into the stage's curve (its harmonics heard
+                                                         * on a small speaker too) */
     for (i = 0; i < n; i = e) {
         int32_t tg, ck;
         e = i + 16u < n ? i + 16u : n; kl = (int32_t)(e - i);
@@ -165,7 +171,13 @@ static __attribute__((noinline)) void dx_ref(const dx_lane_t *L, dx_voice_t *v, 
                 s = (v->ic1 - v->ic2 + ((ns - v->ic2) * 6554 >> 15)) * (k0[0] >> 2) >> 13;
                 s = (s + (((sine_i(v->ph) + sine_i(v->ph + 0x40000000u)) >> 3) * k0[1] >> 15)) * 2;
             }
-            if (ck) s += (ns - (v->ph3 & 1u ? ns >> 1 : -(ns >> 1))) * ck >> (m <= DR_KICK2 ? 15 : 14);   /* (the click / crack) */
+            if (sub) {                                   /* (V10.9.54) the kicks' sub, ~0.55 the body */
+                s += ((sine_i(v->ph4) >> 2) * 18000 >> 15) * k0[1] >> 15;
+                v->ph4 += sub;
+            }
+            if (ck) s += ((ns - (v->ph3 & 1u ? ns >> 1 : -(ns >> 1))) * ck >> (m <= DR_KICK2 ? 15 : 14)) *
+                         (m <= DR_KICK2 ? P.nz : 64) >> 6;   /* (the click / crack; V10.9.54 a kick's NOISE its click: 0 none,
+                                                         * 64 the reference's, 127 ~4x) */
             s = s * drv >> 12;
             if (m == DR_SNARE1 || m == DR_SNARE2) s = s * SN_DRV >> 4;   /* (V10.9.49: harder into the clip) */
             if (m == DR_KICK1 || m == DR_SNARE1 || m == DR_TOM) {   /* REF06's stage: clp (atan 1.2 n / 1.2), x 1.5625 */

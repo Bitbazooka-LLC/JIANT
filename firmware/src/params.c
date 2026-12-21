@@ -289,7 +289,7 @@ static const param_desc_t GP[G_COUNT] = {
     [G_DCOLOR] = PD("TONE", F_PCT, 0, 127, 64),        /* (JIANT 0.4, was COLR + HPF) the repeats: below 64 darker, above
                                                         * thinner (64 open) */
     [G_DMIX] = PD("MIX", F_PCT, 0, 127, 90),
-    [G_RSIZE] = PD("SIZE", F_PCT, 0, 127, 90),
+    [G_RSIZE] = PD("SIZE", F_PCT, 0, 127, 40),   /* (V10.9.54, the owner: "size 40", a new project's; was 90) */
     [G_RDAMP] = PD("DAMP", F_PCT, 0, 127, 60),
     [G_CRATE] = PD("RATE", F_LFOHZ, 0, 127, 40),
     [G_CDEPTH] = PD("DEPTH", F_PCT, 0, 127, 60),

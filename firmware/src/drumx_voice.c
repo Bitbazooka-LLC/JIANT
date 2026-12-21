@@ -569,7 +569,7 @@ static const dx_kit_t DX_KITS[] = {
             {DX_MODE(DXW_BELL, DXF_HP, 1), {63, 10, 14, 16, 46}, {70, 24, 20, 30, 60}},   /* RIM */
             {DX_MODE(DXW_METAL, DXF_BP, 1), {64, 0, 44, 34, 6}, {68, 0, 54, 46, 28}},   /* BELL */
         },
-        {0, 6, 0, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0, 0, 0},   /* the layers; the sends (bus << 6 | amount: V10.7.10 none, every kit dry) */
+        {0, 6, 0, 0, 0, 0, 0, 0}, {0, 207, 207, 0, 0, 203, 203, 203},   /* the layers; the sends (bus << 6 | amount: V10.9.54, the owner: "sácale el reverb a los presets ... solo a snares y percs": REVERB on SNARE CLAP 15, TOM RIM BELL 11, the rest dry) */
     },
     {   /* 909 CLUB */
         {
@@ -582,7 +582,7 @@ static const dx_kit_t DX_KITS[] = {
             {DX_MODE(DXW_BELL, DXF_HP, 1), {65, 10, 12, 16, 50}, {72, 24, 18, 30, 64}},   /* RIM */
             {DX_MODE(DXW_METAL, DXF_BP, 1), {64, 0, 44, 34, 6}, {68, 0, 54, 46, 28}},   /* BELL */
         },
-        {0, 6, 0, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0, 0, 0},   /* the layers; the sends (bus << 6 | amount: V10.7.10 none, every kit dry) */
+        {0, 6, 0, 0, 0, 0, 0, 0}, {0, 207, 207, 0, 0, 203, 203, 203},   /* the layers; the sends (bus << 6 | amount: V10.9.54, the owner: "sácale el reverb a los presets ... solo a snares y percs": REVERB on SNARE CLAP 15, TOM RIM BELL 11, the rest dry) */
     },
     {   /* 808 BOOM */
         {
@@ -595,7 +595,7 @@ static const dx_kit_t DX_KITS[] = {
             {DX_MODE(DXW_BELL, DXF_HP, 1), {65, 10, 14, 16, 38}, {72, 24, 20, 30, 52}},   /* RIM */
             {DX_MODE(DXW_METAL, DXF_BP, 1), {62, 0, 56, 34, 0}, {66, 0, 66, 46, 16}},   /* BELL */
         },
-        {0, 4, 0, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0, 0, 0},   /* the layers; the sends (bus << 6 | amount: V10.7.10 none, every kit dry) */
+        {0, 4, 0, 0, 0, 0, 0, 0}, {0, 207, 207, 0, 0, 203, 203, 203},   /* the layers; the sends (bus << 6 | amount: V10.9.54, the owner: "sácale el reverb a los presets ... solo a snares y percs": REVERB on SNARE CLAP 15, TOM RIM BELL 11, the rest dry) */
     },
     {   /* LOFI DUST */
         {
@@ -608,7 +608,7 @@ static const dx_kit_t DX_KITS[] = {
             {DX_MODE(DXW_BELL, DXF_HP, 1), {69, 10, 8, 16, 30}, {76, 24, 14, 30, 44}},   /* RIM */
             {DX_MODE(DXW_METAL, DXF_BP, 1), {66, 0, 32, 34, 10}, {70, 0, 42, 46, 36}},   /* BELL */
         },
-        {0, 9, 0, 0, 0, 0, 5, 0}, {0, 0, 0, 0, 0, 0, 0, 0},   /* the layers; the sends (bus << 6 | amount: V10.7.10 none, every kit dry) */
+        {0, 9, 0, 0, 0, 0, 5, 0}, {0, 207, 207, 0, 0, 203, 203, 203},   /* the layers; the sends (bus << 6 | amount: V10.9.54, the owner: "sácale el reverb a los presets ... solo a snares y percs": REVERB on SNARE CLAP 15, TOM RIM BELL 11, the rest dry) */
     },
     {   /* INDUSTRIAL */
         {
@@ -621,7 +621,7 @@ static const dx_kit_t DX_KITS[] = {
             {DX_MODE(DXW_BELL, DXF_HP, 1) | DXM_NOISE << 5, {63, 22, 20, 28, 70}, {70, 36, 26, 42, 84}},   /* RIM */
             {DX_MODE(DXW_METAL, DXF_BP, 1) | DXM_NOISE << 5, {64, 0, 48, 46, 96}, {68, 0, 58, 58, 120}},   /* BELL */
         },
-        {0, 12, 0, 0, 0, 0, 6, 0}, {0, 0, 0, 0, 0, 0, 0, 0},   /* the layers; the sends (bus << 6 | amount: V10.7.10 none, every kit dry) */
+        {0, 12, 0, 0, 0, 0, 6, 0}, {0, 207, 207, 0, 0, 203, 203, 203},   /* the layers; the sends (bus << 6 | amount: V10.9.54, the owner: "sácale el reverb a los presets ... solo a snares y percs": REVERB on SNARE CLAP 15, TOM RIM BELL 11, the rest dry) */
     },
     {   /* ACOUSTIC */
         {
@@ -634,7 +634,7 @@ static const dx_kit_t DX_KITS[] = {
             {DX_MODE(DXW_BELL, DXF_HP, 1), {61, 10, 16, 16, 26}, {68, 24, 22, 30, 40}},   /* RIM */
             {DX_MODE(DXW_METAL, DXF_BP, 1), {62, 0, 46, 34, 20}, {66, 0, 56, 46, 44}},   /* BELL */
         },
-        {0, 5, 0, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0, 0, 0},   /* the layers; the sends (bus << 6 | amount: V10.7.10 none, every kit dry) */
+        {0, 5, 0, 0, 0, 0, 0, 0}, {0, 207, 207, 0, 0, 203, 203, 203},   /* the layers; the sends (bus << 6 | amount: V10.9.54, the owner: "sácale el reverb a los presets ... solo a snares y percs": REVERB on SNARE CLAP 15, TOM RIM BELL 11, the rest dry) */
     },
     {   /* DUB ROOTS */
         {
@@ -647,7 +647,7 @@ static const dx_kit_t DX_KITS[] = {
             {DX_MODE(DXW_BELL, DXF_HP, 1), {59, 10, 24, 16, 46}, {66, 24, 30, 30, 60}},   /* RIM */
             {DX_MODE(DXW_METAL, DXF_BP, 1), {64, 0, 52, 34, 8}, {68, 0, 62, 46, 40}},   /* BELL */
         },
-        {0, 6, 0, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0, 0, 0},   /* the layers; the sends (bus << 6 | amount: V10.7.10 none, every kit dry) */
+        {0, 6, 0, 0, 0, 0, 0, 0}, {0, 207, 207, 0, 0, 203, 203, 203},   /* the layers; the sends (bus << 6 | amount: V10.9.54, the owner: "sácale el reverb a los presets ... solo a snares y percs": REVERB on SNARE CLAP 15, TOM RIM BELL 11, the rest dry) */
     },
     {   /* TECHNO RAW */
         {
@@ -660,7 +660,7 @@ static const dx_kit_t DX_KITS[] = {
             {DX_MODE(DXW_BELL, DXF_HP, 1), {65, 10, 10, 22, 58}, {72, 24, 16, 36, 72}},   /* RIM */
             {DX_MODE(DXW_METAL, DXF_BP, 1), {64, 0, 44, 40, 70}, {68, 0, 54, 52, 96}},   /* BELL */
         },
-        {0, 7, 0, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0, 0, 0},   /* the layers; the sends (bus << 6 | amount: V10.7.10 none, every kit dry) */
+        {0, 7, 0, 0, 0, 0, 0, 0}, {0, 207, 207, 0, 0, 203, 203, 203},   /* the layers; the sends (bus << 6 | amount: V10.9.54, the owner: "sácale el reverb a los presets ... solo a snares y percs": REVERB on SNARE CLAP 15, TOM RIM BELL 11, the rest dry) */
     },
     {   /* BREAKS */
         {
@@ -673,7 +673,7 @@ static const dx_kit_t DX_KITS[] = {
             {DX_MODE(DXW_BELL, DXF_HP, 1), {63, 10, 14, 20, 56}, {70, 24, 20, 34, 70}},   /* RIM */
             {DX_MODE(DXW_METAL, DXF_BP, 1), {64, 0, 44, 34, 6}, {68, 0, 54, 46, 28}},   /* BELL */
         },
-        {0, 6, 0, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0, 0, 0},   /* the layers; the sends (bus << 6 | amount: V10.7.10 none, every kit dry) */
+        {0, 6, 0, 0, 0, 0, 0, 0}, {0, 207, 207, 0, 0, 203, 203, 203},   /* the layers; the sends (bus << 6 | amount: V10.9.54, the owner: "sácale el reverb a los presets ... solo a snares y percs": REVERB on SNARE CLAP 15, TOM RIM BELL 11, the rest dry) */
     },
     {   /* HIP HOP (V10.34, a user's ask): boom bap: a round kick with a knock, a fat cracking snare, a tight clap,
          * dusty hats (band-passed), a low tom, a woody rim, a shaker in the BELL's place */
@@ -687,7 +687,7 @@ static const dx_kit_t DX_KITS[] = {
             {DX_MODE(DXW_BELL, DXF_HP, 1), {61, 10, 10, 16, 34}, {68, 24, 16, 30, 48}},   /* RIM */
             {DX_MODE(DXW_METAL, DXF_BP, 0), {84, 0, 20, 110, 70}, {92, 0, 28, 124, 80}},   /* SHAKER */
         },
-        {0, 8, 0, 0, 0, 0, 4, 0}, {0, 0, 0, 0, 0, 0, 0, 0},   /* the layers; the sends (bus << 6 | amount: V10.7.10 none, every kit dry) */
+        {0, 8, 0, 0, 0, 0, 4, 0}, {0, 207, 207, 0, 0, 203, 203, 203},   /* the layers; the sends (bus << 6 | amount: V10.9.54, the owner: "sácale el reverb a los presets ... solo a snares y percs": REVERB on SNARE CLAP 15, TOM RIM BELL 11, the rest dry) */
     },
     {   /* LATIN PERC (V10.7.8, the owner: a guiro, the percussion of cumbia, reggaeton, baile funk): a bombo, a timbal,
          * the llamador, the GUIRO on the closed hat (the filter GR: an accent its long stroke, a soft hit its "chk"),
@@ -702,7 +702,7 @@ static const dx_kit_t DX_KITS[] = {
             {DX_MODE(DXW_BELL, DXF_HP, 1), {76, 6, 10, 8, 30}, {82, 14, 14, 16, 44}},   /* CLAVE */
             {DX_MODE(DXW_METAL, DXF_BP, 1), {64, 0, 44, 34, 6}, {68, 0, 54, 46, 28}},   /* COWBELL */
         },
-        {0, 4, 0, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0, 0, 0},   /* the layers; the sends (bus << 6 | amount: V10.7.10 none, every kit dry) */
+        {0, 4, 0, 0, 0, 0, 0, 0}, {0, 207, 207, 0, 0, 203, 203, 203},   /* the layers; the sends (bus << 6 | amount: V10.9.54, the owner: "sácale el reverb a los presets ... solo a snares y percs": REVERB on SNARE CLAP 15, TOM RIM BELL 11, the rest dry) */
     },
     {   /* GLITCH FM (V10.7.79): short, high ratios, the formulas hard on the noise's band */
         {
@@ -715,7 +715,7 @@ static const dx_kit_t DX_KITS[] = {
             {DX_MODE(DXW_FM, DXF_BP, 1), {84, 60, 8, 10, 90}, {96, 90, 12, 20, 120}},   /* RIM */
             {DX_MODE(DXW_FM, DXF_HP, 1), {90, 0, 30, 20, 80}, {100, 40, 40, 30, 110}},   /* BELL */
         },
-        {0, 8, 0, 4, 0, 0, 6, 9}, {0, 0, 0, 0, 0, 0, 0, 0},
+        {0, 8, 0, 4, 0, 0, 6, 9}, {0, 207, 207, 0, 0, 203, 203, 203},
     },
 };
 /* (V10.7.79) the MATH kits' formulas (F01 .. F48) and their RATIOs (dx_frt: stored as ui_dx.c keeps them) */
