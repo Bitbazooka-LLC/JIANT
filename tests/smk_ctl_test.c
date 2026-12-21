@@ -76,21 +76,21 @@ static int fails;
 static void ck(int ok, const char *w) { printf("smk ctl: %-110s %s\n", w, ok ? "ok" : "FAIL"); fails += !ok; }
 static uint32_t keys27;
 /* every note-on's note-off, by channel and pitch, over all that was sent */
-static int8_t bal[16][128];
+static int8_t kbal[16][128];
 static uint32_t at;
 static void tally(void)
 {
     for (; at < nev; at++) {
         uint32_t p = ev[at % 4096u], s = p >> 8 & 0xF0u, c = p >> 8 & 15u, n = p >> 16 & 127u;
-        if (s == 0x90u && p >> 24) bal[c][n]++;
-        else if (s == 0x80u) bal[c][n]--;
+        if (s == 0x90u && p >> 24) kbal[c][n]++;
+        else if (s == 0x80u) kbal[c][n]--;
     }
 }
 static int balanced(void)
 {
     int i, j, ok = 1;
     tally();
-    for (i = 0; i < 16; i++) for (j = 0; j < 128; j++) ok &= !bal[i][j];
+    for (i = 0; i < 16; i++) for (j = 0; j < 128; j++) ok &= !kbal[i][j];
     return ok;
 }
 static void block(void) { t_in.frames++; smk_ctl_block(keys27, 0); if (nev > 3000u) { tally(); } }
@@ -111,7 +111,7 @@ int main(int argc, char **argv)
 {
     const char *dir = argc > 1 ? argv[1] : 0;
     uint32_t i, k, n, ok, seen[128] = {0};
-    state(); pal(0); al_off = 1;
+    state(); pal(0);
     usb.config = 1;
     t_in.wheel[0] = 535; t_in.wheel[1] = 629; t_in.pedal = 985; t_in.frames = 200;
     for (i = 0; i < 4; i++) t_in.fader[i] = (uint8_t)(20 + i * 30);
