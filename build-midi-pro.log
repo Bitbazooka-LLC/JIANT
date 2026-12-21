@@ -64,7 +64,7 @@ layout packing: 6816 B gaps, 2 B padding, 16 UI tables/strings packed
 UI string candidates: 26
 layout: 24 runs of the sound pinned, 480 functions and 200 tables recorded; holes 6816 B, 16 UI tables moved into them, 2 B left as padding
 boot: RAM code and data 37336 B packed to 31929 B (LZ4, unpacked by fm1_cstart)
-c2: segment 30560 B at 0x93000 (8 of 10 sectors, 10400 B free), crc 93ecb29f -> build/smk37-pro/c2.bin (inside flash.bin)
+c2: segment 30560 B at 0x93000 (8 of 10 sectors, 10400 B free), crc dfb633b1 -> build/smk37-pro/c2.bin (inside flash.bin)
   ok    64-bit multiplies inlined beside loads (felucca-bsp docs/CPU.md: may corrupt a register; move them into src/core.h's mul64 helpers): pm_trim (1 site, a load 1 insn away), fm1_alnk0_irq (1 site, a load 2 insns away), fit_ui_edit (1 site, a load 1 insn away), sample_render (3 sites, a load 2 insns away), ear_comb (1 site, a load 1 insn away), grain_render (1 site, a load 1 insn away), drums_render (1 site, a load 1 insn away), ds_synth (1 site, a load 1 insn away) ...
   ok    no soft-double routine linked
   ok    .ram_text: 1065 insns, no calls

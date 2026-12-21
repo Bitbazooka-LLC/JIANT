@@ -1550,9 +1550,9 @@
 056f1c n SCT_BTN
 056f2e n smk_ctl_draw.SETN
 056f6b n smk_ctl_setval.T
-056fab n smk_ctl_name.N
-056fc8 n FAM_BTN
-056fdf n SMK_PK_GRID
+056faa n smk_ctl_name.N
+056fc7 n FAM_BTN
+056fde n SMK_PK_GRID
 056ff0 n SMK_FB_NM
 057000 n ENGINE_PC_ORDER
 057011 n PART_NAME
