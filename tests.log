@@ -32,10 +32,115 @@ smk flash: an erase fails: -1, the other port's tag stays (cleared again at the 
 smk flash: ... the next boot clears it and tags it                                                      ok
 smk flash test passed
 == SMK-37 flash driver: fl_erase4k_ram / fl_prog_ram refuse what FL_GUARD refuses
-In file included from tests/smk_map_test.c:87:
-tests/../firmware/src/smk_kb.c: In function ‘smk_kb_block’:
-tests/../firmware/src/smk_kb.c:95:9: error: ‘smk_ctl_on’ undeclared (first use in this function); did you mean ‘smk_ctl_block’?
-   95 |     if (smk_ctl_on)
-      |         ^~~~~~~~~~
-      |         smk_ctl_block
-tests/../firmware/src/smk_kb.c:95:9: note: each undeclared identifier is reported only once for each function it appears in
+== SMK-37 controls (Rhythmer's layout): the printed buttons, K1-K8, all 37 key ids through the key path, pads PLAY / STEPS, fader banks, wheels, pedal
+smk map: panel_init: a blank table becomes the SMK default ("PNS7", Rhythmer's layout)                        ok
+smk map: the 14 FM-1 functions on their printed SMK buttons (PATCH HOME, PARA EDIT, CHORD ENV, NOTE REPEAT LFO, BT SAVE) ok
+smk map: KNOB BANK, FADER BANK, < and > carry no FM-1 function (ids 0..3)                                     ok
+smk map: K2 SELECT (encoder 1), K3 ALGORITHM (2), K4 PRESETS (3), K5..K8 KNOB 1..4 (4..7), clockwise +        ok
+smk map: K1 (encoder 0) is no panel role: the MASTER, a virtual pot from 724, 24 a detent                     ok
+smk map: panel_init keeps a calibrated table with button ids up to 17 and knob 7                              ok
+smk map: ... and refuses id 18 (back to the default)                                                          ok
+smk map: ... and knob 8                                                                                       ok
+smk map: hal: ids 5..31 (F3..G5) are the FM-1's keys 0..26 (fm1_in.notes, the UI's edges, their velocity); ids 0..4, 32..36 the queue ok
+smk map: smk_kb_key: the 37 ids onto keys 0..36 one to one (5..31 -> 0..26, 0..4 -> 27..31, 32..36 -> 32..36); at OCT 0 id k plays MIDI 48 + k ok
+smk map: key path: all 37 key ids x OCT -3..+3 x T1..T6: a key_on each, on the selected track, 37 notes apart (C3 + id + 12 OCT) ok
+smk map: ... at the key's own velocity; each release a key_off of that key on its track; both ends sound (C3 / C6 at OCT 0) ok
+smk map: key ids 0 / 4 / 5 / 31 / 32 / 36 at OCT 0: C3 E3 F3 G5 G#5 C6
+smk map: keys held while the track and OCT change: each release ends the key on the track it started on (T3)  ok
+smk map: a central key struck again before a full lift (notes_retrig): off at this block, on at the next at the new velocity ok
+smk map: an outer key struck again (release + press in the queue): off, then on at the new velocity, in one block ok
+smk map: a layer, NAME / the DRUM grid, the splash: the outer keys silent (their release too); the splash the 27's ok
+smk map: a DRUM track: the outer keys sound too (seq.c kb_map gives each a lane)                              ok
+smk map: SUSTAIN: keys let go with the pedal down keep sounding; struck again: off, on; pedal up: they end; CC64 sent ok
+smk map: PITCH: centred at its rest (a dead zone), its measured travel 445..640 the full -8192..+8191, back to 0, on T2's channel ok
+smk map: MOD: CC1 0 at its rest (629) to 127 at the top of its travel (474: up = the lower reading)           ok
+smk map: another track: the wheels go to the new one                                                          ok
+smk map: pad n = hardware pad n - 1 (1..8 the top row, mux A; 9..16 the bottom); PLAY: pad n the FM-1's n-th white key (F3 .. G5) ok
+smk map: ... a hit presses its white key at its velocity (a key of the keybed alongside); STEPS: the UI's queue ok
+smk map: KNOB BANK: PLAY <-> STEPS; asked with a pad down, the change waits for the release (pads idle meanwhile) ok
+smk map: FADER BANK: LEVEL -> PAN -> REVERB -> DELAY -> LEVEL; F1..F4 T1..T4, T5 / T6 selected: F1 F2 T5 T6, F3 F4 none ok
+smk map: ... the pick-up's context changes with the bank and the window (re-armed), not within a window       ok
+smk map: pick-up: a fader moves its value only once it has met it (or crossed it); lost when the value moves elsewhere ok
+smk map: ... a first reading right at the value takes it, one far from it does not (a bank / window change resets) ok
+smk map test passed
+== SMK-37 key path: seq.c's key arrays are 37 keys (KB_NK), the outer ten mapped (smk_kb_off, EAR's kb_home), the 27 from smk_kb_block
+== SMK-37 RAM-only by default: every store / OTA erase and write refused unless FELUCCA_SMK_FLASH=1, no sample bank; no Bluetooth
+== SMK-37 keybed (hal/smk_input.h, Melodee's test): two contacts, bounces, re-strikes, outer keys, pads, curves
+smk keys: frame 1600 us, release 3 frames, curve {5 640 800 920 980}
+smk keys: clean presses: one note-on and one note-off each, every key and phase, velocity 1..127 ok
+smk keys: no note while only contact 1 is closed                                           ok
+smk keys: velocity by contact gap (ms -> vel): 0->127 1->127 2->127 4->120 8->102 16->78 32->42 64->18 100->1
+smk keys: velocity falls with the contact gap, 127 at 0 ms, 1..127 at 100 ms               ok
+smk keys: a normal stroke (8 ms) lands in the middle (60..110)                             ok
+smk keys: a slow press (100 ms) still sounds                                               ok
+smk keys: 1500 bouncy presses and releases (up to 3 ms of bounce): one note-on and one note-off each ok
+smk keys: bouncy: no note-off while the key is held, none later than 12 ms after the last bounce ok
+smk keys: both contacts in one frame: one note at 127                                      ok
+smk keys: contact 2 before contact 1: one note at 127, one release                         ok
+smk keys: contacts one tick apart: one note at 127                                         ok
+smk keys: contact 1 alone (a key brushed): no note                                         ok
+smk keys: contact 1 bouncing open once while waiting for contact 2: one note               ok
+smk keys: partial-lift repeats: 6 note-ons, 6 note-offs
+smk keys: struck again without a full lift (5 times): 6 note-ons and 6 note-offs, alternating ok
+smk keys: contact 2 chattering open for one frame while held: no new note                  ok
+smk keys: re-strike after 4 ms -> 127, after 30 ms -> 45
+smk keys: a re-strike's velocity follows how fast contact 2 came back                      ok
+smk keys: 8 fast repeats (2 ms up): 8 note-ons, 8 note-offs
+smk keys: 8 fast repeats with the key up for 2 ms: 8 note-ons and 8 note-offs              ok
+smk keys: 8 fast repeats, bouncy: 8 note-ons and 8 note-offs                               ok
+smk keys: 10 repeats at 40 Hz with a full lift: 10 note-ons and 10 note-offs               ok
+smk keys: outer keys: 30 events through the queue in order, with their velocities          ok
+smk keys: queue overflow: a press is dropped, never a release (the last event is the release) ok
+smk keys: outer key 0 (C3): one note through the queue, one release                        ok
+smk keys: outer key 36 (C6): a hard strike at 127                                          ok
+smk keys: pad 9 hit peak 620 -> vel 45
+smk keys: a pad hit: one note-on with the peak's velocity, one note-off                    ok
+smk keys: a second hit right after: another note                                           ok
+smk keys: an erased record (0xFF): refused                                                 ok
+smk keys: a record with the marker and rising curves: taken                                ok
+smk keys: a record with a curve not rising: refused, the defaults kept                     ok
+smk keys: the curve: 1 below the first point, 1023 above the last, 512 at the third        ok
+smk keys: SOFT: above NORMAL in the middle, the ends kept                                  ok
+smk keys: HARD: below NORMAL in the middle, 127 at 0 ms                                    ok
+smk keys: FIXED: 100 whatever the gap                                                      ok
+smk keys: 16 ms gap: NORMAL 78 SOFT 108 HARD 47 FIXED 100
+smk keys: log n 188 -> 189, entry src 9 a 90 b 823 vel 102
+smk keys: the hit log takes a key press with its gap and velocity                          ok
+smk keys: all ok
+== skip SMK-37 M-UPGRADE entry and update loader (./build.sh and ./build.sh --board smk37 first)
+== SMK-37 pro package: identity SMK-37 Pro_809 (EAR's family 8), flash.bin 0x9D000, the second segment inside it, the stock v016 region table
+smk pkg: identity 'SMK-37 Pro_809' (want 'SMK-37 Pro_809')                                    ok
+smk pkg: flash.bin 0x9d000 B (the stock PRCT 0x9D000), its CRC16                              ok
+smk pkg: ota.bin: JIANT's own update loader (FELUCCA-LOADER-1)                                ok
+smk pkg: flash.bin and ota.bin only: no Bluetooth segment (bt.bin, 200) nor c2.bin (201: inside flash.bin) ok
+smk pkg: app.bin, cfg_tool.bin first                                                          ok
+smk pkg: region table == stock v016 (VM, PRCT, BTIF, USRTRIM, USRFLASH, USR), nothing else    ok
+smk pkg: the table ends by 0x4120, app.bin at +0x120, its slot 0x8ea90                        ok
+smk pkg: app.bin is this build's app (579916 B of the 584336 B slot)                          ok
+smk pkg: the encrypted region ends at 0x92ffe, inside the FM-1's app area too (< 0x93000)     ok
+smk pkg: the second code segment at 0x93000, enciphered as the app area (30560 B of 40960), its CRC, the rest 0xFF ok
+smk pkg: head present (never written by JIANT's loader)                                       ok
+smk pkg: no 4K-256 slot of flash.bin reads as an update record                                ok
+smk pkg: package 651720 B                                                                     ok
+smk package test passed
+== SMK-37 elite package: identity SMK-37 Elite_809 (EAR's family 8), flash.bin 0x9D000, the second segment inside it, the stock v016 region table
+smk pkg: identity 'SMK-37 Elite_809' (want 'SMK-37 Elite_809')                                ok
+smk pkg: flash.bin 0x9d000 B (the stock PRCT 0x9D000), its CRC16                              ok
+smk pkg: ota.bin: JIANT's own update loader (FELUCCA-LOADER-1)                                ok
+smk pkg: flash.bin and ota.bin only: no Bluetooth segment (bt.bin, 200) nor c2.bin (201: inside flash.bin) ok
+smk pkg: app.bin, cfg_tool.bin first                                                          ok
+smk pkg: region table == stock v016 (VM, PRCT, BTIF, USRTRIM, USRFLASH, USR), nothing else    ok
+smk pkg: the table ends by 0x4120, app.bin at +0x120, its slot 0x8ea90                        ok
+smk pkg: app.bin is this build's app (579916 B of the 584336 B slot)                          ok
+smk pkg: the encrypted region ends at 0x92ffe, inside the FM-1's app area too (< 0x93000)     ok
+smk pkg: the second code segment at 0x93000, enciphered as the app area (30560 B of 40960), its CRC, the rest 0xFF ok
+smk pkg: head present (never written by JIANT's loader)                                       ok
+smk pkg: no 4K-256 slot of flash.bin reads as an update record                                ok
+smk pkg: package 651720 B                                                                     ok
+smk package test passed
+== linked images: ui.c anim_st (in dc_hash) and smp.c's arena on a 4-byte boundary (no misaligned word access)
+pool align: build/smk37-elite/felucca.elf: dc_hash at 0x01c65ed0 on 4 (ui.c anim_st at dc_hash + DC_USE (uint32_t off, tk, nkey, px..)) ok
+pool align: build/smk37-elite/felucca.elf: smp_arena at 0x01c59630 on 4 (smp.c / smp_bank.c copy its blocks as uint32_t words) ok
+pool align: build/smk37-pro/felucca.elf: dc_hash at 0x01c65ed0 on 4 (ui.c anim_st at dc_hash + DC_USE (uint32_t off, tk, nkey, px..)) ok
+pool align: build/smk37-pro/felucca.elf: smp_arena at 0x01c59630 on 4 (smp.c / smp_bank.c copy its blocks as uint32_t words) ok
+SMK-37 HOST TESTS PASSED
