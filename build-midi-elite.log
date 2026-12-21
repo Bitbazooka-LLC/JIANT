@@ -1,0 +1,96 @@
+In file included from firmware/src/felucca.c:144:
+firmware/src/gfx.c:901:22: warning: unused variable 'd0' [-Wunused-variable]
+        int32_t pos, d0, d1;
+                     ^
+firmware/src/gfx.c:901:26: warning: unused variable 'd1' [-Wunused-variable]
+        int32_t pos, d0, d1;
+                         ^
+firmware/src/gfx.c:895:19: warning: unused variable 'step' [-Wunused-variable]
+    const int32_t step = 16 >> f->psh;
+                  ^
+In file included from firmware/src/felucca.c:161:
+firmware/src/seq.c:2317:74: warning: unused variable 'ti' [-Wunused-variable]
+    uint32_t i, k, len = t->p[P_SLEN] > 0 ? (uint32_t)t->p[P_SLEN] : 1u, ti = trk_index(t) % NTRK;
+                                                                         ^
+firmware/src/seq.c:2447:14: warning: unused variable 'g' [-Wunused-variable]
+    uint32_t g = 0, gm = 0, ps, grep = 0, chord = 0, fb = 0, fj = 0, fl = 0, fn = 60;
+             ^
+In file included from firmware/src/felucca.c:169:
+In file included from firmware/src/ui_graph.c:74:
+firmware/src/ui_engvis.c:1254:13: warning: unused variable 'en' [-Wunused-variable]
+    int32_t en = vx_level(t, 4, en_home), x0 = 9999, x1 = -9999, y0 = 9999, s, k, j, fb;   /* (V10.9.02, the owner: no arrow, "para que estén más flotando") */
+            ^
+firmware/src/ui_engvis.c:2111:47: warning: unused variable 'r' [-Wunused-variable]
+    int32_t j, q[2 * 25], x = 0, y = 0, X, Y, r;
+                                              ^
+In file included from firmware/src/felucca.c:169:
+firmware/src/ui_graph.c:162:110: warning: unused variable 'i' [-Wunused-variable]
+    int32_t cy = graph_ht / 2, a = 38 * graph_ht / 100, ox = PANEL_X0 + a + 6, x0 = ox + a + 12, x, py = cy, i;
+                                                                                                             ^
+In file included from firmware/src/felucca.c:169:
+In file included from firmware/src/ui_graph.c:2000:
+firmware/src/ui_lzsave.c:65:85: warning: unused variable 'i' [-Wunused-variable]
+    uint32_t a = ui.act ? ui.act - 1u : 0u, sc = TL_SC[a], c, n = 0, h = graph_h(), i;
+                                                                                    ^
+In file included from firmware/src/felucca.c:172:
+firmware/src/ui_input.c:1725:18: warning: unused variable 'end' [-Wunused-variable]
+        uint32_t end = song_end_row();                  /* (0.6.22) the rows, + ADD, then the song's END */
+                 ^
+firmware/src/ui_input.c:2529:14: warning: unused variable 'i' [-Wunused-variable]
+    uint32_t i, kind = ui.confirm;
+             ^
+In file included from firmware/src/felucca.c:172:
+In file included from firmware/src/ui_input.c:2596:
+firmware/src/gen.c:2362:9: warning: 'GSO' macro redefined [-Wmacro-redefined]
+#define GSO 0x40u                                        /* a seed's half */
+        ^
+firmware/src/gen_tables.c:1073:9: note: previous definition is here
+#define GSO(f, v) (uint8_t)__builtin_offsetof(ggenre_t, f), (uint8_t)(v)
+        ^
+In file included from firmware/src/felucca.c:173:
+firmware/src/ui_layer.c:1263:31: warning: unused variable 'o' [-Wunused-variable]
+        uint32_t b = 1u << m, o = pk.mo[m];
+                              ^
+13 warnings generated.
+size: 1941 main-loop functions built for size (276 not in this build; 848 reached from an interrupt kept -Os)
+loader: image 9516 B at 0x1c0a800, bss end 0x1c0fa54
+loader: ota.bin 8238 B
+face S: ChakraPetch-Medium.ttf 12px h16 base12  73 glyphs x 1  data 1603 B + table 365 B + kern 308 B (81 pairs) = 2285 B   digit adv 7.00px
+face M: InterTight[wght].ttf@600 15px h19 base15  73 glyphs x 1  data 2518 B + table 365 B + kern 436 B (145 pairs) = 3328 B   digit adv 9.00px
+face L: Michroma-Regular.ttf 18px h26 base21  41 glyphs x 1  data 2377 B + table 205 B + kern 98 B (7 pairs) = 2720 B   digit adv 18.00px
+face V: InterTight[wght].ttf@700 22px h28 base22  13 glyphs x 1  data 722 B + table 65 B + kern 2 B (0 pairs) = 801 B   digit adv 14.00px
+fonts total 9134 B  -> /home/runner/work/JIANT/JIANT/build/gen/ui_fonts.h
+about: 1631 -> 1172 bytes; notices preserved; depth 6
+2 extra bytes in post.stringData array
+2 extra bytes in post.stringData array
+icons: x_oct_up: symbol_pitch_up not in the font yet, using control_arrow_up
+icons: x_oct_dn: symbol_pitch_down not in the font yet, using control_arrow_down
+icons 12px: 105 cells, 4248 B
+icons 16px: 38 cells, 2504 B
+icons 24px: 14 cells, 1368 B
+icons code: 57 B
+icons total 8177 B -> /home/runner/work/JIANT/JIANT/build/gen/ui_icons.h   (87 legacy names + 36 new)
+keycaps: 28 pills, data 2384 B (Huffman; 4792 B as nibbles) + table 224 B; knob arcs 584 B = 3192 B -> /home/runner/work/JIANT/JIANT/build/gen/ui_keycaps.h
+gen_ui_shapes: /home/runner/work/JIANT/JIANT/build/gen/ui_shapes.h (10861 bytes of points)
+lyrics: 46 phonemes; English dictionary 1593 words, 10987 B (Huffman/pairs; 15637 B as bytes); banks ES 306 EN 268 JA 169 words -> /home/runner/work/JIANT/JIANT/build/gen/felucca_lyrics.h
+fm6 patches: 8 -> /home/runner/work/JIANT/JIANT/build/gen/felucca_fm6.h
+drum maps: 43 maps, 5 pools, 129 distinct lanes, 1418 B; DICE's bars: 0, 0 distinct lanes, 4 B; bass archetypes 55, 1092 B -> /home/runner/work/JIANT/JIANT/build/gen/gen_drum_maps.h, /home/runner/work/JIANT/JIANT/build/gen/dice_bars.h, /home/runner/work/JIANT/JIANT/build/gen/gen_bass.h
+smk: 117 of the 118 functions of tools/smk_c2_moves.txt moved into the second segment (not in this build: ['gbass_tone'])
+divisions: 14 by a constant turned into multiplies (DIV_FNS)
+strings: 422 shared with a longer one (2141 B)
+layout packing: 31910 B gaps, 10 B padding, 37 UI tables/strings packed
+UI string candidates: 26
+layout: 40 runs of the sound pinned, 652 functions and 297 tables recorded; holes 31910 B, 37 UI tables moved into them, 10 B left as padding
+boot: RAM code and data 37928 B packed to 32279 B (LZ4, unpacked by fm1_cstart)
+c2: segment 81152 B at 0x93000 (20 of 26 sectors, 25344 B free), crc ba25f5d6 -> build/smk37-elite/c2.bin (inside flash.bin)
+  ok    64-bit multiplies inlined beside loads (felucca-bsp docs/CPU.md: may corrupt a register; move them into src/core.h's mul64 helpers): perf_str (3 sites, a load 1 insn away), fit_ui_edit (1 site, a load 1 insn away), lofi_float (1 site, a load 2 insns away), lofi_byte (1 site, a load 2 insns away), wave_render (3 sites, a load 1 insn away), mix_part_m0 (1 site, a load 1 insn away, 16-bit)
+  ok    no soft-double routine linked
+  ok    .ram_text: 1065 insns, no calls
+  ok    image 557988 B of the 584336 B slot (26348 B free); RAM .data+.bss 94124 B of 98304; pool 290256 B, spare 12320 B
+  ok    LOWBUF 32652 B of 32768 B (linker-enforced)
+  ok    RAM code 36980 B of 42496; 161 calls into the image, the farthest smk_ctl_in with 68774 B of reach to spare (the image's end: -85164 B)
+  ok    c2: 212 functions (78946 B) in the second segment, none reached by an interrupt, core 1 or RAM code (802 functions reached); 6 gates into it from the slot
+  ok    register access: hal/ only (src/, loader/ clean)
+app      /home/runner/work/JIANT/JIANT/build/smk37-elite/felucca.bin  557988 B
+loader   /home/runner/work/JIANT/JIANT/build/smk37-elite/loader/ota.bin  8238 B
+package  /home/runner/work/JIANT/JIANT/build/smk37-elite/felucca-smk37-elite.fwsc  692756 B, identity SMK-37 Elite_909, board smk37, flash.bin 0x9d000
