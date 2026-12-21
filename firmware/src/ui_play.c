@@ -490,7 +490,11 @@ static void play_bot(void)
 #endif
             text_fit(b, sizeof b, vs, f, w - 6);
             tw = text_w(f, b);
+#ifdef EAR_LED
+            cv_text_on(x + (w - tw) / 2, f == &AF_L ? PL_CAPY(L, cy) : f == &AF_M ? PL_CAPY(M, cy) : PL_CAPY(S, cy), f, b, ik, bc);
+#else
             cv_text_on(x + (w - tw) / 2, f == &AF_V ? PL_CAPY(V, cy) : f == &AF_L ? PL_CAPY(L, cy) : f == &AF_M ? PL_CAPY(M, cy) : PL_CAPY(S, cy), f, b, ik, bc);
+#endif
             }
         }
         if (pl_card[c].r >= 0 && v[0]) {               /* (the ball on its line: where the value stands) */
