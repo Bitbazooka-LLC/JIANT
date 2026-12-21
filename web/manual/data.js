@@ -647,6 +647,9 @@ recipes: [
 
 // ------------------------------------------------------------------------------------------- what's new (README's changelog, digested)
 news: [
+  {v: "V10.9.54 (beta)", items: [
+    ["Los kicks REF con pegada y low end: vuelven a su volumen y suman un sub; NOISE es su click y COLOR satura más.", "The REF kicks with punch and low end: back at their level with a sub; NOISE is their click and COLOR drives harder."],
+    ["Presets de batería secos: solo snares y percusión mandan al reverb; un proyecto nuevo arranca con SIZE 40.", "Drum presets dry: only snares and percussion send to the reverb; a new project starts at SIZE 40."]]},
   {v: "V10.9.53 (beta)", items: [
     ["La lista de WAVE de DRUM-X ordenada: SINE FM METAL BELL, las voces REF de BYTE (KICK 1 … TOM) y diez familias de fórmulas de oscura a brillante: DEEP WOOD WARP PIPE GRIT CHOP GLASS ZAP BUZZ HISS.", "DRUM-X's WAVE list in order: SINE FM METAL BELL, BYTE's REF voices (KICK 1 … TOM) and ten families of formulas dark to bright: DEEP WOOD WARP PIPE GRIT CHOP GLASS ZAP BUZZ HISS."]]},
   {v: "V10.9.52 (beta)", items: [
