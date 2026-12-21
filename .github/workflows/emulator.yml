@@ -55,6 +55,11 @@ jobs:
           WT=0; NT=0
           if [ -n "$P" ] && git cat-file -e "$P^{commit}" 2>/dev/null; then
             rm -rf /tmp/emusrc; git worktree add -f --detach /tmp/emusrc "$P"
+            # (V10.9.55 public) a pin past ADD's retirement (V10.9.30: no ENG_ADD among the engines) is the standard
+            # emulator: no additive API, the standard page, no additive browser test (the later steps read the file)
+            if [ "$E" = ADDITIVE ] && ! grep -q "ENG_ADD" /tmp/emusrc/firmware/src/engines.c; then
+              E=STANDARD; echo STANDARD > web/EMULATOR_EDITION; echo "emulator: ${P::7} has no ADD, the standard edition"
+            fi
             if [ "$E" = ADDITIVE ]; then
               cp web/emu/additive-api.h /tmp/emusrc/web/emu/additive-api.h
               cat web/emu/additive-api.h >> /tmp/emusrc/web/emu/felucca_web.c
