@@ -8886,9 +8886,9 @@ static int test_dx_sound(void)
         uint32_t ix;
         go_title("SOUND 3");
         for (ix = 0; ix < 60u; ix++) turn(EN_K2, 1);    /* (a step a detent; V10.7.63: WAVE, FILTER, P.ENV each its knob) */
-        ok = dx_fml[2] == DR_BASE + DR_N - 1u && (dx_kit[2].mode & 3u) == DXW_FM;   /* (V10.7.74: past BELL the formulas,
-                                                         * F48, then (V10.9.30) the REF voices, TOM the last) */
-        for (ix = 0; ix < 48u + DR_N; ix++) turn(EN_K2, -1);   /* (back to BELL) */
+        ok = dx_fml[2] == DX_FC[9] && (dx_kit[2].mode & 3u) == DXW_FM;   /* (V10.7.74: past BELL the formulas,
+                                                         * V10.9.52b: the REF voices right after BELL, then the ten, HISS the last) */
+        for (ix = 0; ix < DX_NW - 4u; ix++) turn(EN_K2, -1);   /* (back to BELL) */
         for (ix = 0; ix < 40u; ix++) turn(EN_K3, 1);
         ok &= !dx_fml[2] && ((dx_kit[2].mode >> 2) & 3u) == DXF_GR && (dx_kit[2].mode & 3u) == DXW_BELL && ((dx_kit[2].mode >> 4) & 1u) &&
              dx_kit_ok(dx_kit);
@@ -8898,6 +8898,14 @@ static int test_dx_sound(void)
         frame();                                        /* (SOUND's card drawn with GR's SCRAPE) */
         dx_kit[2].mode = m0;
         bad += check("  SOUND 3: WAVE to BELL, FILTER on to GR + SNAP and back, each its own (V10.7.63), the kit valid", ok);
+        {   /* (V10.9.52b, the owner) WAVE's list: SINE FM METAL BELL, the REF voices, the ten families, each once */
+            uint32_t w, seen = 0;
+            int okw = dx_wpos(DXW_BELL, 0) == 3u && dx_wpos(DXW_FM, DR_BASE) == 4u && dx_wpos(DXW_FM, DR_BASE + DR_N - 1u) == 8u &&
+                      dx_wpos(DXW_FM, DX_FC[0]) == 9u && dx_wpos(DXW_FM, DX_FC[9]) == DX_NW - 1u && DX_NW == 19u;
+            for (w = 1; w <= 48u; w++) seen |= 1u << (dx_wpos(DXW_FM, w) - 9u);   /* (every formula of before in a family) */
+            for (w = 0; w < 10u; w++) okw &= DX_FNEAR[DX_FC[w]] == DX_FC[w];
+            bad += check("  V10.9.52b SOUND 3 WAVE: the four, BYTE's REF voices, then ten families (every old formula in one)", okw && seen == 0x3FFu);
+        }
         go_title("SOUND 3");
     }
     key_down(key_at(1, 3)); frame(); key_up(key_at(1, 3)); frame(); frame();   /* a key on the track: its lane */

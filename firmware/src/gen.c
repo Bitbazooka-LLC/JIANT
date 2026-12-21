@@ -1762,7 +1762,7 @@ static BTAPP_FN __attribute__((noinline)) void gkit_math(void)
                                                          * industrial and click kits, EXPLORE: a sound in four (never the
                                                          * kick) its FM a MATH formula's table, the MOD AMT under 80 */
         uint32_t x = l && dx_fml[l] < DR_BASE && (gx.on || gs.g->kit == KIT_INDUS || gs.g->kit == KIT_CLICK || gs.g->snd[GP_BASS] == SR_WOW) && gch(25);
-        dx_fml[l] = (uint8_t)(x ? grr(1, 48) : dx_fml[l] >= DR_BASE ? dx_fml[l] : 0);   /* (V10.9.30: a REF voice kept) */
+        dx_fml[l] = (uint8_t)(x ? DX_FC[grr(0, 9)] : dx_fml[l] >= DR_BASE ? dx_fml[l] : 0);   /* (V10.9.52b: one of the ten) */   /* (V10.9.30: a REF voice kept) */
         if (x) {                                        /* (the dice only here: the other genres' throws as they were) */
             dx_frt[l] = (uint8_t)grr(0, 23);
             dx_kit[l].mode = (uint8_t)((dx_kit[l].mode & ~3u) | DXW_FM);

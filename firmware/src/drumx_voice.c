@@ -138,6 +138,14 @@ static __attribute__((noinline)) int32_t dx_sq(uint32_t ph, int32_t k) { return 
  * they were) */
 static uint8_t dx_fml[8], dx_frt[8];                    /* (V10.7.75: dx_frt its RATIO, DX_FRT's place) */                               /* (V10.7.74, the owner) each sound's MATH formula as its FM's
                                                          * modulator: 0 the sine, 1..48 F01..F48 (project.c 'D' 'F') */
+/* (V10.9.52b, the owner: "una lista enorme de wavetables inútiles ... no hay variedad") the 48 formulas as ten families
+ * (measured: the brightness, the noise, the movement of each as the modulator of a hit, clustered): each formula plays as
+ * its family's own (DX_FNEAR), the list SOUND 3 > WAVE shows them dark to bright (DX_FC, DX_FCN) */
+static const uint8_t DX_FC[10] = {22, 35, 6, 15, 9, 1, 44, 21, 4, 11};
+static const char *const DX_FCN[10] = {"DEEP", "WOOD", "WARP", "PIPE", "GRIT", "CHOP", "GLASS", "ZAP", "BUZZ", "HISS"};
+static const uint8_t DX_FNEAR[49] = {0, 1, 11, 6, 4, 22, 6, 1, 21, 9, 6, 11, 35, 11, 44, 15, 4, 35, 9, 35, 35, 21, 22, 11, 4,
+                                     6, 6, 6, 15, 11, 11, 6, 35, 1, 11, 35, 9, 9, 15, 9, 9, 44, 21, 35, 44, 21, 9, 4, 11};
+#define DX_NW (4u + DR_N + 10u)                         /* WAVE's list: SINE FM METAL BELL, the REF voices, the ten */
 static uint8_t dx_cur_ln;                               /* (V10.7.74) the sound dx_run_fx renders */
 static __attribute__((noinline)) uint32_t dx_frt_q12(uint32_t ln) { return DX_FRT[(dx_frt[ln & 7u] + 3u) % 24u]; }   /* (V10.7.75) */
 static __attribute__((noinline)) void dx_layer(dx_voice_t *v, int32_t *y, uint32_t n, uint32_t *php, uint32_t *ph2p,
@@ -145,7 +153,7 @@ static __attribute__((noinline)) void dx_layer(dx_voice_t *v, int32_t *y, uint32
                                                int32_t ix, int32_t dix, uint32_t ratio, int32_t fbk, int32_t lay)
 {
     static int32_t aux;                                  /* (V10.7.74: a MATH formula's own state, the kit's) */
-    uint32_t fl = dx_fml[dx_cur_ln & 7u] <= 48u ? dx_fml[dx_cur_ln & 7u] : 0u;   /* (V10.7.74, the owner) a MATH formula
+    uint32_t fl = dx_fml[dx_cur_ln & 7u] <= 48u ? DX_FNEAR[dx_fml[dx_cur_ln & 7u]] : 0u;   /* (V10.9.52b: its family's) */   /* (V10.7.74, the owner) a MATH formula
                                                          * the modulator (its WAVE FM: ui_dx.c), (V10.7.75) its RATIO */
     uint32_t i, ph = *php, ph2 = *ph2p, ph4 = v->ph4, t0 = (uint32_t)v->hpos << 1, mc = v->mc;
     int32_t md = 0, mp = 0, mn = v->ml;                 /* (V10.7.76) the formula's two last values; (V10.8.32, the owner:

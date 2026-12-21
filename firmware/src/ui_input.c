@@ -2418,7 +2418,7 @@ static void sound_dice_of(track_t *t, int quiet)
                                                          * (the kick one time in five) a table of its own, its RATIO */
             if (!(rng() % (l ? 2u : 5u))) {
                 L->mode = (uint8_t)((L->mode & ~3u) | DXW_FM);
-                dx_fml[l] = (uint8_t)(1u + rng() % 48u);
+                dx_fml[l] = DX_FC[rng() % 10u];   /* (V10.9.52b: one of the ten) */
                 dx_frt[l] = (uint8_t)(rng() % 24u);
             }
         }
