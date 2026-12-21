@@ -77,7 +77,9 @@ assert.deepEqual([u1.state, u1.frames, u1.bits, u1.id, u1.name], [1, F, 8, id, '
 r = ed(e, [106, 0, ...u32(256), 64, 0]);   // WT_GET: the first 64 codes back
 assert.equal(r[1], 0, 'WT_GET rc ' + r[1]);
 
-// WAVE on the selected track: the same note with A = SINE (0), then U1 (16)
+// WAVE on the selected track: the same note with A = SINE (0), then U1 (16; V10.9.52 on, ten factory tables: 10)
+const vm = /V(\d+)\.(\d+)\.(\d+)/.exec(ver), vn = vm ? (+vm[1]) * 1e6 + (+vm[2]) * 1e3 + (+vm[3]) : 0;
+const U1 = vn >= 10009052 ? 10 : 16;
 function note(e, a) {
   const s = ed(e, [3, 0, PE0, ...v14(a)]); assert.equal(rv14(s, 2), a, `SET A ${a}: ${rv14(s, 2)}`);
   render(e, 300); e.web_midi(0x90, 57, 110); const x = render(e, 400).slice(4410); e.web_midi(0x80, 57, 0); render(e, 1500);
@@ -86,7 +88,7 @@ function note(e, a) {
 const peak = (x) => Math.max(...x.map(Math.abs));
 const apart = (a, b) => a.reduce((s, v, k) => s + Math.abs(v - b[k]), 0) / a.length;
 r = ed(e, [8, WAVE, 0]); assert.equal(r[0], WAVE, 'PRESET WAVE');
-const sine = note(e, 0), user = note(e, 16);
+const sine = note(e, 0), user = note(e, U1);
 u1 = listed(ed(e, [101])); assert.equal(u1.used, 1, 'U1 not named by the music');
 assert.ok(peak(sine) > 1e-3, 'WAVE SINE silent'); assert.ok(peak(user) > 1e-3, 'WAVE U1 silent: ' + peak(user));
 assert.ok(apart(sine, user) > 1e-3, 'WAVE U1 sounds as SINE');
@@ -95,7 +97,7 @@ assert.ok(apart(sine, user) > 1e-3, 'WAVE U1 sounds as SINE');
 const saved = new Uint8Array(e.memory.buffer, e.web_nor(), e.web_nor_size()).slice();
 const e2 = await boot(saved); render(e2, 3000);
 u1 = listed(ed(e2, [101])); assert.deepEqual([u1.state, u1.id, u1.name], [1, id, 'SQTEST'], 'U1 after the reboot ' + JSON.stringify(u1));
-ed(e2, [8, WAVE, 0]); const again = note(e2, 16);
+ed(e2, [8, WAVE, 0]); const again = note(e2, U1);
 assert.ok(peak(again) > 1e-3, 'WAVE U1 silent after the reboot');
 assert.ok(apart(sine, again) > 1e-3, 'WAVE U1 sounds as SINE after the reboot');
 console.log(`PASS ${ver} WAVE user tables: U1 uploaded (101..104), listed, read back (106), played (peak ${peak(user).toFixed(3)}, ` +
