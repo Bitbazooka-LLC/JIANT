@@ -1,7 +1,7 @@
 # JIANT FM — User Manual
 
 **JIANT FM V10.9.26 · BIO Synthetic System, for the M-VAVE FM-1** (public release; the beta V10.9.51 is in
-[New in the beta V10.9.51](#new-in-the-beta-v10952-since-v10926), what changed since V10.9.20 is in
+[New in the beta V10.9.51](#new-in-the-beta-v10953-since-v10926), what changed since V10.9.20 is in
 [New in V10.9.26](#new-in-v10926-since-v10925), since V10.9.07 in
 [New in V10.9.20](#new-in-v10920-since-v10907), since V10.9.03 in
 [New in V10.9.07](#new-in-v10907-since-v10903), since V10.9.02 in
@@ -54,10 +54,15 @@ public version) or earlier: [What's new in this version](#whats-new-in-this-vers
 
 ## What's new in this version
 
-### New in the beta V10.9.52 (since V10.9.26)
+### New in the beta V10.9.53 (since V10.9.26)
 
-The beta V10.9.52 (the installer's beta and the site's emulator) brings everything from the betas V10.9.28 to V10.9.52.
+The beta V10.9.53 (the installer's beta and the site's emulator) brings everything from the betas V10.9.28 to V10.9.53.
 
+- **DRUM-X's WAVE list in order** (V10.9.53): SOUND 3 › WAVE is now **SINE, FM, METAL, BELL**, then BYTE's REF
+  voices **KICK 1, KICK 2, SNARE 1, SNARE 2, TOM**, then **ten families** of the MATH formulas, dark to bright:
+  **DEEP, WOOD, WARP, PIPE, GRIT, CHOP, GLASS, ZAP, BUZZ, HISS** (the 48 were measured and grouped by how bright,
+  noisy and moving they sound; each family keeps the most typical one). A sound of before with one of the 48 plays
+  as its family's. RATIO and MOD AMT as before.
 - **DRUM-X, one set of knobs** (V10.9.52): the REF voices (KICK 1, KICK 2, SNARE 1, SNARE 2, TOM) now answer the
   knobs exactly as every other DRUM-X voice. **PITCH** is in the same Hz as SINE's (PITCH 16 is ~65 Hz on both) and
   goes as far down as up; **PMOD 0** is no sweep; **DECAY** runs ~8 ms … 2 s like the classic voices (64 ≈ 200 ms,
@@ -471,7 +476,7 @@ The betas V10.7.17 to V10.7.80 in one list. Where a chapter below still describe
 - **DRUM-X in 8 pages**: KIT (MORPH SNAP TONE DECAY), KIT 2 (NOISE BODY GLUE GAIN), SOUND (PITCH DECAY LEVEL),
   SOUND 2 (NOISE COLOR PMOD), SOUND 3 (WAVE FILTER P.ENV), SOUND 4 (SIDE SEND KEY MAP), CROSS MOD, FILTER. **BODY** is
   the shell's resonance; **GAIN** is clean, 0 to +12 dB.
-- **MATH formulas**: SOUND 3's WAVE goes on past SINE FM METAL BELL to **F01–F48**, a MATH formula as the sound's FM
+- **MATH formulas**: SOUND 3's WAVE goes on past SINE FM METAL BELL and the REF voices to ten families of formulas (V10.9.53: **DEEP … HISS**; F01–F48 before), a MATH formula as the sound's FM
   modulator, played as a wavetable and drawn on screen (four moments, cold to hot). **RATIO** (¼ … 16, 24 values) on
   KNOB 4, **MOD AMT** in COLOR's place. Two kits are made of formulas, **GLITCH FM** and **MATH LAB**; EDIT + SELECT
   (DICE) gives about half the sounds a formula of their own.
@@ -1139,7 +1144,7 @@ since 0.6.51: every project opens as it was.
 | KIT 2 | NOISE | BODY | GLUE | — (V10.8.49: the kit's own GAIN left; the one GAIN is on LEVEL) | DRUM (the whole kit) |
 | SOUND | SOUND | PITCH | DECAY | LEVEL | DRUM (one sound) |
 | SOUND 2 | SOUND | NOISE | COLOR (with a formula: MOD AMT) | PMOD (the CLAP: HANDS; a GUIRO filter: SCRAPE) | DRUM (one sound) |
-| SOUND 3 | SOUND | WAVE (SINE, FM, METAL, BELL, F01–F48) | FILTER (LP, BP, HP, GUIRO; each also SHORT) | P.ENV (with a formula: RATIO) | DRUM (one sound) |
+| SOUND 3 | SOUND | WAVE (SINE, FM, METAL, BELL, KICK 1 … TOM, DEEP … HISS) | FILTER (LP, BP, HP, GUIRO; each also SHORT) | P.ENV (with a formula: RATIO) | DRUM (one sound) |
 | SOUND 4 | SOUND | SIDE (A / B) | SEND (OFF, CHO, DLY, REV) | KEY MAP (BASIC, EXTRA, or one sound chromatic: KICK … BELL) | DRUM (one sound; KEY MAP the kit's) |
 | CROSS MOD | RATE | DEPTH | SHAPE | RAND | DRUM (the whole kit) |
 
@@ -1365,7 +1370,7 @@ before loads as it was. PROGRAM CHANGE keeps 0.9.8's numbers (see [14](#14-midi-
   (V10.8.49) DRUM-X's KIT 2 no longer has a GAIN of its own: LEVEL's is the one. A kit or project saved with that
   gain still sounds as it did.
 - **ANALOG**: two oscillators. WAVE: SAW, SQR, TRI, SIN, PWM, SYNC, RING, SAW3, **PLS3** (beta V10.9.48: SAW3 and PLS3
-  are replaced by **ACID**, a TB-303-style voice, see [New in the beta](#new-in-the-beta-v10952-since-v10926)) (V10.22: three pulses, oscillator 3 detuned the other way;
+  are replaced by **ACID**, a TB-303-style voice, see [New in the beta](#new-in-the-beta-v10953-since-v10926)) (V10.22: three pulses, oscillator 3 detuned the other way;
   MORPH sets the pulse width). Since V10.7.21 it has one page, **OSC**: WAVE, DETUNE, MIX and **INT**, oscillator 2's interval (±24 semitones); in **SAW3** and **PLS3** (V10.7.22) the page is WAVE, INT, **INT 3** (oscillator 3's own interval, V10.39; no noise in those two WAVEs) and DETUNE. CUT and RES are on FILTER, NOISE, DRIVE (and MIX in SAW3 / PLS3) on FOCUS, MORPH and DRIFT on MORE, GAIN on LEVEL (V10.8.44). A random choice (GEN, the dice) keeps INT and INT 3 at 0, a fourth, a fifth or an octave
   (V10.38). Its filter is per voice.
 - **FM6**: a six-operator FM engine (Dexed's msfa), 32 algorithms drawn on screen, four voices per track. The knobs of its two pages, **ALGO** (ALG, FEEDBK, MOD, RATIO) and **PATCH** (SLOT, MOD ENV, VEL MOD, SPREAD), are macros over the patch. **SLOT**: the factory patches F1–F8, OWN (an edited or imported patch) and B1–B32
