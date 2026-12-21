@@ -147,7 +147,7 @@ The beta V10.9.55 (the installer's beta and the site's emulator) brings everythi
 
 ### New in V10.9.26 (since V10.9.25)
 
-V10.9.26 is the current public installer and emulator version. This publication carries the features introduced in V10.9.25; it adds no control changes. This manual now reflects the ARRANGE grid and the current MIDI menu paths.
+V10.9.55 is the current public installer and emulator version (first in the installer's list; the earlier ones under it). This manual reflects it.
 
 ### New in V10.9.25 (since V10.9.20)
 
