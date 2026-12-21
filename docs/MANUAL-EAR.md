@@ -1,7 +1,7 @@
 # JIANT EAR — User Manual
 
-**JIANT EAR beta127 for the M-VAVE FM-1** (a test release; the installer's package and the emulator in JIANT Studio
-are both beta127). The device reports itself as **JIANT EAR V10.8.89**: the JIANT FM version it was built from.
+**JIANT EAR beta128 for the M-VAVE FM-1** (a test release; the installer's package and the emulator in JIANT Studio
+are both beta128). The device reports itself as **JIANT EAR V10.8.89**: the JIANT FM version it was built from.
 
 > *Versión en español: [MANUAL-EAR.es.md](MANUAL-EAR.es.md).*
 
@@ -483,6 +483,9 @@ until **Save to flash**.
 
 What each beta brought, newest first (the firmware's own changes; the site and Studio changed alongside).
 
+- **beta128**: **FREEZE** fixed. SAMPLER freezes where the sample still sounds, not in its silent end; DRUM-S: FREEZE is
+  how long the frozen sound lasts (1: 0.5 s, 64: about 5 s, 127: a minute) and with SYNTH the body and claps freeze with
+  the hit; GRAIN LIVE and MST freeze what was playing when the note came.
 - **beta127**: Noir: the knob cards with a bigger name and the value doubled; the page list on page turns is gone.
 - **beta126**: Noir keeps its LED screen and animations; only the knob cards, DRUM-S's pads and the slot grid are drawn
   crisp. A knob's value no longer shows over the picture: it is in its card.
