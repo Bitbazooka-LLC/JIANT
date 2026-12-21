@@ -105,8 +105,13 @@ jobs:
           import re, shutil
           target = Path("build/emu/index.html")
           version = re.search(r'<small class="version">(.*?)</small>', target.read_text()).group(1)
-          template = "web/emu/index-additive.html" if Path("web/EMULATOR_EDITION").read_text().strip() == "ADDITIVE" else "web/emu/index.html"
-          shell = Path(template).read_text().replace("@VERSION@", version).replace("@PREVIEW@", "")
+          # (the owner: "el emulador volvió al layout viejo") one shell for both editions, the current panel (screen on
+          # top, every control under it) and the same saved flash; a pin without ADD only drops the ADDITIVE check
+          shell = Path("web/emu/index-additive.html").read_text().replace("@VERSION@", version).replace("@PREVIEW@", "")
+          if Path("web/EMULATOR_EDITION").read_text().strip() != "ADDITIVE":
+              chk = 'if (!m.additive) { rej(new Error("The emulator is not the expected ADDITIVE edition")); return; }'
+              assert chk in shell
+              shell = shell.replace(chk, "")
           target.write_text(shell)
           shutil.copy("web/emu/worklet.js", "build/emu/worklet.js")
           shutil.copy("web/emu/devices.html", "build/emu/devices.html")   # (ports) every device's panel, one page
