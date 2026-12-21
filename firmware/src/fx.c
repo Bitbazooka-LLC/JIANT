@@ -13,6 +13,7 @@ static union {
 } dly_u __attribute__((section(".pool")));
 #define dly_buf (dly_u.s)
 _Static_assert((DLY_LEN & (DLY_LEN - 1u)) == 0u && DLY_LEN >= 16384u, "DLY_LEN: a power of two, whole 32 KB chunks");
+static int8_t rd_fxs[NTRK];                             /* (beta89) RADIO's throws to the delay and the reverb */
 static int16_t cho_buf[CHO_LEN] __attribute__((section(".pool")));
 /* A full ring of zero input proves every tap is exactly zero. Keep its
  * write/LFO/glide clocks running, but avoid the three interpolated reads. */
@@ -2321,7 +2322,8 @@ static inline __attribute__((always_inline)) void mix_part(track_t *t, uint32_t 
         gr = 4096 + (p0 < 0 ? p0 >> 2 : 0);
         dgl = ((4096 - (mp_pan[ti] > 0 ? mp_pan[ti] >> 2 : 0)) - gl) >> CTL_LOG2;
         dgr = ((4096 + (mp_pan[ti] < 0 ? mp_pan[ti] >> 2 : 0)) - gr) >> CTL_LOG2;
-        int32_t c = t->p[P_CHOR] * 258, d = t->p[P_DLY] * 258, r = t->p[P_REV] * 258, pk = t->peak;
+        int32_t rt = t->engine == ENGI_RADIO ? rd_fxs[ti] : 0;                     /* (beta89) RADIO's throws (eng_radio.c; 0 any other engine) */
+        int32_t c = t->p[P_CHOR] * 258, d = clamp(t->p[P_DLY] + rt, 0, 127) * 258, r = clamp(t->p[P_REV] + rt / 2, 0, 127) * 258, pk = t->peak;
         if (cho_mix && c) {                             /* (V10.8.36, the owner) CHORUS MIX: the part's dry down by what it
                                                          * sends to the chorus (MIX 100 and the send whole: the chorus
                                                          * alone, a vibrato) */
@@ -2419,7 +2421,7 @@ static __attribute__((noinline)) void stem_slicer_bus(uint32_t n)
     stem_sl = 0;
     if (slicer_on())
         for (k = 0; k < NPART; k++)
-            if (song.g[G_SLT1 + k] && !((mix_skip >> k) & 1u))
+            if (!((mix_skip >> k) & 1u))
                 stem_sl |= (uint8_t)(1u << k);
     if (slicer_fx())                                    /* FX ON: the returns through it (kept for the FX return) */
         for (i = 0; i < n; i++) {

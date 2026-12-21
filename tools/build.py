@@ -120,7 +120,8 @@ def generate():
             [tools / "gen_ui_palettes.py", GEN / "ui_palettes.h"],
             [tools / "gen_ui_shapes.py", GEN / "ui_shapes.h"],
             [tools / "gen_tables.py", GEN / "felucca_tables.h"],
-            [tools / "gen_ear_samples.py", GEN / "ear_samples.h"]]   # (JIANT EAR) the factory samples (smp.c)   # (JIANT EAR: VOICE's words, FM6's patches, GEN's maps gone)
+            [tools / "gen_ear_samples.py", GEN / "ear_samples.h"],
+            [tools / "pack_help.py", tools / "ear_help.txt", GEN / "ui_help_packed.h"]]   # (beta66) the knobs' help, packed   # (JIANT EAR) the factory samples (smp.c)   # (JIANT EAR: VOICE's words, FM6's patches, GEN's maps gone)
     procs = [subprocess.Popen([sys.executable, *map(str, c)], stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                               text=True) for c in cmds]
     failed = []
@@ -546,7 +547,7 @@ def build_app():
     flags = [*CFLAGS, *BOARD_DEFS[BOARD], "-Ifirmware/hal", "-Ifirmware/src", "-Ibuild/gen"]
     for flag in ("FELUCCA_FLASH", "FELUCCA_OTA", "FELUCCA_OTA_DRYRUN", "FELUCCA_OTA_RAMONLY", "FELUCCA_CDC", "FELUCCA_CONSOLE_VERBOSE",
                  "FELUCCA_UART", "FELUCCA_UAC", "FELUCCA_UAC_TONE", "FELUCCA_UAC_48K", "FELUCCA_ICONS", "FELUCCA_SLICE", "FELUCCA_FM4",
-                 "FELUCCA_CDC_DEFAULT", "FELUCCA_BT", "FELUCCA_SEG2"):
+                 "FELUCCA_CDC_DEFAULT", "FELUCCA_BT", "FELUCCA_SEG2", "EAR_COLOR", "EAR_MONO"):
         v = os.environ.get(flag)    # unset: the default in firmware/src/felucca.c
         if v in ("0", "1"):
             flags.append(f"-D{flag}={v}")
@@ -892,6 +893,8 @@ C2_GATES = {
     "ed_handle": "editor.c: INFO and the backup in the slot, every other command (ed_command) after bt_hw_seg()",
     "ed_service": "editor.c: the pushes (ed_sync) after bt_hw_seg()",
     "play_mid": "ui_play.c: (beta44) the rarer pages' pictures (pm_*) only when bt_hw_seg()",
+    "pl_look2": "ui_play.c: the packed help texts (hc_str) only when bt_hw_seg()",
+    "gn_go": "ui_gen.c: (beta78) GEN's throw (gn_make) only when bt_hw_seg()",
 }
 
 
@@ -953,10 +956,22 @@ def c2_check(syms, dis):
                 graph[cur].add(o)
     # a segment function's address stored as data (a table the app calls through: no gate can be checked there)
     c2_addr = {a: n for a, _, n in starts if n in c2}
+    # (JIANT EAR beta98) the factory samples' PCM (EAR_SMP, in .text) holds no addresses: a word of audio that happens to
+    # equal one (beta98: ed_ui_state's, 0x020f2090, inside a sample) is not a table
+    pcm = []
+    for ln in syms.splitlines():
+        p = ln.split()
+        if len(p) >= 5 and p[-1] == "EAR_SMP" and p[-3] == ".text":
+            pcm.append((int(p[0], 16), int(p[0], 16) + int(p[-2], 16)))
+    text_at = next((int(p[0], 16) for p in (ln.split() for ln in syms.splitlines())
+                    if len(p) >= 4 and p[-1] == ".text" and " d " in f" {' '.join(p)} "), None)   # .text's section symbol
     for blob in ("text.bin", "data.bin", "bt.bin"):
         b = (OUT / blob).read_bytes() if (OUT / blob).exists() else b""
         for o in range(0, len(b) - 3, 2):
             w = int.from_bytes(b[o:o + 4], "little")
+            if w in c2_addr and blob == "text.bin" and text_at is not None and \
+                    any(lo <= text_at + o and text_at + o + 4 <= hi for lo, hi in pcm):
+                continue
             if w in c2_addr:
                 errors.append(f"c2: {c2_addr[w]}'s address is stored in {blob} (a table the app calls through: the "
                               "segment's code is called directly, behind bt_hw_seg())")
@@ -1099,35 +1114,48 @@ def audio_map(syms, dis):
 def misaligned_words(dis):
     """(JIANT EAR beta25) 32-bit loads/stores at an address the code builds from a RAM symbol plus constants that is
     not word-aligned: the FM-1 faults MA on them (the emulator does not). Followed within a function, across branches;
-    a call forgets the registers."""
-    R, bad = {}, []
-    for ln in dis.splitlines():
-        m = re.match(r"^\s*([0-9a-f]+):\s+((?:[0-9a-f]{2} )+)\s*(.*)$", ln)
-        if not m:
-            if re.match(r"^[0-9a-f]+ <", ln):
-                R = {}
-            continue
-        ins = m.group(3).split("#")[0].strip()
+    a call forgets the registers. (beta78) An instruction marked '#' issues with the next one (the pair shown
+    indented): the next reads the registers as they were before it, its write lands after both."""
+    R, bad, pend = {}, [], None
+
+    def effect(ins):
+        nonlocal R
         mm = re.match(r"(r\d+) = (-?\d+) <", ins)
         if mm and 0x1C00000 <= int(mm.group(2)) < 0x1D00000:
             R[mm.group(1)] = int(mm.group(2))
-            continue
+            return
         mm = re.match(r"(r\d+) = (r\d+) \+ (-?\d+)$", ins)
         if mm and mm.group(2) in R:
             R[mm.group(1)] = R[mm.group(2)] + int(mm.group(3))
-            continue
+            return
         mm = re.match(r"(r\d+) \+= (-?\d+)$", ins)
         if mm and mm.group(1) in R:
             R[mm.group(1)] += int(mm.group(2))
-            continue
-        for mm in re.finditer(r"(?<!b)(h?)\[(r\d+)(?:\+(-?\d+))?\]", ins):   # (a word: 4; h[], a half-word: 2)
-            if mm.group(2) in R and (R[mm.group(2)] + int(mm.group(3) or 0)) % (2 if mm.group(1) else 4):
-                bad.append(f"{m.group(1)}: {ins} ({R[mm.group(2)] + int(mm.group(3) or 0):#x})")
+            return
         mm = re.match(r"(r\d+) = ", ins)
         if mm:
             R.pop(mm.group(1), None)
         if re.search(r"\bcall\b", ins):
             R = {}
+
+    for ln in dis.splitlines():
+        m = re.match(r"^\s*([0-9a-f]+):\s+((?:[0-9a-f]{2} )+)\s*(.*)$", ln)
+        if not m:
+            if re.match(r"^[0-9a-f]+ <", ln):
+                R, pend = {}, None
+            continue
+        raw = m.group(3)
+        ins = raw.split("#")[0].strip()
+        for mm in re.finditer(r"(?<!b)(h?)\[(r\d+)(?:\+(-?\d+))?\]", ins):   # (a word: 4; h[], a half-word: 2)
+            if mm.group(2) in R and (R[mm.group(2)] + int(mm.group(3) or 0)) % (2 if mm.group(1) else 4):
+                bad.append(f"{m.group(1)}: {ins} ({R[mm.group(2)] + int(mm.group(3) or 0):#x})")
+        if pend is not None:
+            effect(pend)
+            pend = None
+        if re.search(r"#\s*$", raw):
+            pend = ins
+            continue
+        effect(ins)
     return bad
 
 

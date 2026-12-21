@@ -44,6 +44,8 @@ typedef struct {
     uint8_t saved;                   /* 1 = the flash bank's (d in it, through XIP) */
     uint8_t fmt;                     /* SMP_ADPCM, SMP_ULAW */
     char nm[6];                      /* its name (the factory's, or "REC n") */
+    int8_t tn;                       /* (beta109) its pitch off the root, in 16ths of a semitone (-8 .. 7): the
+                                      * editor's measure of it; 0 the factory's, a REC's */
 } smp_t;
 static smp_t smp[SMP_N + 1u];
 static uint8_t smp_arena[SMP_ARENA] __attribute__((section(".pool"), aligned(4)));
@@ -200,6 +202,7 @@ static void smp_factory(uint32_t k)                     /* slot k as it came (fr
     s->fr = EAR_FACT[f].fr;
     s->sh = EAR_FACT[f].sh;
     s->root = EAR_FACT[f].root;
+    s->tn = 0;
     s->fmt = EAR_FACT[f].fmt;
     s->user = 0;
     s->saved = 0;

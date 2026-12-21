@@ -2016,7 +2016,7 @@ function makeMockDevice(opt = {}) {
     uiCaps: opt.legacy || opt.v3 || opt.v5 ? 0 : opt.uiCaps ?? 9,
     palette: 0, font: 0, monitor: 0, filter: 0, bankSig: 0,
     vbank: { valid: false, name: "", voices: new Array(32).fill(null) }, vtx: null,   /* (0.6.11) FM6's voice bank */
-    palettes: ["JIANT", "SELVA", "CONTRAST", "BRASA", "ABISAL", "HUESO", "NEON"],
+    palettes: ["JIANT", "SELVA", "CONTRAST", "BRASA", "ABISAL", "COLOR", "NEON"],
     favorites: Array.from({ length: ENG.length + 1 }, () => []),
     watch: false, v4: false, lastReq: 0,
   };
@@ -2293,10 +2293,11 @@ function makeMockDevice(opt = {}) {
         const bytes = (fr, fmt) => (fmt ? fr : fr / 32 * 20), u = (o) => a[o] | a[o + 1] << 7 | a[o + 2] << 14, w = (v) => { b(v & 127); b(v >> 7 & 127); b(v >> 14 & 127); };
         const free = (k) => { const x = sm.slots[k]; if (x.user && !x.saved) sm.top -= x.bytes; if (x.user && x.saved) sm.bank -= x.bytes; Object.assign(x, { user: 0, saved: 0, fr: 8192, fmt: k < 8 ? 1 : 0, name: "FACT" }); };
         b(a[0]);
-        if (a[0] === 0) { b(0); b(16); w(50940 - sm.top); w(192512 - sm.bank); for (const x of sm.slots) { b(x.user); b(x.saved); b(x.fmt); b(x.sh); b(x.root); w(x.fr); for (let j = 0; j < 5; j++) b(x.name.charCodeAt(j) || 0); } }
-        else if (a[0] === 1) { free(a[1]); const fr = u(5), n = bytes(fr, a[2]); if (n > 50940 - sm.top) b(2); else { sm.up = { k: a[1], fmt: a[2], sh: a[3], root: a[4], fr, n, pos: 0, name: String.fromCharCode(...a.slice(8, 13).filter((c) => c)) }; b(0); } }
+        if (a[0] === 0) { b(0); b(16); w(50940 - sm.top); w(192512 - sm.bank); for (const x of sm.slots) { b(x.user); b(x.saved); b(x.fmt); b(x.sh); b(x.root); w(x.fr); for (let j = 0; j < 5; j++) b(x.name.charCodeAt(j) || 0); } for (const x of sm.slots) b((x.tn | 0) + 64); }
+        else if (a[0] === 8) { const x = sm.slots[a[1]]; if (!x || !x.user) b(1); else { x.root = a[2]; x.tn = a[3] - 64; b(0); } }
+        else if (a[0] === 1) { free(a[1]); const fr = u(5), n = bytes(fr, a[2]); if (n > 50940 - sm.top) b(2); else { sm.up = { k: a[1], fmt: a[2], sh: a[3], root: a[4], tn: a.length > 13 ? a[13] - 64 : 0, fr, n, pos: 0, name: String.fromCharCode(...a.slice(8, 13).filter((c) => c)) }; b(0); } }
         else if (a[0] === 2) { const up = sm.up; if (!up || u(1) !== up.pos) b(5); else { const m = a.length - 4; up.pos += m - Math.ceil(m / 8); b(0); } }
-        else if (a[0] === 3) { const up = sm.up; if (!up || up.pos !== up.n) b(5); else { Object.assign(sm.slots[up.k], { user: 1, saved: 0, fmt: up.fmt, sh: up.sh, root: up.root, fr: up.fr, name: up.name, bytes: up.n }); sm.top += up.n; sm.up = null; b(0); } }
+        else if (a[0] === 3) { const up = sm.up; if (!up || up.pos !== up.n) b(5); else { Object.assign(sm.slots[up.k], { user: 1, saved: 0, fmt: up.fmt, sh: up.sh, root: up.root, tn: up.tn, fr: up.fr, name: up.name, bytes: up.n }); sm.top += up.n; sm.up = null; b(0); } }
         else if (a[0] === 4) { for (const x of sm.slots) if (x.user && !x.saved) { x.saved = 1; sm.bank += x.bytes; } sm.top = 0; b(0); }
         else if (a[0] === 5) { free(a[1]); b(0); }
         else b(1);
@@ -2834,7 +2835,7 @@ const TEXT = {
     smpQual: "品質", smpRate: "レート", smpTrim: "頭の無音をカット", smpNorm: "ノーマライズ (-1 dB)", smpPlay: "試聴（変換後の音）", smpSend: "スロットに送る",
     smpSave: "本体に保存", smpSaveHelp: "RAM のサンプルをフラッシュへ（再生は止まります）。", smpQ8: "8 bit（クリア）", smpQ4: "4 bit（2 倍の長さ）",
     smpFactory: "工場出荷", smpInRam: "RAM（未保存）", smpSaved: "保存済み", smpReset: "工場出荷に戻す", smpRoom: "RAM の空き %a · フラッシュの空き %b",
-    smpCut: "長すぎるので %s 秒にカットします", smpSent: "送信しました: スロット %s", smpSavedOk: "フラッシュに保存しました", smpSending: "送信中…",
+    smpCut: "長すぎるので %s 秒にカットします", smpNote: "音程 %s（自動で調律）", smpNoNote: "音程なし（C4 のまま）", smpSent: "送信しました: スロット %s", smpSavedOk: "フラッシュに保存しました", smpSending: "送信中…",
     slot: "スロット", songTitle: "ソング", songHelp: "保存スロットのパターンと繰り返す回数を順に並べます。音色は現在のまま。並び順を残すには、上のプロジェクトを保存してください。切替はトラック1のパターン終端、曲末で停止します。", songAdd: "行を追加", songRemove: "最後の行を削除", songPlay: "先頭から再生", songStop: "停止", songReps: "回", songEmpty: "行を追加してください", songBusy: "停止してから編集してください", songInvalid: "スロットと回数を確認してください", songPlaying: "再生中の行", songSaved: "並び順を変更しました。プロジェクトを保存すると残せます。",
     system: "システム", firmware: "ファームウェア", sync: "同期", tracksN: "トラック", stepsN: "ステップ数", enginesL: "エンジン",
     userBank: "ユーザープリセット", none: "なし",
@@ -2944,7 +2945,7 @@ const TEXT = {
     smpQual: "Quality", smpRate: "Rate", smpTrim: "Trim the silence at the start", smpNorm: "Normalise (-1 dB)", smpPlay: "Listen (as converted)", smpSend: "Send to the slot",
     smpSave: "Save on the device", smpSaveHelp: "The RAM's samples into the flash (stops playback).", smpQ8: "8-bit (clear)", smpQ4: "4-bit (twice as long)",
     smpFactory: "factory", smpInRam: "in RAM (not saved)", smpSaved: "saved", smpReset: "Back to factory", smpRoom: "RAM free %a · flash free %b",
-    smpCut: "Too long: cut to %s s", smpSent: "Sent: slot %s", smpSavedOk: "Saved to the flash", smpSending: "Sending…",
+    smpCut: "Too long: cut to %s s", smpNote: "note %s (tuned to it)", smpNoNote: "no steady note (stays at C4)", smpSent: "Sent: slot %s", smpSavedOk: "Saved to the flash", smpSending: "Sending…",
     slot: "Slot", songTitle: "Song", songHelp: "Arrange sections (the saved projects A–D, with their sounds) and choose how many bars each plays (1–64). Save a project above to keep the chain. Rows change on the bar; the song stops at the end and the music before it comes back.", songAdd: "Add row", songRemove: "Remove last row", songPlay: "Play from start", songStop: "Stop", songReps: "bars", songEmpty: "Add a row first", songBusy: "Stop before editing", songInvalid: "Check sections and bars", songPlaying: "Playing row", songSaved: "Chain changed. Save a project to keep it.",
     system: "System", firmware: "Firmware", sync: "Sync", tracksN: "Tracks", stepsN: "Steps", enginesL: "Engines",
     userBank: "User presets", none: "none",
@@ -3041,6 +3042,7 @@ async function smpLoad(file) {
   const ch = [];
   for (let c = 0; c < buf.numberOfChannels; c++) ch.push(buf.getChannelData(c));
   smp.src = { mono: EarSmp.toMono(ch), rate: buf.sampleRate };
+  smp.pitch = EarSmp.pitchOf(smp.src.mono, smp.src.rate);   /* (beta109: the note it plays, the slot tuned to it) */
   $("smpname").value = file.name.replace(/\.[^.]*$/, "").toUpperCase().replace(/[^ -~]/g, "").slice(0, 5);
   smpPrep();
 }
@@ -3051,7 +3053,8 @@ function smpPrep() {
   smp.prep = EarSmp.prepare(smp.src.mono, smp.src.rate, { sh: +$("smprate").value, fmt: +$("smpfmt").value,
     trim: $("smptrim").checked, norm: $("smpnorm").checked, room });
   const p = smp.prep;
-  $("smpinfo").textContent = `${p.secs.toFixed(2)} s · ${kb(p.bytes.length)}` + (p.cut ? " · " + t("smpCut").replace("%s", p.secs.toFixed(2)) : "");
+  $("smpinfo").textContent = `${p.secs.toFixed(2)} s · ${kb(p.bytes.length)}` + (p.cut ? " · " + t("smpCut").replace("%s", p.secs.toFixed(2)) : "")
+    + " · " + (smp.pitch ? t("smpNote").replace("%s", EarSmp.noteName(smp.pitch.root, smp.pitch.cents)) : t("smpNoNote"));
   $("smpplay").disabled = $("smpsend").disabled = false;
   const cv = $("smpwave"), g = cv.getContext("2d"), y = EarSmp.decode(p.bytes, p.fmt, p.fr), W = cv.width, H = cv.height;
   g.clearRect(0, 0, W, H);
@@ -3076,7 +3079,7 @@ async function smpSend() {
   smp.busy = true;
   $("smpsend").disabled = true; $("smpprog").hidden = false; $("smpprog").value = 0; $("smpstatus").textContent = t("smpSending");
   try {
-    await EarSmp.upload((r) => rq(r, { timeout: 2000, retries: 0 }), k, p, $("smpname").value || "SMP", 60, (f) => { $("smpprog").value = f; });
+    await EarSmp.upload((r) => rq(r, { timeout: 2000, retries: 0 }), k, p, $("smpname").value || "SMP", smp.pitch ? smp.pitch.root : 60, (f) => { $("smpprog").value = f; }, smp.pitch ? smp.pitch.tn : 0);
     $("smpstatus").textContent = t("smpSent").replace("%s", k + 1);
     await smpRefresh();
   } catch (e) { $("smpstatus").textContent = String(e.message || e); }

@@ -1,0 +1,88 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# (JIANT EAR beta119) build both EAR firmwares (Color, then Noir) and both emulators from an ear/ branch; the packages,
+# the wasm files and the flash room in the job's summary. Publishes nothing.
+name: EAR build
+on:
+  push:
+    branches: ["ear/beta119*"]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: ear-build-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    env:
+      AC79_SDK: /home/runner/fw-AC79_AIoT_SDK
+      JIELI_TOOLCHAIN: /home/runner/.jieli/toolchain
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install Pillow==12.3.0 numpy==2.3.5 fonttools==4.61.1
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.jieli
+            ~/fw-AC79_AIoT_SDK/cpu/wl82/tools
+          key: jieli-ac79-v1.2.1
+      - name: JieLi toolchain and pinned SDK
+        shell: bash
+        run: |
+          set -euo pipefail
+          retry() { for d in 0 5 15 30; do sleep "$d"; "$@" && return 0; done; return 1; }
+          test -x "$JIELI_TOOLCHAIN/pi32v2/bin/clang" || retry sh tools/get_toolchain.sh "$HOME/.jieli"
+          T="$AC79_SDK/cpu/wl82/tools"
+          if [ ! -s "$T/uboot.boot" ] || [ ! -s "$T/cfg_tool.bin" ] || [ ! -s "$T/cfg/eq_cfg_hw.bin" ]; then
+            git clone --filter=blob:none --no-checkout https://gitee.com/Jieli-Tech/fw-AC79_AIoT_SDK.git "$AC79_SDK"
+            git -C "$AC79_SDK" sparse-checkout set --no-cone /cpu/wl82/tools/uboot.boot /cpu/wl82/tools/cfg_tool.bin /cpu/wl82/tools/cfg/eq_cfg_hw.bin
+            retry git -C "$AC79_SDK" checkout d179b4484759423312073f5fbb232501aa491047
+          fi
+      - name: Color
+        shell: bash
+        run: |
+          set -o pipefail
+          mkdir -p out
+          EAR_COLOR=1 FELUCCA_REPIN=1 python3 tools/build.py 2>&1 | tee out/build-color.log
+          cp build/felucca.fwsc out/felucca-EAR-color.fwsc
+      - name: Noir
+        shell: bash
+        run: |
+          set -o pipefail
+          FELUCCA_REPIN=1 python3 tools/build.py 2>&1 | tee out/build-noir.log || { "$JIELI_TOOLCHAIN/common/bin/objdump" -t build/felucca.elf | python3 -c "import sys; r=[(int(p[-2],16),p[-1]) for p in (l.split() for l in sys.stdin) if len(p)>=6 and ('text' in p[-3] or 'rodata' in p[-3])]; [print(n,s) for n,s in sorted(r,reverse=True)[:200]]" > out/biggest.txt; cat out/biggest.txt; exit 1; }
+          cp build/felucca.fwsc out/felucca-EAR-noir.fwsc
+      - uses: mymindstorm/setup-emsdk@v14
+      - name: Emulators
+        run: |
+          EMU_PREVIEW=0 sh web/emu/build.sh && cp build/emu/felucca.wasm out/felucca_noir.wasm
+          EMU_PREVIEW=0 EMU_CFLAGS=-DEAR_COLOR=1 sh web/emu/build.sh && cp build/emu/felucca.wasm out/felucca_color.wasm
+      - name: Host tests (EAR)
+        continue-on-error: true
+        run: |
+          mkdir -p build/host
+          cc -O2 -w -Ibuild/gen -Ifirmware/src -o build/host/ear_test tests/ear_test.c -lm && build/host/ear_test | tail -40 | tee out/ear_test.log
+      - name: Room
+        if: always()
+        shell: bash
+        run: |
+          { echo '### EAR build'; for f in color noir; do echo "**$f**"; echo '```'; grep -E "image .* B free|c2.bin|RAM .data|layout:|note " out/build-$f.log | head -12; echo '```'; done; } >> "$GITHUB_STEP_SUMMARY"
+          sha256sum out/*.fwsc out/*.wasm > out/SHA256SUMS 2>/dev/null || true
+          printf '%s\n' "$GITHUB_SHA" > out/SOURCE_COMMIT
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ear-build
+          path: out/
+      - name: The packages on ear-out/beta119 (a branch of files only, new commits)
+        if: success()
+        shell: bash
+        run: |
+          set -e
+          git config user.name "EAR build"; git config user.email "ear-build@users.noreply.github.com"
+          rm -rf /tmp/o && mkdir /tmp/o && cp out/*.fwsc out/*.wasm out/SHA256SUMS out/SOURCE_COMMIT /tmp/o/
+          git fetch --depth 1 origin ear-out/beta119
+          git worktree add -f /tmp/ob FETCH_HEAD
+          cd /tmp/ob && git rm -rqf --ignore-unmatch . && cp /tmp/o/* . && git add -A && git commit -qm "EAR build of $GITHUB_SHA" && git push -q origin HEAD:ear-out/beta119

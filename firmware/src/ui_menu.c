@@ -35,7 +35,11 @@ static void draw_about_qr(int32_t x, int32_t y)
  * read once it is this build's (bt_hw_seg); without it ABOUT shows the rest. Each line: a kind octet (1 + colour (0
  * text, 1 theme, 2 mid) + 3 x the gap before it / 4 px), its text, a zero; a zero ends the list. The URLs without
  * "https://" (as they were shown) */
+#ifdef EAR_LED
+#define MENU_DOC_H 213                                /* (LED: screen rows 27..240) */
+#else
 #define MENU_DOC_H 196                                /* the document: screen rows 24..220 */
+#endif
 #ifdef ABOUT_NOTICE_TEXT
 static const char ABOUT_PROJECT[] BTAPP_RO =
     "\002THE PROJECT\0"
@@ -104,6 +108,23 @@ static char *about_byte(char *d,char *end,uint32_t c)
 
 static int32_t menu_text(const char *s, int32_t y, uint16_t col, int draw)
 {
+#ifdef EAR_LED                                         /* (LED: 13 letters a line at most, broken at a space; 24 a line) */
+    {
+        uint16_t lc = col == T_THEME ? 0xFFFFu : col == T_MID ? 0x4A49u : 0x8C71u;
+        while (*s) {
+            char line[16];
+            uint32_t n = 0, space = 0;
+            while (s[n] && n < 13u) { if (s[n] == ' ') space = n; n++; }
+            if (s[n] && space && s[n] != ' ') n = space;
+            str_cpy(line, s, n + 1u);
+            if (draw && y + 21 > 0 && y < MENU_DOC_H) led_text(0, y, line, lc, 0, 1);
+            y += 24;
+            s += n;
+            while (*s == ' ') s++;
+        }
+        return y;
+    }
+#endif
     while (*s) {
         char line[64];
         uint32_t n = 0, space = 0, take, prev = 0;
@@ -153,6 +174,16 @@ static int32_t menu_lines(const uint8_t *packed, int32_t y, int draw)
  * segment (bt.c BTAPP_FN): without it ABOUT goes on with the CPU lines */
 static int32_t menu_document(int32_t y, int draw)
 {
+#ifdef EAR_LED                                         /* (LED: the same, a line under the other, no QR) */
+    y = menu_text("JIANT EAR", y, T_THEME, draw);
+    y = menu_text("Firmware for the MVAVE FM-1", y, T_TEXT, draw);
+    y = menu_text(FELUCCA_VERSION, y + 6, T_THEME, draw);
+    y = menu_text(__DATE__, y, T_MID, draw);
+    y = menu_text("by Juan Jiant, Argentina", y + 6, T_TEXT, draw);
+    y = menu_text("Free, GPL-3.0-only, no warranty", y, T_TEXT, draw);
+    y = menu_text("github.com /juanjiant-bit /JIANT", y + 6, T_MID, draw);
+    y = menu_lines(ABOUT_PROJECT_PACK, y + 12, draw);
+#else
     if (draw) {
         cv_text(6, y + 2, &AF_L, "JIANT EAR", T_THEME);
         cv_text(6, y + 38, &AF_S, "Firmware for the MVAVE FM-1", T_TEXT);
@@ -167,6 +198,7 @@ static int32_t menu_document(int32_t y, int draw)
         draw_about_qr(158, y + 122);
     }
     y = menu_lines(ABOUT_PROJECT_PACK, y + 216, draw);
+#endif
     {   /* (V10.8.46, the owner: only the CPU's lines were to go) the last crash, kept across power-off (cpu_safe.c) */
         char b[40];
         y = menu_text("LAST CRASH", y + 4, T_THEME, draw);
@@ -244,6 +276,38 @@ static __attribute__((noinline)) void menu_panel(void)
 {
     uint32_t t = menu_tab(), f = mtab_first(t), n = mtab_rows(t), k, r;
     char v[16];
+#ifdef EAR_LED                                         /* (LED: five rows of 8 LEDs, the name left, the value right; the row
+                                                        * picked white, the knobs' four mid, the rest dim) */
+    {
+        uint32_t row0 = 0, nr = n, cur = 0, sel;
+        if (ui.mlv == 0u) { nr = MTAB_COUNT; cur = t; }
+        else if (ui.mlv == 1u) cur = ui.menu_sel >= f ? ui.menu_sel - f : 0u;
+        else { nr = ui.menu_sel < MI_VALUES ? menu_n(ui.menu_sel) : 0u; cur = nr ? menu_get(ui.menu_sel) : 0u; }
+        if (cur > 2u) row0 = cur - 2u;
+        if (nr > 5u && row0 + 5u > nr) row0 = nr - 5u;
+        for (r = row0; r < nr && r < row0 + 5u; r++) {
+            int32_t y = (int32_t)(r - row0) * 24;
+            uint16_t k2;
+            const char *nm;
+            v[0] = 0;
+            sel = r == cur;
+            if (ui.mlv == 0u) { nm = MTAB_NAME[r]; fmt_int(v, (int32_t)mtab_rows(r)); k2 = sel ? 0xFFFFu : 0x8C71u; }
+            else if (ui.mlv == 1u) { nm = str_nth(MI_NAME, f + r); menu_val(f + r, v); k2 = sel ? 0xFFFFu : r / 4u == menu_set() ? 0x8C71u : 0x4A49u; }
+            else { nm = ui.menu_sel == MI_HOLD ? HOLD_N[r % 4u] : menu_vname(ui.menu_sel, r); k2 = sel ? 0xFFFFu : 0x8C71u; }
+            if (str_len(v) > 6u) v[6] = 0;
+            led_text(240 - led_w(v, 1), y, v, k2, 0, 1);
+            {
+                char b[16];
+                uint32_t room = (240u - (uint32_t)led_w(v, 1) - 18u) / 18u;
+                str_cpy(b, nm, sizeof b);
+                if (str_len(b) > room) b[room] = 0;
+                led_text(0, y, b, k2, 0, 1);
+            }
+        }
+        (void)k;
+        return;
+    }
+#endif
     if (ui.mlv == 0u) {                                /* MENU: the four tabs as tiles, each its name and how many rows
                                                         * it holds (it listed every row and value, 7 px apart; the tiles
                                                         * only show in the slide between tabs) */
@@ -464,7 +528,11 @@ static __attribute__((noinline)) void draw_menu(void)
           (ui.menu == 2 ? ui.menu_scroll * 48611u : 0u) +
           (ui.menu == 2 ? (song.cpu_q8 >> 3) * 7741u + load_diag.peak * 3329u + load_diag.late * 1931u +
                           load_diag.shed * 2671u + (audio_halves / 64u) * 4657u : 0u);   /* (0.6.19) ABOUT's AUDIO LOAD: live (NOW in ~3 % steps) */
-    if (ui.menu != 1) draw_head();                    /* (JIANT EAR: the tabs' page the playful header, below) */
+#ifdef EAR_LED
+    if (ui.menu == 3) draw_head();                    /* (LED: ABOUT the playful header too) */
+#else
+    if (ui.menu != 1) draw_head();
+#endif                    /* (JIANT EAR: the tabs' page the playful header, below) */
     else { if (ui.force) draw_frame(); play_top(); }
     if (!ui.force && sig == ui.menu_sig)
         return;
@@ -474,6 +542,17 @@ static __attribute__((noinline)) void draw_menu(void)
         int32_t scroll = ui.menu_scroll, max = menu_scroll_max();
         int32_t thumb = MENU_DOC_H * MENU_DOC_H / (max + MENU_DOC_H);
         if (thumb < 12) thumb = 12;
+#ifdef EAR_LED                                         /* (LED: the document from under the header to the foot, no bar) */
+        (void)thumb;
+        for (pass = 0; pass < 2u; pass++) {
+            cv_begin(240, pass ? MENU_DOC_H - 108u : 108u, 0);
+            cv_oy = pass ? -108 : 0;
+            menu_document(-(scroll - scroll % 3), 1);
+            cv_oy = 0;
+            cv_blit(0, 27u + pass * 108u);
+        }
+        return;
+#endif
         for (pass = 0; pass < 2u; pass++) {
             cv_begin(240, pass ? MENU_DOC_H - 124u : 124u, T_BG);
             cv_oy = pass ? -124 : 0;

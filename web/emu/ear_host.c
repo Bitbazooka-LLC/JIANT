@@ -30,6 +30,7 @@ static void fm1_delay_ms(uint32_t ms) { (void)ms; }
 #include "../../firmware/src/midi_uart.c"
 #include "../../firmware/src/song_chain.c"
 #include "../../firmware/src/seq.c"
+#include "../../firmware/src/eng_radio.c"   /* (beta78) RADIO (engines.c ENGINES[12]) */
 #include "../../firmware/src/smp_rec.c"
 
 /* preset pi of engine e on t, as ui.c apply_preset_to sets it (the extras' defaults, then the preset's MODS) */

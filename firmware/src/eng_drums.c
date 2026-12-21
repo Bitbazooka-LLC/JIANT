@@ -25,15 +25,26 @@
 static const char *const N_DS_KIT[] = {"A 1-8", "B 9-16", 0};
 static const char *const N_DS_TO[] = {"KIT", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13", "14",
                                       "15", "16", 0};   /* (beta30) TO: where MORPH goes, the other kit's lane or a slot */
-static const char *const N_DS_BLEND[] = {"XFADE", "LAYER", "RING", "VEL", "SPEC", 0};
-enum { DB_XFADE, DB_LAYER, DB_RING, DB_VEL, DB_SPEC };
+static const char *const N_DS_BLEND[] = {"XFADE", "LAYER", "RING", "VEL", "SPEC", "SCALE", "HIT", 0};
+enum { DB_XFADE, DB_LAYER, DB_RING, DB_VEL, DB_SPEC, DB_SCALE, DB_HIT };
+/* (beta57, the owner: "el morph de kit ... repite una nota ... habria que cuantizar a escala y generar secuencias ... o
+ * sintetizar los sonidos del banco B para que sean los golpes con el espectro del sample") two more BLENDs, both a
+ * crossfade as XFADE, for a B that is not a drum (the factory's B: KEYS PAD LEAD BASS ..):
+ * SCALE: B played in key, its note a melody: each lane its own line, a degree of the song's scale (the first melodic
+ *   part's ROOT and SCALE) from the step it falls on (the same each time round: a sequence, not chance), near B's root;
+ * HIT: B made into the lane's drum: KICK and TOM its body swept down from two octaves up and darkened, SNARE CLAP RIM
+ *   its middle with noise shaped by its own level, the hats its top with that noise, PERC its middle; each the lane's
+ *   own short decay */
+static uint32_t scale_mask(const track_t *t);           /* seq.c */
+static int drum_track(const track_t *t);               /* seq.c */
+static const uint16_t DS_HLEN[8] = {9000, 6000, 5000, 1800, 12000, 9000, 2500, 5000};   /* HIT: each lane's length (samples) */
 static const char *const N_DS_TSRC[] = {"OFF", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13",
                                         "14", "15", "16", 0};
 static const param_desc_t DRUMS_X[EAR_NX] = {
     {"SPREAD", F_PCT, 0, 127, 64, 0},
     {"CHOKE", F_ENUM, 0, 1, 1, N_EAR_ONOFF},
     {"DESTROY", F_PCT, 0, 127, 0, 0},
-    {"TARGET", F_ENUM, 0, 15, 0, N_EAR_SLOT},
+    EAR_X_NONE,                                         /* (beta79: TARGET gone, SAVE > SAMPLES records) */
     EAR_REC_PAGE,
     {"STRETCH", F_BIPCT, -64, 63, 0, 0},
     {"SHIFT", F_SEMI, -24, 24, 0, 0},
@@ -50,13 +61,19 @@ static const param_desc_t DRUMS_X[EAR_NX] = {
  * a key or a pad played, stopped, picks it too) */
 enum { DL_TUNE, DL_DEC, DL_LVL, DL_PAN, DL_TONE, DL_SLOT, DL_N };
 static int16_t ds_le[NTRK][DV_NLANE][DL_N];
-/* (beta42, the owner: "para los drum kits faltan modificadores que le agreguen punch") EDIT > PUNCH on DRUM-S, the
- * part's own, 0 .. 100 each, 0 none (the kit as before): PUNCH the master's PUNCH on this kit alone (the larger of the
- * two), SNAP the attack's highs up over the first ~13 ms (the click of the beater), BOOM the lows up (a one-pole low-pass
- * at ~150 Hz added back: the body, the thump), DRIVE the hit driven into a soft knee, the level held (denser, fatter).
- * Kept with the project ('D' 'P', a block per part with one set) */
-enum { DP_PUNCH, DP_SNAP, DP_BOOM, DP_DRIVE, DP_N };
-static int16_t ds_pk[NTRK][DP_N];
+/* (beta121, the owner: "quiero que los samples se resampleen, y se puedan llevar a lo que está haciendo JIANT FM y JIANT
+ * BYTE con el kick, snare y claps", "con un parámetro que sea SYNTHESIZE") EDIT > SOUND 3: each sound's SYNTH, 0 the
+ * sample as it is; up, the hit rebuilt on it as JIANT FM V10.9.40's DRUM-X: every hit a front (up to x1.7 the first
+ * 25 ms, falling as a square); KICK and TOM a sine body swept down (KICK ~160 -> 50 Hz, TOM ~260 -> 110, over 60 ms;
+ * TUNE moves it) and a click; SNARE and RIM a crack of noise (3 ms) and the wires (high noise, ~160 ms); CLAP the 808's
+ * three claps 11.6 ms apart (each a falling cube on the sample and on a ~1 kHz band of noise, its "reverb" under them
+ * at ~0.3) and the tail. Kept with the project ('D' 'S'; absent: 0) */
+static int16_t ds_syn[NTRK][DV_NLANE];
+/* (beta123, the owner: Koala's stretch without an end, "en samples sintetizados" too) SOUND 3's FREEZE: 0 the hit ends
+ * with its sample; up, 60 ms into the hit (its body; or a grain before its end) the hit held there (two grains round that place, each up to half a grain
+ * earlier, at its rate: its texture; the time stood), fading as DECAY would at FREEZE's value (127: for ever; the hit's
+ * own DECAY until then). ev->gon 2 once frozen. Kept with the project ('D' 'F'; absent: 0) */
+static int16_t ds_frz[NTRK][DV_NLANE];
 static volatile uint8_t ds_hit[NTRK];                   /* the lane last hit + 1 (the UI follows it, stopped) */
 static int32_t ds_lane_any(uint32_t ti, uint32_t k)     /* lane values k of part ti: any set */
 {
@@ -84,16 +101,6 @@ static const preset_t DRUMS_PRESETS[] = {
      .mono = TAG(DRUM), PAT(12)},
 };
 
-/* (beta32) FX > MASTER's PUNCH on DRUM-S, as DRUM-X's drum bus had it (gone with it; pnch_eff read by nothing since):
- * each hit by its age, its first ~3 ms up to x1.45, its body (~15 .. 115 ms) up to x1.7, back to unity by ~180 ms,
- * driven into a soft knee: the peak held, the body denser and louder, the tail whole. Q15, p 0..100, age in samples */
-static int32_t ds_punch(uint32_t age, int32_t p)
-{
-    int32_t up = 32768 + p * 150, body = 32768 + p * 230;
-    age >>= 5;                                          /* (the shape in steps of 32 samples) */
-    return age < 4u ? up : age < 20u ? up + (body - up) * (int32_t)(age - 4u) / 16
-                       : age < 160u ? body : age < 250u ? body + (32768 - body) * (int32_t)(age - 160u) / 90 : 32768;
-}
 
 /* a note's lane and its semitones from the lane's pitch (kit.c: the GM map, the extended key map's octave) */
 static uint32_t drums_lane(const track_t *t, uint32_t note, int32_t *st)
@@ -132,6 +139,26 @@ static void drums_note_on(struct track *t, voice_t *v)
     ev->dir = (uint8_t)(st + 64 + clamp(le[DL_TUNE], -24, 24));   /* (the lane's semitones, kept for the render; beta36:
                                                          * the sound's TUNE) */
     ev->tsl = (uint8_t)ear_x(t, DRUMS_X, EX_TSRC);
+    if (clamp(p[P_E5], 0, 6) == DB_SCALE) {             /* (beta57) SCALE: B's note this hit, a degree of the song's key */
+        static const int8_t DG[8] = {0, 2, 4, 5, 7, 3, 1, 6};   /* (each lane's line starts on its own degree) */
+        const track_t *k = trk;
+        const smp_t *b = smp_get(ev->slot[1]);
+        uint32_t m, i, np = 0, h;
+        uint8_t pc[12];
+        int32_t dg, rt, br = b && b->fr ? b->root : 60, n;
+        while (k < trk + trk_live - 1 && drum_track(k)) k++;
+        m = scale_mask(k) & 0xFFFu;
+        rt = clamp(k->p[P_ROOT], 0, 11);
+        for (i = 0; i < 12u; i++) if ((m >> i) & 1u) pc[np++] = (uint8_t)i;
+        if (!np) { pc[0] = 0; np = 1; }
+        h = ((uint32_t)(t - trk) * 0x9E3779B9u) ^ (l * 0x85EBCA6Bu) ^ (((uint32_t)t->seq_idx & 15u) * 0xC2B2AE35u);
+        h ^= h >> 15; h *= 0x2C1B3C6Du; h ^= h >> 12;
+        dg = DG[l & 7u] + (int32_t)(h % 5u) - 2;        /* (steps of a degree or two round the lane's own) */
+        n = (dg + 7 * (int32_t)np) / (int32_t)np - 7;   /* (octaves, floored) */
+        n = br - (br - rt + 120) % 12 + pc[(uint32_t)(dg - n * (int32_t)np) % np] + 12 * n;   /* (from the key's root at or
+                                                         * under B's own) */
+        ev->bst = (int16_t)((n - br) * 16);
+    }
     ev->cg = 4096;
     ev->vg = 32767;
     {   /* VARIA: this hit's pitch and level; down, from the step, the lane and the part alone (each time round the same) */
@@ -182,12 +209,70 @@ static inline int32_t ds_read(ear_v_t *ev, uint32_t k, const smp_t *s, uint32_t 
     ev->pos[k] += ta;
     return x;
 }
+/* (beta121) SYNTH on the hit's sample x at its age: the front, then the lane's own; s the amount (Q15); b0 b1 the KICK's
+ * or TOM's body at rest and its sweep (phase steps); the body's phase in ev->inc, the noise's filters in ev->lo ev->hi
+ * (none of them DRUM-S's) */
+#ifndef DSY_KB
+#define DSY_KB 56                                       /* (beta122: the body x3.5 in 16ths, as loud as the kick it was) */
+#define DSY_KR 16000                                    /* (the sample's lows given way: half, Q15) */
+#define DSY_SF 16384                                    /* (the body under the front: down by half at 127, Q15) */
+#define DSY_SW 40                                       /* (the wires, 16ths) */
+#define DSY_WL 3528u                                    /* (their length: 80 ms) */
+#endif
+static __attribute__((noinline)) int32_t ds_synth(ear_v_t *ev, int32_t x, int32_t s, uint32_t b0, uint32_t b1, uint32_t ti)
+{
+    uint32_t ag = ev->gon == 2u ? ev->fage : ev->age, l = ev->lane;   /* (beta128: frozen, its age stands) */
+    int32_t y = 0, nz = (int32_t)(ear_rand(ti) & 0xFFFFu) - 32768, f, a;
+    {   /* the front: the first 25 ms as they are, the body under them down (by DSY_SF at SYNTH 127): the hit x1.7 against
+         * it without its peak into PUNCH's knee (boosted, the knee flattened it again) */
+        f = ag < 1102u ? (int32_t)(1102u - ag) * 29 : 0;
+        f = f * f >> 15;
+        x = mulq15(x, 32767 - mulq15(mulq15(DSY_SF, s), 32767 - f));
+    }
+    if (l == DV_KICK || l == DV_TOM) {
+        a = ag < 2646u ? (int32_t)(2646u - ag) * 12 : 0;   /* (the sweep: 60 ms, as a square) */
+        a = a * a >> 15;
+        ev->inc += b0 + (uint32_t)(((uint64_t)(b1 * 2u) * (uint32_t)a) >> 15);
+        a = ag < 13230u ? (int32_t)(13230u - ag) * 2 : 0;  /* (its own decay: 300 ms, as a square, under the hit's) */
+        y = mulq15(sine_i(ev->inc), a * a >> 15) * DSY_KB >> 4;   /* (x1.5: as loud as the lows it takes) */
+        if (ag < 132u) y += mulq15(nz, (int32_t)(132u - ag) * 124);   /* the click, 3 ms */
+        {   /* (the sample's own lows, ~150 Hz, given way to the body: added on them, the two cancelled each other) */
+            int32_t lp = (int16_t)ev->lo;
+            lp += (clamp(x, -32767, 32767) - lp) * 700 >> 15;
+            ev->lo = (uint16_t)(int16_t)lp;
+            x -= mulq15(lp, mulq15(s, DSY_KR));
+        }
+    } else if (l == DV_SNARE || l == DV_RIM) {
+        int32_t lp = (int16_t)ev->lo;
+        lp += (nz - lp) >> 2;
+        ev->lo = (uint16_t)(int16_t)lp;
+        a = ag < DSY_WL ? (int32_t)(DSY_WL - ag) * (int32_t)(32000u / DSY_WL) : 0;   /* the wires: high noise, as a square */
+        y = mulq15((nz - lp) >> 1, a * a >> 15) * DSY_SW >> 4;
+        if (ag < 132u) y += mulq15(nz, (int32_t)(132u - ag) * 248);   /* the crack, 3 ms */
+    } else if (l == DV_CLAP) {
+        int32_t l1 = (int16_t)ev->lo, l2 = (int16_t)ev->hi, g;
+        l1 += (nz - l1) * 4650 >> 15;                   /* (a band ~350 Hz .. 1 kHz) */
+        l2 += (l1 - l2) * 1600 >> 15;
+        ev->lo = (uint16_t)(int16_t)l1; ev->hi = (uint16_t)(int16_t)l2;
+        if (ag < 1536u) {                               /* the three claps, 11.6 ms apart, each a falling cube */
+            g = (int32_t)(512u - (ag & 511u)) * 64;
+            g = mulq15(mulq15(g, g), g);
+            g = 9830 + mulq15(g, 22937);                /* (its "reverb" under them: ~0.3) */
+        } else {                                        /* the tail: ~200 ms, as a square */
+            g = ag < 1536u + 8820u ? (int32_t)(1536u + 8820u - ag) * 3 : 0;
+            g = mulq15(g * g >> 15, 9830);
+        }
+        x += mulq15(mulq15(x, g) - x, s);               /* (the sample through the claps) */
+        y = mulq15((l1 - l2) * 3, g);
+    }
+    return clamp(x + mulq15(y, s), -65535, 65535);
+}
 static void drums_render(struct track *t, voice_t *v, int32_t *out, uint32_t n, const vmod_t *m)
 {
     ear_v_t *ev = EV(t, v);
     const int16_t *p = t->p;
     const smp_t *a = smp_get(ev->slot[0]), *b = smp_get(ev->slot[1]);
-    uint32_t i, ia, ib, ha, hb, blend = (uint32_t)clamp(p[P_E5], 0, 4), off = ear_off();
+    uint32_t i, ia, ib, ha, hb, blend = (uint32_t)clamp(p[P_E5], 0, 6), off = ear_off();
     uint32_t sr, st, ra = 0, rb = 0, tra = 0, trb = 0, shape;
     int32_t st16 = ((int32_t)ev->dir - 64 + clamp(p[P_E1], -24, 24)) * 16 + m->pitch16 - v->note * 16 + ev->vst;
     const int16_t *pk = ds_pk[(uint32_t)(t - trk) % NTRK];
@@ -211,7 +296,14 @@ static void drums_render(struct track *t, voice_t *v, int32_t *out, uint32_t n, 
         return;
     }
     ia = a && a->fr ? ear_rate_st(a, st16) : 0u;
-    ib = b && b->fr ? ear_rate_st(b, st16) : 0u;
+    {   /* (beta57) B's own pitch: SCALE its note; HIT a KICK or TOM swept down from two octaves up, an octave under */
+        int32_t sb = st16 + ev->bst;
+        if (blend == DB_HIT && (ev->lane == DV_KICK || ev->lane == DV_TOM)) {
+            int32_t a = 4000 - (int32_t)ev->age;
+            sb += -12 * 16 + (a > 0 ? a * a / 41667 : 0);   /* (+24 semitones at the hit, gone in ~90 ms) */
+        }
+        ib = b && b->fr ? ear_rate_st(b, sb) : 0u;
+    }
     ha = a ? (uint32_t)a->fr << 16 : 0u;
     hb = b ? (uint32_t)b->fr << 16 : 0u;
     {   /* SHAPE: the grains' read rate (TUNE x SHIFT) and the time's (TUNE / STRETCH), once a block; DENSITY their
@@ -229,8 +321,13 @@ static void drums_render(struct track *t, voice_t *v, int32_t *out, uint32_t n, 
             rb = (uint32_t)(umul64(ib, sr) >> 16);
             tra = (uint32_t)(umul64(ia, st) >> 16);
             trb = (uint32_t)(umul64(ib, st) >> 16);
-        } else
+        } else if (ev->gon != 2u)                       /* (FREEZE's grains kept) */
             ev->gon = 0;
+    }
+    int32_t fq = ds_frz[(uint32_t)(t - trk) % NTRK][ev->lane & 7u];   /* (beta123) FREEZE */
+    if (ev->gon == 2u) {                                /* (frozen: the grains at the hit's rate, the time stood) */
+        ra = ia; rb = ib; tra = trb = 0;
+        spray = gl / 2u;
     }
     {   /* DECAY: the hit's own, a ramp across the block (127: none; the choke: fast) */
         int32_t dc = clamp(p[P_E2] + ds_le[(uint32_t)(t - trk) % NTRK][ev->lane & 7u][DL_DEC], 0, 127), r;   /* (beta36: the
@@ -240,7 +337,17 @@ static void drums_render(struct track *t, voice_t *v, int32_t *out, uint32_t n, 
         else if (dc >= 127)
             r = 0;
         else
-            r = 65536 / (1 + dc * dc / 24);
+            r = dc >= 12 ? 65535 / (1 + dc * dc / 24) : 14000 - 4638 * dc / 12;   /* (beta87, under 12: on down to a
+                                                         * ~25 ms hit, never cut to nothing) (beta87, the owner: "length de kit a partir de 4 para abajo deja
+                                                         * de hacer efecto": 65536 made e x r / 2 reach 2^31, the decay
+                                                         * turned round and the hit rang whole) */
+        if (ev->gon == 2u && !ev->mode) {               /* (beta123) frozen: FREEZE the fade (beta128: to -60 dB, 0.5 s at 1,
+                                                         * an octave longer every 18: ~5 s at 64, ~1 min at 127; never
+                                                         * quicker than the hit's own, never for ever: the time stands,
+                                                         * its end never comes) */
+            int32_t rh = 656 >> (fq / 18), rf = rh - rh * (fq % 18) / 36;
+            if (!r || rf < r) r = rf;
+        }
         dec = ((e >> 8) * (r >> 1)) >> 7;              /* (e Q24 x r Q16, in 32 bits) */
         de = -dec / (int32_t)n;
     }
@@ -250,10 +357,27 @@ static void drums_render(struct track *t, voice_t *v, int32_t *out, uint32_t n, 
         cgd = ear_ct_step(ev, ct, cg, n);
     else
         cg = 4096;
+    int32_t hg = 0, hgd = 0;
+    if (blend == DB_HIT) {    /* (beta57) HIT: B's own decay, the lane's length, squared; ramped across the block */
+        int32_t L = DS_HLEN[ev->lane & 7u], a0 = L - (int32_t)ev->age, a1 = a0 - (int32_t)n;
+        a0 = a0 < 0 ? 0 : a0;
+        a1 = a1 < 0 ? 0 : a1;
+        a0 = a0 * 32767 / L;                            /* (in 32 bits: no 64-bit division here) */
+        a1 = a1 * 32767 / L;
+        hg = a0 * a0 / 32767;
+        hgd = (a1 * a1 / 32767 - hg) / (int32_t)n;
+    }
     if (blend == DB_SPEC) {   /* SPEC: each band's share of B, the lows first */
         uint32_t b;
         for (b = 0; b < 4u; b++)
             sw[b] = clamp(mo * 4 - (int32_t)b * 32768, 0, 32767);
+    }
+    int32_t sa = ds_syn[(uint32_t)(t - trk) % NTRK][ev->lane & 7u] * 258;   /* (beta121) SYNTH, Q15 */
+    uint32_t sb0 = 0, sb1 = 0;
+    if (sa && (ev->lane == DV_KICK || ev->lane == DV_TOM)) {   /* (the body: its two ends, TUNE on them; Hz x 97391) */
+        uint32_t r = ear_ratio((clamp(p[P_E1], -24, 24) + ds_le[(uint32_t)(t - trk) % NTRK][ev->lane & 7u][DL_TUNE]) * 16);
+        sb0 = (uint32_t)(umul64((ev->lane == DV_KICK ? 50u : 110u) * 97391u, r) >> 16);
+        sb1 = (uint32_t)(umul64((ev->lane == DV_KICK ? 55u : 75u) * 97391u, r) >> 16);   /* (x2 at the hit: 160, 260 Hz) */
     }
     if (ts && ts->fr)                                   /* T.SRC: its rate as the hit's */
         it = ear_rate_st(ts, st16);
@@ -262,6 +386,15 @@ static void drums_render(struct track *t, voice_t *v, int32_t *out, uint32_t n, 
     for (i = 0; i < n; i++) {
         int32_t xa = 0, xb = 0, x, w0 = 0;
         uint32_t gr = ev->gon;
+        if (fq && gr != 2u && ev->age >= EAR_ATT && (ev->age >= 2646u || ev->pos[0] + gl * ia >= ha) && ev->pos[0] < ha) {   /* (beta123)
+                                                         * FREEZE: a grain before the end, held there */
+            ev->gp[0][0] = ev->gp[0][1] = ev->pos[0];
+            ev->gp[1][0] = ev->gp[1][1] = ev->pos[1];
+            memset(ev->g, 0, sizeof ev->g);
+            ev->gph = (uint16_t)(gl / 2u);
+            ev->gon = 2; gr = 2; ev->fage = ev->age;
+            ra = ia; rb = ib; tra = trb = 0; spray = gl / 2u;
+        }
         if (shape && !gr && ev->age >= EAR_ATT) {       /* the transient over: the grains from here, the first at its
                                                          * peak (no seam), the second from nothing */
             ev->gp[0][0] = ev->gp[0][1] = ev->pos[0];
@@ -291,6 +424,31 @@ static void drums_render(struct track *t, voice_t *v, int32_t *out, uint32_t n, 
                 ev->gp[1][j] = ev->pos[1] - (o < ev->pos[1] ? o : ev->pos[1]);
             }
         }
+        if (blend == DB_HIT && mo) {                    /* (beta57) HIT: B as the lane's drum */
+            int32_t *s = ev->xs, l = ev->lane, nz;
+            switch (l) {
+            case DV_KICK: case DV_TOM:                  /* (dark: ~330 Hz) */
+                s[0] += ((xb - s[0]) * 1500) >> 15;
+                xb = s[0] * 2;
+                break;
+            case DV_HATC: case DV_HATO:                 /* (the top: over ~4 kHz) */
+                s[0] += ((xb - s[0]) * 14000) >> 15;
+                xb -= s[0];
+                break;
+            default:                                    /* (the middle: ~300 Hz .. 5 kHz) */
+                s[0] += ((xb - s[0]) * 16698) >> 15;
+                s[1] += ((xb - s[1]) * 1400) >> 15;
+                xb = s[0] - s[1];
+                break;
+            }
+            if (l != DV_KICK && l != DV_TOM && l != DV_BELL) {   /* noise as loud as B is (its level, followed) */
+                s[2] += (((xb < 0 ? -xb : xb) - s[2]) * 2000) >> 15;
+                nz = (int32_t)(ear_rand((uint32_t)(t - trk) % NTRK) & 0xFFFFu) - 32768;
+                xb += mulq15(nz, s[2]) * (l == DV_HATC || l == DV_HATO ? 3 : 2);
+            }
+            xb = mulq15(clamp(xb, -32767, 32767), hg);
+            hg += hgd;
+        }
         switch (blend) {
         case DB_LAYER: x = xa + mulq15(xb, mo); break;
         case DB_RING: x = xa + mulq15(mulq15(xa, xb) * 2 - xa, mo); break;
@@ -309,6 +467,8 @@ static void drums_render(struct track *t, voice_t *v, int32_t *out, uint32_t n, 
             ev->gp[0][1] += it;
             x = xt + (((x - xt) * (int32_t)ev->age * 74) >> 15);   /* (74: 32768 / 441) */
         }
+        if (sa)                                         /* (beta121) SYNTH: the hit rebuilt (above) */
+            x = ds_synth(ev, x, sa, sb0, sb1, (uint32_t)(t - trk) % NTRK);
         if (ct)                                         /* CONTRAST: the level followed (fast up, ~12 ms down) */
             x = ear_ct(ev, x, &cg, cgd);
         if (ev->age < 0xFFFFu)
@@ -390,7 +550,7 @@ static const engine_t ENG_DRUM = {
         {"LENGTH", F_PCT, 0, 127, 127, 0},
         {"TONE", F_BIPCT, -64, 63, 0, 0},
         {"MORPH", F_PCT, 0, 127, 0, 0},
-        {"BLEND", F_ENUM, 0, 4, 0, N_DS_BLEND},
+        {"BLEND", F_ENUM, 0, 6, 0, N_DS_BLEND},
         {"TO", F_ENUM, 0, 16, 0, N_DS_TO},
         {"FEEDBK", F_PCT, 0, 127, 0, 0},
     },

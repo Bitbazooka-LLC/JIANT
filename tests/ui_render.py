@@ -6,7 +6,7 @@
   (the STEP page's piano roll scenes, roll_* step chance drum: also in build/ui_roll/<PALETTE>_<screen>.png)
   <PALETTE>/<screen>.png   240 x 240, true size
   sheet_<PALETTE>.png      every screen of one palette, 1x, with its name
-  (MENU > STYLE: LINE_<PALETTE>/ and sheet_LINE_<PALETTE>.png for JIANT CONTRAST HUESO NEON;
+  (MENU > STYLE: LINE_<PALETTE>/ and sheet_LINE_<PALETTE>.png for JIANT CONTRAST COLOR NEON;
    MENU > LARGE: sheet_LARGE_JIANT.png, sheet_LARGE_CONTRAST.png, sheet_LARGE-LINE_JIANT.png;
    (MENU > SKIN AIR, 0.9.7 .. V10.7.22: retired, COLORS the one skin))
 With SLOTDIR (ui_render.py OUTDIR SLOTDIR): its filmstrips of the rolling digits, SLOTDIR/*.ppm -> *.png.

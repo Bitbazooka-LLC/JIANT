@@ -27,8 +27,6 @@ static uint32_t ear_nx(const engine_t *e) { return !e->xd ? 0u : e->nx ? e->nx :
 #define EX_BARS 5u
 #define EX_RATE 6u
 #define EX_DO 7u
-enum { DO_NONE, DO_REC, DO_SAVE, DO_RESET, DO_CHOP };
-static uint8_t ear_go;              /* OCT+ on a REC page: its DO done (ui_input.c; smp_bank.c smp_poll) */
 static const char *const N_EAR_ONOFF[] = {"OFF", "ON", 0};
 static const char *const N_REC_SRC[] = {"IN", "MAIN", "IN+MAIN", "T1", "T2", "T3", "T4", "T5", "T6", "THIS", 0};   /* ((beta17)
                                                          * T1..T6 a track alone, THIS the track that records: EXT's
@@ -93,9 +91,11 @@ typedef struct {
     int16_t cg;                      /* .. the gain it reached (Q12) */
     int16_t vst;                     /* VARIA: this hit's pitch (1/16 semitones) .. */
     uint16_t vg;                     /* .. and level (Q15) */
+    int16_t bst;                     /* (beta57) BLEND SCALE: B's own pitch this hit (1/16 semitones) */
     int32_t plp, php;                /* (beta42) PUNCH page: BOOM's low-pass, SNAP's last sample */
     uint8_t tsl;                     /* T.SRC: 1 + the slot the transient comes from (0: its own; it reads through g[0] at
                                       * gp[0][1], free until the grains begin) */
+    uint16_t fage;                   /* (beta128) DRUM-S frozen: the age it froze at (SYNTH's body, claps stand there) */
 } ear_v_t;
 #define EAR_G 1024u                  /* a grain: 23 ms */
 #define EAR_ATT 441u                 /* the transient: the hit's first 10 ms, neither stretched nor shifted */
@@ -143,6 +143,56 @@ static inline int32_t ear_ct(ear_v_t *ev, int32_t x, int32_t *cg, int32_t cgd)
 static ear_v_t ear_v[NTRK][NVOICE];
 #define EV(T_, V_) (&ear_v[(uint32_t)((T_) - trk) % NTRK][(uint32_t)((V_) - (T_)->v) % NVOICE])
 static uint8_t ear_last_note[NTRK];                     /* the part's last note: FEEDBK's pitch */
+/* (beta42, the owner: "para los drum kits faltan modificadores que le agreguen punch") EDIT > PUNCH on DRUM-S, the
+ * part's own, 0 .. 100 each, 0 none (the kit as before): PUNCH the master's PUNCH on this kit alone (the larger of the
+ * two), SNAP the attack's highs up over the first ~13 ms (the click of the beater), BOOM the lows up (a one-pole low-pass
+ * at ~150 Hz added back: the body, the thump), DRIVE the hit driven into a soft knee, the level held (denser, fatter).
+ * Kept with the project ('D' 'P', a block per part with one set) */
+enum { DP_PUNCH, DP_SNAP, DP_BOOM, DP_DRIVE, DP_N };
+static int16_t ds_pk[NTRK][DP_N];
+/* (beta32) FX > MASTER's PUNCH on DRUM-S, as DRUM-X's drum bus had it (gone with it; pnch_eff read by nothing since):
+ * each hit by its age, its first ~3 ms up to x1.45, its body (~15 .. 115 ms) up to x1.7, back to unity by ~180 ms,
+ * driven into a soft knee: the peak held, the body denser and louder, the tail whole. Q15, p 0..100, age in samples */
+static int32_t ds_punch(uint32_t age, int32_t p)
+{
+    int32_t up = 32768 + p * 150, body = 32768 + p * 230;
+    age >>= 5;                                          /* (the shape in steps of 32 samples) */
+    return age < 4u ? up : age < 20u ? up + (body - up) * (int32_t)(age - 4u) / 16
+                       : age < 160u ? body : age < 250u ? body + (32768 - body) * (int32_t)(age - 160u) / 90 : 32768;
+}
+/* (beta84, the owner: "faltan parametros para engordar los samples en los engines como hicimos con kit") the same
+ * PUNCH page on SAMPLER, GRAIN, RADIO and EXT: on the part's mix, after its post (ear_fat, voice.c), each note
+ * restarting the hit's age (ear_fs age: SNAP's and PUNCH's shapes) */
+static struct { int32_t lp, hp; uint16_t age; } ear_fs[NTRK];
+static void ear_fat(uint32_t ti, int32_t *out, uint32_t n)
+{
+    const int16_t *pk = ds_pk[ti % NTRK];
+    int32_t pu = pk[DP_PUNCH], snap = pk[DP_SNAP] * 330, boom = pk[DP_BOOM] * 600, drv = pk[DP_DRIVE], x;
+    uint32_t i, age = ear_fs[ti].age;
+    if (!(pu | snap | boom | drv))
+        return;
+    for (i = 0; i < n; i++, age += age < 0xFFFFu) {
+        x = out[i];
+        if (snap) {                                     /* SNAP: the note's first ~13 ms's highs, fading */
+            int32_t h = x - ear_fs[ti].hp;
+            ear_fs[ti].hp = x;
+            if (age < 600u)
+                x += (int32_t)(((int64_t)h * (snap * (600 - (int32_t)age) / 600)) >> 14);
+        }
+        if (boom) {                                     /* BOOM: the lows (~150 Hz) added back */
+            ear_fs[ti].lp += ((x - ear_fs[ti].lp) * 700) >> 15;
+            x += (int32_t)(((int64_t)ear_fs[ti].lp * boom) >> 15);
+        }
+        if (snap || boom)
+            x = clamp(soft_knee(x, 24000), -65535, 65535);
+        if (drv)                                        /* DRIVE: into the knee, the level held */
+            x = (soft_knee(clamp((x * (256 + drv * 10)) >> 8, -131071, 131071), 14000) * (512 - drv * 2)) >> 9;
+        if (pu && age < 8000u)                          /* PUNCH: the note's attack and body up, into the knee */
+            x = clamp(soft_knee((int32_t)(((int64_t)x * ds_punch(age, pu)) >> 15), 24000), -65535, 65535);
+        out[i] = x;
+    }
+    ear_fs[ti].age = (uint16_t)age;
+}
 static uint32_t ear_rnd[NTRK] = {0x1234567u, 0x2345671u, 0x3456712u, 0x4567123u, 0x5671234u, 0x6712345u};
 static uint32_t ear_rand(uint32_t ti)                   /* xorshift, the part's own (either core) */
 {
@@ -156,7 +206,7 @@ static uint32_t ear_rand(uint32_t ti)                   /* xorshift, the part's 
  * tuned st semitones: 1.0 at the slot's root, at its own rate (FS >> sh) */
 static uint32_t ear_rate(uint32_t inc, const smp_t *s, int32_t st)
 {
-    int32_t p = ((int32_t)s->root - st) * 16;
+    int32_t p = ((int32_t)s->root - st) * 16 + s->tn;
     uint32_t r = pitch_inc((uint32_t)clamp(p, 0, 127 * 16)) >> 12, q;
     if (!r)
         r = 1;
@@ -167,7 +217,7 @@ static uint32_t ear_rate(uint32_t inc, const smp_t *s, int32_t st)
 /* .. from semitones off the root alone (DRUM-S: its lanes, no keyboard pitch) */
 static uint32_t ear_rate_st(const smp_t *s, int32_t st16)
 {
-    uint32_t q = (pitch_inc((uint32_t)clamp(60 * 16 + st16, 0, 127 * 16)) / (pitch_inc(60u * 16u) >> 12)) << 4;
+    uint32_t q = (pitch_inc((uint32_t)clamp(60 * 16 + st16 - s->tn, 0, 127 * 16)) / (pitch_inc(60u * 16u) >> 12)) << 4;
     q >>= s->sh;
     return q > (16u << 16) ? 16u << 16 : q;
 }
@@ -228,11 +278,13 @@ static uint8_t ear_cmb_tail[NTRK];
 static int16_t ear_fy[NTRK][2];      /* the last two outputs */
 static int32_t ear_fpk[NTRK];        /* the level followed */
 static int32_t ear_fdm[NTRK];        /* D now, Q8 frames (glides to the new one across a block) */
+static int32_t ear_flp[NTRK][2];     /* (beta84) the fed-back signal's low-pass, the output's */
 static uint32_t ear_comb(track_t *t, int32_t *out, uint32_t n, int32_t fb, uint32_t live)
 {
     uint32_t ti = (uint32_t)(t - trk) % NTRK, i, w = ear_cmb_w[ti], per;
     int16_t *ln = ear_cmb[ti];
-    int32_t dm, d0, dd, gq, pk = ear_fpk[ti], y1 = ear_fy[ti][0], y2 = ear_fy[ti][1];
+    int32_t dm, d0, dd, gq, fq, pk = ear_fpk[ti], y1 = ear_fy[ti][0], y2 = ear_fy[ti][1];
+    int32_t fl = ear_flp[ti][0], ol = ear_flp[ti][1], ok = 32768 - fb * 175;
     if (!fb) {
         if (ear_cmb_tail[ti]) {                         /* (off: the line cleared once) */
             for (i = 0; i < EAR_CMB; i++)
@@ -240,6 +292,7 @@ static uint32_t ear_comb(track_t *t, int32_t *out, uint32_t n, int32_t fb, uint3
             ear_cmb_tail[ti] = 0;
             ear_fy[ti][0] = ear_fy[ti][1] = 0;
             ear_fdm[ti] = 0;
+            ear_flp[ti][0] = ear_flp[ti][1] = 0;
         }
         return 0;
     }
@@ -251,7 +304,12 @@ static uint32_t ear_comb(track_t *t, int32_t *out, uint32_t n, int32_t fb, uint3
         return 0;
     per = 0xFFFFFFFFu / (pitch_inc((uint32_t)ear_last_note[ti] * 16u) | 1u);   /* (the period: 2^32 / the increment) */
     per = per > 4096u ? 4096u : per;
-    dm = (int32_t)((per * (uint32_t)fb * 263u) >> 8);   /* (Q8: index fb * 3.2 / 127 rad, over 2 pi, x the period) */
+    /* (beta84, the owner: "el feedback sigue sonando muy extremo y chillón, genera mucho contenido agudo chirriante muy
+     * rapido") the knob squared (the first half a warm thickening, the top ~1.9 rad: a saw, short of the noise), the
+     * fed-back signal low-passed (~2.5 kHz: its highs no longer fold into a whistle) and the output darkened with the
+     * amount (~10 kHz at a third, ~3 kHz at the top) */
+    fq = fb * fb / 127;
+    dm = (int32_t)((per * (uint32_t)fq * 156u) >> 8);   /* (Q8: index fq * 1.9 / 127 rad, over 2 pi, x the period) */
     dm = dm > (int32_t)((EAR_CMB / 2u - 2u) << 8) ? (int32_t)((EAR_CMB / 2u - 2u) << 8) : dm;
     d0 = ear_fdm[ti];
     dd = (dm - d0) / (int32_t)(n ? n : 1u);
@@ -261,6 +319,8 @@ static uint32_t ear_comb(track_t *t, int32_t *out, uint32_t n, int32_t fb, uint3
         uint32_t r, k;
         ln[w & (EAR_CMB - 1u)] = (int16_t)x;
         f = clamp((((int32_t)y1 + y2) >> 1) * gq >> 10, -32767, 32767);
+        fl += ((f - fl) * 11000) >> 15;                 /* (~2.5 kHz) */
+        f = fl;
         o = d0 + ((d0 * f) >> 15);                      /* (0 .. 2 D; d0 < 2^16, f < 2^15: within 32 bits) */
         r = (w << 8) - (uint32_t)o;
         k = r >> 8;
@@ -270,12 +330,15 @@ static uint32_t ear_comb(track_t *t, int32_t *out, uint32_t n, int32_t fb, uint3
         y1 = y;
         a = y < 0 ? -y : y;
         pk = a > pk ? a : pk - (pk >> 11);
-        out[i] = y;
+        ol += (int32_t)(((int64_t)(y - ol) * ok) >> 15);
+        out[i] = ol;
         d0 += dd;
         w++;
     }
     ear_fdm[ti] = dm;
     ear_fpk[ti] = pk;
+    ear_flp[ti][0] = fl;
+    ear_flp[ti][1] = ol;
     ear_fy[ti][0] = (int16_t)y1;
     ear_fy[ti][1] = (int16_t)y2;
     ear_cmb_w[ti] = (uint16_t)w;
@@ -384,3 +447,68 @@ static inline void ear_pan(int32_t *out, uint32_t i, int32_t x, int32_t p, uint3
 }
 /* (voice.c: render's out is the part's buffer from the voice's sample: where in the block it starts) */
 static inline uint32_t ear_off(void) { return vo_off_c[MC_CPU() & 1u]; }
+
+/* ------------------------------------------------------------------- (beta86) UNISON: the analog detune --- */
+/* (the owner: "un detune tipo engordado de sonido como en los sintes analogicos") EDIT > UNISON on every engine: the
+ * part's sound and up to four copies of it, each a few cents off (DETUNE 0 .. 100: 0 .. 30 cents, squared: the first
+ * half the fine beating, the top a wide supersaw-like spread), the sharp ones to the left, the flat ones to the right
+ * (WIDTH), MIX how loud the copies against the part. Each copy a pitch shifter on a short line (~9 ms): two taps
+ * sweeping through it half a window apart, crossfaded by a triangle (no clicks); works on chords, slices, anything.
+ * After the part's post (voice.c), before PUNCH's chain. Kept with the project ('U' 'N'); DETUNE 0: off, no cost */
+#define UN_N 4u
+#define UN_LEN 256u
+#define UN_WIN 200
+static int16_t un_v[NTRK][UN_N];                         /* DETUNE 0..100, VOICES 1..4, WIDTH 0..100, MIX 0..100 */
+static uint8_t un_on;                                    /* (a part's line in use: cleared when it starts) */
+static struct { int16_t b[UN_LEN]; uint32_t ph[4]; uint32_t w; } un_x[NTRK] __attribute__((section(".pool")));
+static void un_put(uint32_t ti, const int8_t *s)         /* (project.c, ui.c) a part's four, or the defaults */
+{
+    static const int16_t D[UN_N] = {0, 2, 60, 60};
+    uint32_t k;
+    for (k = 0; k < UN_N; k++)
+        un_v[ti % NTRK][k] = s && (s[0] | s[1] | s[2] | s[3]) ? (int16_t)clamp(s[k], k == 1u ? 1 : 0, k == 1u ? 4 : 100) : D[k];
+}
+static void ear_uni(uint32_t ti, int32_t *out, uint32_t n)
+{
+    static const int16_t CM[4] = {1000, -1000, 470, -530}, PN[4] = {-64, 64, -44, 44}, KG[5] = {0, 200, 150, 125, 105};
+    const int16_t *u = un_v[ti % NTRK];
+    int32_t dt = clamp(u[0], 0, 100), nv = clamp(u[1], 1, 4), wd = clamp(u[2], 0, 100), mx = clamp(u[3], 0, 100);
+    int32_t gd = 256 - mx * 90 / 100, gc = mx * KG[nv] / 100, c, dp[4], pn[4];
+    uint32_t i, w, k, bit = 1u << (ti % NTRK);
+    int16_t *b;
+    if (!dt) { un_on &= (uint8_t)~bit; return; }
+    b = un_x[ti % NTRK].b;
+    if (!(un_on & bit)) {                               /* (a fresh line: no old sound in it) */
+        for (i = 0; i < UN_LEN; i++) b[i] = 0;
+        for (k = 0; k < 4u; k++) un_x[ti % NTRK].ph[k] = (uint32_t)k * 0x40000000u;
+        un_on |= (uint8_t)bit;
+    }
+    for (c = 0; c < nv; c++) {                           /* (the phase a sample: Q32 of the window; up: the delay shrinks) */
+        dp[c] = -(dt * dt * 3 / 10) * CM[c] / 1000 * 62;
+        pn[c] = PN[c] * wd / 100;
+    }
+    if (wd) ear_sides();
+    w = un_x[ti % NTRK].w;
+    for (i = 0; i < n; i++) {
+        int32_t x = clamp(out[i], -32767, 32767), acc = 0;
+        b[w & (UN_LEN - 1u)] = (int16_t)x;
+        for (c = 0; c < nv; c++) {
+            uint32_t p = un_x[ti % NTRK].ph[c] += (uint32_t)dp[c], q, h;
+            int32_t y = 0, g, yc;
+            for (h = 0; h < 2u; h++, p += 0x80000000u) {
+                uint32_t pos = (w << 16) - ((8u << 16) + (p >> 16) * (uint32_t)UN_WIN), kk = pos >> 16, fr = pos >> 8 & 255u;
+                int32_t a = b[kk & (UN_LEN - 1u)], e = b[(kk + 1u) & (UN_LEN - 1u)];
+                q = p >> 24;
+                g = 255 - (q > 127u ? (int32_t)q * 2 - 255 : 255 - (int32_t)q * 2);
+                y += ((a + (((e - a) * (int32_t)fr) >> 8)) * g) >> 8;
+            }
+            yc = (y * gc) >> 8;
+            acc += yc;
+            if (pn[c] > 0) dx_sl[i] += (yc * pn[c]) >> 6;
+            else if (pn[c] < 0) dx_sr[i] += (yc * -pn[c]) >> 6;
+        }
+        out[i] = ((x * gd) >> 8) + acc;
+        w++;
+    }
+    un_x[ti % NTRK].w = w;
+}

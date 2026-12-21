@@ -6,7 +6,7 @@
 
   gen_ui_palettes.py OUT.h [--report]
 
-The family is seven palettes: JIANT (the default) and six of its own (SELVA CONTRAST BRASA ABISAL HUESO NEON), all
+The family is seven palettes: JIANT (the default) and six of its own (SELVA CONTRAST BRASA ABISAL COLOR NEON), all
 dark, all with the thermal ramp. A palette is twelve stored colours: BG (background), SURF (surface: dialogs, menu
 rows, mixer strips), TEXT, THEME (identity colour: values, curves, gauges, selection), ACCENT (the one active thing:
 hot knob, cursor, playhead, a sounding step), MID (labels, units, secondary text), DIM (inactive, empty steps,
@@ -45,7 +45,7 @@ FAMILY = {
                      theme="FF7A1A", sel="CC5F12", tint="26130A", accent="FFD23C", rec="FF4848"),
     "ABISAL":   dict(bg="01040A", surf="070D17", raise_="0E1724", line="1D2B3A", dim="627787", mid="9DB2BD", text="E8F4F8",
                      theme="29BEE6", sel="1F92B3", tint="07202B", accent="FF7A00", rec="FF4848"),
-    "HUESO":    dict(bg="000000", surf="0B0B0B", raise_="151515", line="2C2B2A", dim="6B6A67", mid="AAA8A3", text="F4F1EA",
+    "COLOR":    dict(bg="000000", surf="0B0B0B", raise_="151515", line="2C2B2A", dim="6B6A67", mid="AAA8A3", text="F4F1EA",
                      theme="F4F1EA", sel="BEBCB7", tint="1B1B1A", accent="FF7A00", rec="FF4848"),
     "NEON":     dict(bg="050409", surf="0D0A14", raise_="17121F", line="2A2633", dim="6A6480", mid="A39CBA", text="EFE6C8",
                      theme="FF3EA5", sel="D43589", tint="240A1A", accent="3FE0E6", rec="FF3B2F"),
@@ -56,30 +56,30 @@ TOKENS = ["bg", "surf", "text", "theme", "accent", "mid", "dim", "line", "sel", 
 # (0.8.9) each knob its colour (KNOB 1..4), on its card's value and gauge. JIANT: the 0.6 colours (its cards take the
 # value's heat instead where there is one, ui_graph.c heat_on). The other six (the owner, 2026-11): four of the
 # palette's own, apart from each other and from its ACCENT (the one active thing), 4.5 on BG, SURF and RAISE: its THEME
-# first, then tints beside it; HUESO greys and its one orange
+# first, then tints beside it; COLOR (the colours as they were, beta65) greys and its one orange
 KNOBS = {
     "JIANT":    [(138, 108, 255), (255, 210, 60), (88, 116, 255), (255, 75, 75)],
     "SELVA":    ["4BE38A", "D6F26A", "3FD6C4", "FFC27A"],      # green, lime, teal, amber
     "CONTRAST": ["D9B3FF", "FFE08A", "9FD8FF", "FF9E9E"],      # lilac, pale yellow, pale blue, pale red
     "BRASA":    ["FF7A1A", "FFB870", "F2DDBE", "FF6A5A"],      # ember, apricot, cream, coral
     "ABISAL":   ["29BEE6", "7FE3D0", "8FA8FF", "C9E8F5"],      # cyan, aqua, periwinkle, ice
-    "HUESO":    ["F4F1EA", "D0CEC8", "ABA9A4", "FF7A00"],      # bone, two greys, the orange
+    "COLOR":    ["F4F1EA", "D0CEC8", "ABA9A4", "FF7A00"],      # bone, two greys, the orange
     "NEON":     ["FF3EA5", "B58CFF", "FFE066", "FF9AD2"],      # magenta, violet, yellow, pink
 }
 # the 20 palettes of the earliest firmware (index order), then the 11 of the firmware up to V10.7.18 (stored
 # PAL_TAG + index: GREY .. JIANT) -> the family
 OLD = ["GREEN", "AMBER", "CYAN", "RED", "MONO", "VIOLET", "PINK", "ICE", "WARM", "OCEAN", "DUSK", "HI-CON",
        "LIGHT", "PAPER", "SKY", "MINT", "LILAC", "ROSE", "SAND", "L-HICON"]
-OLD_TO_NEW = {"GREEN": "SELVA", "AMBER": "BRASA", "CYAN": "ABISAL", "RED": "BRASA", "MONO": "HUESO", "VIOLET": "JIANT",
+OLD_TO_NEW = {"GREEN": "SELVA", "AMBER": "BRASA", "CYAN": "ABISAL", "RED": "BRASA", "MONO": "COLOR", "VIOLET": "JIANT",
               "PINK": "BRASA", "ICE": "ABISAL", "WARM": "BRASA", "OCEAN": "ABISAL", "DUSK": "JIANT", "HI-CON": "CONTRAST",
               "LIGHT": "CONTRAST", "PAPER": "CONTRAST", "SKY": "CONTRAST", "MINT": "CONTRAST", "LILAC": "CONTRAST",
               "ROSE": "CONTRAST", "SAND": "CONTRAST", "L-HICON": "CONTRAST"}
 V10 = ["GREY", "GREEN", "AMBER", "ICE", "VIOLET", "ROSE", "PAPER", "HI-CON", "NIGHT", "MONO", "JIANT"]
-V10_TO_NEW = {"GREY": "HUESO", "GREEN": "SELVA", "AMBER": "BRASA", "ICE": "ABISAL", "VIOLET": "JIANT", "ROSE": "BRASA",
-              "PAPER": "CONTRAST", "HI-CON": "CONTRAST", "NIGHT": "HUESO", "MONO": "HUESO", "JIANT": "JIANT"}
+V10_TO_NEW = {"GREY": "COLOR", "GREEN": "SELVA", "AMBER": "BRASA", "ICE": "ABISAL", "VIOLET": "JIANT", "ROSE": "BRASA",
+              "PAPER": "CONTRAST", "HI-CON": "CONTRAST", "NIGHT": "COLOR", "MONO": "COLOR", "JIANT": "JIANT"}
 # what a palette is saved as: the id of the V10 palette nearest to it, so the firmware up to V10.7.18 reading these
 # settings shows that one (JIANT: JIANT); NEON a new id (that firmware: GREY, its fallback for an id it does not know)
-STORED_AS = {"JIANT": "JIANT", "SELVA": "GREEN", "CONTRAST": "HI-CON", "BRASA": "AMBER", "ABISAL": "ICE", "HUESO": "GREY",
+STORED_AS = {"JIANT": "JIANT", "SELVA": "GREEN", "CONTRAST": "HI-CON", "BRASA": "AMBER", "ABISAL": "ICE", "COLOR": "GREY",
              "NEON": None}
 PAL_TAG = 64                       # stored id = PAL_TAG + n; below 20: an id of the earliest firmware
 QR_LIGHT, QR_DARK, CRASH_BG, CRASH_INK = (255, 255, 255), (0, 0, 0), (160, 0, 0), (255, 255, 255)

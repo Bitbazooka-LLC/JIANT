@@ -37,6 +37,7 @@ static void fm1_delay_ms(uint32_t ms) { (void)ms; }
 #include "../firmware/src/midi_uart.c"
 #include "../firmware/src/song_chain.c"
 #include "../firmware/src/seq.c"
+#include "../firmware/src/eng_radio.c"
 #include "../firmware/src/smp_rec.c"
 /* the flash bank (smp_bank.c) on a simulated NOR: erase to 0xFF, program ANDs, XIP reads it as it is */
 static uint8_t nor[0x100000];

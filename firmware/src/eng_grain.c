@@ -73,6 +73,15 @@ static const preset_t GRAIN_PRESETS[] = {
      MODS(P_LN1, GT_PING, P_LN2, 12, P_LN3, 100, P_MORPH, GP_OSC)},
     {.name = "VOXSYN", TRIM(4), .e = {9, 60, 10, 80, 10, 20, 0, 0}, .env = {6, 64, 127, 30}, FX(0, 10, 10, 30), .mono = 1 | TAG(LEAD),
      MODS(P_LN1, GT_FREEZE, P_MORPH, GP_OSC, P_DXIMG, 5)},
+    /* (beta80) the voices: as oscillators (the vowel the formant: FORMANT, TALKER, VOXBASS), and a cloud (WHISPER) */
+    {.name = "FORMANT", TRIM(4), .e = {8, 98, 40, 80, 0, 40, 0, 0}, .env = {20, 64, 127, 60}, FX(0, 30, 20, 60), .mono = TAG(PAD),
+     MODS(P_LN1, GT_PING, P_LN2, 10, P_LN3, 100, P_MORPH, GP_OSC)},
+    {.name = "TALKER", TRIM(4), .e = {10, 75, 50, 80, 4, 30, 0, 0}, .env = {2, 64, 127, 40}, FX(0, 10, 30, 40), .mono = 1 | TAG(LEAD),
+     MODS(P_LN1, GT_FWD, P_LN2, 35, P_LN3, 127, P_MORPH, GP_OSC)},
+    {.name = "VOXBASS", TRIM(2), .e = {12, 78, 30, 80, 0, 0, 0, 0}, .env = {0, 64, 127, 20}, FX(0, 0, 0, 10), .mono = 1 | TAG(BASS),
+     PAT(2), MODS(P_LN1, GT_FREEZE, P_MORPH, GP_OSC, P_DXIMG, -5)},
+    {.name = "WHISPER", TRIM(10), .e = {13, 20, 60, 100, 40, 100, 10, 0}, .env = {40, 64, 127, 80}, FX(0, 30, 30, 70), .mono = TAG(PAD),
+     PAT(5), MODS(P_LN1, GT_FWD, P_LN2, 15, P_LN3, 127)},
     /* (beta17) on the mix (SLOT MST): a granular delay, FEEDBACK its echoes; HALO with SHIMMER, each echo higher */
     {.name = "ECHOES", .e = {17, 40, 50, 70, 30, 90, 0, 0}, .env = {20, 64, 127, 60}, FX(0, 20, 20, 50), .mono = TAG(FX),
      MODS(P_LN1, GT_FWD, P_LN2, 0, P_LN7, 127 - 80)},
@@ -119,6 +128,7 @@ static void grain_note_on(struct track *t, voice_t *v)
     ev->pos[0] = s && s->fr ? (uint32_t)clamp(t->p[P_E1], 0, 127) * s->fr / 128u << 16 : 0u;
     ev->td.hold = -1;                                      /* (the next grain: at once; OSC: its phase about to wrap) */
     ear_last_note[(uint32_t)(t - trk) % NTRK] = v->note;
+    ear_fs[(uint32_t)(t - trk) % NTRK].age = 0;
     ear_mo_n[(uint32_t)(t - trk) % NTRK]++;
 }
 
@@ -231,13 +241,19 @@ static void grain_render(struct track *t, voice_t *v, int32_t *out, uint32_t n, 
         smp_live_want = 1;
         if (sl == GR_MST)
             smp_live_src = 1;
-        if (travel == GT_FREEZE)
+        if (travel == GT_FREEZE && ev->age >= 4410u)    /* (beta128: the ring held 100 ms after the note: what was
+                                                         * playing then, not the silence from before) */
             smp_live_hold = 1;
+        if (ev->age < 60000u) ev->age = (uint16_t)(ev->age + n);
     }
     {
-        const grain_t *all = ear_gr[ti][0];
-        for (k = 0; k < GR_NV * GR_N; k++)
-            re += all[k].on;
+        for (k = 0; k < GR_NV; k++)                     /* (beta100: the live voices' grains only: a finished voice's
+                                                         * stayed counted and took the 4th note's whole budget) */
+            if (t->v[k].active) {
+                const grain_t *vg = ear_gr[ti][k];
+                for (i = 0; i < GR_N; i++)
+                    re += vg[i].on;
+            }
         busy = re;
         if (v->stage == 3u)                             /* (a voice let go: half of them while another is held, the
                                                          * held ones first; alone, its cloud goes on through ENV's
@@ -407,6 +423,11 @@ static void grain_block(struct track *t)
             smp_gm_fbn[c] = (uint16_t)fb;
     }
     gr_live_w[MC_CPU() & 1u] = smp_live_w() % smp[SMP_LIVE].fr;
+    if (grain_slot(t) >= SMP_LIVE && ear_x(t, GRAIN_X, 0) == GT_FREEZE) {   /* (beta128) FREEZE on the ring: it runs
+                                                         * before a note, there is something to hold */
+        smp_live_want = 1;
+        if (grain_slot(t) == GR_MST) smp_live_src = 1;
+    }
     if (clamp(t->p[P_E5], 0, 127))
         ear_sides();
 }

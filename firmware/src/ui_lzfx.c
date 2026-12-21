@@ -87,42 +87,6 @@ static void fxg_chorus(int32_t x, int32_t y, int32_t w, int32_t h)
     fmt_int(b + 7 + (st > 0), st);
     fxg_label(x, y, b, T_MID, 0);
 }
-static void fxg_slicer(int32_t x, int32_t y, int32_t w, int32_t h)
-{
-    uint32_t i, pat = sl_pattern(), mode = (uint32_t)song.g[G_SLMODE], play = mode && song.playing ? sl.idx % 16u : 99u;
-    int32_t cw = w / 16, x0 = x + (w - 16 * cw) / 2, lw;
-    char b[32];
-    const char *u;
-    for (i = 0; i < 16u; i++) {
-        int on = ((pat >> i) & 1u) && mode;
-        int32_t cx = x0 + (int32_t)i * cw;
-        cv_rect(cx + 1, y + 12, cw - 2, h - 18, i == play ? (on ? HUD_YE : T_MID) : on ? FXG_H(102 + song.g[G_SLDEP] * 128 / 127) : T_SURF);
-    }
-    str_cpy(b, mode == SL_OFF ? "OFF" : mode == SL_STUT ? "STUT" : mode == SL_SEQ ? "SEQ" : "GATE", sizeof b);
-    str_cat(b, " ", 2);
-    if (w > 120) str_cat(b, "\xB7 PAT ", 8);
-    fmt_cat(b, song.g[G_SLPAT]);
-    if (w > 120) {
-        char r[8];
-        param_format(&GP[G_SLRATE], song.g[G_SLRATE], r, &u);
-        str_cat(b, " \xB7 ", 4);
-        str_cat(b, r, 8);
-    }
-    lw = text_w(&AF_X, b);
-    fxg_label(x, y, b, T_MID, 0);
-    if (w > 120) {                                   /* the tracks in it, FX */
-        uint32_t n = 0;
-        for (i = 0; i < NTRK && n + 4u < sizeof b; i++)
-            if (song.g[G_SLT1 + i]) { b[n++] = 'T'; b[n++] = (char)('1' + i); b[n++] = ' '; }
-        b[n] = 0;
-        if (!n) str_cpy(b, "NONE ", sizeof b);
-        if (song.g[G_SLFX]) str_cat(b, "+FX", 4);
-        {   /* (at the right, clear of the mode's words: ellipsised when it must) */
-            int32_t rw = text_w(&AF_X, b), l = x + lw + 14, rx = x + w - rw < l ? l : x + w - rw;
-            cv_free_text(rx, y + 3, &AF_X, b, T_DIM, cv_bg, x + w - rx);
-        }
-    }
-}
 /* (V10.8.53) a transfer curve in an s x s box at (x, y): DIST's (bip: in -1 .. 1, out across the middle) and CLIP's (0 .. 1,
  * from the bottom left), its guides dotted, the level now (0..256, < 0 none) a yellow dot on it */
 static void fxg_curve(uint32_t type, int32_t x, int32_t y, int32_t s, int32_t d, int32_t lvl, int bip)
@@ -298,7 +262,7 @@ static void fxg_mod(uint32_t m, int32_t x, int32_t y, int32_t w, int32_t h)
     case 0: fxg_delay(x, y, w, h); break;
     case 1: fxg_reverb(x, y, w, h); break;
     case 2: fxg_chorus(x, y, w, h); break;
-    case 3: if (cur_page()->graph == GR_SLPIT && w > 120) fxg_slpitch(x, y, w, h, 0); else fxg_slicer(x, y, w, h); break;
+    case 3: break;                                     /* (beta121: the SLICER gone) */
     case 4: break;                                     /* (V10.8.33: PUNCH IN's lane picture gone, the owner: its room) */
     default:
         if (cur_page()->id[0] == ID_EQ0 && w > 120)     /* (V10.8.80) EQ: its four bands, LOW .. HIGH */

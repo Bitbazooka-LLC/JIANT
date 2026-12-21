@@ -1,72 +1,285 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>JIANT EAR beta</title>
+<meta name="description" content="JIANT EAR: a receiver. Sample firmware for the M-VAVE FM-1, test build.">
 <style>
-/* VOICE: a toy-bright test bench for one instrument, plain words
-   IDEA: the firmware's rooms: each place a flat colour field with its ball (ear.css gives the type and the pills)
-   LAYOUT: one column, three big room cards, the notes after */
+/* SPDX-License-Identifier: GPL-3.0-only
+   Copyright (C) 2026 Juan Ignacio Antonucci (Juan Jiant)
+   (JIANT EAR beta91) the front page as the receiver's LED panel (the owner: "actualiza la pagina con esta estetica. Y en
+   ingles"). IDEA: a device from a broken future that listens to the air for traces of human signal. The page is its
+   screen: a field of unlit dots, the device's own 5 x 7 face (led.js) for every title, its four lights as the only inks,
+   pictures that are the device's real screens. No rules, no bars: space and dots separate things.
+   VOICE: plain English, short device labels as on the FM-1. */
 *{box-sizing:border-box;min-width:0}
-main{max-width:560px;margin:0 auto;padding:10px 18px 40px}
-.hero{display:flex;align-items:center;gap:14px;margin:18px 0 6px}
-.hero svg{width:84px;height:84px;flex:none}
-.hero h1{margin:0!important;font-size:42px!important}
-.sub{color:var(--dim);margin:0 0 22px}
-a.room{display:flex;align-items:center;gap:16px;border-radius:26px;padding:18px 20px;margin:0 0 12px;color:var(--e-ink);text-decoration:none;
-  transition:transform .12s}
-a.room:hover{transform:translateY(-2px)}
-a.room:focus-visible{outline:4px solid var(--e-ink);outline-offset:3px}
-a.room .ball{width:54px;height:54px;border-radius:50%;flex:none;display:grid;place-items:center;font:900 22px/1 "Inter EAR",sans-serif;font-style:normal}
-a.room b{display:block;font:900 22px/1.1 "Inter EAR",sans-serif;text-transform:uppercase;margin-bottom:3px}
-a.room span{display:block;font-size:14px;line-height:1.35}
-.emu{background:var(--e-yel)} .emu .ball{background:var(--e-ink);color:var(--e-yel)}
-a.ins{background:var(--e-cobalt);color:var(--e-cream)} .ins .ball{background:var(--e-pink);color:var(--e-ink)}
-.gui{background:#fff8e6;border:3px solid var(--e-ink)} .gui .ball{background:var(--e-yel);color:var(--e-ink)}
-.edi{background:var(--e-pink)} .edi .ball{background:var(--e-cobalt);color:var(--e-cream)}
-.note{background:#fff8e6;border-radius:22px;padding:6px 18px 14px;margin:18px 0 0}
-ul{padding-left:20px;margin:0}li{margin:5px 0;font-size:14.5px;line-height:1.45}
-.small{font-size:13px;margin-top:22px}
+body{margin:0;overflow-x:hidden}
+:root{--off:#151515;--d1:#4a4a4a;--d2:#8c8c8c;--on:#fff}
+.wrap{max-width:1200px;margin:0 auto;padding:0 30px}
+canvas[data-led]{display:block;width:100%}
+.kick{font:800 11px/1.5 "EAR Mono",monospace;letter-spacing:.16em;text-transform:uppercase;color:var(--d2)}
+
+/* the top */
+.bar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 0}
+.mark{display:block;width:220px;text-decoration:none}
+.mark:hover{background:transparent}
+.bar nav{display:flex;flex-wrap:wrap;gap:4px 20px;justify-content:flex-end}
+.bar nav a{font:800 11px/1.6 "EAR Mono",monospace;letter-spacing:.14em;text-transform:uppercase;text-decoration:none;color:var(--d2);padding:0 3px}
+.bar nav a:hover{color:#000!important}
+
+/* the hero: the panel, then the words */
+.hero{padding:8px 0 40px}
+.hero canvas{height:min(56vh,480px)}
+.hero .copy{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:28px 60px;align-items:end;margin-top:26px}
+.hero .say{font:800 clamp(22px,2.8vw,34px)/1.15 "EAR Mono",monospace!important;text-transform:uppercase;margin:0 0 14px!important}
+.hero p.lead{font-size:16px;line-height:1.65;margin:0;color:var(--d2)}
+.hero p.lead b{color:#fff}
+.cta{display:flex;flex-wrap:wrap;gap:10px}
+.cta a{font:800 14px/1 "EAR Mono",monospace;letter-spacing:.08em;text-transform:uppercase;text-decoration:none;padding:15px 22px;background:var(--off);color:#fff}
+.cta a.on{background:#fff;color:#000}
+.cta a:hover{background:var(--d1);color:#fff!important}
+
+/* the four ways in: lit tiles on the dot field */
+.ways{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:0 0 20px}
+a.way{display:flex;flex-direction:column;gap:10px;padding:22px 20px 24px;text-decoration:none;background:rgba(21,21,21,.92);min-height:200px}
+a.way canvas{width:72px;height:28px}
+a.way b{font:800 20px/1.05 "EAR Mono",monospace;text-transform:uppercase;letter-spacing:.04em}
+a.way span{font-size:14px;line-height:1.5;color:var(--d2)}
+a.way .go{margin-top:auto}
+a.way:hover,a.way:focus-visible{background:#fff;color:#000!important}
+a.way:hover span,a.way:hover .go{color:#000}
+
+/* the sections */
+.sec{padding:64px 0 40px}
+.sec-h{display:flex;align-items:flex-end;flex-wrap:wrap;gap:8px 22px;margin:0 0 30px}
+.sec-h .no{font:800 12px/1 "EAR Mono",monospace;color:var(--d2);letter-spacing:.14em;padding-bottom:6px}
+.sec h2{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:36px 60px;align-items:start}
+.sec p,.sec li{font-size:16px;line-height:1.65}
+.sec p{margin:0 0 16px;color:#d8d8d8}
+.sec p b{color:#fff}
+.big{font:800 clamp(19px,2.1vw,26px)/1.3 "EAR Mono",monospace!important;text-transform:uppercase;margin:0 0 20px!important;color:#fff!important}
+.panel{background:#000}
+.panel canvas{height:216px}
+dl.words{margin:0;display:grid;gap:4px}
+dl.words div{display:grid;grid-template-columns:170px 1fr;gap:14px;padding:12px 14px;background:rgba(21,21,21,.92)}
+dl.words dt{font:800 13px/1.4 "EAR Mono",monospace;letter-spacing:.1em;text-transform:uppercase}
+dl.words dd{margin:0;font-size:15px;line-height:1.55;color:var(--d2)}
+.knobs{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:0 0 24px}
+.knobs div{padding:14px;background:rgba(21,21,21,.92)}
+.knobs b{display:block;font:800 16px/1.2 "EAR Mono",monospace;letter-spacing:.06em;margin:0 0 6px}
+.knobs span{font-size:14px;line-height:1.5;display:block;color:var(--d2)}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 20px}
+.tags span{font:800 12px/1 "EAR Mono",monospace;letter-spacing:.12em;background:var(--off);padding:8px 10px;color:var(--d2)}
+.tags span.on{background:#fff;color:#000}
+
+/* the screens: the device's own, at its pixels */
+.screens{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin:0 0 34px}
+.screens figure{margin:0}
+.screens img{display:block;width:100%;height:auto;image-rendering:pixelated;image-rendering:crisp-edges;background:#000}
+.screens figcaption{font:800 11px/1.4 "EAR Mono",monospace;letter-spacing:.14em;margin:10px 0 0;color:var(--d2);display:flex;justify-content:space-between}
+.styles3{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin:0 0 20px}
+.styles3 div{padding:14px;background:rgba(21,21,21,.92)}
+.styles3 i{display:block;height:18px;margin:0 0 10px;background:radial-gradient(circle at 3px 3px,var(--c) 0 2px,transparent 2.2px) 0 0/6px 6px}
+.styles3 b{display:block;font:800 15px/1 "EAR Mono",monospace;letter-spacing:.1em;margin:0 0 6px}
+.styles3 span{font-size:13.5px;line-height:1.5;color:var(--d2)}
+.slots canvas{height:210px}
+
+/* the notes for the test */
+.notes ul{list-style:none;padding:0;margin:0}
+.notes li{font-size:15px;line-height:1.55;padding:10px 0 10px 22px;position:relative;color:#d8d8d8}
+.notes li::before{content:"";position:absolute;left:4px;top:18px;width:6px;height:6px;border-radius:50%;background:#fff}
+.notes h3{font:800 13px/1.3 "EAR Mono",monospace;letter-spacing:.12em;text-transform:uppercase;margin:0 0 6px;color:var(--d2)!important}
+.warn{background:#fff;color:#000;padding:22px 24px;margin:36px 0 0}
+.warn p{margin:0 0 6px!important;font-size:15px!important;color:#000!important}
+.warn b{color:#000!important}
+.foot{padding:36px 0 56px;font-size:12.5px;line-height:1.7;color:var(--d2)}
+.foot p{margin:0 0 8px}
+
+@media (max-width:980px){
+  .ways{grid-template-columns:1fr 1fr}
+  .cols,.hero .copy{grid-template-columns:1fr}
+  .screens{grid-template-columns:repeat(2,1fr)}
+}
+@media (max-width:640px){
+  .wrap{padding:0 16px}
+  .bar nav{display:none}
+  .mark{width:170px}
+  .hero canvas{height:46vh}
+  .ways{grid-template-columns:1fr}
+  a.way{min-height:0}
+  .sec{padding:44px 0 28px}
+  dl.words div{grid-template-columns:1fr;gap:4px}
+  .knobs,.styles3{grid-template-columns:1fr}
+}
 </style>
 </head>
 <body>
+<header class="wrap bar">
+  <a class="mark" href="./" aria-label="JIANT EAR beta"><canvas data-led="text" data-text="JIANT EAR" data-size="1" data-dot="4" style="height:32px"></canvas></a>
+  <nav aria-label="Sections">
+    <a href="#signal">Signal</a><a href="#stations">Stations</a><a href="#screen">Screen</a><a href="#samples">Samples</a>
+    <a href="#beta">Test build</a><a href="guia/en.html">Guide</a>
+  </nav>
+</header>
+
 <main>
-  <div class="hero">
-    <svg viewBox="0 0 84 84" aria-hidden="true">
-      <circle cx="30" cy="34" r="24" fill="#ffd21a" style="mix-blend-mode:multiply"/>
-      <circle cx="54" cy="30" r="18" fill="#ff3d2e" style="mix-blend-mode:multiply"/>
-      <circle cx="48" cy="56" r="20" fill="#1f3cff" style="mix-blend-mode:multiply"/>
-    </svg>
-    <h1>JIANT EAR</h1>
+<section class="wrap hero" aria-labelledby="t-ear">
+  <canvas data-led="hero" data-glitch=".035" role="img"
+    aria-label="The receiver's panel in dots: the word EAR, a dome rising over a dotted horizon with a scan inside it, rings of signal going out, a wave underneath"></canvas>
+  <div class="copy">
+    <div>
+      <p class="kick">Sample firmware for the M-VAVE FM-1 · test build · EAR-beta118</p>
+      <h1 id="t-ear" class="say">EAR. A receiver.</h1>
+      <p class="lead">A device from a broken future that listens to the air for traces of human signal. What it catches comes in pieces: faces, voices, beats. <b>You catch them, cut them and send them back out.</b></p>
+    </div>
+    <div class="cta"><a class="on" href="emu/">▶ Turn on the emulator</a><a href="webapp/installer/">↓ Install</a></div>
   </div>
-  <p class="sub">Firmware de samples para el M-VAVE FM-1 · beta de prueba</p>
-  <p class="sub"><b>Todo lo que escucha, lo vuelve a imprimir.</b> BIO es algo que vive adentro del FM-1 y BYTE es el tiempo hecho sonido; EAR es el que escucha. Toma sus sonidos de afuera, los corta en golpes y granos y los vuelve a imprimir en capas de color: <b>escuchar, cortar, imprimir</b>. Sus 16 samples se manejan desde JIANT Studio (Samples).</p>
+</section>
 
-  <a class="room emu" href="emu/"><i class="ball">▶</i><span><b>Emulador</b>El mismo código del firmware en el navegador. Tocá la pantalla para encender el sonido.</span></a>
-  <a class="room ins" href="webapp/installer/"><i class="ball">↓</i><span><b>Instalador</b>Pone esta beta en el FM-1 por USB (Chrome en Android o en la compu, cable OTG).</span></a>
-  <a class="room gui" href="guia/"><i class="ball">?</i><span><b>Guía</b>Qué trae, qué puede hacer y cómo se usa: samplear por USB, subir WAV, guardar, GEN.</span></a>
-  <a class="room edi" href="webapp/editor/"><i class="ball">≡</i><span><b>Editor</b>Sonidos, pasos, mezcla y librería del FM-1 desde la compu o el celu.</span></a>
+<nav class="wrap ways" aria-label="Ways in">
+  <a class="way" href="emu/"><canvas data-led="text" data-text="EMU" data-size="1" data-dot="4" aria-hidden="true"></canvas><b>Emulator</b><span>The firmware's own code in the browser. Tap the screen to start the sound.</span><em class="go kick" style="font-style:normal">TURN ON →</em></a>
+  <a class="way" href="webapp/installer/"><canvas data-led="text" data-text="USB" data-size="1" data-dot="4" aria-hidden="true"></canvas><b>Installer</b><span>Puts this beta on the FM-1 over USB (Chrome on Android or a computer, an OTG cable).</span><em class="go kick" style="font-style:normal">INSTALL →</em></a>
+  <a class="way" href="guia/en.html"><canvas data-led="text" data-text="?" data-size="1" data-dot="4" aria-hidden="true"></canvas><b>Guide</b><span>What it does and how: sampling over USB, uploading WAVs, saving, GEN, RADIO.</span><em class="go kick" style="font-style:normal">READ →</em></a>
+  <a class="way" href="webapp/editor/"><canvas data-led="text" data-text="EDIT" data-size="1" data-dot="4" aria-hidden="true"></canvas><b>Editor</b><span>Sounds, steps, mix and the FM-1's library from a computer or a phone.</span><em class="go kick" style="font-style:normal">OPEN →</em></a>
+</nav>
 
-  <div class="note">
-    <h2>Para probar en el celu</h2>
-    <ul>
-      <li>Emulador: cualquier navegador moderno. Girá el celu en horizontal para ver el panel más grande.</li>
-      <li>Instalador: Chrome en Android con el FM-1 por cable USB-OTG. Pide permiso de MIDI (SysEx): aceptalo. En iPhone no hay Web MIDI, así que no puede instalar.</li>
-      <li>Antes de instalar hacé un backup si tenés proyectos que quieras guardar.</li>
-    </ul>
-    <h2>Qué trae esta beta</h2>
-    <ul>
-      <li>La pantalla nueva: salas de colores, perillas pelota, todo redondo.</li>
-      <li>DRUM-S, SAMPLER (con XFADE en el loop), GRAIN (con modo OSC) y EXT.</li>
-      <li>GEN (SEQ, quinta pestaña): un dado que tira batería, bajo, acordes y melodía en las seis pistas. OCT+ otra tirada, OCT- deshace.</li>
-      <li>Gráficas con sobreimpresión: las formas se mezclan donde se pisan (HOME, FX, MIX, ENV, SAMPLER), con grano suave.</li>
-      <li>SAMPLES en el editor: subí un WAV a cualquier slot y guardalo en el equipo.</li>
-      <li>Tres bancos de fábrica: OBJETO (el de siempre), DURO y GOLPE (SAVE › TOOLS › BANK).</li>
-      <li>EUCLID, FUGUE y SCENE, como antes. Una sola reverb: SPACE.</li>
-    </ul>
+<section class="sec" id="signal">
+  <div class="wrap">
+    <div class="sec-h"><canvas data-led="text" data-text="SIGNAL" data-size="2" data-dot="5" aria-hidden="true"></canvas><span class="no">01</span><h2>Signal</h2></div>
+    <div class="cols">
+      <div>
+        <p class="big">Everything it hears, it sends back out.</p>
+        <p>BIO is something living inside the FM-1 and BYTE is time turned into sound; <b>EAR is the one that listens</b>. It takes its sounds from outside, cuts them into hits and grains and puts them back on the air: <b>listen, cut, transmit</b>.</p>
+        <p>The signal is the audio: what comes in and what plays. Its 16 samples are managed from JIANT Studio (Samples) and from the editor. The radio learns: what you capture goes back on the air.</p>
+      </div>
+      <dl class="words">
+        <div><dt>Signal</dt><dd>The audio: what comes in and what plays.</dd></div>
+        <div><dt>Stations</dt><dd>RADIO: songs made from what the device caught, on a dial.</dd></div>
+        <div><dt>Capture</dt><dd>Grab what is on the air, at the next bar, into a slot.</dd></div>
+        <div><dt>Samples</dt><dd>Human fragments caught: the factory's and your recordings.</dd></div>
+        <div><dt>Interference</dt><dd>A hit pushes a band of the picture sideways, at most three times a second.</dd></div>
+      </dl>
+    </div>
   </div>
-  <p class="small">GPL-3.0 · Juan Jiant · basado en Felucca (Leo Kuroshita, Hügelton Instruments) · letra Inter, <a href="fonts/OFL-Inter.txt">SIL OFL 1.1</a> · banco OBJETO: samples de la librería libre <a href="https://drive.google.com/drive/folders/12T5M8vR0Oa6RjI6TuzUAjPpdHDKAT16o">«Stems, Loops, and Samples»</a> de <b>Guido1291</b> (compartida en Reddit, r/WeAreTheMusicMakers, para usar libremente). Usalo bajo tu responsabilidad.</p>
+</section>
+
+<section class="sec" id="stations">
+  <div class="wrap">
+    <div class="sec-h"><canvas data-led="text" data-text="STATIONS" data-size="2" data-dot="5" aria-hidden="true"></canvas><span class="no">02 · RADIO</span><h2>Stations</h2></div>
+    <div class="cols">
+      <div>
+        <div class="panel"><canvas data-led="dial" data-styles="BOOM,HOUSE,TECHNO,BREAK,DUB,AFRO" data-glitch=".02" role="img"
+          aria-label="The RADIO dial in dots: the frequency, the station's style, a band of station ticks under a fixed needle, static between stations"></canvas></div>
+        <p style="margin-top:22px" class="big">A hundred stations, each one songs made of what the device caught.</p>
+        <p>RADIO is an engine: put it on any track. Turn <b>DIAL</b> through a band from <b>87.50 to 107.48 MHz</b>, a station every <b>0.20 MHz</b>. A station plays songs one after another, built from the sample slots (the factory's and your recordings) on the tempo: beats, bass, chords, a lead and small chops of voice. A song ends and another one starts, never the same twice.</p>
+        <p>Between two stations there is static: a hiss and the whistle of the neighbours. Rest the dial and the set pulls the station in.</p>
+      </div>
+      <div>
+        <div class="knobs">
+          <div><b>DIAL</b><span>The band, 0–999: 87.50 to 107.48 MHz.</span></div>
+          <div><b>KEYS</b><span>GATE: the air only while a note is held. AIR: all the time. SEEK: a note tunes away while held.</span></div>
+          <div><b>PARTS</b><span>What of the song you hear: FULL, BEAT, BASS, CHORDS, LEAD, VOICES, NOBEAT.</span></div>
+          <div><b>SCAN</b><span>The dial walks on by itself, a station every 8 to 1 bars.</span></div>
+          <div><b>FEEDBK · TONE · DESTROY</b><span>The same processing as EXT, on the air.</span></div>
+          <div><b>TARGET</b><span>The slot the capture records into.</span></div>
+        </div>
+        <p><b>Capture, the quick sampler of ideas:</b> OCT+ on any RADIO page records what the part plays into TARGET at the next bar. OCT− chops TARGET into a kit. Then any SAMPLER or DRUM-S track plays it.</p>
+        <div class="tags" aria-label="Presets"><span class="on">DIAL</span><span>AIR</span><span>STRANGE</span><span>CUTS</span><span>SEEKER</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="screen">
+  <div class="wrap">
+    <div class="sec-h"><canvas data-led="text" data-text="SCREEN" data-size="2" data-dot="5" aria-hidden="true"></canvas><span class="no">03 · LED</span><h2>Screen</h2></div>
+    <div class="screens">
+      <figure><img src="img/screen-home.png" width="240" height="240" alt="HOME: a face caught from the air, in dots, LOCK HUMAN at the foot"><figcaption><span>HOME</span><span>LOCK HUMAN</span></figcaption></figure>
+      <figure><img src="img/screen-dome.png" width="240" height="240" alt="HOME: the signal dome rising over the horizon, LOCK SIGNAL at the foot"><figcaption><span>HOME</span><span>THE DOME</span></figcaption></figure>
+      <figure><img src="img/screen-scan.png" width="240" height="240" alt="HOME: something unknown being read, READ UNKNOWN at the foot"><figcaption><span>HOME</span><span>READ UNKNOWN</span></figcaption></figure>
+      <figure><img src="img/screen-fx.png" width="240" height="240" alt="FX: four effects as blocks of light, DIST DELAY SPACE CHOR"><figcaption><span>FX</span><span>THE CHAIN</span></figcaption></figure>
+      <figure><img src="img/screen-step.png" width="240" height="240" alt="STEP: the kit's steps as a grid of dots"><figcaption><span>STEP</span><span>THE GRID</span></figcaption></figure>
+      <figure><img src="img/screen-mix.png" width="240" height="240" alt="MIX: six tracks as columns of light"><figcaption><span>MIX</span><span>SIX TRACKS</span></figcaption></figure>
+      <figure><img src="img/screen-env.png" width="240" height="240" alt="ENV: the envelope as a shape of dots"><figcaption><span>ENV</span><span>THE SHAPE</span></figcaption></figure>
+      <figure><img src="img/screen-save.png" width="240" height="240" alt="SAVE: the project page"><figcaption><span>SAVE</span><span>PROJECT</span></figcaption></figure>
+    </div>
+    <div class="cols">
+      <div>
+        <p class="big">The FM-1's screen as a panel of LEDs.</p>
+        <p>Every pixel of the screen becomes one round light, and every light has only four levels: off, dim, half and full. The type is a 5 × 7 dot face. In HOME the pictures take the whole screen: faces caught from the air, the dome of signal rising and the scan reading something unknown, all moving with the sound. A hit pushes a band of the picture sideways for a moment, never more than three times a second, and nothing ever flashes.</p>
+      </div>
+      <div>
+        <p>MENU › DISPLAY › COLOR picks how the panel glows:</p>
+        <div class="styles3">
+          <div><i style="--c:#4a4a4a"></i><b>DOTS</b><span>The unlit LEDs still seen, as here.</span></div>
+          <div><i style="--c:#151515"></i><b>DARK</b><span>The unlit LEDs almost gone: only the light.</span></div>
+          <div><i style="--c:#a8a8a8"></i><b>GLOW</b><span>Brighter middle levels, a softer panel.</span></div>
+        </div>
+        <p>(JIANT EAR Color, the colour build, keeps the colour pictures.)</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="samples">
+  <div class="wrap">
+    <div class="sec-h"><canvas data-led="text" data-text="SAMPLES" data-size="2" data-dot="5" aria-hidden="true"></canvas><span class="no">04</span><h2>Samples</h2></div>
+    <div class="cols">
+      <div>
+        <div class="panel slots"><canvas data-led="slots" data-pitch="5" data-names="KICK,SNARE,CLAP,CHAT,OHAT,TOM,RIM,PERC,VOZ1,PAD,VOZ2,DRONE,VOZ3,VOZ4,LOOP,BEAT" role="img"
+          aria-label="The 16 slots in dots: KICK SNARE CLAP CHAT OHAT TOM RIM PERC, then VOZ1 PAD VOZ2 DRONE VOZ3 VOZ4 LOOP BEAT, one lit at a time"></canvas></div>
+        <div class="panel" style="margin-top:12px"><canvas data-led="wave" data-seed="5" style="height:96px" role="img" aria-label="A caught fragment: its wave in dots, the read head going through"></canvas></div>
+      </div>
+      <div>
+        <p class="big">Human fragments, caught.</p>
+        <p>16 sound slots and 3 factory banks (SAVE › TOOLS › BANK): <b>OBJETO</b>, a classic analog drum machine (the default), <b>DURO</b>, gabber and breakcore drums, and <b>GOLPE</b>, a real drum kit cut from stems. Slots 9–16 hold voices, a pad, a drone and two beats in every bank.</p>
+        <p>What you record or upload replaces the slot over the bank; RESET brings the factory sound back. Upload a WAV to any slot from the <a href="webapp/editor/">editor</a> and save it on the device, or record straight over USB: the FM-1 shows up as a USB sound card.</p>
+        <p>Five engines play the samples: <b>DRUM-S</b>, <b>SAMPLER</b>, <b>GRAIN</b>, <b>EXT</b> (live processing of what comes in over USB) and <b>RADIO</b>. <b>GEN</b> rolls a die for drums, bass, chords and melody on all six tracks, in twelve styles; <b>EUCLID</b> reshapes a track's rhythm.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="beta">
+  <div class="wrap">
+    <div class="sec-h"><canvas data-led="text" data-text="TEST BUILD" data-size="2" data-dot="5" aria-hidden="true"></canvas><span class="no">β</span><h2>Test build</h2></div>
+    <div class="cols notes">
+      <div>
+        <h3>To try it on a phone</h3>
+        <ul>
+          <li>Emulator: any modern browser. Turn the phone sideways for a bigger panel.</li>
+          <li>Installer: Chrome on Android with the FM-1 on a USB-OTG cable. It asks for MIDI (SysEx) permission: allow it. iPhones have no Web MIDI, so they cannot install.</li>
+          <li>Back up first if you have projects you want to keep.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>What this beta brings</h3>
+        <ul>
+          <li>The LED screen: four lights, the dot face, COLOR as DOTS, DARK or GLOW.</li>
+          <li>HOME's animations across the whole screen, the signal dome among them.</li>
+          <li>RADIO, the receiver, as an engine, with its capture and chop.</li>
+          <li>Voices as small chops of phonemes, low in the mix.</li>
+          <li>EUCLID as a modifier: ROTATE, HITS and STEPS reshape what a track already plays.</li>
+          <li>DRUM-S, SAMPLER, GRAIN, EXT; GEN in twelve styles; SAMPLES in the editor.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="warn" role="note">
+      <p><b>This is a test build.</b> Back up first if you have projects you want to keep.</p>
+      <p>Use it at your own risk.</p>
+    </div>
+  </div>
+</section>
 </main>
+
+<footer class="wrap foot">
+  <p>GPL-3.0 · Juan Jiant · based on Felucca (Leo Kuroshita, Hügelton Instruments) · type JetBrains Mono, <a href="fonts/OFL-JetBrainsMono.txt">SIL OFL 1.1</a> · GOLPE bank cut from the free library <a href="https://drive.google.com/drive/folders/12T5M8vR0Oa6RjI6TuzUAjPpdHDKAT16o">“Stems, Loops, and Samples”</a> by <b>Guido1291</b> (shared on Reddit, r/WeAreTheMusicMakers, free to use).</p>
+  <p><a href="emu/">Emulator</a> · <a href="webapp/installer/">Installer</a> · <a href="guia/en.html">Guide</a> · <a href="guia/">Guía (español)</a> · <a href="webapp/editor/">Editor</a></p>
+</footer>
+
+<script src="led.js"></script>
+<script>LED.start();</script>
 </body>
 </html>

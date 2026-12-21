@@ -6,40 +6,55 @@
 <title>JIANT EAR · Guide</title>
 <style>
 /* VOICE: a friend explaining the instrument, plain words, steps you can follow with the FM-1 in hand
-   IDEA: the firmware's rooms again: each part of the guide a flat colour card, steps as numbered balls
-   LAYOUT: one column for a phone; a contents row of pills, then the cards */
+   IDEA: the receiver's manual, noir: black night, white text, white planes for emphasis; (beta91) the receiver's LED panel
+         over the title (../led.js), the parts of the guide as numbered bands, steps as white squares
+   LAYOUT: one column for a phone; a contents row of outlined tags, then the parts */
 *{box-sizing:border-box;min-width:0}
-main{max-width:640px;margin:0 auto;padding:10px 18px 40px}
-.top{display:flex;align-items:center;gap:12px;margin:16px 0 4px}
+body{overflow-x:hidden}
+.gb{position:relative;height:clamp(180px,26vw,300px);overflow:hidden}
+.gb canvas{display:block;width:100%;height:100%}
+main{max-width:760px;margin:0 auto;padding:10px 20px 40px;counter-reset:part}
+.top{display:flex;align-items:center;gap:12px;margin:22px 0 8px}
 .top a{font-size:14px}
-h1{margin:0!important;font-size:38px!important}
-.sub{color:var(--dim);margin:0 0 16px}
-nav{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 18px}
-nav a{background:var(--e-ink);color:var(--e-cream);text-decoration:none;border-radius:999px;padding:5px 12px;font:800 13px/1.2 "Inter EAR",sans-serif}
-section{border-radius:26px;padding:4px 20px 16px;margin:0 0 14px;background:#fff8e6}
-section.y{background:var(--e-yel)} section.c{background:var(--e-cobalt);color:var(--e-cream)} section.p{background:var(--e-pink)}
-section.c a{color:var(--e-cream)}
-h2{font-size:22px!important;margin:16px 0 8px!important}
-h3{font:900 15px/1.2 "Inter EAR",sans-serif;text-transform:uppercase;margin:14px 0 4px}
-p,li{font-size:14.5px;line-height:1.5}
-ul{padding-left:20px;margin:4px 0}li{margin:4px 0}
-ol{list-style:none;counter-reset:s;padding:0;margin:6px 0}
-ol>li{counter-increment:s;position:relative;padding-left:36px;margin:8px 0}
-ol>li::before{content:counter(s);position:absolute;left:0;top:0;width:26px;height:26px;border-radius:50%;background:var(--e-ink);color:var(--e-cream);
-  display:grid;place-items:center;font:900 13px/1 "Inter EAR",sans-serif}
-section.c ol>li::before{background:var(--e-cream);color:var(--e-cobalt)}
-b.k{display:inline-block;border-radius:999px;padding:0 8px;background:var(--e-ink);color:var(--e-cream);font:800 12.5px/1.6 "Inter EAR",sans-serif}
-section.c b.k{background:var(--e-cream);color:var(--e-cobalt)}
-table{border-collapse:collapse;width:100%;font-size:13.5px;margin:6px 0}
-td,th{text-align:left;padding:5px 6px;border-bottom:1px solid rgba(0,0,0,.12);vertical-align:top}
-th{font:900 12px/1.2 "Inter EAR",sans-serif;text-transform:uppercase}
-.tip{border-radius:16px;background:rgba(255,255,255,.55);padding:8px 12px;margin:10px 0 4px;font-size:13.5px}
-section.c .tip{background:rgba(255,255,255,.14)}
-.small{font-size:13px;margin-top:22px;color:var(--dim)}
-.lang{font-size:.85em;opacity:.8}
+main h1{margin:0!important;font-size:clamp(40px,8vw,72px)!important;letter-spacing:-.02em!important;line-height:.95!important}
+.sub{margin:0 0 16px;font-size:15px}
+nav{display:flex;flex-wrap:wrap;gap:6px;margin:22px 0 30px}
+nav a{border:1px solid #fff;text-decoration:none;padding:6px 10px;font:800 12px/1.2 "EAR Mono",monospace;text-transform:uppercase;letter-spacing:.06em}
+nav a:hover,nav a:focus-visible{background:#fff;color:#000!important}
+section{padding:8px 0 22px;margin:0;border-top:1px solid #fff;counter-increment:part}
+section>h2{font-size:clamp(22px,3.6vw,30px)!important;margin:22px 0 12px!important;letter-spacing:.01em!important;line-height:1.1!important}
+section>h2::before{content:counter(part,decimal-leading-zero)!important;width:auto!important;height:auto!important;background:#fff;color:#000;
+  font-size:13px;padding:5px 7px;margin-right:14px!important;vertical-align:.35em!important;letter-spacing:.08em}
+section.c{background:#fff;color:#000;padding:8px 22px 24px;margin:0 -22px;border-top:0}
+section.c a{color:#000}
+section.c a:hover{background:#000;color:#fff!important}
+section.c>h2::before{background:#000;color:#fff}
+section.p{border-top:3px solid #fff}
+h3{font:800 14px/1.25 "EAR Mono",monospace;text-transform:uppercase;letter-spacing:.06em;margin:18px 0 6px}
+section.c h3{color:#000!important}
+p,li{font-size:15px;line-height:1.6}
+ul{padding-left:20px;margin:6px 0}li{margin:5px 0}
+ul>li::marker{content:"\25A0  ";font-size:.7em}
+ol{list-style:none;counter-reset:s;padding:0;margin:8px 0}
+ol>li{counter-increment:s;position:relative;padding-left:40px;margin:10px 0}
+ol>li::before{content:counter(s);position:absolute;left:0;top:1px;width:26px;height:26px;background:#fff;color:#000;
+  display:grid;place-items:center;font:800 13px/1 "EAR Mono",monospace}
+section.c ol>li::before{background:#000;color:#fff}
+b.k{display:inline-block;padding:0 6px;border:1px solid #fff;font:800 12.5px/1.6 "EAR Mono",monospace;letter-spacing:.04em}
+section.c b.k{border-color:#000}
+table{border-collapse:collapse;width:100%;font-size:13.5px;margin:8px 0}
+td,th{text-align:left;padding:7px 6px;border-bottom:1px solid #fff;vertical-align:top}
+section.c td,section.c th{border-color:#000!important;color:#000!important}
+th{font:800 12px/1.2 "EAR Mono",monospace;text-transform:uppercase}
+.tip{border:1px solid #fff;padding:10px 14px;margin:12px 0 4px;font-size:14px}
+section.c .tip{border-color:#000}
+.small{font-size:12.5px;margin-top:28px}
+.lang{font-size:.85em}
+@media (max-width:640px){main{padding:6px 16px 36px}section.c{padding:8px 16px 22px;margin:0 -16px}td,th{padding:6px 4px}}
 </style>
 </head>
 <body>
+<div class="gb"><canvas data-led="hero" data-glitch=".03" role="img" aria-label="The receiver's panel in dots: a dome rising over a dotted horizon, rings of signal going out"></canvas></div>
 <main>
   <p class="lang"><a href="./">Español</a> · <b>English</b></p>
   <div class="top"><h1>EAR Guide</h1></div>
@@ -55,13 +70,13 @@ section.c .tip{background:rgba(255,255,255,.14)}
   <section id="que">
     <h2>What JIANT EAR is</h2>
     <p>It's a firmware for the <b>M-VAVE FM-1</b> that turns it into a <b>sample box</b>. Six tracks, each one
-    with one of four engines that play recorded sounds. The sounds come from the factory, get recorded on the device or are uploaded from your computer.</p>
+    with one of five engines that play recorded sounds. The sounds come from the factory, get recorded on the device or are uploaded from your computer.</p>
     <ul>
       <li><b>16 sound slots</b> and <b>3 factory banks</b>: OBJETO, DURO and GOLPE.</li>
       <li><b>Record on the device</b> whatever comes in over USB or whatever is playing (resample), in time with the bar.</li>
       <li><b>Upload WAVs</b> from the web editor, over the same cable.</li>
       <li>64-step sequencer, songs, EUCLID, FUGUE, SCENE, all the effects and the modulation matrix.</li>
-      <li><b>GEN</b>: a die that rolls you a complete beat across all six tracks.</li>
+      <li><b>GEN</b>: a die that rolls you a part for the selected track, that fits the others.</li>
     </ul>
     <div class="tip">JIANT FM projects open just the same: sequences, songs and effects are kept. The tracks switch to EAR engines.</div>
   </section>
@@ -70,12 +85,13 @@ section.c .tip{background:rgba(255,255,255,.14)}
     <h2>The panel in 30 seconds</h2>
     <ul>
       <li><b class="k">ALGORITHM</b> picks the track (T1 to T6).</li>
-      <li>The buttons open the <b>rooms</b>: HOME, EDIT, ENV, LFO, FX, SEQ, SCL, ARP, GLO, SAVE. Each room has its own colour.</li>
-      <li><b class="k">SELECT</b> steps through the room's pages (the tabs at the top of the screen).</li>
-      <li><b class="k">KNOB 1–4</b> move the four balls at the bottom of the screen.</li>
-      <li><b class="k">PRESETS</b> browses the track's sounds. The list runs through all four engines, so PRESETS also changes the engine.</li>
+      <li>The buttons open the <b>rooms</b>: HOME, EDIT, ENV, LFO, FX, SEQ, SCL, ARP, GLO, SAVE. Each room has its own colour. From another room, a button opens its first page (HOME and SAVE remember theirs).</li>
+      <li><b class="k">SELECT</b> steps through the room's pages. At the top there's a row of blocks: the track, a block per tab (the open one in cream, with its page, e.g. DELAY 1/3) and the tempo. While you turn a knob, the row takes its colour and says what it does.</li>
+      <li><b class="k">KNOB 1–4</b> move the four blocks at the bottom of the screen. Each block shows the name and the value in big type, and a small ball on a line marks where the knob is.</li>
+      <li><b>On Noir (LED screen):</b> under the title there is a row of dots, one per page: each group is one tab of the room and the open page is white. Bar pages (DEST, MOD, MOD SEQ) show one line per knob with its full name, the bar and the value. Turning a knob turns its name white and shows the value big on a dark block.</li>
+      <li><b class="k">PRESETS</b> browses the track's sounds. The list runs through all five engines, so PRESETS also changes the engine.</li>
       <li><b class="k">OCT+</b> and <b class="k">OCT−</b> confirm or cancel when the screen asks.</li>
-      <li><b>Out of ideas?</b> In HOME, <b class="k">OCT+</b> rolls a different Euclidean pattern on every track: drums with their density and rotation, and the melodic tracks as bass, chords, melody and arpeggio. Keep pressing until you like something; <b class="k">OCT−</b> undoes. Fine-tune it afterwards in SEQ › EUCLID.</li>
+      <li><b>Out of ideas?</b> In HOME, <b class="k">OCT+</b> rolls a different Euclidean pattern on every track: drums with their density and rotation, and the melodic tracks as bass, chords, melody and arpeggio. Keep pressing until you like something; <b class="k">OCT−</b> undoes. Fine-tune it afterwards in SEQ › EUCLID. (With a DRUM-S track selected, OCT plays the kit's octaves instead: OCT+ FILLS, OCT+ twice RATCH SETS, OCT− FLAM and KICK / TOM.)</li>
     </ul>
   </section>
 
@@ -121,6 +137,7 @@ section.c .tip{background:rgba(255,255,255,.14)}
       <li><b>The strip of 16 squares at the bottom</b> shows where each sample lives. Red: in RAM, not saved (lost at power-off). Green: saved in flash. Yellow: edited, not saved. Grey: factory. On the right you see how much RAM is left, in seconds. If it says FULL, SAVE or RESET a slot.</li>
       <li><b>TRIM:</b> START and END mark what stays. With DO on CUT, <b class="k">OCT+</b> trims. With DO on SAVE, <b class="k">OCT+</b> saves it to flash (with the music stopped). Trimming a sample in RAM frees up room to record more.</li>
       <li><b>PUNCH</b> (kits only): PUNCH boosts the attack and body, SNAP the click, BOOM the lows and DRIVE saturates. At 0 the kit stays as it was.</li>
+      <li><b>Chords:</b> play 3 or more notes at once on a melodic track and the chord name shows at the top of the screen, with root and extensions (CMAJ7, DMIN7, G7-9, C/E). Minor is written MIN and flat as a dash.</li>
       <li><b>MORPH</b> (SAMPLER, GRAIN and EXT): another slot (<b>TO</b>) plays under the track, starting with each note at its pitch. <b>MORPH</b> sets how much. <b>BLEND</b>: XFADE goes from one to the other, LAYER adds them, RING multiplies them and FOLLOW gives the other one the track's dynamics. <b>MOVE</b> moves it on its own, slow to fast.</li>
       <li><b>RESAMPLE:</b> records a track (T1 to T6), MAIN or the input into a slot (<b>TO</b>; THIS is the track's). Set DO to GO and press <b class="k">OCT+</b>: while playing, it starts at the next bar. Try recording MAIN into a free slot and using it in MORPH.</li>
       <li><b>No dead knobs:</b> if a mode doesn't use a knob, it gives it another job and its name changes. In SAMPLER, outside SLICE, SLICES becomes <b>CYCLE</b> (each note plays the next part). Outside LOOP, XFADE becomes <b>FADE</b> (fades out the end of the sample). In GRAIN OSC, DENSITY becomes <b>SKIP</b> (skips periods). In GRAIN, FEEDBACK on a slot repeats the grains like an echo. In EXT, GAIN and WIDTH also shape the voices.</li>
@@ -135,11 +152,11 @@ section.c .tip{background:rgba(255,255,255,.14)}
       <li>Tuning only moves by octaves, so it stays in key.</li>
       <li><b class="k">OCT+</b> keeps it, <b class="k">OCT−</b> goes back to the previous one and <b class="k">SELECT</b> rolls again.</li>
     </ul>
-    <p>In <b class="k">HOME</b>, <b class="k">OCT+</b> rolls new ideas on every track: patterns and sounds. <b class="k">OCT−</b> undoes.</p>
+    <p>In <b class="k">HOME</b>, <b class="k">OCT+</b> rolls new ideas on every track: patterns and sounds. <b class="k">OCT−</b> undoes. On a DRUM-S track OCT is the kit's octaves: FILLS and RATCH SETS above, FLAM and KICK / TOM below.</p>
   </section>
 
   <section id="motores">
-    <h2>The four engines</h2>
+    <h2>The five engines</h2>
     <p>Each engine has EDIT pages. They all have a <b>REC</b> page (SRC, BARS, RATE, DO): in EDIT, turn <b class="k">SELECT</b> until you see it.</p>
     <table>
       <tr><th>Engine</th><th>What it does</th><th>Pages</th></tr>
@@ -148,15 +165,18 @@ section.c .tip{background:rgba(255,255,255,.14)}
       <tr><td><b>SAMPLER</b></td><td>One sample across the keys, pitched or sliced. C4 plays the octave where the sample lives: a bass sounds low, a lead high, without touching OCT.</td>
         <td>SAMPLE (SLOT, START, LENGTH, MODE: ONE, GATE, LOOP, PING, REV, SLICE; the ENV envelope works in all of them: in ONE, REV and SLICE, REL at maximum lets the whole sample play) · WARP · KEYS · REC · SHAPE (XFADE, STRETCH, SHIFT, CONTRAST)</td></tr>
       <tr><td><b>GRAIN</b></td><td>Stereo granular: clouds, textures, freezing a sound.</td>
-        <td>CLOUD (SLOT, LIVE or MST, POS, SIZE, DENSITY) · SPRAY · TRAVEL · REC · OSC FB (PLAY, FORMANT, FEEDBACK, SHIMMER)</td></tr>
+        <td>CLOUD (SLOT, LIVE or MST, POS, SIZE, DENSITY) · TUNE (the part ±3 octaves for basses, FORMANT, GLIDE, DETUNE) · SPRAY · TRAVEL · REC · OSC FB (PLAY, FORMANT, FEEDBACK, SHIMMER)</td></tr>
       <tr><td><b>EXT</b></td><td>Processes whatever comes in over USB live: tunes it to the keys, freezes it, dirties it up.</td>
         <td>INPUT (THRU, GAIN, FREEZE, WIDTH) · PROCESS · VOICES · REC</td></tr>
+      <tr><td><b>RADIO</b></td><td>The receiver: a hundred stations on a dial (87.50–107.48 MHz), each playing songs made of the sample slots, never the same twice; static between stations. <b>CAPTURE</b> (EDIT 4): LOOP holds the song now on 1, 2, 4 or 8 bars, START its first bar, SONG its number (saved with the project: a few bytes, no audio). OCT+ records it as audio into TARGET at RATE, the loop's length from its first bar (a slot holds about 3 s at 22K, 6 s at 11K); OCT− chops TARGET into a kit.</td>
+        <td>AIR (DIAL, EXTREME, GAIN, KEYS: GATE, AIR, SEEK) · PROCESS (FEEDBK, TONE, DESTROY, PARTS) · STATION (PITCH, SCAN, WEIRD, TARGET)</td></tr>
     </table>
     <p>Tracks at power-on: DRUM-S, SAMPLER (bass), SAMPLER, GRAIN, SAMPLER and EXT.</p>
     <p><b>SHAPE in SAMPLER.</b> <b>STRETCH</b> lengthens or shortens the sample without changing pitch (×4 either way). <b>SHIFT</b> changes pitch ±24 semitones without changing length. <b>CONTRAST</b> turned up lowers the quiet parts (drier and choppier) and turned down raises them (the sustained tail). The first 10 ms always sound as recorded, so the attack isn't lost. They don't act in REV or PING. Presets: <b>SLOWPAD</b> and <b>OCTKEYS</b>.</p>
-    <p><b>MORPH in DRUM-S.</b> Each hit goes from sound <b>A</b> (its kit's) to <b>B</b>, as far as <b>MORPH</b> says. <b>TO</b> picks B: <b>KIT</b> is the same sound in the other kit (kick to kick); <b>1–16</b> is that slot for every sound in the kit. The screen shows A on top and B below, with their names, and the middle bar shows how much of each is playing. <b>BLEND</b> sets how they mix (XFADE, LAYER, RING, VEL, SPEC).</p>
+    <p><b>MORPH in DRUM-S.</b> Each hit goes from sound <b>A</b> (its kit's) to <b>B</b>, as far as <b>MORPH</b> says. <b>TO</b> picks B: <b>KIT</b> is the same sound in the other kit (kick to kick); <b>1–16</b> is that slot for every sound in the kit. The screen shows A on top and B below, with their names, and the middle bar shows how much of each is playing. <b>BLEND</b> sets how they mix (XFADE, LAYER, RING, VEL, SPEC, SCALE, HIT). For a B that is not a drum (KEYS, BASS, PAD…): <b>SCALE</b> plays it in the song's scale, each kit sound making its own melody from the step it falls on (the same every time round); <b>HIT</b> turns it into its lane's drum: kick and tom, B's body swept down and dark; snare, clap and rim, its middle with noise; the hats, its top with noise; each with its own short decay.</p>
     <div class="tip"><b>Resample + MORPH:</b> on the REC page of any track, set SRC to MAIN (or T1–T6), pick the slot in TARGET and record. Then, in DRUM-S, set TO to that slot and raise MORPH: the kit gradually turns into what you recorded.</div>
     <p><b>Sidechain (DUCK) and PUNCH:</b> they're in <b class="k">FX</b> › MASTER. Each <b>KICK</b> hit on a DRUM-S track ducks the other tracks (not the DRUM-S ones). <b>DUCK</b> sets how much (100 = −30 dB) and <b>D.REL</b> how long it takes to come back (40 to 600 ms). <b>PUNCH</b> fattens DRUM-S hits: more body, without pushing the peak or the tail. The KICK is the first sound in the kit (slot 1 in kit A, 9 in B): any sample you put there triggers the sidechain.</p>
+    <p><b>PUNCH KEYS:</b> on any SEQ page, hold <b class="k">SEQ</b> and tap <b class="k">FX</b> to turn it on or off (also in <b class="k">MENU</b> › AUDIO › PUNCH KEYS). When on, the keys that carry a punch-in effect (D4 to F5: OCT−, OCT+, HALF, DECAY, STUTTER, ATK, ARP, RND, and LOOP 3 on G#4) stop playing notes and apply their effect <b>to the selected track only</b> while held, no FX button needed. Let go and it's gone. The other keys still play notes.</p>
     <p><b>FEEDBK</b> (SAMPLER, DRUM-S and EXT) is FM feedback, like an FM operator's: the output modulates the playback of the sound itself. A little adds harmonics; halfway takes it to a saw; higher, to noise. Its intensity follows the note you play.</p>
     <p><b>GRAIN on the mix (MST).</b> With SLOT on <b>MST</b>, GRAIN granulates what the other tracks are playing: it's a granular delay. <b>LIVE</b> does the same, but takes the input if audio is coming in over USB. Its own sound doesn't feed back in, except through <b>FEEDBACK</b> (OSC FB page): each echo stays at that percentage of the previous one, whatever the material, and at 100% the echoes sustain. <b>SHIMMER</b> raises some grains an octave; with FEEDBACK, each pass goes up another, like a shimmer reverb. To try it, load the <b>ECHOES</b> and <b>HALO</b> presets.</p>
   </section>
@@ -165,7 +185,7 @@ section.c .tip{background:rgba(255,255,255,.14)}
     <h2>Samples: slots and banks</h2>
     <ul>
       <li>There are <b>16 slots</b>. Slots 1 to 8 are the kit (KICK, SNARE, CLAP, CHAT, OHAT, TOM, RIM, PERC). Slots 9 to 16 are the
-      sounds to play: KEYS, PAD, LEAD, BASS, BELL, AIR, LOOP, FX.</li>
+      sounds to play: VOZ1, PAD, VOZ2, DRONE, VOZ3, VOZ4, LOOP, BEAT (voices, a pad, a drone and two beats, the same in every bank).</li>
       <li>There are <b>3 factory banks</b>, and you pick one in <b>SAVE › TOOLS › BANK</b>. The chosen bank is saved with the project.
         <ul>
           <li><b>OBJETO</b> (the default at power-on): in slots 1 to 8, a classic analog drum machine, synthesized (kick with pitch drop, snare, clap, closed and open hats, tom, rim and cowbell); in 9 to 16, piano, a string section, a synth lead, a synth bass, a bell, a pad, a drum loop and a wobble, taken from the stems of the free library <a href="https://drive.google.com/drive/folders/12T5M8vR0Oa6RjI6TuzUAjPpdHDKAT16o">"Stems, Loops, and Samples"</a> by <b>Guido1291</b> (shared on Reddit, r/WeAreTheMusicMakers, free to use).</li>
@@ -246,7 +266,7 @@ section.c .tip{background:rgba(255,255,255,.14)}
 
   <section id="gen" class="p">
     <h2>GEN: the die</h2>
-    <p>In <b>SEQ</b>, the <b>GEN</b> tab rolls two bars of music across all six tracks: drums, bass (following the kick), chords and melodies,
+    <p>In <b>SEQ</b>, the <b>GEN</b> tab rolls two bars on the selected track only (ALGORITHM picks the track): drums, bass (following the kick), chords or melody, by its place among the tracks,
     in each track's scale.</p>
     <ul>
       <li><b>KNOB 1 STYLE</b>: BOOM, HOUSE, TECHNO, BREAK, DUB, AFRO. <b>KNOB 2 DENS</b>: how much plays. <b>KNOB 3 SWING</b>. <b>KNOB 4 SEED</b>.</li>
@@ -272,6 +292,7 @@ section.c .tip{background:rgba(255,255,255,.14)}
       <li><b>SAVE</b>: 8 projects with 4 parts (A–D) each, ARRANGE to chain them, and songs.</li>
       <li><b>FX</b>: SENDS, DIST, DELAY, SPACE (the reverb), STUT (stutters) and MASTER. <b>MENU › DISPLAY › FLASH</b>: the background changes colour at most 3 times a second; SOFT (factory) fades it, ON cuts, OFF keeps it still. <b>LFO</b>, <b>ENV</b> and the modulation matrix, as in JIANT FM.</li>
       <li><b>MIDI</b> over USB, TRS and Bluetooth. <b>USB audio</b> in and out.</li>
+      <li><b>GLO &gt; MIDI OUT</b>: each track's MIDI output channel. KNOB 1 picks the track, KNOB 2 its channel (factory: T1 on 1 … T6 on 6). For example, T1 to channel 10 of your synth, no computer needed.</li>
     </ul>
   </section>
 
@@ -304,5 +325,7 @@ section.c .tip{background:rgba(255,255,255,.14)}
 
   <p class="small">GPL-3.0 · Juan Jiant · based on Felucca (Leo Kuroshita, Hügelton Instruments) · OBJETO bank: samples from the free library <a href="https://drive.google.com/drive/folders/12T5M8vR0Oa6RjI6TuzUAjPpdHDKAT16o">"Stems, Loops, and Samples"</a> by <b>Guido1291</b> (shared on Reddit, r/WeAreTheMusicMakers, free to use).</p>
 </main>
+<script src="../led.js"></script>
+<script>LED.start();</script>
 </body>
 </html>

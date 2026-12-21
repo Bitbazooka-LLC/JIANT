@@ -60,9 +60,15 @@ static void sr_sends(track_t *t, uint32_t role)
     t->p[P_DLY] = (int16_t)(role == SR_BASS ? sr_rr(0, 15) : role == SR_PAD ? sr_rr(10, 40) : sr_rr(15, 50));
     t->p[P_REV] = (int16_t)(role == SR_BASS ? sr_rr(5, 25) : role == SR_PAD ? sr_rr(30, 80) : sr_rr(15, 50));
 }
-static uint32_t sr_slot(uint32_t role)                  /* a tonal slot (9..16: KEYS PAD LEAD BASS BELL AIR LOOP FX) */
+/* (beta80) the factory's 9..16: VOZ1 PAD VOZ2 DRONE VOZ3 VOZ4 LOOP BEAT; a voice's loop a few periods long, a wave */
+static int sr_voice(uint32_t sl) { return sl == 8u || sl == 10u || sl == 12u || sl == 13u; }
+static int32_t sr_vpos(uint32_t sl)                     /* .. its loudest vowels (START, POS), a little either side */
 {
-    static const uint8_t SB[] = {11, 11, 11, 8, 10, 15}, SP[] = {9, 9, 13, 13, 8, 12, 10}, SL[] = {10, 10, 12, 12, 8, 15, 14, 9};
+    return clamp((sl == 8u ? 98 : sl == 10u ? 75 : sl == 12u ? 76 : 4) + sr_rr(-4, 10), 0, 120);
+}
+static uint32_t sr_slot(uint32_t role)                  /* a tonal slot by role */
+{
+    static const uint8_t SB[] = {11, 11, 8, 10, 12, 13}, SP[] = {9, 9, 11, 8, 10, 12, 13}, SL[] = {8, 10, 12, 13, 9, 14};
     return role == SR_BASS ? SB[rng() % sizeof SB] : role == SR_PAD ? SP[rng() % sizeof SP] : SL[rng() % sizeof SL];
 }
 static void sr_sampler(track_t *t, uint32_t role)
@@ -72,8 +78,9 @@ static void sr_sampler(track_t *t, uint32_t role)
     uint32_t slot = sr_slot(role), mode;
     int32_t tune;
     mode = role == SR_BASS ? MB[rng() % sizeof MB] : role == SR_PAD ? MP[rng() % sizeof MP] : ML[rng() % sizeof ML];
-    if (slot == 14u && sr_ch(50)) mode = SM_SLICE;      /* (the loop: cut in slices, each key one) */
-    if (slot == 12u && mode == SM_LOOP) mode = SM_ONE;  /* (a bell rings out) */
+    if (slot == 14u && sr_ch(65)) mode = sr_ch(33) ? SM_SLICE : sr_ch(50) ? SM_BEAT : SM_CHOP;   /* (the loop: cut in slices, each key one; or
+                                                         * (beta80) its hits on the grid, the tempo's) */
+    if (sr_voice(slot)) mode = sr_ch(80) ? SM_LOOP : SM_PING;   /* (a voice: its wave, CYCLES below) */
     if (role == SR_BASS)
         tune = slot == 11u ? (sr_ch(25) ? -12 : 0) : sr_ch(60) ? -24 : -12;
     else if (role == SR_PAD)
@@ -81,7 +88,7 @@ static void sr_sampler(track_t *t, uint32_t role)
     else
         tune = sr_ch(30) ? 12 : sr_ch(15) ? -12 : 0;
     t->p[P_E0] = (int16_t)slot;
-    t->p[P_E1] = (int16_t)(sr_ch(30) && mode != SM_SLICE ? sr_rr(0, 50) : 0);
+    t->p[P_E1] = (int16_t)(sr_voice(slot) ? sr_vpos(slot) : sr_ch(30) && mode != SM_SLICE ? sr_rr(0, 50) : 0);
     t->p[P_E2] = (int16_t)(mode == SM_LOOP || mode == SM_PING ? sr_rr(25, 127) : sr_rr(70, 127));
     t->p[P_E3] = (int16_t)mode;
     t->p[P_E4] = (int16_t)tune;
@@ -96,6 +103,12 @@ static void sr_sampler(track_t *t, uint32_t role)
     sr_x(t, SX_STRETCH, sr_ch(15) ? sr_rr(-40, 40) : 0);
     sr_x(t, SX_SHIFT, sr_ch(10) ? (sr_ch(50) ? 12 : -12) : 0);
     sr_x(t, SX_CONTR, sr_ch(20) ? sr_rr(-40, 40) : 0);
+    sr_x(t, SX_CYC, sr_voice(slot) ? sr_rr(1, role == SR_BASS ? 2 : 3) : 0);   /* (beta80) LOOP: a voice a wave, */
+    if (sr_voice(slot) && ear_x(t, SAMPLE_X, SX_CYC) > 1)   /* (2 and 4 periods: an octave down, two; back up one) */
+        t->p[P_E4] = (int16_t)clamp(t->p[P_E4] + 12, -24, 24);
+    sr_x(t, SX_FINE, 0);                                /* in tune, moving through the voice now and then, each note */
+    sr_x(t, SX_SCAN, sr_voice(slot) && sr_ch(60) ? sr_rr(5, role == SR_PAD ? 25 : 45) : 0);   /* its vowel */
+    sr_x(t, SX_VARY, sr_voice(slot) && sr_ch(40) ? sr_rr(20, 100) : 0);
     t->p[P_VOICE] = role == SR_BASS ? V_LEGATO : V_POLY;
     sr_env(t, role, mode == SM_ONE || mode == SM_REV || mode == SM_SLICE);
 }
@@ -109,6 +122,14 @@ static void sr_grain(track_t *t, uint32_t role)
     t->p[P_E5] = (int16_t)sr_rr(40, 127);               /* SPREAD */
     t->p[P_E6] = (int16_t)(sr_ch(25) ? sr_rr(5, 40) : 0);   /* DETUNE */
     t->p[P_E7] = (int16_t)(sr_ch(20) ? sr_rr(10, 60) : 0);   /* REVERSE */
+    if (sr_voice((uint32_t)t->p[P_E0]) && sr_ch(65)) {  /* (beta80) a voice as an oscillator: 2 .. 3 periods a grain */
+        sr_x(t, GX_PLAY, GP_OSC);
+        t->p[P_E1] = (int16_t)sr_vpos((uint32_t)t->p[P_E0]);
+        t->p[P_E2] = (int16_t)sr_rr(26, 76);
+        sr_x(t, GX_FORM, sr_ch(50) ? 0 : sr_rr(-7, 7));
+        t->p[P_E7] = 0;
+    } else
+        sr_x(t, GX_PLAY, GP_CLOUD);
     t->p[P_VOICE] = role == SR_BASS ? V_LEGATO : V_POLY;
     sr_env(t, role == SR_BASS ? SR_BASS : SR_PAD, 0);
 }

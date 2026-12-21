@@ -15,7 +15,7 @@ static const param_desc_t EXT_X[8] = {
     {"SIZE", F_PCT, 0, 127, 60, 0},
     {"DELAY", F_PCT, 0, 127, 0, 0},
     {"KEYS", F_ENUM, 0, 1, 0, N_EXT_KEYS},
-    {"TARGET", F_ENUM, 0, 15, 15, N_EAR_SLOT},
+    EAR_X_NONE,                                         /* (beta79: TARGET gone, SAVE > SAMPLES records) */
     {"SRC", F_ENUM, 0, 9, 0, N_REC_SRC}, {"BARS", F_ENUM, 0, 5, 2, N_REC_BARS},
     {"RATE", F_ENUM, 0, 5, 1, N_REC_RATE}, {"DO", F_ENUM, 0, 3, 0, N_REC_DO},
 };
@@ -47,6 +47,7 @@ static void ext_note_on(struct track *t, voice_t *v)
         ev->pan = (int16_t)(vi & 1u ? pl : -pl);
     }
     ear_last_note[(uint32_t)(t - trk) % NTRK] = v->note;
+    ear_fs[(uint32_t)(t - trk) % NTRK].age = 0;
     ear_mo_n[(uint32_t)(t - trk) % NTRK]++;
 }
 

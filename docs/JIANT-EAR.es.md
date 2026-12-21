@@ -1641,3 +1641,193 @@ CLAP, CHAT y OHAT (los tres bancos) pasan de µ-law 8 bit a ADPCM 4 bit. El ruid
   - **OFF:** el fondo no cambia nunca; solo se mueven las formas. El stutter no pinta la pantalla.
   - Se guarda en los bits 3 y 4 de `ui_help_off`. Las configuraciones viejas tienen 0 ahí, así que arrancan en SOFT.
 - **Medido en el emulador**, contando los saltos de brillo del fondo, con la secuencia de fábrica sonando: EDIT pasó de 8 a 3 por segundo como máximo, y el stutter con el patrón GATE de 8 a 0.
+
+### 0.57 La pantalla nueva: B4, la franja es el medidor (beta49)
+- **El pedido:** «Dale B4, pero que lo de arriba ocupe toda la pantalla, sigo viendo vacíos». La pantalla es muy chica, así que no tiene que quedar espacio sin usar entre el dibujo y los parámetros. El mock con las opciones está en el lienzo «EAR UI: rediseños».
+- **Reparto:** 22 px de bloques arriba, 142 de dibujo (antes 120) y 76 de franjas (antes 72 de pelotas). Entre las zonas solo hay líneas negras de 1 px.
+- **Arriba (`play_top_`):** bloques planos de borde a borde.
+  - La pista, en su color y con su número.
+  - Un bloque por pestaña. La abierta va en crema, es 1,7 veces más ancha y lleva su página («DELAY 1/3»). Las otras se recortan sin puntos suspensivos (SEN, SPAC).
+  - El tempo: crema mientras suena, rojo mientras graba.
+  - Mientras girás una perilla, el centro del renglón toma el color de esa perilla y dice qué hace. Los mensajes se muestran igual.
+  - Sin pestañas (HOME, una capa), va el nombre con el sonido más claro al lado.
+- **Abajo (`play_bot`):** cuatro columnas de 60 px sobre las perillas.
+  - Cada una se llena con el color de la sala hasta el valor (`pl_card.r`). Arriba de eso va el mismo color oscurecido un 32 %. Un valor sin recorrido la llena entera.
+  - El nombre va arriba y el valor debajo, en la letra más grande que entre.
+  - La perilla que girás lleva el nombre en una etiqueta negra.
+  - Una acción (LOAD, SAVE) dice «OCT+».
+- **El dibujo:**
+  - Los dibujos hechos para 120 filas se dibujan corridos 11 px hacia abajo (`cv_oy = PL_MID_PAD`), así quedan centrados.
+  - Su fondo cubre los 142 px (`pl_ground`, `pl_ground_h`), así no quedan franjas vacías arriba ni abajo.
+  - El de STUT (`pm_slcr`) se rehízo de borde a borde:
+    - Los 16 pasos ocupan todo el alto, con las bandas de las repeticiones y las marcas de los modificadores al pie.
+    - El paso que suena va hueco, con un marco.
+    - El paso que editás lleva una barra arriba.
+- **Pendiente:** en EDIT ya no se ve el nombre del sonido arriba (está en HOME). La idea es mostrarlo un par de segundos al cambiar de sonido, en el mismo renglón.
+
+### 0.58 Franja de perillas baja, números grandes y bolita (beta50)
+- **El pedido:** «Las barras de los 4 knobs son extremadamente altas, tapan animaciones y pantallas, los números o parámetros están muy chiquitos ... no me gusta la diferenciación con el color más oscuro ... me gustaban mucho más los círculos, pero quizás es más claro con las barras».
+- **Reparto:** 22 px de bloques arriba, 174 de dibujo (antes 142) y 44 de perillas (antes 76). Los dibujos de 120 filas quedan centrados (`PL_MID_PAD` 27) y su fondo llega a los bordes. El lienzo de la pantalla (`CV_MAX`) pasa a 240 × 174 (+11,5 KB del pool, que tenía lugar).
+- **Cada perilla (`play_bot`):** un bloque de un solo color plano de la sala, sin la parte oscura. Arriba, el nombre chico. En el medio, el valor grande, en la letra de números (`AF_V`) si entra. Abajo, una línea fina con una bolita donde está el valor (la claridad de la barra con los círculos de antes). Si el valor no tiene rango, no hay línea. La que se gira lleva el nombre en una etiqueta negra. Las acciones (LOAD, SAVE) muestran OCT+.
+- **Listas con el alto nuevo:** ARP, CHORD, TOOLS y las filas de GLO se reparten en las 174 filas, y la lista de sonidos muestra 7 en lugar de 5.
+
+### 0.59 Pantallas nuevas a partir de los mocks elegidos (beta51)
+- **El pedido:** el dueño eligió del lienzo de rediseños las pantallas que van bien, como «un punto medio entre todo esto». Todo plano, sin brillos, con tintas sobre noche.
+- **ENV:** la envolvente como una sola forma plana que llena el dibujo: el ataque crema, el decay amarillo, el sustain rosa y el release celeste, con su nombre abajo si entra y un nodo negro en cada esquina (más grande el de la perilla que se gira).
+- **LFO:** una luciérnaga amarilla que vuela por un bosque (troncos oscuros sobre cobalto) con la forma del LFO; su estela son puntos en amarillo, rosa y verde que crecen hacia ella. DEPTH es qué tan alto llega. El destino sigue en una píldora arriba a la derecha.
+- **FX › DIST:** tres ondas rojas, prolijas con poca DIST y un garabato enredado a fondo (el enredo crece al cubo, así la primera mitad queda ordenada). TONE las lleva hacia el naranja y NOISE suma un garabato amarillo encima.
+- **EDIT › GRAIN:** un bosque de noche; las luciérnagas son tantas como DENSITY, tan grandes como SIZE y tan lejos de POS como SPRAY. Cada grano que suena sube como una luciérnaga desde donde lee. En el medio, un bicho escondido del que solo se ven los ojos, que miran hacia POS.
+- **EDIT › KIT (DRUM-S):** ocho dientes de león sobre tallos de dos tintas con nodos. Cada golpe abre las semillas en estrella y se cierran en menos de un segundo. Ya no cambia el fondo con cada golpe.
+- **EDIT › EXT:** un estallido de 28 rayas de colores desde el centro; el largo de cada una sigue lo que entra, y GAIN las alarga todas.
+- **EDIT › PUNCH:** tres capas planas espejadas: BOOM cobalto detrás (la más ancha), el cuerpo rojo y SNAP amarillo adelante.
+- **SEQ › GEN:** vista previa de lo que va a sonar: seis renglones, uno por pista, con sus 16 pasos en su color; el paso que suena más claro; la tirada sacude los renglones.
+- **SEQ › STEP (pista melódica):** el piano roll a pantalla completa: renglones alternados por altura (las teclas blancas más claras, cada Do nombrado), cada nota una barra plana del largo que dura, en una tinta según su altura, el acento un punto rojo, el paso que suena una banda clara y el cursor marcado arriba y abajo. Muestra hasta 19 semitonos para que las barras se lean.
+
+### 0.60 KIT vuelve a las pelotitas que saltan (beta52)
+- **El pedido:** «En kit prefiero las pelotitas que saltan, son hermosas, simples y dinámicas». Los dientes de león de la beta51 se sacaron y EDIT › KIT (DRUM-S) vuelve a ser el de la beta49: las ocho pelotas en fila, cada una en su tinta, y cada golpe tira la suya para arriba y la deja rebotar. El fondo sigue el último golpe a lo sumo tres veces por segundo (o se queda fijo con FLASH OFF).
+
+### 0.61 LFO: el bosque corre (beta53)
+- **El pedido:** «En LFO me gustaría que los árboles se muevan hacia la izquierda como si el LFO estuviese yendo rapidísimo entre los árboles, y algunos que le pasen por adelante. Las ramas no salieron bien».
+- **El bosque:** los troncos del fondo, en azul oscuro, corren hacia la izquierda; más rápido cuanto más alto está RATE (de 100 a 600 px por segundo).
+- **Los de adelante:** cada tanto pasa un árbol negro y más grueso al doble de velocidad, por delante de la luciérnaga y su estela.
+- **Las ramas:** ahora son trazos redondeados (dos por tronco, cada una con una ramita); antes eran bandas finas que casi no se veían. GRAIN usa el mismo bosque, quieto.
+
+### 0.62 GRAIN vuelve a las pelotas; LFO, pelota en la onda (beta54)
+- **El pedido:** «Grains también prefiero las pelotitas, creo que prefiero las pelotitas nomás en todo; el nuevo ENV está bien; en el LFO aplicá este de las pelotitas» (el mock «B · Pelota en la onda»).
+- **EDIT › GRAIN:** vuelve el de la beta49: la nube de discos que suben desde donde lee cada grano, sobre la forma de onda; se saca el bosque con luciérnagas.
+- **LFO:** fondo negro; la onda es un trazo grueso de discos en amarillo, rosa y verde, en tramos de un mismo color que viajan con ella, y ocupa todo el alto (DEPTH, qué tan alta); una pelota grande crema la recorre. Se saca el bosque de las betas 51 a 53. El destino sigue en la píldora de arriba.
+
+### 0.63 SENDS y SPACE con pelotas (beta55)
+- **El pedido:** «Distortion está perfecto, space puede mejorar, sends también».
+- **FX › SENDS:** fondo negro y cuatro pelotas sobre las columnas de las cuatro perillas (DIST roja, DELAY celeste, SPACE lila, CHORUS verde), cada una tan grande como su envío y latiendo con lo que suena la pista. Detrás de cada una, en tenue, el tamaño máximo que puede tener. Desde arriba le caen gotas de su color, más y más rápido cuanto más envío. El nombre arriba; la perilla que se gira, con un aro crema.
+- **FX › SPACE:** fondo negro; anillos de pelotitas que salen de una pelota amarilla y llenan el dibujo. Cada anillo es de un color (celeste, lila, rosa) y sus pelotas se achican y apagan al alejarse. SIZE es hasta dónde llegan, DAMP las apaga antes, PRE deja un hueco alrededor de la pelota, WIDE los estira y MOD los ondula. Con SPRING (y los otros tipos) son cuadraditos.
+
+### 0.64 SEQ › STEP de batería: la grilla con todos los sonidos (beta56)
+- **El pedido:** «El step sequencer que sea tipo piano roll con todos los canales visibles».
+- **La grilla:** en una pista de batería, la página STEP muestra los ocho sonidos del kit a la vez: un renglón por sonido con su nombre a la izquierda (cada uno en su color) y los 16 pasos en columnas, con una línea cada cuatro.
+  - Cada golpe es una pelotita del color de su sonido. El acento es más grande y lleva aro crema; un paso con chance, más apagado. Los pasos vacíos, un puntito tenue.
+  - El sonido que elige KNOB 2 (LANE) va en un renglón más claro con el nombre en crema.
+  - El paso que suena es una banda clara; el del cursor se marca arriba y abajo; lo que pasa de LEN, oscuro.
+- Las pistas melódicas siguen con el piano roll de notas.
+
+### 0.65 MORPH del kit: BLEND SCALE y HIT (beta57)
+- **El pedido:** «En el morph de kit ... hay un kit solo que toca diferentes notas ... el resto repite una nota con el morph y siempre la misma nota con el sonido, eso lo hace muy poco usable; habría que cuantizar a escala y generar secuencias ... o sintetizar los sonidos del banco B para que sean los golpes con el espectro del sample».
+- **Por qué pasaba:** el kit B de fábrica son sonidos melódicos (KEYS, PAD, LEAD, BASS, BELL, AIR, LOOP, FX). MORPH los tocaba siempre a su altura grabada, una sola nota por sonido.
+- **Dos BLEND nuevos**, los dos un cruce como XFADE:
+  - **SCALE:** B suena en la tonalidad de la canción (ROOT y SCALE de la primera pista melódica), cerca de su propia altura. Cada sonido del kit arranca en su propio grado y se mueve uno o dos grados según el paso en que cae: una melodía por carril que se repite en cada vuelta (no es azar).
+  - **HIT:** B se vuelve el golpe de su carril, con su propio timbre:
+    - KICK y TOM: el cuerpo de B, una octava abajo, con un barrido desde dos octavas arriba (~90 ms) y oscurecido (~330 Hz).
+    - SNARE, CLAP y RIM: el medio de B (~300 Hz a 5 kHz) con ruido tan fuerte como B.
+    - CHAT y OHAT: la parte aguda de B (sobre ~4 kHz) con más ruido.
+    - PERC: el medio de B, sin ruido.
+    - Cada carril con su caída corta (de 40 ms el hat cerrado a 270 ms el abierto).
+- En el emulador las tres mezclas suenan (MORPH al 100 %, 6 s): XFADE pico 0,20, SCALE 0,23, HIT 0,14, sin valores inválidos.
+
+### 0.66 Identificador de acordes (beta58)
+- **El pedido:** «cada vez que tocás 3 o más notas, que aparezca la root y el acorde con su extensión escrito en la pantalla en un cartelito, y que incluya acordes complejos».
+- **Qué hace:** con 3 o más notas distintas sostenidas en una pista melódica (teclas o MIDI IN), arriba al centro de la pantalla PLAY aparece un cartel negro con el nombre del acorde. Queda mientras se sostiene y 1,5 s después de soltar.
+- **Cómo lo nombra:**
+  - Prueba cada nota como fundamental contra 47 formas: tríadas, sus, 6, 7, maj7, m7b5, dim7, add9, 9, 11, 13, alteradas (b9, #9, #11, b13, b5, #5, 7alt) y combinaciones (13#11, 7b9b13, mMaj9...).
+  - Acepta la quinta omitida, como se toca en los voicings. Si el bajo no es la fundamental, lo escribe como inversión (C/E).
+  - Si no corresponde a ninguno, muestra las notas (C C# D).
+- **Escritura:** la letra de la pantalla es solo mayúsculas, así que menor se escribe MIN (DMIN7) y bemol con guion, como en la notación de jazz (G7-9, BMIN7-5).
+- Las pistas DRUM-S no se analizan.
+
+### 0.67 Animación del ARP (beta59)
+- **El pedido:** «le hace falta una animación a arp».
+- **ARP y ARP 2 tienen su dibujo**, antes mostraban filas de valores:
+  - Las notas sostenidas forman una escalera de pelotitas, de grave a agudo, repetida en las octavas de OCT. Cada columna es tan alta como su nota y del color de su nota.
+  - Una pelota crema salta (140 ms) a la columna que está sonando; en CHORD se encienden todas las que suenan juntas.
+  - Sin notas sostenidas: DO MI SOL en dos octavas, con la pelota subiendo y bajando, para que la pantalla nunca quede vacía.
+  - El modo (UP, DN, WALK...) en una píldora arriba a la izquierda.
+
+### 0.68 PROJECT, SONG y TRACK con pelotitas, la selección del SEQ a la vista, GEN de a una pista (beta60)
+- **El pedido:** «estas páginas están muy simples y aburridas (HOME TRACK, SAVE PROJECT); el modo selección del secuenciador no muestra la selección; el generador debería generar de a una pista si se activa desde SEQ».
+- **HOME › TRACK:** mostraba la última página que había quedado en pantalla (con "NO ROWS"). Ahora muestra la figura del motor de la pista: el resorte del SAMPLER, las pelotas del KIT, los discos del GRAIN o las bandas de EXT, siempre en movimiento.
+- **SAVE › PROJECT:** cada proyecto es una pelota con sus cuatro partes girando alrededor (llenas las guardadas). La elegida salta y gira más rápido. Su nombre, grande, abajo (SIN NOMBRE / VACÍO).
+- **HOME › SONG (y PART SLOTS):**
+  - Las partes A-D son pelotas grandes; la que suena salta.
+  - El arreglo es un tren de pelotas sobre una línea: cada fila, del color de su parte y tan grande como sus compases.
+  - Mientras suena la canción, una pelota crema salta sobre la fila en curso.
+  - Sin filas: una línea de puntos y "ROW: AGREGA FILAS".
+- **La selección del SEQ:** lo elegido con START/END en SEQ EDIT (SEQ sostenido), o con dos teclas de paso apretadas, se ve en el piano roll y en la grilla de batería como una franja celeste, con barras celestes arriba y abajo. Queda a la vista hasta borrarla con OCT-.
+- **GEN tira solo en la pista elegida** (ALGORITHM cambia la pista):
+  - Las demás no se tocan.
+  - Lo que genera encaja con ellas: el bajo sigue los bombos del kit tal como está, y cada pista melódica toma su papel según su orden.
+  - En el dibujo, la pista elegida está encendida y las otras apagadas.
+- Para que entre, las páginas nuevas (y ARP) van en el segundo segmento de código.
+
+### 0.69 Más movimiento: HOME estilo KIT, resorte de verdad, DELAY, MASTER, EQ, LIFE y MACROS (beta61)
+- **El pedido:** «a estas todavía les falta movimiento o rediseño para que tengan más coherencia con el resto; HOME lo llevaría más al estilo de KIT, y los resortes de SAMPLER más resorte».
+- **HOME › TRACKS:**
+  - Las seis pistas son pelotas grandes en fila, cada una de su color y del tamaño de su nivel (las muteadas, chicas y apagadas).
+  - Cuando una pista suena, su pelota salta y rebota como en KIT. El fondo toma el color de la última que sonó (como mucho 3 veces por segundo; con FLASH OFF queda fijo).
+  - La pista elegida lleva un anillo.
+- **HOME › TRACKS 2/3 (LIFE) y 3/3 (MACROS):** antes mostraban el dibujo de otra página.
+  - LIFE: las seis pistas en una ronda de pelotas que laten con su sonido. Cada perilla es una corriente de pelotitas de su color corriendo de pista a pista, tantas y tan rápidas como esté subida. STEREO abre la ronda.
+  - MACROS: cada macro es una columna de pelotitas tan alta como su valor, con una pelota grande arriba que se mueve; el recorrido posible queda marcado tenue.
+- **SAMPLER:** el resorte es ahora una espiral de verdad, con las vueltas de adelante en color y las de atrás oscuras y finas. En EDIT 1 cada golpe lo hace estirarse y encogerse hasta quedarse quieto. En las demás páginas del motor, KNOB 4 le pasa una onda.
+- **FX › DELAY:** antes la pantalla quedaba a veces toda de un color, vacía.
+  - El sonido es una pelota crema y sus repeticiones, una fila de pelotas cada vez más chicas y tenues (FEEDBACK), separadas según TIME.
+  - Cada una salta en su turno, así que una ola recorre la fila.
+  - TONE elige el color (de azul oscuro a amarillo) y MIX la intensidad. PING alterna arriba y abajo; DIGITAL dibuja cuadrados y REVERSE, anillos.
+- **FX › MASTER:** las seis pistas giran como pelotitas alrededor de la pelota roja, más grandes y más cerca cuando suenan. CLIP, PUNCH y DUCK siguen como antes.
+- **FX › EQ:** 26 columnas de pelotitas que bailan con lo que suena, simétricas sobre una línea media. Cada banda las sube o las baja en su color, y su manija es una pelota grande a la altura de su ganancia.
+
+### 0.70 Páginas oscuras: espinas, glitches, ruido de color (beta62)
+- **El pedido:** «probar de agregar algunas páginas que no sean tan simples y alegres: espinas, glitches, ruido de color».
+- **FX › GATE (espinas):** antes mostraba el dibujo genérico.
+  - Dos mandíbulas de púas torcidas y con ganchos, rojas desde arriba y color hueso desde abajo, intercaladas, alrededor de un garabato amarillo que es el sonido.
+  - Mientras una compuerta está cerrada muerden: las púas se cierran sobre el sonido y lo aplastan. Cuando abre (se oye la cola), se separan.
+  - Con los dos GATE en 0 quedan abiertas.
+- **FX › STUTTER, STEPS y TRACKS (glitches):** la misma grilla de pasos, con un grano de ruido de colores encima (más denso con el STUTTER prendido). Mientras corta, bandas de la pantalla se corren de costado, cuatro por cuadro.
+- **FX › TAPE (ruido de color):**
+  - Estática de colores (el hiss), más densa y brillante con TAPE.
+  - Con WOW las filas ondulan de costado.
+  - Encima, dos bobinas negras girando, unidas por una cinta oscura.
+- El ruido cambia cada 80 ms en puntitos chicos y oscuros, nunca la pantalla entera: no cuenta como destello.
+
+### 0.71 Las skins funcionan (beta63)
+- **El pedido:** «también habría que hacer funcionar los skins».
+- **Por qué no andaban:** MENU › DISPLAY › COLOR guardaba la elección, pero la interfaz de las salas dibuja con sus propias tintas fijas y nunca la leía.
+- **Ahora:** la skin se aplica como una transformación de color justo antes de mandar la imagen al display. Cambia todo a la vez: cabecera, dibujos, perillas y menú, en todas las páginas.
+  - **JIANT:** como está dibujado.
+  - **SELVA:** los tonos girados (el rojo pasa a verde, el amarillo a turquesa).
+  - **CONTRAST:** invertida (fondo claro, texto oscuro).
+  - **BRASA:** brasas, todo hacia el rojo y el naranja.
+  - **ABISAL:** los tonos girados al revés (el rojo pasa a azul, el amarillo a violeta).
+  - **HUESO:** un solo gris cálido.
+  - **NEON:** más saturada.
+- El cambio se ve al instante: girá KNOB 1 sobre COLOR. Queda guardada con la configuración.
+- Costo: dos filas de 240 píxeles en RAM (960 B). Con JIANT no se hace ninguna cuenta extra.
+
+### 0.72 HOME a toda altura, el resorte un rulo plano (beta64)
+- **El pedido:** «en HOME las pelotas están en la mitad de la pantalla y se desperdicia espacio usable; el resorte se deshace en cada sección, queda feísimo: hacelo plano y un rulo constante».
+- **HOME › TRACKS:** el piso bajó al fondo de la pantalla y las pelotas son más grandes (radio 14 a 20). Cada golpe las tira casi hasta arriba (antes, hasta la mitad).
+- **El resorte del SAMPLER** (EDIT 1 y las otras páginas del motor) es una sola línea continua y plana que da vueltas: todas las vueltas del mismo tamaño, sin cortes entre secciones, de un solo color.
+  - En EDIT 1, la parte del sample que se toca (START a END) va en color y el resto, apagado.
+  - Sigue estirándose con el sonido y rebotando con cada golpe.
+  - En las otras páginas: KNOB 1 la altura, KNOB 2 el largo y las vueltas, KNOB 3 el grosor, KNOB 4 qué tan abiertos los rulos.
+
+### 0.73 Tinta: blanco y negro, estética apocalíptica (beta65)
+- **El pedido:** «tengo un problema de identidad con este firmware, es demasiado colorido... ¿podemos tomar un camino blanco y negro?»; «un rediseño completo basado en las referencias, quedate solo con los knobs y las cosas estructurales»; «esta estética apocalíptica»; «sobre todo pantallas de glitches negros».
+- **JIANT (la skin por defecto) ahora es tinta:**
+  - Lo gris (texto, líneas) queda en grises.
+  - Un color claro pasa a papel blanco y uno intermedio, a una trama de puntos blancos sobre negro.
+  - Las salas oscuras quedan en negro y las claras en papel.
+  - Las tarjetas de las perillas son blancas con el valor en negro.
+- **COLOR** (el lugar de HUESO en MENU › DISPLAY › COLOR) devuelve los colores de antes. SELVA, CONTRAST, BRASA, ABISAL y NEON siguen igual.
+- **Cuatro figuras para todos los dibujos.** Cada perilla mueve su figura y el sonido también.
+  - **TRAMA:** píxeles gruesos en grilla, más grandes cuanto más fuerte; llenos se unen en tinta sólida. Va en negro sobre papel o en blanco sobre la noche con la grilla tenue.
+    - HOME › TRACKS: las seis pistas son seis nubes que crecen con su sonido, con el número abajo; la elegida va invertida.
+    - SAMPLER: el sample es una montaña de píxeles; START a END va sólido y cada voz es una columna blanca.
+    - También GRAIN, ENV, LFO, SENDS, MACROS, EQ, LIFE, DELAY, CHORUS y TAPE.
+  - **RAYOS:** líneas de velocidad con grano. Están en DRUM-S (una ráfaga por golpe, con el nombre del sonido), DIST, PUNCH y MORPH.
+  - **DOMO:** la cúpula negra en el horizonte, el cielo girando, la luz en su base y el suelo en estrías que vienen hacia uno. Está en SPACE, MASTER, GLOBAL y los otros motores.
+  - **GRIETAS:** vidrio roto, que se raja más con el sonido. Está en GATE y en los FX sin figura propia.
+- **Glitch negro sobre papel:** filas corridas de costado, barras negras con goteos abajo y un código de barras al pie.
+  - Salta con cada golpe en HOME, SAMPLER, DELAY, CHORUS, TAPE y SENDS.
+  - En STUTTER, mientras corta, se desplazan bandas de la pantalla.
+  - Se renueva cada 110 ms en bandas, nunca la pantalla entera.
+- **Sin cambios:** la grilla de pasos, el piano roll, las escalas, la lista de proyectos, ARP, los sonidos del kit y REC/TRIM conservan su forma y salen en blanco y negro.
+- **Espacio:** quedan 10.9 KB libres en el firmware (se sacaron los dibujos viejos).

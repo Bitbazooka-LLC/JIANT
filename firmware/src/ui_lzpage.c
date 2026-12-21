@@ -239,7 +239,13 @@ static __attribute__((noinline)) void graph_chord(const track_t *t)
     if (n == 1u) {                                      /* (V10.8.20) CHORD on, one note sounds: say why (a kit, not POLY) */
         str_cpy(nm, drum_track(t) ? "DRUM TRACK" : "NOT POLY", sizeof nm);
         n = 0;
-    } else if (t->p[P_CHRD]) chord_label(pn, n, nm); else str_cpy(nm, "CHORD OFF", sizeof nm);
+    } else if (t->p[P_CHRD]) {
+        chord_label(pn, n, nm);
+        if ((t->p[P_CHRD] <= 5 || t->p[P_CHRD] >= 12) && str_len(nm) + 7u < sizeof nm)   /* (V10.9.29, a user asked for
+                                                         * diatonic chords: TRIAD 7TH ADD9 SUS2 SUS4 and the SETS are
+                                                         * already the key's own on each degree; said so) */
+            str_cat(nm, " IN KEY", sizeof nm);
+    } else str_cpy(nm, "CHORD OFF", sizeof nm);
     cv_text(10, 4 - AF_L_CAP_Y + 1, text_w(&AF_L, nm) <= 220 ? &AF_L : &AF_M, nm, snd ? HUD_YE : t->p[P_CHRD] ? tc : T_DIM);
     {   /* the keys: two octaves from the C under its lowest note (ui_gx.c gx_keys), each note its interval */
         static const char IV[12][3] = {"R", "-9", "9", "-3", "3", "4", "-5", "5", "#5", "6", "-7", "7"};

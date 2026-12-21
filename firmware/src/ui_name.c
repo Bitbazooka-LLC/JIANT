@@ -374,6 +374,40 @@ static __attribute__((noinline)) void nm_draw_panel(void)
     static const char FN[] = "F#\0" "G#\0" "A#\0" "C#\0" "D#";   /* (V10.8.71: packed, str_nth) */
     uint32_t i, empty = nm.len == 0u, w0 = nm.cur > NM_LEN - 1u ? nm.cur - (NM_LEN - 1u) : 0u;   /* (a lyric: the window) */
     char b[24];
+#ifdef EAR_LED                                         /* (LED: the title, the name in dots, the key's letters, the keys) */
+    {
+        cv_begin(240, PL_MID_H, 0);
+        nm_title(b);
+        if (str_len(b) > 9u) b[9] = 0;
+        led_text(0, 0, b, 0xFFFFu, 0, 1);
+        led_text(240 - led_w(nm.num ? "123" : "ABC", 1), 0, nm.num ? "123" : "ABC", 0x8C71u, 0, 1);
+        for (i = 0; i < NM_LEN && i < 13u; i++) {
+            uint32_t q = i + w0;
+            char c[2] = {empty ? nm.ph[i] : q < nm.len ? nm.s[q] : 0, 0};
+            int32_t x = 18 * (int32_t)i;
+            uint16_t f = empty ? 0x4A49u : 0x8C71u;
+            if (q == nm.cur) {
+                f = 0xFFFFu;
+                cv_rect(x, 48, 15, 3, 0xFFFFu);          /* (the cursor: a line of dots under it) */
+            }
+            if (!c[0] || c[0] == ' ') c[0] = q == nm.cur ? '_' : 0;
+            if (c[0]) led_text(x, 27, c, f, 0, 1);
+        }
+        if (nm.key) {
+            const char *g = nm_group(nm.key - 1u);
+            uint32_t n = str_len(g);
+            for (i = 0; i < n && i < 13u; i++) {
+                char c[2] = {g[i], 0};
+                led_text(18 * (int32_t)i, 60, c, i == nm.tap ? 0xFFFFu : i == (nm.tap + 1u) % n ? 0x8C71u : 0x4A49u, 0, 1);
+            }
+        } else
+            led_text(0, 60, "KEYS TYPE", 0x4A49u, 0, 1);
+        led_text(0, 96, nm.num ? "< > _ DEL ABC" : "< > _ DEL 123", 0x8C71u, 0, 1);
+        (void)FN;
+        cv_blit(0, PL_MID_Y);
+        return;
+    }
+#endif
     cv_begin(240, PL_MID_H, T_BG);                    /* (JIANT EAR) round cells, pill keys, the room's colours */
     cv_bg = T_BG;
     nm_title(b);

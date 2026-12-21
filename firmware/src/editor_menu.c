@@ -32,7 +32,8 @@ static const uint8_t ED_MENU[][2] = {
     {MI_OCTBEND, 26},                                  /* (V10.6z4) OCT BEND OFF / 1 .. 12 ST, a row of AUDIO */
     {MI_VEL, 27}, {MI_VELMIN, 28}, {MI_AT, 29}, {MI_VLEARN, 30},
     {MI_HELP, 31}, {MI_PRSCR, 32},
-    {MI_LCD, 34},                                      /* (V10.8.63) PANEL AUTO / A / B, DISPLAY (lcd.c) */
+    {MI_LCD, 34},
+    {MI_PUNCHK, 35},                                   /* (beta110) PUNCH KEYS OFF / ON, AUDIO (seq.c pk_punch) */                                      /* (V10.8.63) PANEL AUTO / A / B, DISPLAY (lcd.c) */
     {MI_SAVER, 33},                                    /* (V10.8.56) SAVER OFF / 1 / 3 / 5 / 10 MIN, DISPLAY */                     /* (V10.7.81) PRESETS SCROLL / MENU, DISPLAY */                                     /* (V10.7.60) HELP OFF / ON, a row of DISPLAY */   /* (V10.6z6) VELOCITY, VEL MIN, AFTERTOUCH, VEL LEARN,
                                                         * rows of CONTROL (vel.c) */
 };

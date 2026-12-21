@@ -188,13 +188,14 @@
   const name5 = (s) => { const a = []; for (const c of String(s).toUpperCase().replace(/[^ -~]/g, "").slice(0, 5)) a.push(c.charCodeAt(0)); while (a.length < 5) a.push(0); return a; };
   const req = {
     list: () => [CMD, [0]],
-    begin: (slot, fmt, sh, root, fr, name) => [CMD, [1, slot, fmt, sh, root, ...u21(fr), ...name5(name)]],
+    begin: (slot, fmt, sh, root, fr, name, tn) => [CMD, [1, slot, fmt, sh, root, ...u21(fr), ...name5(name), ...(tn == null ? [] : [(tn | 0) + 64])]],
     data: (off, bytes) => [CMD, [2, ...u21(off), ...pack7(bytes)]],
     end: () => [CMD, [3]],
     save: () => [CMD, [4]],
     reset: (slot) => [CMD, [5, slot]],
     read: (slot, off, n) => [CMD, [6, slot, ...u21(off), ...u21(n)]],
     chop: (slot) => [CMD, [7, slot]],
+    tune: (slot, root, tn) => [CMD, [8, slot, root, (tn | 0) + 64]],
   };
   function unpack7(a) {
     const out = [];
@@ -210,15 +211,18 @@
     let p = 9;
     for (let k = 0; k < n; k++, p += 13)
       o.slots.push({ user: a[p], saved: a[p + 1], fmt: a[p + 2], sh: a[p + 3], root: a[p + 4], fr: r21(a, p + 5),
-                     name: String.fromCharCode(...a.slice(p + 8, p + 13).filter((c) => c)) });
+                     name: String.fromCharCode(...a.slice(p + 8, p + 13).filter((c) => c)), tn: 0 });
+    if (a.length >= p + n) for (let k = 0; k < n; k++) o.slots[k].tn = a[p + k] - 64;   /* (beta109: the fine tunes) */
     return o;
   }
   const RC = ["OK", "bad request", "no room: save or reset first", "busy", "flash failed", "out of order", "no hits found"];
   /* the whole slot through send(req) -> reply's bytes after cmd (the editor's link.request); onProgress(0..1) */
-  async function upload(send, slot, p, name, root = 60, onProgress) {
+  async function upload(send, slot, p, name, root = 60, onProgress, tn) {
     const CH = 448;                                       /* (pack7: 512 bytes a frame, under the device's 640) */
     const chk = (a, what) => { if (a[1] !== 0) throw new Error(what + ": " + (RC[a[1]] || "rc " + a[1])); };
-    chk(await send(req.begin(slot, p.fmt, p.sh, root, p.fr, name)), "BEGIN");
+    let a = await send(req.begin(slot, p.fmt, p.sh, root, p.fr, name, tn));
+    if (a[1] === 1 && tn != null) a = await send(req.begin(slot, p.fmt, p.sh, root, p.fr, name));   /* (before beta109: no fine tune) */
+    chk(a, "BEGIN");
     for (let o = 0; o < p.bytes.length; o += CH) {
       chk(await send(req.data(o, p.bytes.subarray(o, o + CH))), "DATA");
       if (onProgress) onProgress(Math.min(1, (o + CH) / p.bytes.length));
@@ -236,6 +240,56 @@
     }
     return { bytes, pcm: decode(bytes, s.fmt, s.fr), rate: FS >> s.sh };
   }
+  /* (beta109) the note a sound plays, YIN (de Cheveigné and Kawahara, 2002) over its loud frames: the difference
+   * function, normalised by its running mean, its first dip under 0.15, refined by a parabola. A sound with a steady
+   * pitch: {hz, midi (fractional), root, tn (16ths of a semitone off it, -8 .. 7: the firmware's fine tune), cents,
+   * conf (0..1: the frames that agree)}; noise, a chord, a hit, a glide: null (the slot stays at C4, as recorded) */
+  function pitchOf(x, rate, opt = {}) {
+    const lo = opt.lo ?? 40, hi = opt.hi ?? 2500, thr = opt.thr ?? 0.15;
+    const tMin = Math.max(2, Math.floor(rate / hi)), tMax = Math.ceil(rate / lo);
+    const W = Math.min(1024, x.length - tMax - 2);
+    if (W < 256) return null;
+    const hop = W >> 1, start = Math.floor(rate * 0.02), fr = [];
+    let top = 0;
+    for (let s = start; s + W + tMax < x.length; s += hop) {
+      let e = 0;
+      for (let j = 0; j < W; j++) e += x[s + j] * x[s + j];
+      fr.push([s, e]); if (e > top) top = e;
+    }
+    const loud = fr.filter((f) => f[1] > top * 0.06), pick = [], N = 24;
+    for (let i = 0; i < Math.min(N, loud.length); i++) pick.push(loud[Math.floor(i * loud.length / Math.min(N, loud.length))][0]);
+    if (!pick.length) return null;
+    const d = new Float64Array(tMax + 2), notes = [];
+    for (const s of pick) {
+      let run = 0, tau = -1;
+      d[0] = 1;
+      for (let t = 1; t <= tMax + 1; t++) {
+        let v = 0;
+        for (let j = 0; j < W; j++) { const q = x[s + j] - x[s + j + t]; v += q * q; }
+        run += v; d[t] = run > 0 ? v * t / run : 1;
+      }
+      for (let t = tMin; t <= tMax; t++) if (d[t] < thr) { while (t < tMax && d[t + 1] < d[t]) t++; tau = t; break; }
+      if (tau < 0) continue;
+      const a = d[tau - 1], b = d[tau], c = d[tau + 1], den = a - 2 * b + c;
+      const tt = den > 0 ? tau + 0.5 * (a - c) / den : tau;
+      notes.push(69 + 12 * Math.log2(rate / tt / 440));
+    }
+    if (notes.length < Math.max(3, pick.length * 0.5)) return null;
+    const srt = notes.slice().sort((p, q) => p - q), med = srt[srt.length >> 1];
+    const ok = notes.filter((n) => Math.abs(n - med) < 0.35);
+    if (ok.length < notes.length * 0.6 || ok.length < pick.length * 0.7) return null;   /* (a kick's sweep: ~0.6) */
+    const midi = ok.reduce((p, q) => p + q, 0) / ok.length;
+    if (midi < 0 || midi > 127) return null;
+    let root = Math.round(midi), tn = Math.round((midi - root) * 16);
+    if (tn > 7) { root++; tn -= 16; }
+    return { hz: 440 * Math.pow(2, (midi - 69) / 12), midi, root, tn, cents: Math.round((midi - root) * 100), conf: ok.length / pick.length };
+  }
+  const NOTE = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
+  /* "A3 +12c" (C4 the MIDI note 60) */
+  function noteName(root, cents) {
+    const c = cents ? ` ${cents > 0 ? "+" : ""}${cents}c` : "";
+    return NOTE[root % 12] + (Math.floor(root / 12) - 1) + c;
+  }
   /* a 16-bit mono WAV of pcm (Int16) at rate */
   function wavOf(pcm, rate) {
     const b = new ArrayBuffer(44 + pcm.length * 2), v = new DataView(b), w = (o, t) => { for (let i = 0; i < 4; i++) v.setUint8(o + i, t.charCodeAt(i)); };
@@ -246,7 +300,7 @@
     return new Uint8Array(b);
   }
   const api = { FS, BLK, BB, MAXFR, CMD, FMT, RC, prepare, decode, parseWav, toMono, resample, bytesOf, framesFor,
-                adpcmEncode, ulawEnc, ulawDec, pack7, unpack7, u21, r21, req, parseList, upload, download, wavOf };
+                adpcmEncode, ulawEnc, ulawDec, pack7, unpack7, u21, r21, req, parseList, upload, download, wavOf, pitchOf, noteName };
   if (typeof module === "object" && module.exports) module.exports = api;
   else root.EarSmp = api;
 })(typeof window !== "undefined" ? window : globalThis);

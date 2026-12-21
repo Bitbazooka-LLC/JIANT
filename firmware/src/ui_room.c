@@ -48,7 +48,7 @@ static uint32_t room_of(void)
     }
     if (ui.home)
         return RM_HOME;
-    if (cur_page()->graph == GR_GEN)
+    if (cur_page()->graph == GR_GEN || cur_page()->graph == GR_RADIO)
         return RM_GEN;
     if (cur_page()->fam == FAM_EDIT && trk_engp(TSEL) == &ENG_GRAIN)
         return RM_GRAIN;
@@ -59,11 +59,19 @@ static int room_light(void) { return room_now < RM_N && (ROOM[room_now][0] == RM
 static void room_apply(void)
 {
     uint32_t r = room_of();
-    const uint16_t *c;
-    if (r == room_now)
+    static uint8_t sk = 0xFF;
+    uint16_t c[8];
+    if (r == room_now && sk == ux_skin)
         return;
-    room_now = (uint8_t)r;
-    c = ROOM[r];
+    room_now = (uint8_t)r; sk = ux_skin;
+    memcpy(c, ROOM[r], sizeof c);
+    if (ux_skin == SK_INK)                              /* (beta65) ink: a dark room black, a light one paper */
+    {   uint32_t k, lt = (uint32_t)room_light();
+        c[0] = lt ? 0xFFFFu : RM_INK;
+        for (k = 1; k < 8u; k++) if (c[k] == (lt ? RM_CREAM : RM_BLACK)) c[k] = lt ? RM_INK : RM_CREAM;   /* not lost on it */
+        for (k = 4; k < 8u; k++) c[k] = 0xFFFFu;        /* (the knobs' cards: paper, their values black) */
+        c[2] = c[3] = c[1];                             /* (the tabs and the one active thing: the text's ink) */
+    }
     ux.bg = c[0];
     ux.text = c[1];
     ux.theme = c[2];

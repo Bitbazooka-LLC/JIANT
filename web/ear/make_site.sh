@@ -12,7 +12,7 @@ rm -rf build/ear_site
 python3 web/make_site.py build/felucca.fwsc "$V" build/ear_site
 mkdir -p build/ear_site/emu
 cp -r build/emu/index.html build/emu/worklet.js build/emu/stems.js build/emu/radio-vis.js build/emu/fm1backup.js build/emu/felucca.wasm build/emu/fonts build/ear_site/emu/
-cp web/ear/index.html build/ear_site/index.html
+cp web/ear/index.html web/ear/led.js build/ear_site/ && cp -r web/ear/img build/ear_site/   # (beta91: the LED front page, its dot panels and the device's screens)
 mkdir -p build/ear_site/guia && cp web/ear/guia.html build/ear_site/guia/index.html && cp web/ear/guide.html build/ear_site/guia/en.html   # (the guide; beta43: in English too)
 cp web/ear/smpwav.js build/ear_site/webapp/editor/   # (JIANT EAR) SAMPLES: the WAV converter (editor.html)
 python3 web/ear/skin.py build/ear_site             # (the playful look on every page: web/ear/ear.css)

@@ -9,7 +9,8 @@
  * while the last strip of a frame goes out. */
 /* pins and SPI1: hal/fm1_lcd_hw.h */
 #ifndef LCD_BAUD
-#define LCD_BAUD 4u                /* lsb/(BAUD+1): 4 = 12 MHz */
+#define LCD_BAUD 2u                /* lsb/(BAUD+1): 2 = 20 MHz (beta99, the owner: "entrecortado, no fluido": was 4, 12 MHz,
+                                   * ~77 ms a screen; the ST7789 takes a 16 ns write cycle) */
 #endif
 
 static uint8_t lcd_small[64];

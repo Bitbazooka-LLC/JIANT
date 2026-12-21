@@ -13,12 +13,17 @@
  *     op 5 RESET (slot)                              -> 5, rc   (the factory's sound back)
  *     op 6 READ  (slot, offset u21, count u21 <= 448) -> 6, rc, pack7 of the slot's bytes [offset, offset+count)
  *                                                       (Studio's sample manager: hear a slot, save it as a WAV)
+ *     op 8 TUNE  (slot, root, fine + 64)            -> 8, rc   (beta109: a recording's note, measured by the editor:
+ *                                                       the root and 16ths of a semitone off it, -8 .. 7; rc 1 a
+ *                                                       factory slot. BEGIN takes the fine tune too, a 14th byte; LIST
+ *                                                       ends with each slot's, + 64)
  *     op 7 CHOP  (slot)                              -> 7, rc, cuts made, the kit's first slot (smp_chop.c; rc 6: no
  *                                                       hits, 2: no room)
  *   u21: three 7-bit bytes, LSB first. rc 0 done, 1 a bad request, 2 no room (the arena: SAVE or RESET first), 3 busy
  *   (a REC armed; SAVE: the song would not stop), 4 the flash failed, 5 out of order (no BEGIN, or a gap) */
 enum { ED_SMP = 110 };
-static struct { uint8_t on, slot, fmt, sh, root; char nm[6]; uint32_t fr, len, pos, top; } ed_sm;
+static struct { uint8_t on, slot, fmt, sh, root; int8_t tn; char nm[6]; uint32_t fr, len, pos, top; } ed_sm;
+static int8_t ed_tn(uint32_t b) { return (int8_t)clamp((int32_t)b - 64, -8, 7); }
 static uint32_t ed_u21(const uint8_t *p) { return (uint32_t)p[0] | (uint32_t)p[1] << 7 | (uint32_t)p[2] << 14; }
 static void ed_b21(uint32_t v) { ed_b(v); ed_b(v >> 7); ed_b(v >> 14); }
 static uint32_t ed_smp_bank_free(void)
@@ -46,10 +51,12 @@ static uint32_t ed_smp_op(const uint8_t *a, uint32_t n)
             ed_b21(s->fr);
             for (j = 0; j < 5u; j++) ed_b((uint8_t)s->nm[j] & 0x7Fu);
         }
+        for (k = 0; k < SMP_N; k++)                     /* (beta109: then each slot's fine tune, + 64) */
+            ed_b((uint32_t)(smp[k].tn + 64));
         return 0xFFu;                                   /* (the reply written: rc 0 in it) */
     case 1: {
         uint32_t fr, len, j;
-        if (n != 13u || a[1] >= SMP_N || a[2] > SMP_ULAW || a[3] > 2u || a[4] > 127u) return 1;
+        if ((n != 13u && n != 14u) || a[1] >= SMP_N || a[2] > SMP_ULAW || a[3] > 2u || a[4] > 127u) return 1;
         fr = ed_u21(a + 5);
         if (!fr || fr > SMP_MAXFR || fr % SMP_BLK) return 1;
         if (srec.st != RQ_OFF) return 3;
@@ -60,6 +67,7 @@ static uint32_t ed_smp_op(const uint8_t *a, uint32_t n)
         ed_sm.slot = a[1]; ed_sm.fmt = a[2]; ed_sm.sh = a[3]; ed_sm.root = a[4];
         for (j = 0; j < 5u; j++) ed_sm.nm[j] = (char)(a[8 + j] >= 32u ? a[8 + j] : 0);
         ed_sm.nm[5] = 0;
+        ed_sm.tn = n > 13u ? ed_tn(a[13]) : 0;
         ed_sm.fr = fr; ed_sm.len = len; ed_sm.pos = 0; ed_sm.top = smp_top;
         ed_sm.on = 1;
         return 0;
@@ -90,6 +98,7 @@ static uint32_t ed_smp_op(const uint8_t *a, uint32_t n)
         s->sh = ed_sm.sh;
         s->fmt = ed_sm.fmt;
         s->root = ed_sm.root;
+        s->tn = ed_sm.tn;
         s->user = 1;
         s->saved = 0;
         memcpy(s->nm, ed_sm.nm, sizeof s->nm);
@@ -130,6 +139,11 @@ static uint32_t ed_smp_op(const uint8_t *a, uint32_t n)
         }
         return 0xFFu;
     }
+    case 8:                                             /* (beta109) TUNE: a slot's note, as the editor measured it */
+        if (n != 4u || a[1] >= SMP_N || a[2] > 127u || !smp[a[1]].user) return 1;
+        smp[a[1]].root = a[2];
+        smp[a[1]].tn = ed_tn(a[3]);
+        return 0;
     case 7: {
         uint32_t d0;
         int32_t r;

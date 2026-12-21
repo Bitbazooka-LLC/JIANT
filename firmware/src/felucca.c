@@ -124,6 +124,7 @@ static void vel_tick(void);              /* (V10.7.10) a press's wait bounded in
 #endif
 #include "song_chain.c"
 #include "seq.c"
+#include "eng_radio.c"               /* (JIANT EAR beta78) RADIO (engines.c ENGINES[12]) */
 #include "smp_rec.c"               /* (JIANT EAR) the samples' recorder: the tempo, the clock (audio.c smp_tap) */
 #include "audio.c"
 

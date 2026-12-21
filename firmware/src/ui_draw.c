@@ -418,8 +418,17 @@ static void draw_head(void)
 }
 /* full redraw: the strips (header, cards, panel, footer) cover the rest; only the BG between them is filled.
  * (0.8.5, the mock-up's skin) the cards RAISE boxes: no dividers between them (LINE: its rules) */
+#ifdef EAR_LED
+static uint32_t pl_kind(void);                          /* ui_play.c */
+#endif
 static void draw_frame(void)
 {
+#ifdef EAR_LED
+    if (pl_kind() != 0u)                                /* (PM_NONE: 0) (beta95, the owner: "con golpes y knobs aparecen pantallas grises y
+                                                         * negras") the play UI's strips cover the screen: no empty frame
+                                                         * first (the FM-1's panel takes ~77 ms a screen: it was seen) */
+        return;
+#endif
     lcd_fill(0, H_HEAD, 240, 240u - H_HEAD, T_BG);      /* (JIANT EAR) the room's ground under the header */
 }
 
@@ -1128,6 +1137,8 @@ static const char *lz_hint(void)
         return 0;
     if (ui.home)                                       /* (V10.8.56) HOME > VISUAL: OCT+ a new figure */
         return home_vis() ? "NEW FIGURE" : "EUCLID IDEAS";
+    if (ar_pg() && ar_k - 1u < NTRK)                   /* (beta118) ARRANGE's track lanes */
+        return "COPY BAR \xB7 F3-C4 PAINT";
     for (i = 0; i < 20u; i += 2u)
         if (str_eq(cur_page()->title, str_nth(LZ_HINT, i))) return str_nth(LZ_HINT, i + 1u);
     return 0;
@@ -1366,31 +1377,45 @@ static void draw_columns(void)
         text_column(3, "SLOT", val, t ? VAL(3u) : T_DIM);
         return;
     }
-    if (cur_page()->graph == GR_SONG) {
-        uint32_t row = ui.song_row < CHAIN_ROWS ? ui.song_row : CHAIN_ROWS - 1u;
-        int used = row < chain_config.count;
-        if (ui.song_row >= song_end_row()) {            /* (0.6.22) the song's END: STOP / x2 .. x8 / LOOP */
+    if (cur_page()->graph == GR_SONG) {                /* (beta118, FM V10.9.23) ARRANGE's grid (the hidden SONG pages gone): BAR, TRACK, the lane's two */
+        uint32_t row = ui.song_row < CHAIN_ROWS ? ui.song_row : CHAIN_ROWS - 1u, n = chain_config.count, q = ar_k - 1u,
+                 end = ui.song_row >= song_end_row();
+        static const char LN[] = "SONG\0T1\0T2\0T3\0T4\0T5\0T6\0SCENE";
+        if (end) str_cpy(val, "END", sizeof val);
+        else if (ui.song_row >= n) str_cpy(val, "ADD", sizeof val);
+        else fmt_frac(val, (int32_t)ar_bar + 1, (int32_t)ar_total());
+        hot_text_column(0, "BAR", val);
+        text_column(1, "TRACK", str_nth(LN, ar_k), q < NTRK ? trk_col(q) : VAL(1u));
+        if (end) {                                      /* the song's END: STOP / x2 .. x8 / REPEAT */
             uint32_t e = SONG_END(&chain_config);
-            hot_text_column(0, "ROW", "END");
             if (e == SONG_FOREVER) str_cpy(val, "REPEAT", sizeof val);
             else if (e >= 2u) { val[0] = 'x'; fmt_int(val + 1, (int32_t)e); }
             else str_cpy(val, "STOP", sizeof val);
-            hot_text_column(1, "END", val);
-            empty_column(2);
+            hot_text_column(2, "END", val);
             empty_column(3);
             return;
         }
-        if (row == chain_config.count) str_cpy(val, "ADD", sizeof val);
-        else {                                          /* (0.8.5, the mock-up: "2/6") */
-            fmt_frac(val, (int32_t)row + 1, (int32_t)chain_config.count);
+        if (ui.song_row >= n) {
+            text_column(2, "PART", "--", T_DIM);
+            text_column(3, "BARS", "--", T_DIM);
+            return;
         }
-        hot_text_column(0, "ROW", val);
-        str_cpy(val, used ? str_nth(PART_NAME, chain_config.row[row].slot % (PART_ALL + 1u)) : "--", sizeof val);
-        text_column(1, "PART", val, used ? VAL(1u) : T_DIM);
-        if (used) fmt_int(val, chain_config.row[row].bars);
-        else str_cpy(val, "--", sizeof val);
-        text_column(2, "BARS", val, used ? VAL(2u) : T_DIM);
-        text_column(3, "SCENE", used && song_idx.scene[song_cur][row].on ? "ON" : "--", used && song_idx.scene[song_cur][row].on ? VAL(3u) : T_DIM);   /* (JIANT) */
+        if (q < NTRK) {                                 /* a track's cell: its part (or silent), its variation */
+            uint32_t v = row_var(row, q);
+            str_cpy(val, v == RV_MUTE ? "--" : str_nth(PART_NAME, row_src(row, q, chain_config.row[row].slot % (PART_ALL + 1u))), sizeof val);
+            text_column(2, "PART", val, v == RV_MUTE ? T_DIM : VAL(2u));
+            text_column(3, "VAR", v > RV_MUTE ? str_nth(RV_NAME, v < RV_N ? v : 0) : "--", v > RV_MUTE ? VAL(3u) : T_DIM);
+            return;
+        }
+        if (ar_k == 7u) {
+            int on = song_idx.scene[song_cur][row].on;
+            text_column(2, "SCENE", on ? "ON" : "--", on ? VAL(2u) : T_DIM);
+            empty_column(3);
+            return;
+        }
+        text_column(2, "PART", str_nth(PART_NAME, chain_config.row[row].slot % (PART_ALL + 1u)), VAL(2u));
+        fmt_int(val, chain_config.row[row].bars);
+        text_column(3, "BARS", val, VAL(3u));
         return;
     }
     if (cur_page()->graph == GR_FUGUE) {               /* (0.6.52) HEAD RATE DIR INTERVAL */
@@ -1552,17 +1577,7 @@ static void draw_columns(void)
         draw_act_column(3, "SAVE", T_THEME, ICON_AUTO);
         return;
     }
-    if (cur_page()->graph == GR_SLPIT) {                 /* (JIANT 0.6.3) STEP, its PIT, LEN, QNT */
-        uint32_t id = G_SLP0 + (sl_ui_step & 15u);
-        fmt_int(val, (int32_t)sl_ui_step + 1);
-        draw_column(0, "STEP", val, "/16", sl_ui_step < (uint32_t)song.g[G_SLPLEN] ? VAL(0u) : T_DIM,
-                    (int32_t)sl_ui_step * 1000 / 15, ICON_AUTO);
-        pf_column(1, "PITCH", &GP[id], song.g[id], song.g[id] ? VAL(1u) : T_DIM, ICON_AUTO);
-        pf_column(2, "LEN", &GP[G_SLPLEN], song.g[G_SLPLEN], VAL(2u), ICON_AUTO);
-        param_format(&GP[G_SLPQ], song.g[G_SLPQ], val, &unit);
-        hot_unit_column(3, "QUANT", val, unit);
-        return;
-    }
+    /* (beta126: SL PITCH's cards gone with its page, beta121) */
     if (cur_page()->graph == GR_MSEQ) {                  /* (JIANT) STEP, its LVL, LEN, SLEW */
         const track_t *t = TSEL;
         uint32_t id = P_MS0 + (ms_ui_step & 15u);
@@ -1723,6 +1738,189 @@ static void draw_columns(void)
 }
 
 
+#if defined(EAR_NOIR) || defined(EAR_MONO)   /* (beta84, the owner: "cada una su animacion, una colorida y alegre y otra mas sordida") */
+/* The power-on splash (main.c fm1_main, web/emu felucca_web.c; JIANT 0.5; beta65 ink: spl_band). The name in its
+ * round heavy hand (SPL_G, a round pen ~5 px) read back as square pixels, on the night; the version and "by Juan
+ * Jiant" at the foot once it has settled. MENU > ANIM OFF: the last picture at once. The whole screen in two bands of
+ * 120 rows (the canvas holds 150), each drawing what falls in it (spl_disc skips the rest) */
+#define SPL_BG 0x0000u                              /* (beta65, ink) the night */
+#define SPL_WRITE 2000u                             /* the animation */
+#define SPL_HOLD 150u                               /* .. then still, before the UI (all: ~2.15 s) */
+#define SPL_TY 226                                  /* the version's line */
+#define SPL_NSC 24                                  /* the name: Q4 px a unit of SPL_G (1.5 px: the letters 48 px high) */
+#define SPL_PEN 74                                  /* .. its pen (Q4) */
+static const char SPLASH_LINE[] = FELUCCA_VERSION "   by Juan Jiant";
+static uint8_t spl_anim;                            /* main.c: 1 = the splash animated (splash_write) */
+/* an antialiased disc: centre (cx, cy) and radius r in Q4 (1/16 px), c over the canvas at strength a (0..256) */
+static __attribute__((noinline)) void spl_disc(int32_t cx, int32_t cy, int32_t r, uint16_t c, int32_t a)
+{
+    int32_t i, j, n = (r >> 4) + 2, y0 = (cy >> 4) + cv_oy;
+    if (r < 4 || a <= 0 || y0 + n < 0 || y0 - n >= (int32_t)cv_h)
+        return;
+    for (j = -n; j <= n; j++)
+        for (i = -n; i <= n; i++) {
+            int32_t x = (cx >> 4) + i, y = (cy >> 4) + j, dx = x * 16 + 8 - cx, dy = y * 16 + 8 - cy, d = dx * dx + dy * dy, k;
+            k = r > 8 && d <= (r - 8) * (r - 8) ? 256 : d >= (r + 8) * (r + 8) ? 0 : ((r + 8) * (r + 8) - d) * 256 / (32 * r);
+            og_plot(x, y, c, k * a >> 8);
+        }
+}
+/* the round pen from (x0, y0) to (x1, y1) (Q4), stamps about a third of its width apart (the joins round) */
+static __attribute__((noinline)) void spl_seg(int32_t x0, int32_t y0, int32_t x1, int32_t y1, int32_t r, uint16_t c, int32_t a)
+{
+    int32_t dx = x1 - x0, dy = y1 - y0, ax = dx < 0 ? -dx : dx, ay = dy < 0 ? -dy : dy, st = r > 48 ? r / 3 : 16,
+            n = (ax > ay ? ax : ay) / st + 1, s;
+    for (s = 1; s <= n; s++)
+        spl_disc(x0 + dx * s / n, y0 + dy * s / n, r, c, a);
+}
+/* (JIANT EAR) the name's round heavy hand: per letter its advance, then its strokes (n points, x y each, units: 32 the
+ * capital's height, y down; a point twice: a corner, the lines either side straight), 0 after the last stroke */
+static const int8_t SPL_G[] = {
+    /* J */ 22, 5, 18, 1, 18, 19, 16, 28, 9, 31, 2, 27,   0,
+    /* I */ 8, 2, 4, 1, 4, 31,   0,
+    /* A */ 24, 4, 1, 31, 12, 1, 12, 1, 23, 31,   2, 6, 21, 18, 21,   0,
+    /* N */ 22, 6, 2, 31, 2, 1, 2, 1, 20, 31, 20, 31, 20, 1,   0,
+    /* T */ 22, 2, 0, 1, 22, 1,   2, 11, 1, 11, 31,   0,
+    /* E */ 20, 6, 19, 1, 2, 1, 2, 1, 2, 31, 2, 31, 19, 31,   2, 2, 16, 15, 16,   0,
+    /* R */ 21, 8, 2, 31, 2, 1, 2, 1, 11, 1, 18, 4, 18, 12, 11, 16, 2, 16,   2, 10, 16, 19, 31,   0,
+};
+#define SPL_GJ 0                                    /* each letter's start in SPL_G */
+#define SPL_GI 13
+#define SPL_GA 20
+#define SPL_GN 36
+#define SPL_GT 51
+#define SPL_GE 63
+#define SPL_GR 83
+#define SPL_GAP 9                                   /* units between letters */
+static const uint8_t SPL_W[2][6] = {{SPL_GJ, SPL_GI, SPL_GA, SPL_GN, SPL_GT, 0xFF}, {SPL_GE, SPL_GA, SPL_GR, 0xFF}};
+static const uint8_t SPL_WY[2] = {62, 122};          /* the two lines' tops */
+/* letter k of the name (0..7): its left edge and top (Q4), its advance (units) */
+static const uint8_t *spl_letter(int32_t k, int32_t *ox, int32_t *oy)
+{
+    int32_t l = k >= 5, w = 0;
+    const uint8_t *g, *h = &SPL_W[l][l ? k - 5 : k];
+    for (g = SPL_W[l]; *g != 0xFF; g++)
+        w += SPL_G[*g] + SPL_GAP;
+    *ox = 120 * 16 - (w - SPL_GAP) * SPL_NSC / 2;
+    for (g = SPL_W[l]; g < h; g++)
+        *ox += (SPL_G[*g] + SPL_GAP) * SPL_NSC;
+    *oy = SPL_WY[l] * 16;
+    return h;
+}
+/* letter k drawn at size sc (Q8) round its centre */
+static __attribute__((noinline)) void spl_glyph(int32_t k, int32_t sc)
+{
+    int32_t ox, oy, mx, my;
+    const int8_t *p = &SPL_G[*spl_letter(k, &ox, &oy) + 1];
+    uint16_t c = 0xFFFFu;
+    mx = ox + SPL_G[p[-1]] * SPL_NSC / 2;
+    my = oy + 16 * SPL_NSC;
+    if (sc <= 8)
+        return;
+    while (*p) {
+        int32_t np = *p++, i, j, px = 0, py = 0;
+        for (i = 0; i + 1 < np; i++) {
+            const int8_t *q0 = p + 2 * (i ? i - 1 : 0), *q1 = p + 2 * i, *q2 = p + 2 * (i + 1), *q3 = p + 2 * (i + 2 < np ? i + 2 : i + 1);
+            if (q1[0] == q2[0] && q1[1] == q2[1])
+                continue;                               /* (a corner's twin) */
+            for (j = i ? 1 : 0; j <= 8; j++) {          /* Catmull-Rom, t = j / 8 */
+                int32_t cc[2], e;
+                for (e = 0; e < 2; e++) {
+                    int32_t a0 = q0[e], a1 = q1[e], a2 = q2[e], a3 = q3[e];
+                    cc[e] = (a1 * 1024 + (a2 - a0) * j * 64 + (2 * a0 - 5 * a1 + 4 * a2 - a3) * j * j * 8 +
+                             (3 * a1 - a0 - 3 * a2 + a3) * j * j * j) * SPL_NSC / 1024;
+                }
+                cc[0] = mx + ((ox + cc[0] - mx) * sc >> 8);
+                cc[1] = my + ((oy + cc[1] - my) * sc >> 8);
+                if (!j || (j == 1 && i && !px && !py)) { px = cc[0]; py = cc[1]; continue; }
+                spl_seg(px, py, cc[0], cc[1], SPL_PEN * sc >> 8, c, 256);
+                px = cc[0]; py = cc[1];
+            }
+        }
+        p += 2 * np;
+    }
+}
+/* (beta84, the owner: "volvé a diseñar la animacion de inicio sin los cuadrados con linea negra y dale un toque mas
+ * agresivo") one band of the splash at ms: a bar slammed across the middle, then the name in solid 4 px blocks (no gaps),
+ * its 8 px slabs shot in from either side, landing hard (a shake dying out), and two tears (~1.1 s, ~1.5 s: slabs thrown
+ * sideways a moment). No flash, nothing inverted; the name drawn with its own hand first, then read back in blocks */
+static uint32_t spl_h(uint32_t x) { x *= 2654435761u; return x ^ x >> 15; }
+static void spl_band(uint32_t ms)
+{
+    int32_t t = (int32_t)ms, x, bx, by, i, j, k, r;
+    uint8_t on[60];
+    if (t < 170) {                                      /* the bar: across in 90 ms, then thinning */
+        r = t < 90 ? t * 120 / 90 : 120;
+        k = t < 90 ? 4 : 4 - (t - 90) * 4 / 80;
+        for (j = -k; j < k; j++)
+            for (x = 120 - r; x < 120 + r; x++) og_plot(x, 120 + j, 0xFFFFu, 256);
+        return;
+    }
+    for (k = 0; k < 8; k++) spl_glyph(k, 256);
+    for (by = 0; by < 30; by++) {                       /* a row of blocks: read, cleared, drawn again */
+        int32_t y0 = by * 4, sy = y0 - cv_oy, g = sy / 8, at, u, off = 0, sd;
+        uint32_t h = spl_h((uint32_t)g * 7919u + 13u);
+        for (bx = 0; bx < 60; bx++) {
+            int32_t n = 0;
+            for (j = 0; j < 4; j++) for (i = 0; i < 4; i++) n += cv_px[(uint32_t)(y0 + j) * cv_w + (uint32_t)(bx * 4 + i)] != SPL_BG;
+            on[bx] = (uint8_t)(n >= 5);
+        }
+        for (j = 0; j < 4; j++) for (x = 0; x < 240; x++) cv_px[(uint32_t)(y0 + j) * cv_w + (uint32_t)x] = SPL_BG;
+        sd = h & 1u ? 1 : -1;
+        at = 170 + (int32_t)(h >> 4 & 7u) * 45;         /* its launch: 170 .. 485 ms */
+        if (t < at) continue;
+        u = t - at;
+        if (u < 150) {                                  /* the flight: fast, slowing hard */
+            int32_t q = 150 - u;
+            off = sd * 260 * q / 150 * q / 150 * q / 150;
+        } else if (u < 390) {                           /* the landing's shake, dying */
+            int32_t v = 390 - u;
+            off = ((u / 40) & 1 ? sd : -sd) * 8 * v / 240;
+        }
+        if ((t >= 1080 && t < 1170) || (t >= 1480 && t < 1540))   /* the tears: some slabs thrown sideways */
+            if ((spl_h((uint32_t)(g * 31 + (t >= 1480) * 5)) & 3u) == 0u)
+                off += ((int32_t)(spl_h((uint32_t)(g + t / 90)) % 7u) - 3) * 6;
+        off &= ~3;                                      /* (on the block grid) */
+        for (bx = 0; bx < 60; bx++) {
+            if (!on[bx]) continue;
+            x = bx * 4 + off;
+            if (x <= -4 || x >= 240) continue;
+            for (j = 0; j < 4; j++) for (i = 0; i < 4; i++) og_plot(x + i, sy + j, u < 150 ? 0x8410u : 0xFFFFu, 256);
+        }
+    }
+}
+/* the splash at ms (>= SPL_WRITE: whole), in two bands */
+static void splash_at(uint32_t ms)
+{
+    int32_t j;
+    for (j = 0; j < 2; j++) {
+        cv_begin(240, 120, SPL_BG);
+        cv_oy = -120 * j;
+        spl_band(ms);
+        cv_oy = 0;
+        if (j)
+            if (ms >= 1300u) cv_text_in(0, SPL_TY - 120, 240, &AF_S, SPLASH_LINE, 0x8410u, SPL_BG);
+        cv_blit(0, (uint32_t)(120 * j));
+    }
+}
+static void draw_splash(void)
+{
+    lcd_fill(0, 0, 240, 240, SPL_BG);
+    splash_at(spl_anim && !(ui_prefs & PREF_ANIM_OFF) ? 0u : SPL_WRITE);
+    lcd_sync();
+}
+/* main.c's splash loop: the splash ms after the start */
+static void splash_write(uint32_t ms)
+{
+    if (!spl_anim || (ui_prefs & PREF_ANIM_OFF))
+        return;
+    if ((int32_t)ms < 0)                                /* (V10.8.20: the emulator's first 30 ms came in below 0, as the
+                                                         * end: its last picture, without the lines, and no more) */
+        ms = 0;
+    splash_at(ms);
+    lcd_sync();
+}
+
+#else   /* COLOR: the playful one, as it was */
 /* The power-on splash (main.c fm1_main, web/emu felucca_web.c; JIANT 0.5). (JIANT EAR, the owner's playful look: flat
  * shapes, strong colours, dots) On cobalt: the cochlea is a spiral of balls in the six tracks' colours (SPL_DOTS, along
  * spl_pt's curve, smaller inwards, a little see-through where they cross), popping in one by one from its mouth, huge and
@@ -1946,6 +2144,7 @@ static void splash_write(uint32_t ms)
     lcd_sync();
 }
 
+#endif
 /* UPDATE MODE countdown (main.c: OCT- + OCT+ held): over everything, the menu and the dialogs too */
 static void draw_uboot(void)
 {
@@ -2212,6 +2411,31 @@ static void draw_confirm(void)
         dlg_crumb("DICE", drum_track(TSEL) && pk == 0u ? "KIT" : PART[pk]);
         return;
     }
+#ifdef EAR_LED                                         /* (LED: the question over the picture's band, the name under it,
+                                                        * the two keys at its foot: OCT- mid, OCT+ white) */
+    {
+        int lp = ui.confirm == CF_OVR_SONG && (ui.confirm_trk & 0x80u);
+        char l1[16], l2[16], k[16];
+        uint32_t i, cut = 0;
+        cv_begin(240, 120, 0);
+        str_cpy(l1, a, sizeof l1); l2[0] = 0;
+        if (str_len(a) > 13u) {                        /* (two lines, at a space) */
+            for (i = 0; a[i] && i <= 13u; i++) if (a[i] == ' ') cut = i;
+            if (!cut) cut = 13u;
+            str_cpy(l1, a, cut + 1u); str_cpy(l2, a + cut + (a[cut] == ' '), sizeof l2);
+        }
+        led_text(0, 0, l1, 0xFFFFu, 0, 1);
+        if (l2[0]) led_text(0, 24, l2, 0xFFFFu, 0, 1);
+        if (b[0]) { str_cpy(k, b, sizeof k); if (str_len(k) > 13u) k[13] = 0; led_text(0, l2[0] ? 48 : 24, k, 0x8C71u, 0, 1); }
+        str_cpy(k, "- ", sizeof k); str_cat(k, lp ? "CLEAR" : ui.confirm == CF_DICE_ALL ? "CANCEL" : "NO", sizeof k);
+        led_text(0, 96, k, 0x8C71u, 0, 1);
+        str_cpy(k, lp ? "KEEP +" : "YES +", sizeof k);
+        led_text(240 - led_w(k, 1), 96, k, 0xFFFFu, 0, 1);
+        (void)tf;
+        cv_blit(0, 27);
+        return;
+    }
+#endif
     cv_begin(212, 118, T_BG);                         /* NOTICE: (JIANT EAR) a round card of the text's colour */
     {
     uint16_t cb = T_TEXT, ink = T_BG;
@@ -2316,7 +2540,11 @@ static __attribute__((noinline)) void ui_timers(void)   /* (V10.8.71, flash: one
 static void ui_draw_page(uint32_t counting)
 {
     if (dlg_notice()) {
+#ifdef EAR_LED
+        const int16_t R[3][4] = {{0, LT_Y, 240, (int16_t)DLG_TAB_H}, {0, 27, 240, 120}, {0, LZ_FOOT_Y, 240, LZ_FOOT_H}};   /* (LED: the picture's band) */
+#else
         const int16_t R[3][4] = {{0, LT_Y, 240, (int16_t)DLG_TAB_H}, {14, 54, 212, 118}, {0, LZ_FOOT_Y, 240, LZ_FOOT_H}};
+#endif
         uint8_t f = ui.force;
         scr_holes(R + 1, 1);                            /* (JIANT EAR) the card alone: the page's own header and balls round it */
         dlg_behind = 1;

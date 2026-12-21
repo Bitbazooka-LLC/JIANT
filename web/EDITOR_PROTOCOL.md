@@ -1306,12 +1306,18 @@ first), 3 busy (a REC armed; SAVE: the song would not stop), 4 the flash failed,
 
 | op | request after the op | reply after the op |
 |----|----------------------|--------------------|
-| 0 LIST | — | rc 0, n, arena free u21, bank free u21, per slot: user, saved, fmt (0 ADPCM, 1 mu-law), sh (rate 44100 >> sh), root, frames u21, name 5 B |
-| 1 BEGIN | slot, fmt, sh, root, frames u21 (a multiple of 32, at most 65504), name 5 B | rc (the slot's old RAM sound is dropped first) |
+| 0 LIST | — | rc 0, n, arena free u21, bank free u21, per slot: user, saved, fmt (0 ADPCM, 1 mu-law), sh (rate 44100 >> sh), root, frames u21, name 5 B; then (beta109) each slot's fine tune + 64 |
+| 1 BEGIN | slot, fmt, sh, root, frames u21 (a multiple of 32, at most 65504), name 5 B, (beta109, optional) fine tune + 64 | rc (the slot's old RAM sound is dropped first) |
 | 2 DATA | offset u21 (the bytes sent so far), pack7 of up to 448 bytes | rc |
 | 3 END | — | rc (all bytes in: the slot plays it) |
 | 4 SAVE | — | rc (stops the song; the flash write silences the audio a moment) |
 | 5 RESET | slot | rc (the factory's sound back; a saved one leaves the flash at the next SAVE) |
+| 8 TUNE | slot, root, fine tune + 64 (beta109) | rc (1: a factory slot). The note a recording plays, measured by the editor |
+
+(beta109) A slot plays at its root plus its fine tune: 16ths of a semitone, -8 .. 7 (about 6 cents each). The editor
+measures the note of a sound (`smpwav.js` `pitchOf`, YIN) and sends both; a sound with no steady note (noise, a hit, a
+chord change) goes in at C4 with no fine tune. The bank keeps the fine tune in its directory's name's last byte (0 in
+older banks). Firmware before beta109 answers rc 1 to a 14-byte BEGIN and to TUNE: the editor sends BEGIN again without it.
 
 The bytes are the slot's own: mu-law (G.711, a byte a frame) or IMA-ADPCM in blocks of 32 frames in 20 bytes (the
 first frame as int16 LE, the step index, a pad byte, then 31 nibbles, frame k+1's in nibble k, low nibble first).

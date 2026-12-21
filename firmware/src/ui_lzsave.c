@@ -372,6 +372,31 @@ static __attribute__((noinline)) void graph_sound(void)
 static __attribute__((noinline)) void graph_lz_presets(void)
 {
     uint32_t total, cur = preset_pos(&total), e, k, i, first, r, rc = 0, rows = (graph_h() - 2u) / 15u;
+#ifdef EAR_LED                                          /* (LED: the sounds, five rows of 8 LEDs, the one picked white, a
+                                                         * favourite *, another engine's its name short) */
+    cv_rect(0, 0, (int32_t)cv_w, (int32_t)cv_h, 0);
+    rows = cv_h / 24u;
+    (void)r; (void)rc;
+    if (!total) { led_text(0, 0, "NO FAVORITES", 0x8C71u, 0, 1); return; }
+    first = cur < rows / 2u ? 0u : cur - rows / 2u;
+    if (total > rows && first + rows > total) first = total - rows;
+    for (i = first; i < total && i < first + rows; i++) {
+        int32_t y = (int32_t)(i - first) * 24;
+        uint16_t c = i == cur ? 0xFFFFu : 0x8C71u;
+        char nm[13], rt[8];
+        const char *en;
+        e = preset_at(i, &k);
+        if (e == NENGINES) { up_name(k, nm); en = "USER"; } else { str_cpy(nm, ENGINES[e]->presets[k].name, sizeof nm); en = ENGINES[e]->name; }
+        rt[0] = 0;
+        if (favorite_has(e, k)) str_cpy(rt, "*", sizeof rt);
+        else if (e != TSEL->eng_req) str_cpy(rt, eng_abbr(en), sizeof rt);
+        if (str_len(rt) > 3u) rt[3] = 0;
+        if (str_len(nm) > (rt[0] ? 12u - str_len(rt) : 13u)) nm[rt[0] ? 12u - str_len(rt) : 13u] = 0;
+        led_text(0, y, nm, c, 0, 1);
+        if (rt[0]) led_text(240 - led_w(rt, 1), y, rt, i == cur ? 0xFFFFu : 0x4A49u, 0, 1);
+    }
+    return;
+#endif
     rows = rows > 9u ? 9u : rows;
     for (r = 0; r < NENG_SHOWN; r++) if (eng_vis(r) == TSEL->eng_req) rc = r;
     first = rc < rows / 2u ? 0u : rc - rows / 2u;

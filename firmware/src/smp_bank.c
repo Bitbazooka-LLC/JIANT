@@ -82,6 +82,7 @@ static int smp_bank_save(void)
             sb_dir.e[k].fmt = smp[k].fmt;
             sb_dir.e[k].root = smp[k].root;
             memcpy(sb_dir.e[k].nm, smp[k].nm, sizeof sb_dir.e[k].nm);
+            sb_dir.e[k].nm[5] = (char)smp[k].tn;     /* (beta109: the fine tune, in the name's NUL: 0 in older banks) */
             sb_dir.e[k].used = 1;
             len += smp_bytes(&smp[k]);
         }
@@ -166,6 +167,7 @@ static void smp_bank_load(void)
         s->user = 1;
         s->saved = 1;
         memcpy(s->nm, e->nm, sizeof s->nm);
+        s->tn = (int8_t)s->nm[5];
         s->nm[sizeof s->nm - 1u] = 0;
     }
 }
@@ -175,31 +177,61 @@ static void smp_bank_load(void) {}
 #endif
 
 /* the slot an engine's REC records into */
-static uint32_t ear_target(const track_t *t)
-{
-    switch (t->eng_req) {
-    case ENGI_DRUM: return (uint32_t)ear_x(t, DRUMS_X, 3);
-    case ENGI_INPUT: return (uint32_t)ear_x(t, EXT_X, 3);
-    case ENGI_GRAIN: return (uint32_t)clamp(t->p[P_E0], 0, 15);   /* (LIVE: the slot 16) */
-    default: return (uint32_t)clamp(t->p[P_E0], 0, 15);
-    }
-}
 
 #include "smp_chop.c"                                   /* (CHOP: a loop into a kit) */
 
-/* (beta42) TRIM's slot (THIS: the track's REC's) and its DO, OCT+ (ui_input.c tm_go): CUT the slot to START .. END
- * (the arena's room back, smp.c smp_trim), START and END back to the whole of what's left; SAVE the bank, stopped */
-static uint32_t tm_slot(void)
+/* (beta79) SAVE > SAMPLES and TRIM, the one recorder of the sixteen slots (the engines' REC pages gone): rs_v SRC BARS
+ * SLOT RATE, tm_v START END - DO. smp_go: OCT+ / OCT- there (and RADIO's quick capture, any slot: smp_go_k) */
+static void smp_go_rec(uint32_t k, uint32_t src)
 {
-    return tm_v[2] > 0 ? (uint32_t)(tm_v[2] - 1) % SMP_N : ear_target(TSEL) % SMP_N;
+    if (srec.st != RQ_OFF) { ui_message("REC IS ON: WAIT"); return; }
+    smp_rec_arm(k, src, (uint32_t)clamp(rs_v[1], 0, 5), (uint32_t)clamp(rs_v[3], 0, 5), song.sel % NTRK);
+    ui_message(srec.st == RQ_OFF ? "NO ROOM: SAVE OR RESET" : srec_cut ? "CUT SHORT: TRY 4B OR 11K" :
+               song.playing ? "REC AT NEXT BAR" : "RECORDING");
 }
-static void tm_poll(void)
+static void smp_go_chop(uint32_t k)
 {
-    uint32_t k = tm_slot(), a, b;
-    const smp_t *s = &smp[k];
-    if (!tm_go)
+    static char m[24];
+    uint32_t d0;
+    int32_t n;
+    if (srec.st != RQ_OFF) { ui_message("REC IS ON: WAIT"); return; }
+    n = smp_chop(k, &d0);
+    if (n > 0) {
+        if (TSEL->eng_req == ENGI_DRUM) TSEL->p[P_E0] = d0 ? 1 : 0;   /* (DRUM-S: the kit the cuts went to) */
+        str_cpy(m, "CHOP: ", sizeof m);
+        fmt_cat(m, n);
+        str_cat(m, chop_even ? (d0 ? " EVEN > 9-16" : " EVEN > 1-8") : d0 ? " HITS > 9-16" : " HITS > 1-8", sizeof m);
+        ui_message(m);
+    } else
+        ui_message(n < 0 ? "NO ROOM: SAVE OR RESET" : "NO HITS FOUND");
+}
+static void smp_go_poll(void)
+{
+    uint32_t k = (uint32_t)clamp(rs_v[2], 0, 15), a, b, g = smp_go;
+    const smp_t *s;
+    if (!g)
         return;
-    tm_go = 0;
+    smp_go = 0;
+    if (g >= SG_KREC) {                                 /* (RADIO: its own slot) */
+        if (g == SG_KREC) {
+            if (smp_go_bars != 0xFFu) {                 /* (beta102) RADIO's LOOP: its bars, its RATE, from its first bar */
+                int16_t b1 = rs_v[1], r3 = rs_v[3];
+                rs_v[1] = (int16_t)smp_go_bars; rs_v[3] = (int16_t)smp_go_rate;
+                smp_go_rec(smp_go_k % SMP_N, RS_THIS);
+                rs_v[1] = b1; rs_v[3] = r3;
+            } else {
+                srec_sync = 1u;
+                smp_go_rec(smp_go_k % SMP_N, RS_THIS);
+            }
+        } else smp_go_chop(smp_go_k % SMP_N);
+        return;
+    }
+    if (g == SG_STOP) {
+        if (srec.st != RQ_OFF) { srec.st = RQ_OFF; ui_message("REC CALLED OFF"); }
+        return;
+    }
+    if (g == SG_REC) { smp_go_rec(k, (uint32_t)clamp(rs_v[0], 0, 9)); return; }
+    s = &smp[k];                                        /* SG_DO: TRIM's DO */
     switch (tm_v[3]) {
     case 1:
         if (srec.st != RQ_OFF) { ui_message("REC IS ON: WAIT"); break; }
@@ -211,109 +243,67 @@ static void tm_poll(void)
         default: ui_message("NOTHING TO CUT"); break;
         }
         break;
-    case 2:
+    case 2: smp_go_chop(k); break;
+    case 3:
+        if (smp_rec_busy(k)) srec.st = RQ_OFF;
+        smp_free(k);
+        ui_message("SLOT RESET");
+        break;
+    case 4:
         if (song.playing || srec.st != RQ_OFF)
             ui_message("STOP TO SAVE");
         else
             ui_message(smp_bank_save() ? SB_FAILED : "SAMPLES SAVED");
         break;
     default:
-        ui_message("DO: CUT OR SAVE");
+        ui_message("DO: CUT CHOP RESET SAVE");
         break;
     }
 }
-/* (beta44) RESAMPLE's GO (OCT+, ui_input.c rs_go): SRC for BARS into TO (THIS: the track's REC slot), at the REC page's
- * RATE; the recording as REC's (smp_rec.c: at the next bar while playing) */
-static void rs_poll(void)
-{
-    track_t *t = &trk[song.sel % NTRK];
-    const engine_t *e = ENGINES[eng_idx(t->eng_req)];
-    uint32_t k = rs_v[2] > 0 ? (uint32_t)(rs_v[2] - 1) % SMP_N : ear_target(t) % SMP_N;
-    if (!rs_go)
-        return;
-    rs_go = 0;
-    if (rs_v[3] != 1 || !e->xd) {
-        ui_message("DO: GO, THEN OCT+");
-        return;
-    }
-    if (srec.st != RQ_OFF) {
-        ui_message("REC IS ON: WAIT");
-        return;
-    }
-    smp_rec_arm(k, (uint32_t)clamp(rs_v[0], 0, 9), (uint32_t)clamp(rs_v[1], 0, 5), (uint32_t)ear_x(t, e->xd, EX_RATE),
-                song.sel % NTRK);
-    ui_message(srec.st == RQ_OFF ? "NO ROOM: SAVE OR RESET" : song.playing ? "RESAMPLE AT NEXT BAR" : "RESAMPLING");
-}
 /* the main loop: a recording done, the pages' DO, the extras in their ranges */
-static uint8_t ear_dol[NTRK];                           /* each track's DO as last seen */
 static void smp_poll(void)
 {
     uint32_t i, k;
-    if (smp_rec_take())
-        ui_message("REC DONE");
+    {
+        uint32_t sl = srec.slot % SMP_N;
+        if (smp_rec_take()) {                           /* (beta80: where it went) */
+            static char m[20];
+            str_cpy(m, "REC DONE > SLOT ", sizeof m);
+            fmt_cat(m, (int32_t)sl + 1);
+            ui_message(m);
+        }
+    }
+    for (i = 0; i < NTRK; i++) {                       /* (beta80) SAMPLER BEAT: its slot's hits, once a slot */
+        const track_t *t = &trk[i];
+        const smp_t *s;
+        uint16_t at[BT_N];
+        uint32_t n, md = (uint32_t)clamp(t->p[P_E3], 0, SM_N - 1), mx;
+        if (eng_idx(t->eng_req) != ENGI_SAMPLE || (md != SM_BEAT && md != SM_CHOP))
+            continue;
+        mx = md == SM_BEAT ? BT_N : (uint32_t)clamp(t->p[P_LN2], 2, 16);   /* (CHOP: SLICES' strongest) */
+        s = smp_get((uint32_t)clamp(t->p[P_E0], 0, 15));
+        if (!s || !s->fr || (bt_c[i].d == s->d && bt_c[i].fr == s->fr && bt_c[i].mx == mx))
+            continue;
+        n = smp_chop_find(s, at, mx);
+        bt_c[i].n = 0;
+        memcpy(bt_c[i].at, at, sizeof at);
+        bt_c[i].d = s->d;
+        bt_c[i].fr = s->fr;
+        bt_c[i].mx = (uint8_t)mx;
+        bt_c[i].n = (uint8_t)n;
+    }
+    rd_open = (srec.st == RQ_WAIT || srec.st == RQ_REC) && srec.src >= RS_T1 && srec.src < RS_THIS ?
+              (uint8_t)(1u << (srec.src - RS_T1)) : 0u;   /* (RADIO: the air open while its part is taken) */
     spec_poll();                                        /* (the shaping's picture: a moment of its slot) */
-    tm_poll();
-    rs_poll();
+    smp_go_poll();
     smp_bank_pick((uint32_t)song.g[G_EBANK]);           /* (SAVE > TOOLS > BANK, or a song's own) */
     for (i = 0; i < NTRK; i++) {
         track_t *t = &trk[i];
         const engine_t *e = ENGINES[eng_idx(t->eng_req)];
-        int32_t d;
         if (!e->xd)
             continue;
         for (k = 0; k < ear_nx(e); k++)                 /* (a value another engine left: in range, the pages' names) */
             if (t->p[EAR_X[k]] < e->xd[k].min || t->p[EAR_X[k]] > e->xd[k].max)
                 t->p[EAR_X[k]] = e->xd[k].def;
-        d = t->p[EAR_X[EX_DO]];
-        if (d != ear_dol[i]) {                          /* (DO picks; OCT+ does it: turning to CHOP passes REC, SAVE ..) */
-            ear_dol[i] = (uint8_t)d;
-            if (d != DO_NONE && i == song.sel % NTRK) {
-                static char m[16];
-                str_cpy(m, "OCT+: ", sizeof m);
-                str_cat(m, N_REC_DO[d], sizeof m);
-                ui_message(m);
-            }
-        }
-        if (d == DO_NONE || i >= trk_live || !ear_go || i != song.sel % NTRK)
-            continue;
-        ear_go = 0;
-        switch (d) {
-        case DO_REC:
-            smp_rec_arm(ear_target(t), (uint32_t)ear_x(t, e->xd, EX_SRC), (uint32_t)ear_x(t, e->xd, EX_BARS),
-                        (uint32_t)ear_x(t, e->xd, EX_RATE), i);
-            ui_message(srec.st == RQ_OFF ? "NO ROOM: SAVE OR RESET" : srec_cut ? "CUT SHORT: TRY 4B OR 11K" :
-                       song.playing ? "REC AT NEXT BAR" : "RECORDING");
-            break;
-        case DO_SAVE:
-            if (song.playing || srec.st != RQ_OFF)
-                ui_message("STOP TO SAVE");
-            else
-                ui_message(smp_bank_save() ? SB_FAILED : "SAMPLES SAVED");
-            break;
-        case DO_CHOP: {
-            static char m[24];
-            uint32_t d0;
-            int32_t n;
-            if (srec.st != RQ_OFF) { ui_message("REC IS ON: WAIT"); break; }
-            n = smp_chop(ear_target(t), &d0);
-            if (n > 0) {
-                if (t->eng_req == ENGI_DRUM) t->p[P_E0] = d0 ? 1 : 0;   /* (DRUM-S: the kit the cuts went to) */
-                str_cpy(m, "CHOP: ", sizeof m);
-                fmt_cat(m, n);
-                str_cat(m, chop_even ? (d0 ? " EVEN > 9-16" : " EVEN > 1-8") : d0 ? " HITS > 9-16" : " HITS > 1-8", sizeof m);
-                ui_message(m);
-            } else
-                ui_message(n < 0 ? "NO ROOM: SAVE OR RESET" : "NO HITS FOUND");
-            break;
-        }
-        case DO_RESET:
-            if (smp_rec_busy(ear_target(t)))
-                srec.st = RQ_OFF;
-            smp_free(ear_target(t));
-            ui_message("SLOT RESET");
-            break;
-        default:
-            break;
-        }
     }
 }

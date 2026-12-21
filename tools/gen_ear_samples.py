@@ -454,6 +454,11 @@ def main(path):
         x = read_wav(wav, fs, n) if wav.exists() else fn(fs, n)
         peak = max(1e-9, max(abs(v) for v in x))
         g = 0.89 / peak                               # (-1 dB: every slot at one level)
+        if "LOOP" not in nm and "BREAK" not in nm and "BEAT" not in nm:   # (beta66) the tail under -48 dB of the peak cut (64 frames of it
+            e = len(x)                                # kept, the fade's): ~5.6 KB of flash, nothing heard
+            while e > BLK and abs(x[e - 1]) < peak * 0.0056:   # (beta109: -45 dB, room for the fine tune)
+                e -= 1
+            x = x[:min(len(x), e + 64)]
         n = (len(x) + BLK - 1) // BLK * BLK
         q = [max(-32767, min(32767, int(round(v * g * 32767)))) for v in x] + [0] * (n - len(x))
         fade = min(64, n)                             # (the last frames to 0: no click at the end)

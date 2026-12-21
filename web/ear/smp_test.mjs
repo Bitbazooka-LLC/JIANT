@@ -72,8 +72,17 @@ L = S.parseList(send(S.req.list()));
 const s3 = L.slots[3];
 ok(`slot 4 after the upload: "${s3.name}", ${s3.fr} frames, user, in RAM`, s3.user === 1 && s3.saved === 0 && s3.fr === p.fr && s3.name === "MI BA" && s3.root === 57);
 ok(`the arena: ${L.arenaFree} B free (${p.bytes.length} taken)`, L.arenaFree === 50940 - p.bytes.length);
-const pa2 = S.prepare(tone, 22050, { sh: 1, fmt: S.FMT.ADPCM, trim: false });
-await S.upload(async (r) => send(r), 9, pa2, "TONE");
+/* (beta109) the note: YIN on an A4 30 cents sharp, a 220 Hz in the WAV, noise; the slot tuned to it */
+const sharp = new Float32Array(N);
+for (let i = 0; i < N; i++) sharp[i] = 0.6 * Math.sin(2 * Math.PI * 440 * Math.pow(2, 0.3 / 12) * i / 22050) + 0.3 * Math.sin(4 * Math.PI * 440 * Math.pow(2, 0.3 / 12) * i / 22050);
+const pt = S.pitchOf(sharp, 22050), p220 = S.pitchOf(S.toMono(pw.ch), pw.rate);
+const noise = new Float32Array(N); for (let i = 0; i < N; i++) { seed = (Math.imul(seed, 1103515245) + 12345) >>> 0; noise[i] = (seed >>> 16) / 32768 - 1; }
+ok(`pitch: A4 +30 c -> ${pt && S.noteName(pt.root, pt.cents)} (fine ${pt && pt.tn}/16), 220 Hz -> ${p220 && S.noteName(p220.root, p220.cents)}, noise -> ${JSON.stringify(S.pitchOf(noise, 22050))}`,
+   pt && pt.root === 69 && pt.tn === 5 && p220 && p220.root === 57 && Math.abs(p220.cents) <= 2 && S.pitchOf(noise, 22050) === null);
+const pa2 = S.prepare(sharp, 22050, { sh: 1, fmt: S.FMT.ADPCM, trim: false });
+await S.upload(async (r) => send(r), 9, pa2, "TONE", pt.root, null, pt.tn);
+L = S.parseList(send(S.req.list()));
+ok(`slot 10 uploaded with its note: root ${L.slots[9].root}, fine ${L.slots[9].tn}`, L.slots[9].root === 69 && L.slots[9].tn === 5);
 const big = S.prepare(new Float32Array(44100 * 3).fill(0.3), 44100, { sh: 0, fmt: S.FMT.ULAW, trim: false, norm: false });
 let refused = "";
 try { await S.upload(async (r) => send(r), 0, big, "BIG"); } catch (e) { refused = e.message; }
@@ -88,6 +97,10 @@ ok(`the bank: ${L.bankFree} B free`, L.bankFree === 188 * 1024 - p.bytes.length 
 ex.web_boot(); run(500);
 L = S.parseList(send(S.req.list()));
 ok(`power-on: slot 4 "${L.slots[3].name}" and slot 10 "${L.slots[9].name}" back from the flash`, L.slots[3].saved && L.slots[3].fr === p.fr && L.slots[9].saved && L.slots[9].name === "TONE");
+ok(`power-on: slot 10's fine tune back from the bank (${L.slots[9].tn}), slot 4's 0 (${L.slots[3].tn})`, L.slots[9].tn === 5 && L.slots[3].tn === 0);
+ok("TUNE slot 4 to G#3 -3/16: done; a factory slot: refused", send(S.req.tune(3, 56, -3))[1] === 0 && send(S.req.tune(0, 60, 0))[1] === 1);
+L = S.parseList(send(S.req.list()));
+ok(`TUNE: slot 4 now root ${L.slots[3].root}, fine ${L.slots[3].tn}`, L.slots[3].root === 56 && L.slots[3].tn === -3);
 const back = await S.download(async (r) => send(r), 3, L.slots[3]);
 ok(`READ slot 4 from the device: ${back.bytes.length} B, the same bytes as sent`, back.bytes.length === p.bytes.length && back.bytes.every((v, i) => v === p.bytes[i]));
 const f0 = S.parseList(send(S.req.list())).slots[0], fb = await S.download(async (r) => send(r), 0, f0);

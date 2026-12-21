@@ -55,7 +55,8 @@ static void smp_tap(const int32_t *out, uint32_t n)
         smp_rp_want = 0;                                  /* (beta17: each block, as want; it never let go before, the
                                                          * ring held from the first FREEZE on) */
     if (srec.st == RQ_WAIT) {                           /* the next bar's first block (stopped: at once) */
-        if (song.playing && !(clk_pos != CLK_START && (clk_step & 15u) == 0u && clk_pos < n))
+        if (song.playing && !(clk_pos != CLK_START && (clk_step & 15u) == 0u && clk_pos < n &&
+                              (clk_step >> 4) % (srec_sync ? srec_sync : 1u) == 0u))   /* (beta102: a loop's first bar) */
             return;
         srec.st = RQ_REC;
     }
@@ -146,6 +147,7 @@ static uint32_t smp_rec_take(void)
     s->sh = srec.sh;
     s->fmt = srec.e.u ? SMP_ULAW : SMP_ADPCM;
     s->root = 60;
+    s->tn = 0;
     s->user = 1;
     s->saved = 0;
     s->nm[0] = 'R'; s->nm[1] = 'E'; s->nm[2] = 'C';
