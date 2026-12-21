@@ -1,7 +1,8 @@
 # JIANT FM on the M-VAVE SMK-37 Pro / Elite
 
 **Status: experimental.** The previous SMK-37 build (main, v0.9.18 line) has run on one owner's unit. This one is
-the port of that support to the public firmware JIANT FM **V10.9.07** (first made on V10.8.48, then V10.8.92), with
+the port of that support to the public firmware JIANT FM **V10.9.55** (first made on V10.8.48, then V10.8.92 and
+V10.9.07; the numbers below that say V10.9.07 are that build's), with
 **Rhythmer's control layout** (below). Everything new here was built and checked on the host only: every item marked
 *untested on hardware* must be checked on a unit.
 
@@ -151,6 +152,7 @@ keys or the page's steps, the faders have four banks. The code: `firmware/src/sm
 | F1..F4 | the bank's value of T1..T4; with T5 or T6 selected F1 / F2 are T5 / T6 (F3, F4 nothing) |
 | PITCH / MOD wheels | pitch bend / modulation (CC1, the matrix's MOD WHEEL) of the selected track |
 | SUSTAIN pedal | sustain (JIANT's; Rhythmer has none) |
+| KNOB BANK + FADER BANK held 1 s | the **MIDI controller** mode, in and out (below) |
 | TRS MIDI OUT (3.5 mm) | what MENU > CONTROL > MIDI OUT sends over USB, also out of the jack, track n on channel n |
 
 ### Keys
@@ -220,6 +222,32 @@ a UART that stops answering sends CC64 0 / CC120 / CC121 / CC123 on every channe
 after four timeouts in a row the jack stops until MIDI OUT is set again. A change of MIDI OUT lets the jack's held
 notes go. Build without it: `FELUCCA_SMK_TRS=0`. *Untested on hardware* (the jack's signal, the adapter's wiring, the
 timing).
+
+## MIDI controller
+
+The SMK-37 as a MIDI controller and nothing else (`firmware/src/smk_ctl.c`, its rules `smk_ctl.h`): the synth stopped and
+silent, deaf to MIDI, every control sending MIDI over **USB and out of the TRS jack** at once.
+
+- **In and out**: hold **KNOB BANK + FADER BANK for 1 s**. Or hold **KNOB BANK at power-on**. The *MIDI* package
+  (`FELUCCA_SMK_CTL=1`) starts in it at every power-on; there, KNOB BANK held at power-on starts the synth.
+- The build is RAM-only: the setup is kept while going in and out, and is the default again after a power-off.
+
+| Control | Sends |
+|---|---|
+| 37 keys | notes C3..C6 (48..84) at their velocity, channel 1; OCTAVE -/+ -4..+4, both together 0 |
+| PITCH, MOD, SUSTAIN | pitch bend, CC 1, CC 64 |
+| 16 pads | notes 36..51 at their velocity, channel 10 (GM drums); pressure if asked |
+| K1..K8 | KNOB BANK A: CC 20..27, B: 102..109, C: 110..117 (its LED dark, lit, blinking) |
+| F1..F4 | FADER BANK A: CC 28..31, B: CC 3, 9, 14, 15 (its LED dark, lit); sent only when moved |
+| < / > | PROGRAM CHANGE, the one before / after |
+| SEQ PLAY / SEQ REC | CC 118 / 119, and MMC play / stop / record over USB (or START / STOP) |
+| ARP, NOTE REPEAT, SCALE, CHORD | CC 80, 81, 82, 83 (127 pressed, 0 let go) |
+| PATCH, PARA, FX, SEQ | CC 85, 86, 87, 88 |
+| BT | PANIC: every note let go, ALL NOTES OFF |
+| GLOBE | the setup page: K1 KEYS CH, K2 PADS CH, K3 KNOBS ABS / REL (two's complement), K4 PLAY REC +MMC / CC / +START, K5 VELOCITY, K6 PAD 1's note, K7 PRESS (the pads' pressure: OFF, POLY, CHAN), K8 PADS 1-8 the TOP or the LOW row |
+
+A CC the host sends back for a knob or a fader moves the value shown, so an absolute knob goes on from where the DAW has
+it; a note on the pads' channel lights its pad. *Untested on hardware*; the host test is `tests/smk_ctl_test.c`.
 
 ## Hardware details from the references
 
@@ -326,6 +354,7 @@ unmodified V10.9.07 tree; the SMK steps pass when run alone.)
   wheels on genkigenki's measured ranges; the pads PLAY (white keys) / STEPS (the UI's) and KNOB BANK's change waiting
   for the pads; FADER BANK's cycle, the T5 / T6 window, the pick-up's context and the pick-up.
 - A check that seq.c's key path holds 37 keys on the SMK (`KB_NK`, the outer ten mapped, the 27 from smk_kb_block).
+- `tests/smk_ctl_test.c`: the MIDI controller, every control and 60000 random moves.
 - `tests/smk_keys_test.c` is Melodee's keybed test, run on `hal/smk_input.h`.
 
 ## Untested on hardware

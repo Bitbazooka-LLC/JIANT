@@ -8,7 +8,7 @@ on:
     branches: ["smk37/**"]
   workflow_dispatch:
 permissions:
-  contents: read
+  contents: write
 concurrency:
   group: smk37-${{ github.ref }}
   cancel-in-progress: true
@@ -62,18 +62,17 @@ jobs:
       - name: The SMK's host tests
         shell: bash
         run: |
-          set -e
+          set -eo pipefail
           H=build/host; mkdir -p $H
-          B="-w -DBOARD_SMK37=1 -Ifirmware/hal"
-          cc $B -o $H/map tests/smk_map_test.c && $H/map | tail -4
-          if [ -f tests/smk_ctl_test.c ]; then cc $B -o $H/ctl tests/smk_ctl_test.c && $H/ctl | tail -4; fi
-          cc $B -o $H/keys tests/smk_keys_test.c && $H/keys | tail -4
-          cc $B -o $H/flash tests/smk_flash_test.c && $H/flash | tail -4
+          B="-O1 -w -DBOARD_SMK37=1 -Ifirmware/hal"
+          cc $B -o $H/map tests/smk_map_test.c; $H/map | tail -4
+          cc -O1 -w -Ibuild/gen -Ifirmware/src -Itests -o $H/ctl tests/smk_ctl_test.c -lm; $H/ctl | tail -4
+          cc $B -o $H/keys tests/smk_keys_test.c; $H/keys | tail -4
+          cc $B -o $H/flash tests/smk_flash_test.c; $H/flash | tail -4
           python3 tests/pool_align_test.py build/smk37-pro/felucca.elf build/smk37-elite/felucca.elf
           python3 tests/smk_pkg_test.py build/smk37-pro/felucca-smk37-pro.fwsc "SMK-37 Pro_909" build/smk37-pro/felucca.bin
           python3 tests/smk_pkg_test.py build/smk37-elite/felucca-smk37-elite.fwsc "SMK-37 Elite_909" build/smk37-elite/felucca.bin
       - name: MIDI CONTROLLER packages
-        if: ${{ hashFiles('firmware/src/smk_ctl.c') != '' }}
         shell: bash
         run: |
           set -o pipefail
@@ -96,3 +95,14 @@ jobs:
         with:
           name: smk37
           path: out/
+      - name: The packages on smk37-out (a branch of files only, new commits)
+        if: always()
+        shell: bash
+        run: |
+          set -e
+          git config user.name "SMK-37 build"; git config user.email "smk37-build@users.noreply.github.com"
+          rm -rf /tmp/o && cp -r out /tmp/o
+          if git fetch --depth 1 origin smk37-out; then git worktree add -f /tmp/ob FETCH_HEAD; else
+            git worktree add -f --detach /tmp/ob HEAD && (cd /tmp/ob && git checkout -q --orphan smk37-out); fi
+          cd /tmp/ob && git rm -rqf --ignore-unmatch . && cp -r /tmp/o/. . && git add -A &&
+            git commit -qm "SMK-37 build of $GITHUB_SHA" && git push -q origin HEAD:refs/heads/smk37-out

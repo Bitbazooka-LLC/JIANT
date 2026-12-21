@@ -483,6 +483,9 @@ run "SMK-37 flash driver: fl_erase4k_ram / fl_prog_ram refuse what FL_GUARD refu
 $CC -w -DBOARD_SMK37=1 -Ifirmware/hal -o "$OUT/smk_map_test" tests/smk_map_test.c
 run "SMK-37 controls (Rhythmer's layout): the printed buttons, K1-K8, all 37 key ids through the key path, pads PLAY / STEPS, fader banks, wheels, pedal" \
     "$OUT/smk_map_test"
+$CC -w -Ibuild/gen -Ifirmware/src -Itests -o "$OUT/smk_ctl_test" tests/smk_ctl_test.c -lm
+run "SMK-37 MIDI controller (smk_ctl.c): keys, pads, knobs, faders, buttons, wheels, MMC, the host's CCs, PANIC, in and out; every note-on its note-off" \
+    "$OUT/smk_ctl_test"
 smk_key_path() {                                  # seq.c's key path holds the 37 keys (KB_NK) and maps the outer ten
     grep -q '^#define KB_NK 37u' firmware/src/seq.c && grep -q 'n = 53 + smk_kb_off(k);' firmware/src/seq.c &&
         grep -q 'uint32_t cur = smk_kb_block(), ch, k;' firmware/src/seq.c &&
