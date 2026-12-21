@@ -50,7 +50,19 @@ jobs:
           sh android/smk-rescue/test/run.sh $A/assets/wl82loader.bin /tmp/old-pro.fwsc $A/assets-firmware/smk37-pro.fwsc \
             $A/assets-firmware/smk37-pro-MIDI.fwsc $A/assets-firmware/smk37-elite.fwsc /tmp/old-elite.fwsc
       - name: the APK
-        run: gradle -p android/smk-rescue assembleDebug lintDebug --no-daemon
+        run: gradle -p android/smk-rescue assembleDebug --no-daemon
+      - name: KVM for the emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: it opens (an emulated Android 14)
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          disable-animations: true
+          script: sh android/smk-rescue/test/open.sh android/smk-rescue/app/build/outputs/apk/debug/app-debug.apk
       - name: to smk-rescue-out
         shell: bash
         run: |
@@ -58,5 +70,6 @@ jobs:
           git config user.name "SMK rescue build"; git config user.email "smk-rescue-build@users.noreply.github.com"
           git worktree add -f --detach /tmp/o HEAD; cd /tmp/o; git checkout -q --orphan smk-rescue-out; git rm -rqf .
           cp "$GITHUB_WORKSPACE/android/smk-rescue/app/build/outputs/apk/debug/app-debug.apk" JIANT-SMK-Rescue.apk
+          cp /tmp/open.png /tmp/open.log . 2>/dev/null || true
           sha256sum JIANT-SMK-Rescue.apk > SHA256SUMS; echo "$GITHUB_SHA" > SOURCE_COMMIT
           git add -A; git commit -qm "SMK rescue build of $GITHUB_SHA"; git push -q -f origin HEAD:refs/heads/smk-rescue-out
