@@ -1,7 +1,7 @@
 # JIANT EAR — Manual de usuario
 
-**JIANT EAR beta127 para el M-VAVE FM-1** (una versión de prueba; el paquete del instalador y el emulador de JIANT
-Studio son los dos la beta127). El aparato se presenta como **JIANT EAR V10.8.89**: la versión de JIANT FM de la que
+**JIANT EAR beta128 para el M-VAVE FM-1** (una versión de prueba; el paquete del instalador y el emulador de JIANT
+Studio son los dos la beta128). El aparato se presenta como **JIANT EAR V10.8.89**: la versión de JIANT FM de la que
 salió.
 
 > *English version: [MANUAL-EAR.md](MANUAL-EAR.md).*
@@ -519,6 +519,9 @@ que subís queda en RAM, en amarillo, hasta **Guardar en la flash**.
 
 Lo que trajo cada beta, de la más nueva a la más vieja (los cambios del firmware; la web y Studio cambiaron al lado).
 
+- **beta128**: **FREEZE** arreglado. SAMPLER congela donde el sample todavía suena, no en el silencio del final; DRUM-S:
+  FREEZE es cuánto dura lo congelado (1: 0,5 s, 64: unos 5 s, 127: un minuto) y con SYNTH el cuerpo y los claps quedan
+  congelados con el golpe; GRAIN LIVE y MST congelan lo que sonaba al tocar la nota.
 - **beta127**: Noir: los casilleros de las perillas con el nombre más grande y el valor al doble; se fue la lista de
   páginas al cambiar de página.
 - **beta126**: Noir conserva su pantalla LED y sus animaciones; solo los casilleros de las perillas, los pads de
