@@ -221,7 +221,7 @@ static inline int32_t ds_read(ear_v_t *ev, uint32_t k, const smp_t *s, uint32_t 
 #endif
 static __attribute__((noinline)) int32_t ds_synth(ear_v_t *ev, int32_t x, int32_t s, uint32_t b0, uint32_t b1, uint32_t ti)
 {
-    uint32_t ag = ev->age, l = ev->lane;
+    uint32_t ag = ev->gon == 2u ? ev->fage : ev->age, l = ev->lane;   /* (beta128: frozen, its age stands) */
     int32_t y = 0, nz = (int32_t)(ear_rand(ti) & 0xFFFFu) - 32768, f, a;
     {   /* the front: the first 25 ms as they are, the body under them down (by DSY_SF at SYNTH 127): the hit x1.7 against
          * it without its peak into PUNCH's knee (boosted, the knee flattened it again) */
@@ -332,8 +332,6 @@ static void drums_render(struct track *t, voice_t *v, int32_t *out, uint32_t n, 
     {   /* DECAY: the hit's own, a ramp across the block (127: none; the choke: fast) */
         int32_t dc = clamp(p[P_E2] + ds_le[(uint32_t)(t - trk) % NTRK][ev->lane & 7u][DL_DEC], 0, 127), r;   /* (beta36: the
                                                          * sound's DECAY on LENGTH) */
-        if (ev->gon == 2u)                              /* (beta123) frozen: FREEZE's fade, DECAY's curve */
-            dc = fq;
         if (ev->mode)
             r = 12000;
         else if (dc >= 127)
@@ -343,6 +341,13 @@ static void drums_render(struct track *t, voice_t *v, int32_t *out, uint32_t n, 
                                                          * ~25 ms hit, never cut to nothing) (beta87, the owner: "length de kit a partir de 4 para abajo deja
                                                          * de hacer efecto": 65536 made e x r / 2 reach 2^31, the decay
                                                          * turned round and the hit rang whole) */
+        if (ev->gon == 2u && !ev->mode) {               /* (beta123) frozen: FREEZE the fade (beta128: to -60 dB, 0.5 s at 1,
+                                                         * an octave longer every 18: ~5 s at 64, ~1 min at 127; never
+                                                         * quicker than the hit's own, never for ever: the time stands,
+                                                         * its end never comes) */
+            int32_t rh = 656 >> (fq / 18), rf = rh - rh * (fq % 18) / 36;
+            if (!r || rf < r) r = rf;
+        }
         dec = ((e >> 8) * (r >> 1)) >> 7;              /* (e Q24 x r Q16, in 32 bits) */
         de = -dec / (int32_t)n;
     }
@@ -387,7 +392,7 @@ static void drums_render(struct track *t, voice_t *v, int32_t *out, uint32_t n, 
             ev->gp[1][0] = ev->gp[1][1] = ev->pos[1];
             memset(ev->g, 0, sizeof ev->g);
             ev->gph = (uint16_t)(gl / 2u);
-            ev->gon = 2; gr = 2;
+            ev->gon = 2; gr = 2; ev->fage = ev->age;
             ra = ia; rb = ib; tra = trb = 0; spray = gl / 2u;
         }
         if (shape && !gr && ev->age >= EAR_ATT) {       /* the transient over: the grains from here, the first at its

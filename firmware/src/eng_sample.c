@@ -125,6 +125,23 @@ static uint32_t sample_slot(const track_t *t, uint32_t note)
 {
     return ear_x(t, SAMPLE_X, 0) == SK_SLOTS ? (note + 128u - 60u) % SMP_N : (uint32_t)clamp(t->p[P_E0], 0, 15);
 }
+/* (beta128, the owner: "fijate que el modo freeze funcione") FREEZE's place: the last of the region still a quarter as
+ * loud as its loudest (a block's first frame, 256 looks at most), not its end, often its silence; a short one its third */
+static uint32_t smp_frz_at(const smp_t *s, uint32_t lo, uint32_t hi)
+{
+    uint32_t b0 = lo / SMP_BLK + 1u, b1 = hi / SMP_BLK, st, j, last = b0;
+    int32_t m = 1, a[256], k = 0, n;
+    if (b1 < b0 + 8u) return lo + (hi - lo) / 3u;
+    st = (b1 - b0 + 255u) / 256u;
+    for (j = b0; j < b1 && k < 256; j += st, k++) {
+        int32_t v = s->fmt == SMP_ULAW ? EAR_ULAW[s->d[j * SMP_BLK]] : (int16_t)(s->d[j * SMP_BB] | s->d[j * SMP_BB + 1u] << 8);
+        a[k] = v < 0 ? -v : v;
+        if (a[k] > m) m = a[k];
+    }
+    for (n = 0; n < k; n++)
+        if (a[n] * 4 >= m) last = b0 + (uint32_t)n * st;
+    return last * SMP_BLK;
+}
 static void sample_note_on(struct track *t, voice_t *v)
 {
     ear_v_t *ev = EV(t, v);
@@ -205,6 +222,8 @@ static void sample_note_on(struct track *t, voice_t *v)
         hi = lo + 2u < fr ? lo + 2u : fr;
     ev->lo = (uint16_t)lo;
     ev->hi = (uint16_t)hi;
+    if (mode == SM_FRZ)
+        ev->gp[1][0] = smp_frz_at(s, lo, hi);           /* (frames: FREEZE's place, render's to hold) */
     ev->dir = mode == SM_REV;
     ev->pos[0] = (ev->dir ? hi - 1u : lo) << 16;
     {   /* SPREAD: each voice its place (alternating, further out each pair) */
@@ -380,7 +399,12 @@ static void sample_render(struct track *t, voice_t *v, int32_t *out, uint32_t n,
         fr2 = fl ? 0x7FFFFFFFu / fl : 0u;
     }
     uint64_t gq = (uint64_t)SMP_GL * inc;               /* (a grain's frames at the reading's rate, Q16) */
-    uint32_t fz = mode == SM_FRZ && (uint64_t)(hi - lo) > gq * 2u ? hi - (uint32_t)gq : 0u;
+    uint32_t fz = 0;
+    if (mode == SM_FRZ) {                               /* (beta128: where the sound still is; a grain before the end) */
+        fz = ev->gp[1][0] << 16;
+        if ((uint64_t)(hi - lo) > gq * 2u && fz > hi - (uint32_t)gq) fz = hi - (uint32_t)gq;
+        if (fz <= lo) fz = lo + 1u;
+    }
     if (ev->bst) rinc = inc;                            /* (frozen: the grains at the reading's own rate) */
     for (i = 0; i < n; i++) {
         uint32_t pos = ev->pos[0], rem;

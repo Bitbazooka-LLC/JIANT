@@ -95,6 +95,7 @@ typedef struct {
     int32_t plp, php;                /* (beta42) PUNCH page: BOOM's low-pass, SNAP's last sample */
     uint8_t tsl;                     /* T.SRC: 1 + the slot the transient comes from (0: its own; it reads through g[0] at
                                       * gp[0][1], free until the grains begin) */
+    uint16_t fage;                   /* (beta128) DRUM-S frozen: the age it froze at (SYNTH's body, claps stand there) */
 } ear_v_t;
 #define EAR_G 1024u                  /* a grain: 23 ms */
 #define EAR_ATT 441u                 /* the transient: the hit's first 10 ms, neither stretched nor shifted */

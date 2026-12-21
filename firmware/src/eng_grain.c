@@ -241,8 +241,10 @@ static void grain_render(struct track *t, voice_t *v, int32_t *out, uint32_t n, 
         smp_live_want = 1;
         if (sl == GR_MST)
             smp_live_src = 1;
-        if (travel == GT_FREEZE)
+        if (travel == GT_FREEZE && ev->age >= 4410u)    /* (beta128: the ring held 100 ms after the note: what was
+                                                         * playing then, not the silence from before) */
             smp_live_hold = 1;
+        if (ev->age < 60000u) ev->age = (uint16_t)(ev->age + n);
     }
     {
         for (k = 0; k < GR_NV; k++)                     /* (beta100: the live voices' grains only: a finished voice's
@@ -421,6 +423,11 @@ static void grain_block(struct track *t)
             smp_gm_fbn[c] = (uint16_t)fb;
     }
     gr_live_w[MC_CPU() & 1u] = smp_live_w() % smp[SMP_LIVE].fr;
+    if (grain_slot(t) >= SMP_LIVE && ear_x(t, GRAIN_X, 0) == GT_FREEZE) {   /* (beta128) FREEZE on the ring: it runs
+                                                         * before a note, there is something to hold */
+        smp_live_want = 1;
+        if (grain_slot(t) == GR_MST) smp_live_src = 1;
+    }
     if (clamp(t->p[P_E5], 0, 127))
         ear_sides();
 }
