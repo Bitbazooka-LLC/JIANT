@@ -647,6 +647,9 @@ recipes: [
 
 // ------------------------------------------------------------------------------------------- what's new (README's changelog, digested)
 news: [
+  {v: "V10.9.55 (beta)", items: [
+    ["ARRANGE: el knob PRESETS recorre la canción como un jog (un compás, rápido una sección; sonando, salta a la sección en el próximo compás).", "ARRANGE: the PRESETS knob moves through the song like a jog (a bar, fast a section; playing, it jumps to the section on the next bar)."],
+    ["Timeline de la canción entera debajo de ARRANGE, con el cursor de reproducción, el compás y el tiempo que falta.", "A timeline of the whole song under ARRANGE, with the playhead, the bar and the time left."]]},
   {v: "V10.9.54 (beta)", items: [
     ["Los kicks REF con pegada y low end: vuelven a su volumen y suman un sub; NOISE es su click y COLOR satura más.", "The REF kicks with punch and low end: back at their level with a sub; NOISE is their click and COLOR drives harder."],
     ["Presets de batería secos: solo snares y percusión mandan al reverb; un proyecto nuevo arranca con SIZE 40.", "Drum presets dry: only snares and percussion send to the reverb; a new project starts at SIZE 40."]]},

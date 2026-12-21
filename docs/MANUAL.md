@@ -1,7 +1,7 @@
 # JIANT FM — User Manual
 
 **JIANT FM V10.9.26 · BIO Synthetic System, for the M-VAVE FM-1** (public release; the beta V10.9.51 is in
-[New in the beta V10.9.51](#new-in-the-beta-v10954-since-v10926), what changed since V10.9.20 is in
+[New in the beta V10.9.51](#new-in-the-beta-v10955-since-v10926), what changed since V10.9.20 is in
 [New in V10.9.26](#new-in-v10926-since-v10925), since V10.9.07 in
 [New in V10.9.20](#new-in-v10920-since-v10907), since V10.9.03 in
 [New in V10.9.07](#new-in-v10907-since-v10903), since V10.9.02 in
@@ -54,10 +54,16 @@ public version) or earlier: [What's new in this version](#whats-new-in-this-vers
 
 ## What's new in this version
 
-### New in the beta V10.9.54 (since V10.9.26)
+### New in the beta V10.9.55 (since V10.9.26)
 
-The beta V10.9.54 (the installer's beta and the site's emulator) brings everything from the betas V10.9.28 to V10.9.54.
+The beta V10.9.55 (the installer's beta and the site's emulator) brings everything from the betas V10.9.28 to V10.9.55.
 
+- **ARRANGE: PRESETS moves through the song, and the whole song below** (V10.9.55): on ARRANGE the **PRESETS** knob
+  moves the cursor like a sequencer's jog: a bar a detent, turned fast a section at a time. While the song plays, each
+  detent picks the next or previous section, which comes in on the next bar. Under the lanes the **timeline** shows
+  the whole song in miniature (each section in its part's colour and letter, as wide as its bars, the one picked
+  framed, the eight bars on screen marked below it) with the playhead as a line; while it plays the foot reads
+  **BAR n/N** and the **time left** (−m:ss).
 - **The REF kicks, punch and low end** (V10.9.54): KICK 1 and KICK 2 are back at their level (+2 dB) and carry a
   **sub**: a sine at the note they settle on, under the sweep, so the low end is heard on a small speaker too (KICK 1
   about +15 dB under 60 Hz). On a kick **NOISE** is now its click (0 none, 64 as before, 127 about 4×) and **COLOR**
@@ -1377,7 +1383,7 @@ before loads as it was. PROGRAM CHANGE keeps 0.9.8's numbers (see [14](#14-midi-
   (V10.8.49) DRUM-X's KIT 2 no longer has a GAIN of its own: LEVEL's is the one. A kit or project saved with that
   gain still sounds as it did.
 - **ANALOG**: two oscillators. WAVE: SAW, SQR, TRI, SIN, PWM, SYNC, RING, SAW3, **PLS3** (beta V10.9.48: SAW3 and PLS3
-  are replaced by **ACID**, a TB-303-style voice, see [New in the beta](#new-in-the-beta-v10954-since-v10926)) (V10.22: three pulses, oscillator 3 detuned the other way;
+  are replaced by **ACID**, a TB-303-style voice, see [New in the beta](#new-in-the-beta-v10955-since-v10926)) (V10.22: three pulses, oscillator 3 detuned the other way;
   MORPH sets the pulse width). Since V10.7.21 it has one page, **OSC**: WAVE, DETUNE, MIX and **INT**, oscillator 2's interval (±24 semitones); in **SAW3** and **PLS3** (V10.7.22) the page is WAVE, INT, **INT 3** (oscillator 3's own interval, V10.39; no noise in those two WAVEs) and DETUNE. CUT and RES are on FILTER, NOISE, DRIVE (and MIX in SAW3 / PLS3) on FOCUS, MORPH and DRIFT on MORE, GAIN on LEVEL (V10.8.44). A random choice (GEN, the dice) keeps INT and INT 3 at 0, a fourth, a fifth or an octave
   (V10.38). Its filter is per voice.
 - **FM6**: a six-operator FM engine (Dexed's msfa), 32 algorithms drawn on screen, four voices per track. The knobs of its two pages, **ALGO** (ALG, FEEDBK, MOD, RATIO) and **PATCH** (SLOT, MOD ENV, VEL MOD, SPREAD), are macros over the patch. **SLOT**: the factory patches F1–F8, OWN (an edited or imported patch) and B1–B32

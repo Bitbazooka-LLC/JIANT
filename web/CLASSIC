@@ -1,7 +1,7 @@
 # Public alternatives while voice allocation is investigated in beta.
 # (V10.8.4, the owner) the public releases before V10.7.81 kept in the installer: emulator.yml rebuilds the public list
 # from web/STABLE and this file alone, so a release not named here dropped out at the next push to main
-23137fc2343b3c354e27d3f5d021dc60707d6c51  # V10.9.54 beta (the REF kicks with a sub, NOISE their click; drum presets dry but snares and percussion; SIZE 40)
+0ad88b775cb17390721175b51dc35489aa11cec2  # V10.9.55 beta (ARRANGE: PRESETS through the song, the whole song's timeline with the playhead and the time left)
 5f7d87b5f465a11122ef6c7d931b19ce6cb6f722  # V10.9.27
 b03fa18011f4c11decd382a4f08c9661566ca93b  # V10.9.20
 c1fb1571a3e45f51f63936446ad8ed27ab84171c  # V10.9.07
