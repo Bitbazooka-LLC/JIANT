@@ -1,7 +1,7 @@
 # JIANT FM — Manual de usuario
 
 **JIANT FM V10.9.26 · BIO Synthetic System, para el M-VAVE FM-1** (versión pública; la beta V10.9.51 está en
-[Lo nuevo en la beta V10.9.51](#lo-nuevo-en-la-beta-v10952-desde-v10926), lo que cambió desde la V10.9.20
+[Lo nuevo en la beta V10.9.51](#lo-nuevo-en-la-beta-v10953-desde-v10926), lo que cambió desde la V10.9.20
 está en [Lo nuevo en V10.9.26](#lo-nuevo-en-v10926-desde-v10925), desde la V10.9.07 en [Lo nuevo en V10.9.20](#lo-nuevo-en-v10920-desde-v10907), desde la V10.9.03 en [Lo nuevo en V10.9.07](#lo-nuevo-en-v10907-desde-v10903), desde la V10.9.02 en [Lo nuevo en V10.9.03](#lo-nuevo-en-v10903-desde-v10902), desde la V10.8.99 en [Lo nuevo en V10.9.02](#lo-nuevo-en-v10902-desde-v10899), desde la V10.8.96 en [Lo nuevo en V10.8.99](#lo-nuevo-en-v10899-desde-v10896), lo que cambió desde la V10.8.82 en
 [Lo nuevo en V10.8.96](#lo-nuevo-en-v10896-desde-v10882); lo que cambió desde la V10.8.48 está en
 [Lo nuevo en V10.8.72](#lo-nuevo-en-v10872-desde-v10848); la V10.8.73 suma la zona extrema del OTT, DEPTH 85–100, la
@@ -49,10 +49,15 @@ versión pública) o de antes: [Qué hay de nuevo en esta versión](#qué-hay-de
 
 ## Qué hay de nuevo en esta versión
 
-### Lo nuevo en la beta V10.9.52 (desde V10.9.26)
+### Lo nuevo en la beta V10.9.53 (desde V10.9.26)
 
-La beta V10.9.52 (la beta del instalador y el emulador del sitio) trae todo lo de las betas V10.9.28 a V10.9.52.
+La beta V10.9.53 (la beta del instalador y el emulador del sitio) trae todo lo de las betas V10.9.28 a V10.9.53.
 
+- **La lista de WAVE de DRUM-X ordenada** (V10.9.53): SOUND 3 › WAVE ahora es **SINE, FM, METAL, BELL**, después
+  las voces REF de BYTE **KICK 1, KICK 2, SNARE 1, SNARE 2, TOM**, y después **diez familias** de las fórmulas MATH,
+  de oscura a brillante: **DEEP, WOOD, WARP, PIPE, GRIT, CHOP, GLASS, ZAP, BUZZ, HISS** (las 48 se midieron y se
+  agruparon por qué tan brillantes, ruidosas y en movimiento suenan; cada familia se queda con la más típica). Un
+  sonido de antes con una de las 48 suena como la de su familia. RATIO y MOD AMT como antes.
 - **DRUM-X, un solo juego de knobs** (V10.9.52): las voces REF (KICK 1, KICK 2, SNARE 1, SNARE 2, TOM) ahora
   responden a los knobs igual que todas las voces de DRUM-X. **PITCH** está en los mismos Hz que el SINE (PITCH 16
   son ~65 Hz en los dos) y baja tanto como sube; **PMOD 0** es sin barrido; **DECAY** va de ~8 ms a 2 s como las
@@ -489,7 +494,7 @@ Las betas V10.7.17 a V10.7.80 en una lista. Donde un capítulo de abajo todavía
 - **DRUM-X en 8 páginas**: KIT (MORPH SNAP TONE DECAY), KIT 2 (NOISE BODY GLUE GAIN), SOUND (PITCH DECAY LEVEL),
   SOUND 2 (NOISE COLOR PMOD), SOUND 3 (WAVE FILTER P.ENV), SOUND 4 (SIDE SEND KEY MAP), CROSS MOD, FILTER. **BODY** es
   la resonancia del cuerpo; **GAIN** es limpia, de 0 a +12 dB.
-- **Fórmulas MATH**: el WAVE de SOUND 3 sigue después de SINE FM METAL BELL con **F01–F48**, una fórmula de MATH como
+- **Fórmulas MATH**: el WAVE de SOUND 3 sigue después de SINE FM METAL BELL y las voces REF con diez familias de fórmulas (V10.9.53: **DEEP … HISS**; antes F01–F48), una fórmula de MATH como
   moduladora FM del sonido, tocada como wavetable y dibujada en pantalla (cuatro momentos, de frío a caliente).
   **RATIO** (¼ … 16, 24 valores) en la KNOB 4, **MOD AMT** en lugar de COLOR. Dos kits están hechos de fórmulas,
   **GLITCH FM** y **MATH LAB**; EDIT + SELECT (DICE) le da una fórmula propia a más o menos la mitad de los sonidos.
@@ -1179,7 +1184,7 @@ PHASE −1, como desde 0.6.51: todo proyecto abre como estaba.
 | KIT 2 | NOISE | BODY | GLUE | — (V10.8.49: el GAIN propio del kit se fue; el único GAIN está en LEVEL) | DRUM (todo el kit) |
 | SOUND | SOUND | PITCH | DECAY | LEVEL | DRUM (un sonido) |
 | SOUND 2 | SOUND | NOISE | COLOR (con una fórmula: MOD AMT) | PMOD (el CLAP: HANDS; con el filtro GUIRO: SCRAPE) | DRUM (un sonido) |
-| SOUND 3 | SOUND | WAVE (SINE, FM, METAL, BELL, F01–F48) | FILTER (LP, BP, HP, GUIRO; cada uno también SHORT) | P.ENV (con una fórmula: RATIO) | DRUM (un sonido) |
+| SOUND 3 | SOUND | WAVE (SINE, FM, METAL, BELL, KICK 1 … TOM, DEEP … HISS) | FILTER (LP, BP, HP, GUIRO; cada uno también SHORT) | P.ENV (con una fórmula: RATIO) | DRUM (un sonido) |
 | SOUND 4 | SOUND | SIDE (A / B) | SEND (OFF, CHO, DLY, REV) | KEY MAP (BASIC, EXTRA, o un sonido cromático: KICK … BELL) | DRUM (un sonido; KEY MAP es del kit) |
 | CROSS MOD | RATE | DEPTH | SHAPE | RAND | DRUM (todo el kit) |
 
@@ -1413,7 +1418,7 @@ click; las notas siguen.
   de ANALOG y de PHASE ya no. (V10.8.49) El KIT 2 de DRUM-X ya no tiene un GAIN propio: el de LEVEL es el único. Un
   kit o un proyecto guardado con ese gain suena igual que antes.
 - **ANALOG**: dos osciladores. WAVE: SAW, SQR, TRI, SIN, PWM, SYNC, RING, SAW3, **PLS3** (beta V10.9.48: SAW3 y PLS3
-  se reemplazan por **ACID**, una voz estilo TB-303, ver [Lo nuevo en la beta](#lo-nuevo-en-la-beta-v10952-desde-v10926)) (V10.22: tres pulsos, el oscilador 3 desafinado al revés;
+  se reemplazan por **ACID**, una voz estilo TB-303, ver [Lo nuevo en la beta](#lo-nuevo-en-la-beta-v10953-desde-v10926)) (V10.22: tres pulsos, el oscilador 3 desafinado al revés;
   MORPH fija el ancho de pulso). Desde V10.7.21 tiene una sola página, **OSC**: WAVE, DETUNE, MIX e **INT**, el intervalo del oscilador 2 (±24 semitonos); en **SAW3** y **PLS3** (V10.7.22) la página es WAVE, INT, **INT 3** (el intervalo propio del oscilador 3, V10.39; sin ruido en esas dos formas de onda) y DETUNE. CUT y RES están en FILTER, NOISE, DRIVE (y MIX en SAW3 / PLS3) en FOCUS, MORPH y DRIFT en MORE, GAIN en LEVEL (V10.8.44). Una elección al azar (GEN, los dados) deja INT e INT 3 en
   0, cuarta, quinta u octava (V10.38). Su filtro es por voz.
 - **FM6**: un motor FM de seis operadores (msfa, de Dexed), 32 algoritmos dibujados en pantalla, cuatro voces por
