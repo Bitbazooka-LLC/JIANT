@@ -1980,9 +1980,9 @@
 074c1c n SCT_BTN
 074c2e n smk_ctl_draw.SETN
 074c6b n smk_ctl_setval.T
-074cab n smk_ctl_name.N
-074cc8 n FAM_BTN
-074cdf n SMK_PK_GRID
+074caa n smk_ctl_name.N
+074cc7 n FAM_BTN
+074cde n SMK_PK_GRID
 074cf0 n SMK_FB_NM
 074d00 n ENGINE_PC_ORDER
 074d0d n ENGINE_ORDER
