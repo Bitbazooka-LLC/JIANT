@@ -46,11 +46,12 @@ static void fft(double *re, double *im, uint32_t n)
                 t = cr * wr - ci * wi; ci = cr * wi + ci * wr; cr = t; } }
     }
 }
+static double lo_db, lm_db;
 static void spec(double f0, double *off_db, double *hi_db, double *rms)
 {
     static double re[NF], im[NF];
     uint32_t k, j, nb = NF / 2;
-    double tot = 0, off = 0, hi = 0, s2 = 0, bw = (double)FS / NF;
+    double tot = 0, off = 0, hi = 0, s2 = 0, bw = (double)FS / NF, lo = 0, lm = 0;
     for (k = 0; k < NF; k++) { double x = ab[FS / 2 + k]; s2 += x * x; re[k] = x * (0.5 - 0.5 * cos(2 * M_PI * k / NF)); im[k] = 0; }
     *rms = sqrt(s2 / NF);
     fft(re, im, NF);
@@ -59,12 +60,14 @@ static void spec(double f0, double *off_db, double *hi_db, double *rms)
         tot += pw;
         if (d > 2 * bw + 0.006 * kk * f0 / 2) off += pw;
         if (fq > 6000) hi += pw;
+        if (fq < 120) lo += pw; else if (fq < 500) lm += pw;
     }
     if (getenv("MA_PEAKS")) { uint32_t q, c = 0;
         for (q = 2; q < nb - 2 && c < 14; q++) { double a = re[q]*re[q]+im[q]*im[q];
             if (a > re[q-1]*re[q-1]+im[q-1]*im[q-1] && a >= re[q+1]*re[q+1]+im[q+1]*im[q+1] && 10*log10(a/tot) > -30) { printf("  %.1f Hz %.1f dB\n", q*bw, 10*log10(a/tot)); c++; } } }
     *off_db = 10 * log10(off / tot + 1e-12);
     *hi_db = 10 * log10(hi / tot + 1e-12);
+    lo_db = 10 * log10(lo / tot + 1e-12); lm_db = 10 * log10(lm / tot + 1e-12);
 }
 static void wav(const char *dir, const char *name)
 {
@@ -90,7 +93,7 @@ int main(int argc, char **argv)
         aplay(pi, 0, 60); spec(f2, &o2, &h2, &r);
         aplay(pi, -1, 36); { double a, b; spec(65.41, &a, &b, &r); }
         if (dir && !getenv("MA_DRIVE")) wav(dir, ENG_MUTANT.presets[pi].name);
-        printf("%-8s %10.1f %10.1f %10.1f %10.1f %8.0f\n", ENG_MUTANT.presets[pi].name, o1, h1, o2, h2, r);
+        printf("%-8s %10.1f %10.1f %10.1f %10.1f %8.0f  C2 <120 %5.1f 120-500 %5.1f\n", ENG_MUTANT.presets[pi].name, o1, h1, o2, h2, r, lo_db, lm_db);
     }
     return 0;
 }

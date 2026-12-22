@@ -54,7 +54,7 @@ enum { MT_NONE, MT_T, MT_K, MT_CH, MT_W, MT_Y };
 /* a track's (MUTANT is mono): the CHAIN's l1 l2 (the splits) e0 e1 e2 (the bands'), TALK's formants' states, the
  * consonant's filter, its envelope (Q15), the note's age (samples, to 70 ms), the noise */
 static struct { int32_t ch[5], f[6], c[2]; uint16_t be, age; uint32_t ns; } mt_mx[NTRK] __attribute__((section(".eu_keep.mt")));
-static const int32_t MT_CT[3] = {4200, 7000, 6000};   /* (V10.9.59: the highs' 6000, were 9000) */     /* (the bands' targets, their mean |x|: low, mid (the body), high) */
+static const int32_t MT_CT[3] = {4200, 9000, 6000};   /* (V10.9.59: the highs' 6000, were 9000; V10.9.60: the mids' (the body) 9000, were 7000) */     /* (the bands' targets, their mean |x|: low, mid (the body), high) */
 static __attribute__((noinline)) int32_t mt_log2(uint32_t u)   /* log2 u, Q12 (~0.01 octave) */
 {
     int32_t n = 31 - __builtin_clz(u | 1u), f = (int32_t)(((u << (31 - n)) >> 19) & 0xFFFu);
@@ -63,7 +63,7 @@ static __attribute__((noinline)) int32_t mt_log2(uint32_t u)   /* log2 u, Q12 (~
 static void mutant_note_on(track_t *t, voice_t *v)
 {
     if (!v->env) {
-        v->ph[0] = v->ph[1] = v->ph[2] = 0; v->s[5] = 0;
+        v->ph[0] = v->ph[1] = v->ph[2] = 0; v->s[5] = 0; v->s[0] = 0;
         memset(&mt_mx[(uint32_t)(t - trk) % NTRK], 0, sizeof mt_mx[0]);   /* (the CHAIN, the formants from rest) */
     }
     {                                                    /* TALK: its onset and its consonant from each note */
@@ -81,6 +81,12 @@ static void mutant_note_on(track_t *t, voice_t *v)
  * samples round each jump rounded off, so its images above Nyquist no longer fold back as the metallic "birds");
  * mt_dt the note's phase step, Q16 of a cycle (mutant_render) */
 static uint32_t mt_dt;
+#ifndef MT_HOLD0
+#define MT_HOLD0 64                                      /* (V10.9.60: the hold from DRIVE 64, its share up to 5/8 at 127; V10.9.59 96, before 8 at once) */
+#endif
+#ifndef MT_BODY
+#define MT_BODY 200                                      /* (V10.9.60) BODY's level, Q8 */
+#endif
 static int32_t mt_blep(uint32_t t)                       /* t the phase Q16 past the jump: the residual, Q15 */
 {
     uint32_t d = mt_dt;
@@ -213,12 +219,12 @@ static void mutant_render(track_t *t, voice_t *v, int32_t *out, uint32_t n, cons
     inc2 = inc + (inc >> 12) * (uint32_t)(2 + (mb + ((127 - mb) * md >> 15)) / 8);   /* (the twin: up to ~0.4 %) */
     /* the hold at the references' ~5 kHz on the note's cycle (ds steps a cycle, R / f0: its images stay harmonics) */
     mt_dt = inc >> 16;
-    /* (V10.9.59) the hold and the crush only past DRIVE 96 (were from 8 and 64): DRIVE below it the clean drive and the
-     * CHAIN; the hold's share 0 -> 5/8 from 96 to 127, the crush past 110 (CRUSH and its kind there) */
-    ds = dv > 96 ? 5080u * 97391u / (inc | 1u) : 0u;
+    /* (V10.9.59-60) the hold past DRIVE MT_HOLD0 (64; it was from 8, at once), its share 0 -> 5/8 from there to 127 (its
+     * images harmonic: the grit), the crush past 110 (CRUSH and its kind there; it was from 64) */
+    ds = dv > MT_HOLD0 ? 5080u * 97391u / (inc | 1u) : 0u;
     ds = ds > 1024u ? 1024u : ds < 4u && ds ? 4u : ds;
     cq = dv > 110 ? (uint32_t)((dv - 110) * md >> 15) * 6u / 17u : 0u;   /* (the bitcrush: up to 6 bits off) */
-    hm = dv > 96 ? (dv - 96) * 5 * 256 / (31 * 8) : 0;   /* (the hold's share, Q8: 5/8 at 127) */
+    hm = dv > MT_HOLD0 ? (dv - MT_HOLD0) * 5 * 256 / ((127 - MT_HOLD0) * 8) : 0;   /* (the hold's share, Q8: 5/8 at 127) */
     dg = 4096 + dv * 96;                                 /* (the CHAIN's clipper) */
     {   /* the CHAIN's gains for this block, from its bands' levels (p: DRIVE's, three OTTs at the top) */
         uint32_t j;
@@ -249,6 +255,12 @@ static void mutant_render(track_t *t, voice_t *v, int32_t *out, uint32_t n, cons
             y += (bb * ea0 >> 15) * 5;
             X->be = (uint16_t)(X->be - ((X->be * MT_CD[at - 1u]) >> 16) - 1u);
             if (X->be > 32767u) X->be = 0;
+        }
+        {   /* (V10.9.60, the owner: "siento que me falta cuerpo") BODY: the low mids (a pole at ~500 Hz) driven warm and
+             * laid back in under the voice; v->s[0] its state */
+            int32_t bd = v->s[0] + ((y - v->s[0]) * 2263 >> 15);
+            v->s[0] = bd;
+            y += softclip(clamp(bd, -60000, 60000) * 5 >> 1) * MT_BODY >> 8;
         }
         if (X->age < 65535u) X->age++;
         if (!ds) sh = y;
