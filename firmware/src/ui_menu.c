@@ -250,7 +250,7 @@ static int32_t menu_document(int32_t y, int draw)
     y = menu_text("juanjiant-bit.github.io/JIANT", y, T_MID, draw);
     y = menu_text("Videos: youtube.com/@JUANJIANT", y, T_MID, draw);
     y = menu_text("Support the work:", y + 4, T_TEXT, draw);
-    y = menu_text("ko-fi.com/juanjiant", y, T_MID, draw);
+    y = menu_text("jiantsound.gumroad.com/l/irnjjm", y, T_MID, draw);
     y = menu_text("cafecito.app/juanjiant (Argentina)", y, T_MID, draw);
     y = menu_text("Free software, GPL-3.0-only: the full notices and the sources it builds on travel with the source.", y + 4, T_TEXT, draw);
     y -= 216;

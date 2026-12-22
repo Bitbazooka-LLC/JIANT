@@ -4454,4 +4454,4 @@ después instalá JIANT. Pasar directamente desde otro firmware custom ya bricke
 
 ---
 
-Si mi trabajo resuena con vos, considerá apoyarme en Ko-fi (https://ko-fi.com/juanjiant) — en Argentina: Cafecito (https://cafecito.app/juanjiant).
+Si mi trabajo resuena con vos, considerá apoyarme en Gumroad (https://jiantsound.gumroad.com/l/irnjjm) — en Argentina: Cafecito (https://cafecito.app/juanjiant).
