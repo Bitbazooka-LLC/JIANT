@@ -159,7 +159,7 @@ La beta V10.9.57 (la beta del instalador y el emulador del sitio) trae todo lo d
 
 ### Lo nuevo en V10.9.26 (desde V10.9.25)
 
-V10.9.55 es la versión pública actual del instalador y el emulador (la primera de la lista del instalador; las anteriores debajo). Este manual la refleja.
+V10.9.57 es la versión pública actual del instalador y el emulador (la primera de la lista del instalador; las anteriores debajo). Este manual la refleja.
 
 ### Lo nuevo en V10.9.25 (desde V10.9.20)
 
