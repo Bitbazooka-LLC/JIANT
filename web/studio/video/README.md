@@ -4,6 +4,8 @@
   DRONE CLAY, GEN's ostinato bass and modal harmony, SEQ EDIT live moves (music: GEN MINIMAL TECHNO, seed 6, 118 BPM,
   rendered by the emulator). Its titles are on screen in both languages, so it has no `.vtt`.
 - `jiant-ear-en.mp4`: JIANT EAR, its engines (DRUM-S, SAMPLER, GRAIN), REC and the FX, on the emulator's screen.
+- `jiant-ear-jungle-en.mp4` / `-es.mp4`: the JIANT EAR tutorial, a WAV to a jungle (its words on screen, no subtitles); also at the
+  top of the EAR guide (`ear/guia/`).
 - `jiant-studio-en.mp4`: a tour of JIANT Studio itself (the welcome, install, emulator, live screen, record and the audio editor,
   samples, JIANT EYES's Prisma worlds, and the rest).
 - `-es` versions of FM's, EAR's and Studio's: the same in Spanish (voice em_alex), picked when Studio is in Spanish.

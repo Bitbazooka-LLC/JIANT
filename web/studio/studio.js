@@ -165,6 +165,7 @@ const TEXT = {
     other: "English", vPorts: "SMK · MPC", vHome: "Inicio", vInstall: "Instalar", vEditor: "Editor", vScreen: "Pantalla", vEmu: "Emulador", vRec: "Grabar",
     tFm1: "FM-1", tEmu: "Emulador", target: "Destino",
     eyebrow: "Un firmware libre para la M-VAVE FM-1",
+    vidCapJungle: "Tutorial de JIANT EAR: de un break a un jungle, paso a paso, con Studio y el emulador.",
     vidCap: "La presentación: todas las funciones nuevas, una por una, en el emulador.",
     vidCapStudio: "La recorrida por JIANT Studio: instalar, el emulador, la pantalla, grabar, los samples, JIANT EYES y más.",
     vidPick: "Los videos de presentación",
@@ -407,6 +408,7 @@ const TEXT = {
     other: "Español", vPorts: "SMK · MPC", vHome: "Home", vInstall: "Install", vEditor: "Editor", vScreen: "Screen", vEmu: "Emulator", vRec: "Record",
     tFm1: "FM-1", tEmu: "Emulator", target: "Target",
     eyebrow: "A free firmware for the M-VAVE FM-1",
+    vidCapJungle: "JIANT EAR tutorial: from a break to a jungle, step by step, with Studio and the emulator.",
     vidCap: "The presentation: every new feature, one by one, on the emulator.",
     vidCapStudio: "A tour of JIANT Studio: install, the emulator, the screen, recording, samples, JIANT EYES and more.",
     vidPick: "The presentation videos",
@@ -3581,18 +3583,19 @@ document.addEventListener("click", (e) => { const p = e.target.closest("[data-pa
 /* (videos) the presentation of the firmware picked, in the page's language when there is one, on the home page */
 const HOME_VIDEOS = {                                            // (BYTE's from its own site)
   fm: { en: "video/jiant-fm-en.mp4", es: "video/jiant-fm-es.mp4", nosubs: true }, byte: { en: `${SITE}JIANT-BYTE/docs/video/jiant-byte-en.mp4` },
-  ear: { en: "video/jiant-ear-en.mp4", es: "video/jiant-ear-es.mp4" }, studio: { en: "video/jiant-studio-en.mp4", es: "video/jiant-studio-es.mp4" },
+  ear: { en: "video/jiant-ear-en.mp4", es: "video/jiant-ear-es.mp4" },
+  earjungle: { en: "video/jiant-ear-jungle-en.mp4", es: "video/jiant-ear-jungle-es.mp4", nosubs: true }, studio: { en: "video/jiant-studio-en.mp4", es: "video/jiant-studio-es.mp4" },
 };
 let vidSel = null, vidFw = null;                                // the video picked above it (the firmware's own until one is)
 document.addEventListener("click", (e) => { const b = e.target.closest("[data-vid]"); if (b) { vidSel = b.dataset.vid; homeVideo(); } });
 function homeVideo() {
   if (vidFw !== state.fw) { vidFw = state.fw; vidSel = null; }
   const k = vidSel || state.fw, set = HOME_VIDEOS[k] || {}, src = set[lang] || set.en || set.es, fig = $("homevideo"), v = $("hvid");
-  fig.hidden = !src; $("hvidcap").textContent = t(k === "studio" ? "vidCapStudio" : "vidCap");
+  fig.hidden = !src; $("hvidcap").textContent = t(k === "studio" ? "vidCapStudio" : k === "earjungle" ? "vidCapJungle" : "vidCap");
   document.querySelectorAll("#vidpick [data-vid]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.vid === k)));
   if (!src || v.dataset.src === src) return;
   v.dataset.src = src; v.src = src; v.poster = src.replace(/\.mp4$/, ".jpg");
-  v.replaceChildren(); if (set.nosubs) return;                  // (FM's V10.8.96 carries its words on screen, in both languages)
+  v.replaceChildren(); if (set.nosubs) return;                  // (FM's V10.8.96 and EAR's jungle carry their words on screen, in both languages)
   const tr = document.createElement("track");
   tr.kind = "subtitles"; tr.src = src.replace(/\.mp4$/, ".vtt"); tr.srclang = src.match(/-(\w\w)\.mp4$/)[1]; tr.label = tr.srclang.toUpperCase(); v.append(tr);
 }
