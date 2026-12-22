@@ -18,12 +18,37 @@ permissions:
   actions: read
   pages: write
   id-token: write
-# The first run replaces the redundant full build for the same manual revision.
-concurrency:
-  group: ${{ github.event_name == 'push' && contains(github.event.head_commit.message, '[manual-quick]') && 'pages-manual-quick' || 'pages' }}
-  cancel-in-progress: false
+# (2026-12-22, the owner: "emulator y Publish manuals comparten la misma cola de Pages ... uno cancela al otro") a push
+# that also changes the rest of the site starts the emulator workflow, whose full build publishes the manuals too: this
+# workflow then stops at its gate, before it joins the pages queue (where its waiting run would replace the emulator's).
+# The queue is the build job's, not the workflow's, so a gated run never enters it.
 jobs:
+  gate:
+    runs-on: ubuntu-24.04
+    outputs:
+      full: ${{ steps.g.outputs.full }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - id: g
+        run: |
+          full=false
+          B="${{ github.event.before }}"
+          if [ "${{ github.event_name }}" = push ] && [ -n "$B" ] && git cat-file -e "$B" 2>/dev/null; then
+            if git diff --name-only "$B" "${{ github.sha }}" | grep -vE '^(web/manual/|docs/MANUAL[^/]*\.md$|tools/gen_manual\.py$|tools/gen_manual_html\.py$|tools/render_manual_shots\.|\.github/workflows/manual-pages\.yml$)' | grep -q .; then
+              full=true
+            fi
+          fi
+          echo "full=$full" >> "$GITHUB_OUTPUT"
+          echo "the emulator's full build publishes this push: $full"
   build:
+    needs: gate
+    if: needs.gate.outputs.full != 'true'
+    # The first run replaces the redundant full build for the same manual revision.
+    concurrency:
+      group: ${{ github.event_name == 'push' && contains(github.event.head_commit.message, '[manual-quick]') && 'pages-manual-quick' || 'pages' }}
+      cancel-in-progress: false
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
@@ -73,6 +98,9 @@ jobs:
           retention-days: 90
   deploy:
     needs: build
+    concurrency:                                        # (one Pages deploy at a time, as the build's)
+      group: ${{ github.event_name == 'push' && contains(github.event.head_commit.message, '[manual-quick]') && 'pages-manual-quick' || 'pages' }}
+      cancel-in-progress: false
     runs-on: ubuntu-24.04
     environment:
       name: github-pages
