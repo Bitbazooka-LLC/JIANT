@@ -117,3 +117,34 @@ export function wav(frames) {
   d.forEach((v, i) => b.setInt16(44 + i * 2, v, true));
   return new Blob([b.buffer], { type: "audio/wav" });
 }
+
+/* ---- the .jwt record (JIANT FM: editor protocol 1.7, WT_LIST 101 .. WT_GET 106; web/EDITOR_PROTOCOL.md): a 256-byte
+ * header (JWT1, the name, the CRC-32 of bytes 32..end, the data's length, each frame's gain) and the frames, 128 signed
+ * 8-bit codes each. Studio writes LINEAR codes at full gain; it reads LINEAR and MULAW (mu 7), 8 or 16 bits */
+export const JWT = { LIST: 101, BEGIN: 102, DATA: 103, END: 104, OP: 105, GET: 106, HDR: 256, PIECE: 256 };
+export function toJwt(frames, name, crc32) {
+  const n = frames.length * LEN, b = new Uint8Array(JWT.HDR + n), dv = new DataView(b.buffer);
+  dv.setUint32(0, 0x3154574A, true); b[4] = 1; b[5] = frames.length; b[6] = 7; b[7] = 8;
+  const nm = name.toUpperCase().replace(/[^ -~]/g, "").slice(0, 12).padEnd(12); for (let i = 0; i < 12; i++) b[12 + i] = nm.charCodeAt(i);
+  dv.setUint32(28, n, true); b.fill(255, 164, 164 + 64);
+  frames.forEach((f, k) => { for (let i = 0; i < LEN; i++) dv.setInt8(JWT.HDR + k * LEN + i, Math.max(-127, Math.min(127, Math.round(f[i] * 127)))); });
+  dv.setUint32(24, crc32(b.subarray(32)), true);
+  return b;
+}
+/* a record's frames as Studio's eight (more or fewer: read at eight even places of the sweep) */
+export function fromJwt(b) {
+  const dv = new DataView(b.buffer, b.byteOffset, b.byteLength), nf = b[5], bits = b[7], enc = b[9];
+  if (b.length < JWT.HDR || dv.getUint32(0, true) !== 0x3154574A || !nf || b[6] !== 7 || (bits !== 8 && bits !== 16) || b.length < JWT.HDR + nf * LEN * bits / 8) throw new Error("format");
+  const all = Array.from({ length: nf }, (_, k) => { const g = (b[164 + k] + 1) / 256;
+    return Float32Array.from({ length: LEN }, (_, i) => { const o = JWT.HDR + (k * LEN + i) * bits / 8, c = bits === 8 ? dv.getInt8(o) / 127 : dv.getInt16(o, true) / 32767, m = Math.min(1, Math.abs(c));
+      return g * Math.sign(c) * (enc ? (Math.pow(8, m) - 1) / 7 : m); }); });
+  const name = String.fromCharCode(...b.subarray(12, 24)).replace(/\0.*$/, "").trim();
+  return { name, frames: nf === 1 ? Array.from({ length: FRAMES }, () => all[0].slice()) : nf === FRAMES ? all : Array.from({ length: FRAMES }, (_, k) => morph(all, k / (FRAMES - 1))) };
+}
+/* WT_LIST's answer: {n, slots: [{used, damaged, name, playing}]}, or null */
+export function parseList(a) {
+  if (a[0] !== 1 || a[1] !== 0) return null;
+  const n = a[2], slots = [];
+  for (let s = 0, o = 5; s < n; s++, o += 25) slots.push({ used: a[o] === 1, damaged: a[o] === 2, frames: a[o + 1], bits: a[o + 2], playing: !!a[o + 5], name: String.fromCharCode(...a.slice(o + 13, o + 25)).replace(/\0.*$/, "").trim() });
+  return { n, slots };
+}

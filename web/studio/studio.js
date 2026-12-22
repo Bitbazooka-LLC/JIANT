@@ -8,14 +8,14 @@
 // Install safety: the BroadcastChannel "jiant-midi" (as every MIDI page of both sites): while an installer writes, this
 // page lets the FM-1 go (link closed, screen off) and says "released"; the editor and the emulator in the frames do the
 // same on their own.
-import { scrDecode, scrEncode, wavFile, zipStored, midiFile, midiParse, midiSteps, SCR } from "./studio-lib.js";
+import { crc32, scrDecode, scrEncode, wavFile, zipStored, midiFile, midiParse, midiSteps, SCR } from "./studio-lib.js";
 import { Daw } from "./daw.js";
 import { Player, anim } from "./learn.js";
 import { Ecosystem, Levels } from "./radio-vis.js";
 import { capture as anCapture, text as anText } from "./analysis.js";
 import { checker as cvChecker, classify as cvClassify, convert as cvConvert, putObject as cvPut, replaceInFile as cvReplace, projectName as cvName } from "./convert.js";
 import { Vis as VisEngine, Live as VisLive, forDrawing as visRecipe, VI_NAMES, VD_NAMES, VB_NAMES, VP_NAMES } from "./visgen.js";
-import { makeTable, toI16, pack as wtPack, unpack as wtUnpack, parseInfo as parseWtInfo, render as wtRender, wav as wtWav, WT, FRAMES, LEN, CHUNKS } from "./wavetable.js";
+import { makeTable, toI16, pack as wtPack, unpack as wtUnpack, parseInfo as parseWtInfo, render as wtRender, wav as wtWav, WT, JWT, toJwt, fromJwt, parseList as parseWtList, FRAMES, LEN, CHUNKS } from "./wavetable.js";
 import { AudioEditor } from "./audioedit.js";
 import { PresetLab } from "./presetlab.js";
 import { Eyes, audioFeed, SCENES as EYE_SCENES, FW_SCENES, flatName } from "./eyes.js";
@@ -41,26 +41,26 @@ const TEXT = {
     lvPlay: "La música está sonando: el secuenciador avanza paso a paso.", lvStop: "Se detuvo la reproducción.", lvPunch: "Mantené FX y tocá teclas: un efecto suena solo mientras lo sostenés.",
     lvPunchOn: "un efecto activo", lvPunchOff: "ninguno", lvMutate: "MUTATE cambió el patrón de esta pista.", lvPage: "La página que está en pantalla y sus perillas.", lvMore: "Ver en la guía:",
     tourOpen: "Guía rápida", tourNext: "Siguiente", tourPrev: "Anterior", tourSkip: "Saltear", tourDone: "Listo",
-    tourWelcomeT: "Bienvenido a JIANT Studio", tourWelcome: "Todo para tu FM-1 en una página: instalar el firmware, editarlo, ver su pantalla en grande, tocar el emulador, grabar, guardar tus proyectos y aprender cómo funciona. Te muestro dónde está cada cosa.",
-    tourWelcomeH: "Son unos pasos; podés saltearlo y volver cuando quieras con el botón ? de arriba.",
-    tourFwT: "JIANT FM o JIANT BYTE", tourFw: "Elegí el firmware: FM (síntesis) o BYTE (fórmulas). Studio cambia sus herramientas, sus manuales y su estética según cuál elijas.", tourFwH: "Si conectás una FM-1, Studio lo detecta y lo elige solo.",
+    tourWelcome: "Todo para tu FM-1, en seis sectores. Te muestro dónde está cada cosa.",
+    
+    tourFw: "FM es síntesis, BYTE son fórmulas, EAR son samples. Studio muestra lo que corresponde a cada uno.", 
     tourTargetT: "FM-1 o Emulador", tourTarget: "¿Con qué trabajás? Con tu FM-1 por USB, o con el emulador: el firmware real corriendo en el navegador.", tourTargetH: "El editor, la pantalla, grabar y la guía en vivo usan lo que elijas acá.",
-    tourDevT: "Tu FM-1", tourDev: "Acá ves si hay una FM-1 conectada y qué firmware y versión tiene.", tourDevH: "Verde: conectada. Si algo no responde, desconectá y volvé a buscar.",
-    tourFindT: "Buscar la FM-1", tourFind: "Conectá la FM-1 con un cable USB de datos y tocá Buscar: Studio la encuentra por MIDI.", tourFindH: "Funciona en Chrome o Edge (computadora) y Chrome en Android.",
-    tourV_installT: "Instalar", tourV_install: "Instala o actualiza el firmware, con un backup antes. Primero leés las advertencias y aceptás; después son tres pasos.", tourV_installH: "Mientras instala, todo lo demás suelta la FM-1 para no interrumpirla.",
-    tourV_editorT: "Editor", tourV_editor: "Cada sonido y ajuste de la FM-1 en la pantalla: motores, presets, perillas, secuencias, proyectos.", tourV_editorH: "Lo que cambiás acá cambia en el aparato al instante, y al revés.",
-    tourV_screenT: "Pantalla", tourV_screen: "La pantalla de la FM-1 en grande, en vivo, incluso en el celular a pantalla completa.", tourV_screenH: "Tocá Mostrar; se gira sola en horizontal o vertical.",
-    tourV_emuT: "Emulador", tourV_emu: "El firmware real en el navegador, para tocar con el mouse, el teclado de la computadora o un teclado MIDI.", tourV_emuH: "Tiene pantalla completa; elegí qué entrada MIDI lo toca.",
-    tourV_recT: "Grabar", tourV_rec: "Graba el master o cada pista por separado (stems), en WAV y MIDI, con pistas como en un DAW.", tourV_recH: "De la FM-1 por USB (modo STEMS) o directamente del emulador.",
-    tourV_projT: "Proyectos", tourV_proj: "Tus ranuras de proyecto A–D y los backups a mano, guardados en este navegador.", tourV_projH: "Hacé un backup antes de instalar o probar algo nuevo.",
-    tourV_learnT: "Cómo funciona", tourV_learn: "Cada motor, secuenciador, efecto, modulador y generador, explicado con animaciones. Y En vivo: tocás la FM-1 y Studio te explica qué moviste.", tourV_learnH: "Empezá por el Índice o por ● En vivo.",
-    tourV_docsT: "Manuales", tourV_docs: "El manual interactivo, el manual completo y las hojas de ayuda de cada firmware.", tourV_docsH: "Las hojas de ayuda se pueden imprimir.",
-    tourV_rescueT: "Rescate", tourV_rescue: "Si una FM-1 no enciende o no aparece por USB, una placa RP2040 la puede revivir: un tutorial paso a paso.", tourV_rescueH: "Solo para FM-1 que no prenden; si prende, usá Instalar.",
-    tourV_portsT: "Otros aparatos", tourV_ports: "JIANT en el SMK-37 y la MPC Sample, con su emulador y su manual, y los plugins que vienen.", tourV_portsH: "Probalos en el navegador sin tener el aparato.",
-    tourLangT: "Idioma", tourLang: "Cambiá entre español e inglés.",
-    tourEndT: "Listo", tourEnd: "Esta guía vuelve cuando quieras con este botón.", tourEndH: "Para empezar: conectá tu FM-1 y tocá Buscar, o elegí Emulador y prendelo.",
+    tourDev: "Acá ves si hay una FM-1 conectada y qué firmware y versión tiene.", 
+    tourFind: "¿No sabés dónde está algo? Escribilo acá.", 
+    tourV_install: "Poner o actualizar el firmware.", 
+    tourV_editor: "Cada perilla y menú del FM-1.", 
+    tourV_screen: "La pantalla del FM-1 en grande.", 
+    tourV_emu: "El FM-1 entero en el navegador.", 
+    tourV_rec: "La mezcla o cada pista, en WAV y MIDI.", 
+    tourV_proj: "Las 6 canciones guardadas en el equipo.", 
+    tourV_learn: "Cada motor y efecto, animado.", 
+    tourV_docs: "Manuales y hojas de ayuda.", 
+    tourV_rescue: "Para un FM-1 que no enciende.", 
+    tourV_ports: "SMK-37, MPC y plugins.", 
+    tourLang: "Cambiá entre español e inglés.",
+    tourEnd: "Esta guía vuelve cuando quieras con este botón.", 
     siteLink: "El sitio de %s: qué es, sus pantallas y su historia →", vLearn: "Cómo funciona", lrIndex: "Índice", lrIndexLead: "Todo, de un vistazo: tocá cualquier elemento para abrir su página. Con ← y → pasás al siguiente.", lrTitleFm: "JIANT FM por dentro", lrTitleByte: "JIANT BYTE por dentro", lrTry: "Probarlo en el emulador", lrWhere: "En la FM-1: ", lrSince: "desde %s", lrNone: "Esta guía todavía se está escribiendo.",
-    vRescue: "Rescate", rsTitle: "Rescatar un FM-1", rsBeta: "experimental · sin probar en hardware",
+    vRescue: "Rescate", rsTitle: "Para un FM-1 que no enciende.", rsBeta: "experimental · sin probar en hardware",
     rsLead: "Para un FM-1 que no enciende o que la computadora no ve por USB (hard brick). Una placa RP2040 de pocos dólares hace todo sola: se conecta al USB-C del FM-1 con tres cables y le vuelve a escribir el firmware. Sin Python ni terminal: Studio arma el archivo para la placa.",
     rsFirstT: "Antes de empezar", rsFirst: "Si el FM-1 enciende y la computadora lo ve (aunque esté trabado o suene raro), no hace falta esto: usá Instalar, que lo actualiza por USB.", rsToInstall: "Ir a Instalar",
     rs1: "Lo que necesitás", rsNeedBoard: "Una placa RP2040: Waveshare RP2040-Zero, Seeed XIAO RP2040 o Raspberry Pi Pico (o una parecida).",
@@ -101,44 +101,44 @@ const TEXT = {
     cvDevice: "Revisar y convertir el FM-1", cvFile: "Convertir un archivo de backup…", cvChecking: "Buscando proyectos viejos…", cvNoChecker: "No se pudo cargar el firmware para revisarlos; probá de nuevo.",
     cvNone: "No hay proyectos viejos: todo abre con este firmware.", cvFound: "Proyectos viejos: %s (sin convertir).", cvConfirm: "Hay %n proyecto(s) viejo(s): %s.\nYa quedó un backup completo en este navegador. ¿Convertirlos y escribirlos en el FM-1?",
     cvConverting: "Convirtiendo %s…", cvDone: "Listo: %s convertidos. Abrilos en el FM-1 (SAVE › PROJECTS).", cvFileDone: "Listo: %s convertidos; se bajó el archivo nuevo.", cvFail: "No se pudo convertir: %s", cvBefore: "Antes de convertir",
-    vVis: "JIANT EYES", visTitle: "JIANT EYES", visLead: "Un mundo 2D con física que vive de la música: una pelota blanda salta con cada golpe, le caen piezas de circuito con cada caja, los agudos tiran chispas y el bosque se mueve con el volumen. La paleta térmica mide: velocidad, distancia y nivel. Funciona con el emulador, la FM-1, cualquier aparato MIDI o cualquier entrada de audio. MIX: cuántas piezas; DEFORM: qué tan blanda la pelota; REACT: qué tan fuerte salta.",
+    vVis: "Visuales", visTitle: "JIANT EYES: animaciones que siguen la música.", visLead: "Un mundo 2D con física que vive de la música: una pelota blanda salta con cada golpe, le caen piezas de circuito con cada caja, los agudos tiran chispas y el bosque se mueve con el volumen. La paleta térmica mide: velocidad, distancia y nivel. Funciona con el emulador, la FM-1, cualquier aparato MIDI o cualquier entrada de audio. MIX: cuántas piezas; DEFORM: qué tan blanda la pelota; REACT: qué tan fuerte salta.",
     visSrc: "Fuente", visSrcUsb: "%s por USB (la receta del equipo)", visSrcEmu: "El emulador", visStart: "▶ Empezar", visStop: "Parar", visPal: "PALETA", visNew: "Otro mundo",
-    visNoEmu: "Prendé el emulador (pestaña Emulador) y volvé a empezar.", visOld: "El equipo no respondió: los visuales por USB necesitan JIANT BYTE con VIS.", visNone: "VIS no disponible en esta versión de JIANT BYTE. Probá con el emulador o con cualquier aparato MIDI.", visNoneEmu: "VIS no disponible en esta versión de JIANT BYTE: Studio dibuja con lo que suena el emulador.",
-    tourV_visT: "JIANT EYES", tourV_vis: "Un mundo con física que se mueve con la música: una pelota que salta con cada golpe en un bosque, en paleta térmica. Para proyectar.", tourV_visH: "Con BYTE, el emulador o cualquier MIDI.",
-    vLab: "Preset Lab", labTitle: "Diseñá presets escuchándolos", tourV_labT: "Preset Lab", tourV_lab: "Diseñá sonidos de cualquier motor escuchándolos, guardalos en un banco y mandalos a los USER o a un archivo.", tourV_labH: "Con el FM-1 por USB o el emulador.",
-    vPe: "Proyecto", peTitle: "El proyecto entero", peLead: "Todo el proyecto en grande: SONG, SEQ, SONIDO, MOD · MIX y GEN. Guardalo en un archivo, mandalo al FM-1 o traelo. Funciona con el FM-1 por USB y con el emulador.",
+    visNoEmu: "Prendé el emulador (Tocar › Emulador) y volvé a empezar.", visOld: "El equipo no respondió: los visuales por USB necesitan JIANT BYTE con VIS.", visNone: "VIS no disponible en esta versión de JIANT BYTE. Probá con el emulador o con cualquier aparato MIDI.", visNoneEmu: "VIS no disponible en esta versión de JIANT BYTE: Studio dibuja con lo que suena el emulador.",
+    tourV_vis: "Animaciones que siguen la música.", 
+    vLab: "Presets", labTitle: "Diseñá un sonido escuchándolo y guardalo.", tourV_lab: "Diseñar sonidos y mandarlos a los USER.", 
+    vPe: "Arreglo", peTitle: "Una canción por dentro: partes, secuencias, sonido, mezcla.", peLead: "Todo el proyecto en grande: SONG, SEQ, SONIDO, MOD · MIX y GEN. Guardalo en un archivo, mandalo al FM-1 o traelo. Funciona con el FM-1 por USB y con el emulador.",
     peUnnamed: "SIN NOMBRE", peImport: "Abrir .%s", peExport: "Guardar .%s", peSend: "Enviar al FM-1", peFetch: "Traer del FM-1", peSound: "SONIDO",
     peSoon_song: "SONG llega con el firmware que guarda las secciones de cada canción (mutes, patrón, FILL, mutación y automatización): las secciones sobre las 6 pistas, para arrastrar y estirar.",
     peSoon_seq: "SEQ llega con el largo de nota, la probabilidad y el micro-timing en el firmware: un piano roll por pista.",
     peSoon_mod: "MOD · MIX llega en la próxima entrega: la matriz completa con montos ±200 %, niveles, paneo, envíos y efectos.",
     peSoon_gen: "GEN llega cuando el emulador pueda regenerar una pista o una sección: género, semilla, MOOD, ENERGY, y lo que cambiaste respecto del original.",
-    peNoDev: "Conectá el FM-1 o prendé el emulador.", peAsk: "Leé las pistas del proyecto que está sonando.", peRead: "Leer el proyecto", peReading: "Leyendo…", peFail: "No se pudo completar", peTrackParams: "Pista (comunes)", peGenEmu: "GEN se maneja con el emulador: prendelo en la pestaña Emulador y elegilo arriba.", peGenOld: "Este emulador no tiene el generador para Studio todavía.", peGenNow: "LO QUE HIZO EL GENERADOR", peGenNew: "Nueva pieza", peGenTrack: "Regenerar solo la pista:", peGenSection: "Regenerar solo la sección:", peGenHelp: "Regenerar una pista o una sección deja el resto como está (la sección A rehace la pieza entera). Lo que generó queda guardado como original: al guardar el proyecto, el archivo lleva el original y tus cambios.", peGenHelpNoState: "Este emulador no devuelve el estado del generador: se puede regenerar, pero el archivo no puede llevar el original.", peGenBack: "Volver al original", peGenBackConfirm: "¿Volver a la pieza que generó el generador? Se pierden los cambios hechos con GEN.", peGenBackDone: "Volviste al original.", peGenChanged: "Cambiaste la pieza respecto del original.", peGenSame: "Es la pieza original.", peSeqPick: "Elegí una pista para leer sus pasos.", peSeqRefused: "El FM-1 no aceptó el cambio (¿está sonando la cadena de canción?).", peSeqHelp: "Clic en una celda: agrega o saca una nota (hasta 4 por paso). VEL, PROB y µTIME: clic a la altura que querés. µTIME (−32..+31 sesentaicuatroavos) es solo de la web: el FM-1 lo toca igual.", peSeqHelpOld: "Clic en una celda: agrega o saca una nota. VEL y PROB: clic a la altura que querés. El micro-timing, el largo y los componentes llegan con un firmware que los exponga.", peModMatrix: "MATRIZ MOD", peModMix: "MEZCLA (NIVEL DE CADA PISTA)", peModFx: "EFECTOS Y MASTER", peSongRead: "Leer la canción", peSongAsk: "Lee las secciones de las canciones del FM-1.", peSongOld: "El índice de canciones de este firmware es de otra versión: actualizá JIANT BYTE.", peSongN: "Proyecto", peSongEmpty: "Este proyecto no tiene filas de canción todavía.", peSongSec: "SECCIÓN", peSongCell: "Clic: mute · clic derecho: variación", peSongHelp: "Cada columna es una fila de la canción (su parte A–D y sus compases). Clic en una celda: mute de esa pista en esa fila; clic derecho: su variación (FILL, REV, OCT…). La letra en la celda es el patrón A–D de esa pista.", peSongApply: "Aplicar al FM-1", peSongUndo: "Deshacer", peSongConfirm: "Se escribe el índice de canciones del FM-1 (las filas, mutes y variaciones de los 6 proyectos). ¿Seguir?", peSongDone: "Canción aplicada.", peFmTitle: "FÓRMULA PROPIA (MATH USER)", peFmFamily: "Familia", peFmChaos: "Caos", peFmGen: "Generar", peFmPlay: "▶ Escuchar", peFmStop: "■ Parar", peFmSend: "Mandar a la pista", peFmClear: "Borrar del equipo", peFmNoLib: "No se pudo cargar el compilador de fórmulas del editor de JIANT FM.", peFmOld: "Este firmware no recibe fórmulas propias: hace falta JIANT FM V10.8.75 o posterior.", peFmHelp: "Escribí una fórmula de t (un bytebeat como t*(t>>5|t>>8), o con sin(w) un floatbeat), o tocá Generar. Escuchala y mandala: la pista pasa a ALGO USER.", peFmUnknown: "La pista tiene una fórmula propia (%n bytes) que no se escribió en este navegador: escribí una nueva para reemplazarla.", peFmErr: "Error:", peFmRefused: "El equipo no aceptó la fórmula.", peFmSent: "Fórmula mandada a %s (ALGO USER). Guardá el proyecto para conservarla.", peFmCleared: "Fórmula borrada.", peFormula: "FÓRMULA DE LA PISTA", peFormulaSend: "Mandar la fórmula", peFormulaOk: "Fórmula enviada.", peFormulaCut: "Enviada, pero cortada a 255 caracteres.", peOnlyChanged: "Ver solo las que cambiaron (las otras están en su valor de fábrica)",
+    peNoDev: "Conectá el FM-1 o prendé el emulador.", peAsk: "Leé las pistas del proyecto que está sonando.", peRead: "Leer el proyecto", peReading: "Leyendo…", peFail: "No se pudo completar", peTrackParams: "Pista (comunes)", peGenEmu: "GEN se maneja con el emulador: prendelo en Tocar › Emulador.", peGenOld: "Este emulador no tiene el generador para Studio todavía.", peGenNow: "LO QUE HIZO EL GENERADOR", peGenNew: "Nueva pieza", peGenTrack: "Regenerar solo la pista:", peGenSection: "Regenerar solo la sección:", peGenHelp: "Regenerar una pista o una sección deja el resto como está (la sección A rehace la pieza entera). Lo que generó queda guardado como original: al guardar el proyecto, el archivo lleva el original y tus cambios.", peGenHelpNoState: "Este emulador no devuelve el estado del generador: se puede regenerar, pero el archivo no puede llevar el original.", peGenBack: "Volver al original", peGenBackConfirm: "¿Volver a la pieza que generó el generador? Se pierden los cambios hechos con GEN.", peGenBackDone: "Volviste al original.", peGenChanged: "Cambiaste la pieza respecto del original.", peGenSame: "Es la pieza original.", peSeqPick: "Elegí una pista para leer sus pasos.", peSeqRefused: "El FM-1 no aceptó el cambio (¿está sonando la cadena de canción?).", peSeqHelp: "Clic en una celda: agrega o saca una nota (hasta 4 por paso). VEL, PROB y µTIME: clic a la altura que querés. µTIME (−32..+31 sesentaicuatroavos) es solo de la web: el FM-1 lo toca igual.", peSeqHelpOld: "Clic en una celda: agrega o saca una nota. VEL y PROB: clic a la altura que querés. El micro-timing, el largo y los componentes llegan con un firmware que los exponga.", peModMatrix: "MATRIZ MOD", peModMix: "MEZCLA (NIVEL DE CADA PISTA)", peModFx: "EFECTOS Y MASTER", peSongRead: "Leer la canción", peSongAsk: "Lee las secciones de las canciones del FM-1.", peSongOld: "El índice de canciones de este firmware es de otra versión: actualizá JIANT BYTE.", peSongN: "Proyecto", peSongEmpty: "Este proyecto no tiene filas de canción todavía.", peSongSec: "SECCIÓN", peSongCell: "Clic: mute · clic derecho: variación", peSongHelp: "Cada columna es una fila de la canción (su parte A–D y sus compases). Clic en una celda: mute de esa pista en esa fila; clic derecho: su variación (FILL, REV, OCT…). La letra en la celda es el patrón A–D de esa pista.", peSongApply: "Aplicar al FM-1", peSongUndo: "Deshacer", peSongConfirm: "Se escribe el índice de canciones del FM-1 (las filas, mutes y variaciones de los 6 proyectos). ¿Seguir?", peSongDone: "Canción aplicada.", peFmTitle: "FÓRMULA PROPIA (MATH USER)", peFmFamily: "Familia", peFmChaos: "Caos", peFmGen: "Generar", peFmPlay: "▶ Escuchar", peFmStop: "■ Parar", peFmSend: "Mandar a la pista", peFmClear: "Borrar del equipo", peFmNoLib: "No se pudo cargar el compilador de fórmulas del editor de JIANT FM.", peFmOld: "Este firmware no recibe fórmulas propias: hace falta JIANT FM V10.8.75 o posterior.", peFmHelp: "Escribí una fórmula de t (un bytebeat como t*(t>>5|t>>8), o con sin(w) un floatbeat), o tocá Generar. Escuchala y mandala: la pista pasa a ALGO USER.", peFmUnknown: "La pista tiene una fórmula propia (%n bytes) que no se escribió en este navegador: escribí una nueva para reemplazarla.", peFmErr: "Error:", peFmRefused: "El equipo no aceptó la fórmula.", peFmSent: "Fórmula mandada a %s (ALGO USER). Guardá el proyecto para conservarla.", peFmCleared: "Fórmula borrada.", peFormula: "FÓRMULA DE LA PISTA", peFormulaSend: "Mandar la fórmula", peFormulaOk: "Fórmula enviada.", peFormulaCut: "Enviada, pero cortada a 255 caracteres.", peOnlyChanged: "Ver solo las que cambiaron (las otras están en su valor de fábrica)",
     peSaved: "Archivo guardado.", peLoaded: "Abierto: %s. Tocá «Enviar al FM-1» para cargarlo.", peBadFile: "Ese archivo no es un proyecto de Studio.", peNoFile: "Primero abrí un archivo de proyecto.",
     peSendConfirm: "Se va a reemplazar la música de %n por «%s». Antes queda un backup completo en este navegador. ¿Seguir?", peSending: "Enviando… ", peSent: "Listo: el proyecto está en el FM-1.", peBefore: "Antes de enviar un proyecto",
-    tourV_peT: "Proyecto", tourV_pe: "El proyecto entero en grande: guardarlo, enviarlo y editar todo el sonido.", tourV_peH: "Hoy anda SONIDO; el resto llega con el firmware.",
-    vAn: "Análisis", anTitle: "Análisis: los datos exactos", anLead: "Lee del FM-1 o del emulador todo lo que tiene: cada pista con su motor, preset, nivel y cada parámetro con su nombre y valor (y cuáles cambiaron), los globales y los efectos, los pasos, la canción y el generador. Con el emulador escucha además unos segundos: nivel, picos, cuánto sostiene cada pista y su espectro. Bajá el archivo o copiá el resumen y pasalo tal cual.",
+    tourV_pe: "Partes, secuencias, sonido y mezcla.", 
+    vAn: "Chequeo", anTitle: "Para cuando algo suena raro: carga y datos exactos.", anLead: "Lee del FM-1 o del emulador todo lo que tiene: cada pista con su motor, preset, nivel y cada parámetro con su nombre y valor (y cuáles cambiaron), los globales y los efectos, los pasos, la canción y el generador. Con el emulador escucha además unos segundos: nivel, picos, cuánto sostiene cada pista y su espectro. Bajá el archivo o copiá el resumen y pasalo tal cual.",
     anGo: "Analizar", anSteps: "Incluir los pasos", anAudio: "Escuchar 8 s del emulador", anFrom: "De: %s (elige la pista de a una un instante y vuelve a la tuya)", anNoDev: "Conectá el FM-1 o prendé el emulador.",
     anDone: "Listo.", anFail: "No se pudo leer todo", anJson: "Bajar el archivo (JSON)", anCopy: "Copiar el resumen", anCopied: "Resumen copiado.", anNoCopy: "No se pudo copiar: seleccioná el texto.",
-    tourV_anT: "Análisis", tourV_an: "Los datos exactos del equipo o del emulador en un archivo, para mandar cuando algo suena raro.", tourV_anH: "Con el emulador también mide cómo suena cada pista.",
+    tourV_an: "Prueba de carga y datos exactos.", 
     rdUndo: "Volver al sonido anterior",
     vRadio: "Radio", rdTitle: "Sintonizá la radio JIANT", rdAsk: "Ayudame a mejorarla calificando las canciones", rdAskLive: "Ayudame a mejorarla: calificá esta canción", rdLead: "Piezas nuevas del generador, una tras otra, y un ecosistema que vive de la música: cada pista mueve a sus seres. Decí si te gusta cada pieza; con tus votos el generador mejora. Subí el volumen.",
     rdStart: "Empezar", rdStop: "Parar", rdGenre: "Género", rdMood: "MOOD", rdSeed: "semilla", rdThanks: "Votos: %n · ¡gracias!",
-    rdNoEmu: "No se pudo prender el emulador: probá de nuevo, o prendelo en la pestaña Emulador.", rdOld: "El emulador publicado todavía no tiene RADIO para esta página: llega con su próxima versión.",
+    rdNoEmu: "No se pudo prender el emulador: probá de nuevo, o prendelo en Tocar › Emulador.", rdOld: "El emulador publicado todavía no tiene RADIO para esta página: llega con su próxima versión.",
     rdPrivacy: "Tu voto guarda solo los datos de la pieza (versión, género, semilla) y si te gustó; nada personal. Sirve para mejorar el generador.",
-    tourV_radioT: "Radio", tourV_radio: "Escuchá piezas del generador en el emulador y votá cuáles te gustan.", tourV_radioH: "👍 o 👎 pasa a la siguiente; ⏭ salta sin votar.",
-    vWt: "Wavetables", wtTitle: "Tus wavetables para WAVE", wtLead: "Cualquier sonido (un archivo o el micrófono) se vuelve una tabla de 8 cuadros para el motor WAVE de JIANT BYTE: Studio busca el período de cada parte del sonido, toma un ciclo, lo alinea con el anterior y lo normaliza. Escuchala, bajala como WAV o mandala a una ranura USER del equipo.",
-    wtFile: "Cargar audio", wtMic: "Grabar con el micrófono", wtMicStop: "Parar", wtMicName: "MIC", wtRecording: "Grabando (hasta 8 s): un sonido sostenido o una frase que cambie de color. Tocá Parar.",
+    tourV_radio: "Música generada sin parar.", 
+    vWt: "Wavetables", wtTitle: "Tus wavetables para WAVE", wtSub: "Convertí cualquier sonido en una onda para el motor WAVE.", wtLead: "Studio busca el ciclo que se repite en cada parte del sonido y arma 8 cuadros seguidos; la perilla POS de WAVE los recorre.",
+    wtFile: "Elegí un archivo de audio", wtMic: "Grabar con el micrófono", wtMicStop: "Parar", wtMicName: "MIC", wtRecording: "Grabando (hasta 8 s): un sonido sostenido o una frase que cambie de color. Tocá Parar.",
     wtNoMic: "No se pudo abrir el micrófono (el navegador no dio permiso).", wtMade: "%s → 8 cuadros de 128 muestras.", wtSilent: "Ese audio está en silencio.", wtBad: "No pude leer ese archivo de audio.",
-    wtFrames: "Los 8 cuadros", wtFramesHelp: "WAVE barre del cuadro 1 al 8 con su perilla de posición; tocá un cuadro para verlo al frente.", wtPlay: "Escuchar el barrido", wtWav: "Bajar WAV",
-    wtSlots: "Ranuras USER del equipo", wtReadSlots: "Leer ranuras", wtSlot: "Ranura", wtName: "Nombre", wtSend: "Mandar al equipo", wtLoad: "Traer del equipo", wtEmpty: "vacía",
-    wtByteOnly: "Las wavetables de usuario son de JIANT BYTE: elegí BYTE arriba.", wtNoDev: "Conectá el FM-1 con JIANT BYTE (o prendé el emulador) para mandarla.", wtAsk: "Leé las ranuras para ver qué tiene el equipo.",
-    wtSlotsHelp: "Las ranuras USER de %s; la tabla suena apenas llega y queda guardada al terminar.", wtSent: "Listo: %n en %s.", wtLoaded: "%s traída del equipo.", wtOld: "El equipo no respondió: hace falta una versión de JIANT BYTE con wavetables de usuario. Actualizalo desde Instalar.",
+    wtFrames: "Los 8 cuadros", wtFramesHelp: "Los 8 cuadros que recorre la perilla POS. Tocá uno para verlo al frente.", wtPlay: "Escuchar el barrido", wtWav: "Bajar WAV",
+    wtSlots: "Ranuras USER del equipo", wtReadSlots: "Ver lugares", wtSlot: "Ranura", wtName: "Nombre", wtSend: "Mandar al equipo", wtLoad: "Traer del equipo", wtEmpty: "vacía",
+    wtByteOnly: "JIANT EAR no tiene el motor WAVE. Las wavetables suenan en JIANT FM y JIANT BYTE.", wtNoDev: "Conectá el FM-1, o usá el emulador, para mandarla.", wtAsk: "Tocá «Ver lugares» para leer qué hay en el equipo.",
+    wtSlotsHelp: "Elegí en qué lugar de %s guardarla.", wtSent: "Listo: %n en %s.", wtLoaded: "%s traída del equipo.", wtOld: "El equipo no respondió. Hacen falta wavetables de usuario: JIANT FM V10.8.84 o más nuevo, o un JIANT BYTE que las tenga.",
     wtBusy: "El equipo está guardando: probá de nuevo en un momento.", wtSlotBad: "Esa ranura no existe en el equipo.",
-    tourV_wtT: "Wavetables", tourV_wt: "Convertí cualquier sonido en una wavetable para WAVE de JIANT BYTE y mandala al equipo.", tourV_wtH: "Funciona mejor con sonidos sostenidos: una voz, una cuerda, un drone.",
+    tourV_wt: "Tu sonido convertido en onda para WAVE.", 
     vProj: "Proyectos", projTitle: "Proyectos y backups",
     mdTitle: "MIDI AL APARATO", mdHelp: "Arrastrá un archivo MIDI (.mid) y elegí a qué pista va cada parte: las notas quedan como pasos del secuenciador (hasta 64, hasta 4 notas por paso, las largas con TIE). En una pista DRUM las notas General MIDI tocan sus carriles. No graba la flash: guardá con SAVE en el aparato si te gusta.", mdDrop: "Soltá acá un archivo MIDI o tocá para elegirlo", mdGrid: "Cuantizar a", mdBar: "Desde el compás", mdGo: "Enviar", mdNone: "— no enviar", mdTrack: "Pista %n", mdDrum: "batería", mdNotes: "%n notas", mdInfo: "%p partes · ♩ = %b · %m", mdBad: "No se pudo leer ese archivo: %s", mdNoDev: "Conectá el FM-1 por USB (o prendé el emulador) para enviar.", mdPick: "Elegí al menos una pista de destino.", mdConfirm: "Se reemplazan los pasos de: %s. ¿Seguir?", mdSending: "Enviando la pista %n…", mdDone: "Listo: %s. Dale PLAY; si te gusta, guardalo con SAVE.", mdFail: "Se cortó el envío: %s", mdSteps: "pista %t: %l pasos", mdDropped: " (%d notas quedaron afuera: pasan los 64 pasos o 4 por paso)",
-    cpuTitle: "CPU TEST", cpuHelp: "El tema más pesado que la FM-1 tiene que tocar limpio (4 pistas, 160 BPM, todos los efectos). Studio guarda tu música, manda el tema, vos apretás PLAY y mide 30 segundos; después vuelve tu música. No escribe nada en la memoria.",
-    cpuGo: "Empezar CPU TEST", cpuStop: "Cortar", cpuRescue: "Devolver mi música", cpuNoDev: "Conectá la FM-1 por USB (el emulador no sirve para medir).", cpuOld: "Hace falta el firmware V10.9.14 o más nuevo.",
+    cpuTitle: "Prueba de carga", cpuHelp: "El tema más pesado que la FM-1 tiene que tocar limpio (4 pistas, 160 BPM, todos los efectos). Studio guarda tu música, manda el tema, vos apretás PLAY y mide 30 segundos; después vuelve tu música. No escribe nada en la memoria.",
+    cpuGo: "Empezar la prueba", cpuStop: "Cortar", cpuRescue: "Devolver mi música", cpuNoDev: "Conectá la FM-1 por USB (el emulador no sirve para medir).", cpuOld: "Hace falta el firmware V10.9.14 o más nuevo.",
     cpuConfirm: "Se reemplaza la música actual por el tema del test mientras dura (tu música vuelve al terminar). ¿Seguimos?", cpuSaving: "Guardando tu música…", cpuSending: "Mandando el tema del test…",
     cpuPlay: "Apretá PLAY en la FM-1.", cpuMeasuring: "Midiendo: faltan %s s · carga ahora %n %", cpuBack: "Devolviendo tu música…", cpuDone: "Listo: tu música volvió.", cpuBackFail: "No pude devolver tu música (%s): tocá «Devolver mi música».",
     cpuPass: "PASA · carga media %a %, máxima %m % · cortes %l · voces recortadas %v · pico desde que se prendió %p %", cpuFail: "NO PASA · carga media %a %, máxima %m % · cortes %l · voces recortadas %v · pico desde que se prendió %p %",
@@ -162,7 +162,7 @@ const TEXT = {
     docSnd: "Hoja de ayuda · Sonido", docSndText: "Los motores, sus parámetros y los efectos en una hoja.", docView: "Ver", docPdf: "PDF", docPng: "Imagen",
     docSoon: "en camino", docNew: "Lo nuevo", docNewText: "Qué cambió en la última versión, con capturas.", docMap: "Mapa de navegación", docMapText: "Cada sección, sus grupos y páginas en el orden en que se recorren.",
     docPorts: "Manuales de otros aparatos", docPortsText: "SMK-37, MPC Sample, el plugin de MPC y el plugin VST3 · AU · LV2.",
-    other: "English", vPorts: "Otros equipos", vHome: "Inicio", vInstall: "Instalar", vEditor: "Editor", vScreen: "Pantalla en vivo", vEmu: "Emulador", vRec: "Grabar",
+    other: "English", vPorts: "SMK · MPC", vHome: "Inicio", vInstall: "Instalar", vEditor: "Editor", vScreen: "Pantalla", vEmu: "Emulador", vRec: "Grabar",
     tFm1: "FM-1", tEmu: "Emulador", target: "Destino",
     eyebrow: "Un firmware libre para la M-VAVE FM-1",
     vidCap: "La presentación: todas las funciones nuevas, una por una, en el emulador.",
@@ -191,17 +191,17 @@ const TEXT = {
     noMidi: "Este navegador no tiene Web MIDI: usá Chrome o Edge (en iPhone no hay).", denied: "El navegador no dio permiso para MIDI.",
     nowBusy: "Un instalador está escribiendo: la FM-1 quedó libre para él.",
     docsLeadEar: "Todo para aprender JIANT EAR: su guía de uso, el manual completo (el panel, cada página, los cuatro motores, samplear, CHOP, guardar y GEN) y su hoja de referencia. Se van actualizando con cada beta.", docGuideEar: "Guía de uso", docCtlTextEar: "El panel, las páginas de los cuatro motores, REC, CHOP, los slots y los bancos en una hoja (en inglés).", docInterTextEar: "Cómo se usa JIANT EAR, paso a paso: qué hace cada perilla, cómo samplear por USB, subir un WAV, cortar un loop en un kit con CHOP y guardar en la flash. Y qué trae cada beta.",
-    instTitleEar: "JIANT EAR", lrTitleEar: "JIANT EAR por dentro",
+    instTitleEar: "Poné o actualizá JIANT EAR en el FM-1.", lrTitleEar: "JIANT EAR por dentro",
     ideaE: "La idea · JIANT EAR", ideaT: "El oído del FM-1",
     ideaP: "BIO es algo que vive adentro del FM-1; BYTE es el tiempo hecho sonido. EAR es el que escucha. No inventa sus sonidos: los toma de afuera (tu voz, un disco, la calle, lo que suena en otra pista) y los vuelve a imprimir, como una imprenta de risografía. Cada sample es una tinta y cada pista una pasada; donde dos se cruzan aparece un color que no estaba en ninguna. Por eso su pantalla está hecha de tintas que se multiplican, con el registro corrido y el grano del papel.",
     ideaV1: "Escuchar", ideaV1T: "REC por USB, al compás: lo que entra desde la compu, lo que suena en el FM-1 (resample) o las dos cosas.",
     ideaV2: "Cortar", ideaV2T: "CHOP encuentra los golpes de un loop y los reparte en un kit de 8. SAMPLER lo rebana en teclas.",
     ideaV3: "Imprimir", ideaV3T: "El secuenciador, GEN y los cuatro motores vuelven a tocar lo cortado: en otro orden, en capas, en otra pista.",
     ideaSmp: "Abrir los samples", earEmu: "Probar en el emulador", ideaGuide: "Leer la guía",
-    vSmp: "Samples", tourV_smpT: "Samples", tourV_smp: "Los 16 samples de JIANT EAR: escuchalos, bajalos como WAV, reemplazalos con tus archivos y cortá loops en kits.", tourV_smpH: "Con JIANT EAR, en el equipo o en el emulador.",
-    libTitle: "Librería", libLead: "Dos bancos libres. JIANT Dubstep, de Juan Jiant: kits, golpes, bajos MUTANT y loops a 140 hechos con DRUM-W y MUTANT de JIANT BYTE (un kit entero va de una al KIT A o al KIT B). Y «Stems, Loops, and Samples», la librería de Guido1291 (compartida en Reddit, r/WeAreTheMusicMakers): percusión de objetos, loops de batería y stems de sus temas. Tocá ▶ para escuchar; para ponerlo en el FM-1, arrastralo sobre un slot de arriba o elegí el slot.", libKitTo: "Al KIT %k", libKitSent: "Kit «%s» → slots %a–%b…", libKitDone: "Kit «%s» en los slots %a–%b (en RAM: Guardar los conserva).", libKitPlay: "Escuchar el kit", libTo: "A un slot…", libGet: "Bajar", libNeed: "Para mandarlo a un slot, conectá el FM-1 con EAR (o usá el emulador) y leé los slots.", libLoading: "Cargando la librería…", libSent: "«%s» va al slot %n…", libItems: "%n sonidos",
-    smpTitle: "Tus 16 samples", smpLead: "Los dos kits de JIANT EAR, slot por slot. Tocá una onda para escucharla; arrastrá un archivo de audio encima de un slot (o tocá Reemplazar) para poner el tuyo. Lo que subís queda en la RAM, en amarillo, hasta que tocás Guardar: ahí pasa a la flash y sobrevive al apagado.",
-    smpRead: "Leer el equipo", smpSave: "Guardar en la flash", smpNoEar: "Los samples son de JIANT EAR: elegí EAR arriba.", smpNoDev: "Conectá el FM-1 con JIANT EAR, o prendé el emulador de EAR (pestaña Emulador) y elegí «Emulador» arriba.",
+    vSmp: "Sample packs", tourV_smp: "Armar 16 sonidos y mandarlos a EAR.", 
+    libTitle: "Librería de sonidos", libLead: "JIANT Dubstep, de Juan Jiant, hecho con DRUM-W y MUTANT de JIANT BYTE. Y «Stems, Loops, and Samples», de Guido1291, compartida en Reddit (r/WeAreTheMusicMakers). Las dos son libres.", libKitTo: "Al KIT %k", libKitSent: "Kit «%s» → slots %a–%b…", libKitDone: "Kit «%s» en los slots %a–%b (en RAM: Guardar los conserva).", libKitPlay: "Escuchar el kit", libTo: "A un slot…", libGet: "Bajar", libNeed: "Para mandarlo a un slot, conectá el FM-1 con EAR (o usá el emulador) y leé los slots.", libLoading: "Cargando la librería…", libSent: "«%s» va al slot %n…", libItems: "%n sonidos",
+    smpTitle: "16 sonidos para JIANT EAR: elegilos, escuchalos, mandalos.", smpLead: "Los dos kits de JIANT EAR, slot por slot. Tocá una onda para escucharla; arrastrá un archivo de audio encima de un slot (o tocá Reemplazar) para poner el tuyo. Lo que subís queda en la RAM, en amarillo, hasta que tocás Guardar: ahí pasa a la flash y sobrevive al apagado.",
+    smpRead: "Leer el equipo", smpSave: "Guardar en la flash", smpNoEar: "Los samples suenan en JIANT EAR, el firmware sampler.", smpNoDev: "Conectá el FM-1 con JIANT EAR, o usá su emulador.",
     smpOld: "El equipo no respondió a SAMPLES: hace falta JIANT EAR.", smpOldRead: "Este JIANT EAR no deja escuchar ni cortar desde acá: actualizalo a la beta16 o posterior (Instalar).", smpAsk: "Leé el equipo para ver sus samples.", smpReading: "Leyendo…",
     smpRam: "RAM de grabación: %f libres de %t", smpBank: "Flash de samples: %f libres de %t", smpOpts: "Al subir un archivo:", smpRate: "Calidad", smpFmt: "Formato",
     smpKitA: "slots 1–8 · el KIT A de DRUM-S", smpKitB: "slots 9–16 · el KIT B", smpFactory: "FÁBRICA", smpInRam: "EN RAM", smpSavedTag: "GUARDADO",
@@ -209,20 +209,20 @@ const TEXT = {
     smpChopAsk: "CHOP corta «%s» en golpes y los pone en el otro kit (slots %k), en lugar de lo que haya ahí. ¿Seguir?", smpChopDone: "CHOP: %n cortes en los slots %a–%b (en RAM: Guardar los conserva).", smpChopNone: "CHOP no encontró golpes en «%s».",
     smpResetAsk: "¿Volver el slot %n a su sonido de fábrica? Se pierde lo que tiene.", smpSaveAsk: "Se guardan en la flash los samples que están en RAM; la música se detiene un momento. ¿Seguir?", smpSavedOk: "Guardado en la flash.",
     smpUp: "Subiendo «%s»… %p %", smpUpDone: "«%s» en el slot %n. Está en RAM: Guardar lo conserva.", smpCut: " Se cortó al lugar libre.", smpErr: "No se pudo: %s", smpBusy: "Esperá a que termine lo anterior.", smpGet: "Trayendo el slot %n… %p %",
-    instTitleFm: "JIANT FM", instTitleByte: "JIANT BYTE",
+    instTitleFm: "Poné o actualizá JIANT FM en el FM-1.", instTitleByte: "Poné o actualizá JIANT BYTE en el FM-1.",
     instSafe: "Mientras el instalador escribe, el editor, la pantalla y el emulador de esta página (y de otras pestañas) sueltan la FM-1 y esperan. No desenchufes ni apagues la FM-1 hasta que termine.",
-    edTarget: "Destino: ", edEmuNote: "Editando el emulador: el editor habla con la FM-1 del navegador (pestaña Emulador). Prendelo ahí primero.",
-    scrTitle: "La pantalla, en grande", scrStart: "Mostrar", scrStop: "Detener", scrFull: "Pantalla completa", scrExitFull: "Salir",
-    scrSharp: "Píxeles nítidos", scrWaitFm1: "Conectá la FM-1 (Inicio) y tocá Mostrar.", scrWaitEmu: "Prendé el emulador en la pestaña Emulador y tocá Mostrar.",
+    edTarget: "Destino: ", edEmuNote: "Editando el emulador: el editor habla con la FM-1 del navegador (Tocar › Emulador). Prendelo ahí primero.",
+    scrTitle: "La pantalla del FM-1, grande y en vivo.", scrStart: "Mostrar", scrStop: "Detener", scrFull: "Pantalla completa", scrExitFull: "Salir",
+    scrSharp: "Píxeles nítidos", scrWaitFm1: "Conectá la FM-1 (Inicio) y tocá Mostrar.", scrWaitEmu: "Prendé el emulador en Tocar › Emulador y tocá Mostrar.",
     scrNo: "Este firmware no tiene espejo de pantalla: actualizá JIANT FM o JIANT BYTE.",
-    scrNoFw: "Tu FM-1 tiene %s, que todavía no trae el espejo de pantalla: llega con la próxima versión del firmware. Mientras tanto, elegí Emulador arriba y mirá la pantalla del emulador.",
+    scrNoFw: "Tu FM-1 tiene %s, que todavía no trae el espejo de pantalla: llega con la próxima versión del firmware. Mientras tanto, mirá la del emulador.",
     scrNoShort: "sin espejo de pantalla (llega en la próxima versión)",
     scrHelpFm1: "La FM-1 manda solo lo que cambia: una pantalla quieta no cuesta nada. Mientras se ve acá, la interfaz de la FM-1 puede ir un poco más lenta en páginas muy animadas; el sonido no cambia.",
     scrHelpEmu: "La pantalla del emulador, cuadro a cuadro.",
     scrOrient: "La pantalla de la FM-1 es cuadrada (240 × 240). En vertical ocupa todo el ancho; en horizontal, todo el alto, con los controles al costado. A pantalla completa queda centrada y lo más grande posible en las dos posiciones: girá el celular como te quede cómodo.",
     scrRate: " KB/s", scrFps: " cuadros/s", scrWaiting: "esperando la imagen…",
     emuMidi: "MIDI que toca el emulador", emuMidiAll: "Todas las entradas", emuMidiNone: "Ninguna", emuMidiOff: "(prendé el emulador)",
-    recGuideT: "Paso a paso: grabar el emulador en la compu y bajar la pista", recG1: "Arriba elegí «Emulador» (en vez de FM-1) y abrí la pestaña EMULADOR: tocá Prender. Ya suena en la compu, sin la FM-1.", recG2: "Hacé tu música en el emulador: el mouse o el teclado de la compu tocan los botones (Z–' y Q–O son las teclas).", recG3: "Pasá a esta pestaña, GRABAR. En Entrada elegí «Emulador JIANT · master (estéreo)» para una sola pista, o «· stems (8 canales)» para cada pista por separado.", recG4: "Tocá Grabar, dale PLAY en el emulador y, cuando termines, Detener. La toma aparece abajo, en Tomas.", recG5: "Bajala: «WAV master» es la mezcla en un archivo; «Stems (ZIP)» trae un WAV por pista, alineados, para tu DAW; «MIDI» las notas.", recG6: "En tu DAW (Ableton, Reaper, FL…): arrastrá los WAV a pistas nuevas, todos desde el compás 1. Ya quedan sincronizados.", emuOpts: "Opciones: MIDI", leadMore: "Leer más", spListen: "ESCUCHAR", spListenS: "radio, visuales", spListenL: "Escuchar y mirar", spCreate: "CREAR", spCreateS: "emulador, sonido", spCreateL: "Hacer música", spRec: "GRABAR", spRecS: "tomas, stems", spRecL: "Grabar y llevarte el audio", spManage: "GESTIONAR", spManageS: "proyectos, backups", spManageL: "Ordenar lo que hiciste", spDevice: "APARATO", spDeviceS: "conectar, instalar", spDeviceL: "El FM-1: conexión, entrar y salir", spLearn: "APRENDER", spLearnS: "guías, manuales", spLearnL: "Entender JIANT", spConnFm1: "Usar el FM-1 (USB)", spConnEmu: "Usar el emulador", spBackup: "Backup ahora", spExportProj: "Exportar proyecto", spImport: "Importar archivo", spExportAudio: "Exportar audio", spStems: "Stems de una canción", spStemsD: "Cada pista de un backup en su WAV, exactas, también en el celular.", spHomeT: "Inicio", vEd: "Editor de audio", edTitle: "Editor de audio", edLead: "Tus tomas y tus archivos en pistas, como en un DAW: cortá, recortá, mové, poné fundidos, subí la ganancia, normalizá, invertí y duplicá, con deshacer. Después bajá la mezcla en WAV o cada pista en un ZIP. Todo pasa en el navegador.", edAdd: "Agregar la toma", edFile: "Importar audio", edEdit: "Editar", tourV_ed: "Tus tomas y archivos en pistas: cortar, recortar, fundidos, ganancia, normalizar, y exportar la mezcla o cada pista.", tourV_edT: "Editor de audio", ed_split: "CORTAR", ed_dup: "DUPLICAR", ed_rev: "INVERTIR", ed_norm: "NORMALIZAR", ed_del: "BORRAR", ed_snap: "IMÁN", ed_expMix: "Bajar la mezcla (WAV)", ed_expTracks: "Cada pista (ZIP)", ed_empty: "Todavía no hay pistas. Grabá una toma (GRABAR) y tocá «Agregar la toma», o importá un archivo de audio.", ed_added: "Agregado: %s", ed_pick: "Elegí un clip (tocalo).", ed_pickHelp: "Tocá un clip para elegirlo: arrastralo para moverlo, sus bordes para recortarlo. La regla de arriba mueve la posición. Teclas: espacio, S cortar, D duplicar, Supr borrar, Ctrl+Z deshacer.", ed_splitHere: "Poné la posición dentro del clip para cortarlo ahí.", ed_undone: "Deshecho.", ed_gain: "GANANCIA", ed_fin: "FUNDIDO ENTRA", ed_fout: "FUNDIDO SALE", ed_rendering: "Mezclando…", ed_exported: "Listo: está en tus descargas.", recArrive: "llegan %n canales", recFewerAndroid: "Llegan %got canales y la FM-1 manda %need. Es un límite de Chrome en Android con este teléfono: el sistema sí recibe todas las pistas por USB (una app nativa las graba), pero Chrome le pasa a la página solo %got. Para cada pista por separado en el celular: la app JIANT Probe graba los stems en vivo, o «Stems de una canción» (abajo) arma cada pista exacta desde un backup. En una computadora con Chrome o Edge llegan todas.", stNoRenderer: "El emulador publicado no tiene el armador de stems: avisale a Juan. Mientras tanto, grabá en vivo con «Emulador JIANT · stems».", ed_expMidi: "MIDI (.mid)", ed_met: "METRÓNOMO", ed_loop: "LOOP", ed_auto: "AUTOMATIZAR", ed_autoHelp: "Automatización de volumen: tocá en una pista para poner un punto, arrastralo para moverlo, doble toque para sacarlo. Arrastrá en la regla para marcar el loop.", ed_mixer: "MEZCLADOR", ed_midiNo: "Eso es para audio: en un clip MIDI se puede mover, recortar, cortar, duplicar y borrar.", ed_noMidi: "No hay notas MIDI: grabá con una entrada MIDI elegida en GRABAR.", ed_recNoIn: "Elegí la entrada en GRABAR (la FM-1, el emulador o un micrófono) y volvé.", stDoneMidi: "Listo: el MIDI de la canción (una pista por cada pista del FM-1, con su tempo) está en tus descargas.", stNoMidi: "Este emulador todavía no da las notas de la canción: se puede grabar con ● Grabar.", ebMidi: "A MIDI", stDoneMix: "Listo: la canción en un WAV está en tus descargas (y cada pista, abajo en Tomas).", ebRec: "Grabar", ebSong: "CANCIÓN", ebStems: "A stems", ebMix: "A audio", ebExport: "Exportar proyecto", ebEditor: "Al editor", ebSwitchOn: "Prendé el emulador (Prender, abajo) y volvé a tocar.", ebRecOn: "Grabando el emulador: cada pista y su MIDI. Tocá de nuevo para parar; la toma va al editor de audio.", ebRecDone: "Toma lista: está en el editor de audio y en GRABAR › Tomas.", visSrcAudio: "Audio (micrófono, la FM-1 por USB o una placa)", visNoAudio: "No se pudo abrir esa entrada de audio: dale permiso al micrófono.", visWorld: "Mundo", visAny: "Al azar", recTitle: "Grabar", recAudio: "Audio", recInput: "Entrada", recStart: "Grabar", recStop: "Detener",
+    recGuideT: "Paso a paso: grabar el emulador en la compu y bajar la pista", recG1: "Abrí Tocar › Emulador y tocá Prender. Ya suena en la compu, sin la FM-1.", recG2: "Hacé tu música en el emulador: el mouse o el teclado de la compu tocan los botones (Z–' y Q–O son las teclas).", recG3: "Volvé a esta página, Audio › Grabar. En Entrada elegí «Emulador JIANT · master (estéreo)» para una sola pista, o «· stems (8 canales)» para cada pista por separado.", recG4: "Tocá Grabar, dale PLAY en el emulador y, cuando termines, Detener. La toma aparece abajo, en Tomas.", recG5: "Bajala: «WAV master» es la mezcla en un archivo; «Stems (ZIP)» trae un WAV por pista, alineados, para tu DAW; «MIDI» las notas.", recG6: "En tu DAW (Ableton, Reaper, FL…): arrastrá los WAV a pistas nuevas, todos desde el compás 1. Ya quedan sincronizados.", emuOpts: "Opciones: MIDI", leadMore: "Leer más", spListen: "ESCUCHAR", spListenS: "radio, visuales", spListenL: "Escuchar y mirar", spCreate: "CREAR", spCreateS: "emulador, sonido", spCreateL: "Hacer música", spRec: "GRABAR", spRecS: "tomas, stems", spRecL: "Grabar y llevarte el audio", spManage: "GESTIONAR", spManageS: "proyectos, backups", spManageL: "Ordenar lo que hiciste", spDevice: "Equipo", spDeviceS: "conectar, instalar", spDeviceL: "El FM-1: conexión, entrar y salir", spLearn: "APRENDER", spLearnS: "guías, manuales", spLearnL: "Entender JIANT", spConnFm1: "Usar el FM-1 (USB)", spConnEmu: "Usar el emulador", spBackup: "Backup ahora", spExportProj: "Exportar proyecto", spImport: "Importar archivo", spExportAudio: "Exportar audio", spStems: "Stems de una canción", spStemsD: "Cada pista de un backup en su WAV, exactas, también en el celular.", spHomeT: "Inicio", vEd: "Cortar y mezclar", edTitle: "Tus tomas en pistas: cortar, mover, mezclar, exportar.", edLead: "Tus tomas y tus archivos en pistas, como en un DAW: cortá, recortá, mové, poné fundidos, subí la ganancia, normalizá, invertí y duplicá, con deshacer. Después bajá la mezcla en WAV o cada pista en un ZIP. Todo pasa en el navegador.", edAdd: "Agregar la toma", edFile: "Importar audio", edEdit: "Editar", tourV_ed: "Editor de audio con tus tomas.", ed_split: "CORTAR", ed_dup: "DUPLICAR", ed_rev: "INVERTIR", ed_norm: "NORMALIZAR", ed_del: "BORRAR", ed_snap: "IMÁN", ed_expMix: "Bajar la mezcla (WAV)", ed_expTracks: "Cada pista (ZIP)", ed_empty: "Todavía no hay pistas. Grabá una toma (GRABAR) y tocá «Agregar la toma», o importá un archivo de audio.", ed_added: "Agregado: %s", ed_pick: "Elegí un clip (tocalo).", ed_pickHelp: "Tocá un clip para elegirlo: arrastralo para moverlo, sus bordes para recortarlo. La regla de arriba mueve la posición. Teclas: espacio, S cortar, D duplicar, Supr borrar, Ctrl+Z deshacer.", ed_splitHere: "Poné la posición dentro del clip para cortarlo ahí.", ed_undone: "Deshecho.", ed_gain: "GANANCIA", ed_fin: "FUNDIDO ENTRA", ed_fout: "FUNDIDO SALE", ed_rendering: "Mezclando…", ed_exported: "Listo: está en tus descargas.", recArrive: "llegan %n canales", recFewerAndroid: "Llegan %got canales y la FM-1 manda %need. Es un límite de Chrome en Android con este teléfono: el sistema sí recibe todas las pistas por USB (una app nativa las graba), pero Chrome le pasa a la página solo %got. Para cada pista por separado en el celular: la app JIANT Probe graba los stems en vivo, o «Stems de una canción» (abajo) arma cada pista exacta desde un backup. En una computadora con Chrome o Edge llegan todas.", stNoRenderer: "El emulador publicado no tiene el armador de stems: avisale a Juan. Mientras tanto, grabá en vivo con «Emulador JIANT · stems».", ed_expMidi: "MIDI (.mid)", ed_met: "METRÓNOMO", ed_loop: "LOOP", ed_auto: "AUTOMATIZAR", ed_autoHelp: "Automatización de volumen: tocá en una pista para poner un punto, arrastralo para moverlo, doble toque para sacarlo. Arrastrá en la regla para marcar el loop.", ed_mixer: "MEZCLADOR", ed_midiNo: "Eso es para audio: en un clip MIDI se puede mover, recortar, cortar, duplicar y borrar.", ed_noMidi: "No hay notas MIDI: grabá con una entrada MIDI elegida en GRABAR.", ed_recNoIn: "Elegí la entrada en GRABAR (la FM-1, el emulador o un micrófono) y volvé.", stDoneMidi: "Listo: el MIDI de la canción (una pista por cada pista del FM-1, con su tempo) está en tus descargas.", stNoMidi: "Este emulador todavía no da las notas de la canción: se puede grabar con ● Grabar.", ebMidi: "A MIDI", stDoneMix: "Listo: la canción en un WAV está en tus descargas (y cada pista, abajo en Tomas).", ebRec: "Grabar", ebSong: "CANCIÓN", ebStems: "A stems", ebMix: "A audio", ebExport: "Exportar proyecto", ebEditor: "Editar la toma", ebSwitchOn: "Prendé el emulador (Prender, abajo) y volvé a tocar.", ebRecOn: "Grabando el emulador: cada pista y su MIDI. Tocá de nuevo para parar; la toma va al editor de audio.", ebRecDone: "Toma lista: está en el editor de audio y en GRABAR › Tomas.", visSrcAudio: "Audio (micrófono, la FM-1 por USB o una placa)", visNoAudio: "No se pudo abrir esa entrada de audio: dale permiso al micrófono.", visWorld: "Mundo", visAny: "Al azar", recTitle: "La mezcla o cada pista, en WAV y MIDI.", recAudio: "Audio", recInput: "Entrada", recStart: "Grabar", recStop: "Detener",
     recProfile: "Modo USB de la FM-1 (MENU › SYSTEM › USB)", profAuto: "Detectar por los canales que llegan",
     profMaster: "AUDIO · STEREO · IN+OUT: el master (2 canales)", profStems: "STEMS: 8 canales (T1–T6, FX L R)",
     profStemsIn: "STEMS+IN: 10 canales (T1–T6, FX L R, VOX, DRY)",
@@ -239,9 +239,9 @@ const TEXT = {
     stReading: "Leyendo el backup de la FM-1… ", stRender: "Armando los stems: ", stDone: "Listo: el ZIP con cada pista está en tus descargas, y cada WAV abajo, en Tomas.", stNeedDev: "Conectá la FM-1 (Inicio) o prendé el emulador, o elegí un archivo de backup.",
     recSaved: "Toma guardada: está abajo, en Tomas.",
     recSrcFm1: "La FM-1 por USB es una entrada de audio: estéreo (USB > AUDIO), u 8 canales en USB > STEMS (las 6 pistas y los efectos por separado). Elegila acá.",
-    recSrcEmu: "Graba la salida del emulador (prendelo en la pestaña Emulador).",
+    recSrcEmu: "Graba la salida del emulador (prendelo en Tocar › Emulador).",
     recEmuStems: "Emulador JIANT · stems (8 canales)", recEmuMaster: "Emulador JIANT · master (estéreo)", recEmuMidi: "Emulador JIANT · MIDI OUT",
-    recEmuOff: "Prendé el emulador en la pestaña Emulador (Prender) y volvé.", recEmuOld: "El emulador publicado todavía no entrega stems ni MIDI: llegan con su próxima versión. Mientras tanto: «master (estéreo)».", recEmuStemsHelp: "Del emulador, como USB STEMS: cada pista sola (T1–T6) y la vuelta de efectos (FX L R), antes del master; se graban juntas y se exportan como WAV por pista, el ZIP y la mezcla.",
+    recEmuOff: "Prendé el emulador en Tocar › Emulador (Prender) y volvé.", recEmuOld: "El emulador publicado todavía no entrega stems ni MIDI: llegan con su próxima versión. Mientras tanto: «master (estéreo)».", recEmuStemsHelp: "Del emulador, como USB STEMS: cada pista sola (T1–T6) y la vuelta de efectos (FX L R), antes del master; se graban juntas y se exportan como WAV por pista, el ZIP y la mezcla.",
     recEmuMidiHelp: "Las notas que manda MIDI OUT del emulador (MENU › CONTROL › MIDI OUT: KEYS las teclas, ALL también el secuenciador y el arpegiador).",
     recNoDev: "No hay entradas de audio (dale permiso al micrófono para verlas).", recAsk: "Pedir permiso de audio",
     recMidi: "MIDI", recMidiHelp: "Mientras grabás, también se guarda lo que entra por MIDI: lo que tocás en la FM-1 (MENU > MIDI OUT) o en un teclado.",
@@ -250,7 +250,7 @@ const TEXT = {
     recStemsGo: "Abrir el emulador",
     recTakes: "Tomas", recNone: "Todavía no grabaste nada.", recWav: "WAV master", recStemsZip: "Stems (ZIP)", recMid: "MIDI",
     recChannels: " canales", recNotes: " notas",
-    portsTitle: "JIANT FM en otros aparatos",
+    portsTitle: "JIANT en otros aparatos y en tu DAW.",
     portsLead: "El mismo firmware, de las mismas fuentes, en otras máquinas: una canción suena igual en todas. En las CPU grandes suma los motores SAMPLE y GRAIN, DRUM-X con samples y 8 voces por pista. Todos gratis y GPL-3.0; algunos todavía buscan quién los pruebe.",
     shotSmk: "el panel del SMK-37 con JIANT en el emulador", shotMpc: "la MPC Sample con JIANT en el emulador", shotLive: "JIANT FM en la pantalla de la MPC Live (la compilación de prueba en Linux)",
     shotDaw: "el editor del plugin: pantalla en vivo y pistas", shotDawSound: "el editor del plugin: el sonido",
@@ -270,6 +270,8 @@ const TEXT = {
     pDaw1: "Hasta 8 JIANT en una sesión, cada uno el suyo", pDaw2: "La app standalone responde al editor web (con un cable MIDI virtual)",
     pDaw3: "VST3 (macOS, Windows, Linux), AU y AUv3 (macOS, iPadOS), LV2 (Linux), standalone",
     foot: "JIANT Studio, de Juan Jiant",
+    spPlay: "Tocar", spSound: "Sonidos", spSong: "Canciones", spAudio: "Audio", spHelp: "Ayuda", navSectors: "Sectores", navViews: "Funciones del sector", chipNone: "Conectar", wt1: "Elegí un sonido", wt2: "Escuchala", wt3: "Mandala al FM-1", wtDropHelp: "WAV, MP3, AIFF… o soltalo acá. Mejor un sonido sostenido: una voz, una cuerda.", wtWait: "Cuando elijas un sonido, acá ves y escuchás tu wavetable.", wtToFm: "Usar JIANT FM", wtSendTo: "Mandar a %s", wtOver: "%s ya tiene «%n». ¿Reemplazarla?", wtWhere: "Para usarla en el FM-1: motor WAVE, perilla A, elegí %s. POS recorre los cuadros.", wtStopped: "Está sonando y no se pudo parar: apretá STOP en el FM-1 y probá de nuevo.", wtFlash: "El FM-1 no pudo guardarla en su memoria. Probá de nuevo.", wtCorrupt: "Llegó con errores y el FM-1 la rechazó: lo que había en ese lugar sigue igual. Probá de nuevo.", wtFmt: "Esa tabla tiene un formato que Studio no abre.", pkTab: "Armar un pack", pkTabDev: "Lo que hay en el FM-1", pkName: "Nombre del pack", pkNew: "MI PACK", pkSend: "Mandar al FM-1", pkSave: "Guardar .zip", pkOpen: "Abrir .zip", pkClear: "Vaciar", pkPlay: "▶ Escuchar", pkEmpty: "vacío", pkSize: "%n de 16 sonidos · %s de %t", pkToEar: "Pasar a EAR para mandarlo", pkConn: "Conectar para mandarlo", pkLen: "Largo", pkWhole: "entero", pkCut: "Los sonidos de más de %s s se cortan ahí.", pkBig: "No entra: sacá sonidos, acortalos o bajá la calidad.", pkPadE: "Pad %p: elegí un archivo, o tocá + en un sonido de la librería.", pkPick: "Elegir archivos", pkChange: "Cambiar", pkDel: "Quitar", pkGet: "Escuchar", pkAdd: "Agregar al pad %p", pkAdded: "«%s» en el pad %p.", pkFull: "El pack está completo: elegí un pad para reemplazar.", pkClearAsk: "¿Vaciar los 16 pads? Lo que no guardaste en un .zip se pierde.", pkNeedEar: "Los samples suenan en JIANT EAR, el firmware sampler. Podés armar el pack ahora y mandarlo después.", pkSendAsk: "Se reemplazan estos lugares del FM-1 y quedan guardados: %s. Pará la música antes. ¿Seguir?", pkSending: "Mandando %a de %b: «%s»…", pkKeeping: "Guardando en la memoria del FM-1…", pkDone: "Listo: «%s» está en el FM-1. En JIANT EAR: motor DRUM-S, KIT A o KIT B.", pkStop: "Se cortó en «%s»: %e. Los anteriores ya están en el FM-1.", pkBad: "Ese archivo no es un pack: hace falta un .zip guardado desde acá, o con WAV sin comprimir.", pkOpened: "Abierto: «%s», %n sonidos.", pkNoAudio: "No pude leer «%s».", smpToEar: "Usar JIANT EAR", smpConnect: "Conectar",
+    vMidi: "Traer MIDI", vBk: "Backups", vCc: "Mapa MIDI", sProj: "Las 6 canciones guardadas en el equipo: nombre, copia, archivo.", sBk: "Todo el equipo en una copia, y de vuelta.", sMidi: "Un archivo .mid a las pistas del FM-1.", sWt: "Convertí cualquier sonido en una onda para el motor WAVE.", sCc: "Qué CC y NRPN mueve cada perilla.", connT: "¿Con qué trabajás?", fsOpen: "Buscar una función", fsPh: "¿Qué querés hacer? wavetable, pack, backup…", fsNone: "No encontré nada con esas palabras.", ebOut: "Exportar", tourWelcomeT: "JIANT Studio", tourFwT: "El firmware", tourPlayT: "Tocar", tourPlay: "El emulador, la radio, la pantalla en grande y los visuales.", tourSoundT: "Sonidos", tourSound: "Presets, wavetables, sample packs y el editor con todas las perillas.", tourSongT: "Canciones", tourSong: "Tus proyectos, el arreglo de cada uno y archivos MIDI para traer.", tourAudioT: "Audio", tourAudio: "Grabar lo que suena, y después cortarlo y mezclarlo.", tourDeviceT: "Equipo", tourDevice: "Instalar, hacer backups, chequear y rescatar el FM-1.", tourHelpT: "Ayuda", tourHelp: "Cómo funciona cada cosa, los manuales y el mapa MIDI.", tourFindT: "Buscar", tourV_midi: "Un archivo .mid a las pistas.", tourV_bk: "Copia completa del equipo, y restaurarla.", tourV_cc: "Los CC y NRPN de cada perilla.",
   },
   en: {
     lvNow: "· On screen:", lvLayer: "layer", lvLayerWhat: "You are holding %s: the keys and knobs do something else while you hold it.", lvPressed: "pressed", lvButton: "You pressed %s.",
@@ -281,26 +283,26 @@ const TEXT = {
     lvPlay: "The music is playing: the sequencer moves step by step.", lvStop: "Playback stopped.", lvPunch: "Hold FX and play keys: an effect sounds only while you hold it.",
     lvPunchOn: "an effect on", lvPunchOff: "none", lvMutate: "MUTATE changed this track's pattern.", lvPage: "The page on screen and its knobs.", lvMore: "See it in the guide:",
     tourOpen: "Quick tour", tourNext: "Next", tourPrev: "Back", tourSkip: "Skip", tourDone: "Done",
-    tourWelcomeT: "Welcome to JIANT Studio", tourWelcome: "Everything for your FM-1 in one page: install the firmware, edit it, see its screen big, play the emulator, record, keep your projects and learn how it works. Here is where each thing is.",
-    tourWelcomeH: "A few steps; skip it and come back whenever you want with the ? button at the top.",
-    tourFwT: "JIANT FM or JIANT BYTE", tourFw: "Pick the firmware: FM (synthesis) or BYTE (formulas). Studio changes its tools, manuals and look to match.", tourFwH: "Connect an FM-1 and Studio picks it by itself.",
+    tourWelcome: "Everything for your FM-1, in six sectors. Here is where each thing is.",
+    
+    tourFw: "FM is synthesis, BYTE is formulas, EAR is samples. Studio shows what belongs to each.", 
     tourTargetT: "FM-1 or Emulator", tourTarget: "What are you working with? Your FM-1 over USB, or the emulator: the real firmware running in the browser.", tourTargetH: "The editor, the screen, recording and the live guide use what you pick here.",
-    tourDevT: "Your FM-1", tourDev: "Here you see whether an FM-1 is connected, and its firmware and version.", tourDevH: "Green: connected. If something does not answer, forget it and find it again.",
-    tourFindT: "Find the FM-1", tourFind: "Connect the FM-1 with a USB data cable and press Find: Studio finds it over MIDI.", tourFindH: "Works in Chrome or Edge (computer) and Chrome on Android.",
-    tourV_installT: "Install", tourV_install: "Installs or updates the firmware, with a backup first. First you read the warnings and accept; then three steps.", tourV_installH: "While it installs, everything else lets go of the FM-1 so nothing interrupts it.",
-    tourV_editorT: "Editor", tourV_editor: "Every sound and setting of the FM-1 on screen: engines, presets, knobs, sequences, projects.", tourV_editorH: "What you change here changes on the device at once, and the other way round.",
-    tourV_screenT: "Screen", tourV_screen: "The FM-1's screen, big and live, even full screen on your phone.", tourV_screenH: "Press Show; it turns by itself, landscape or portrait.",
-    tourV_emuT: "Emulator", tourV_emu: "The real firmware in the browser, played with the mouse, the computer keyboard or a MIDI keyboard.", tourV_emuH: "It goes full screen; choose which MIDI input plays it.",
-    tourV_recT: "Record", tourV_rec: "Records the master or each track apart (stems), as WAV and MIDI, with tracks as in a DAW.", tourV_recH: "From the FM-1 over USB (STEMS mode) or straight from the emulator.",
-    tourV_projT: "Projects", tourV_proj: "Your project slots A–D and backups by hand, kept in this browser.", tourV_projH: "Back up before installing or trying something new.",
-    tourV_learnT: "How it works", tourV_learn: "Every engine, sequencer, effect, modulator and generator, explained with animations. And Live: play the FM-1 and Studio tells you what you moved.", tourV_learnH: "Start with the Index or ● Live.",
-    tourV_docsT: "Manuals", tourV_docs: "The interactive manual, the full manual and the cheat sheets of each firmware.", tourV_docsH: "The cheat sheets print well.",
-    tourV_rescueT: "Rescue", tourV_rescue: "If an FM-1 does not turn on or show over USB, an RP2040 board can bring it back: a step-by-step tutorial.", tourV_rescueH: "Only for FM-1s that do not start; if it starts, use Install.",
-    tourV_portsT: "Other devices", tourV_ports: "JIANT on the SMK-37 and the MPC Sample, with their emulators and manuals, and the plugins coming.", tourV_portsH: "Try them in the browser without the device.",
-    tourLangT: "Language", tourLang: "Switch between Spanish and English.",
-    tourEndT: "Done", tourEnd: "This tour comes back whenever you want with this button.", tourEndH: "To start: connect your FM-1 and press Find, or pick Emulator and switch it on.",
+    tourDev: "Here you see whether an FM-1 is connected, and its firmware and version.", 
+    tourFind: "Not sure where something is? Type it here.", 
+    tourV_install: "Put or update the firmware.", 
+    tourV_editor: "Every knob and menu of the FM-1.", 
+    tourV_screen: "The FM-1's screen, big.", 
+    tourV_emu: "The whole FM-1 in the browser.", 
+    tourV_rec: "The mix or each track, as WAV and MIDI.", 
+    tourV_proj: "The 6 songs kept on the device.", 
+    tourV_learn: "Every engine and effect, animated.", 
+    tourV_docs: "Manuals and cheat sheets.", 
+    tourV_rescue: "For an FM-1 that does not turn on.", 
+    tourV_ports: "SMK-37, MPC and plugins.", 
+    tourLang: "Switch between Spanish and English.",
+    tourEnd: "This tour comes back whenever you want with this button.", 
     siteLink: "%s's site: what it is, its screens and its story →", vLearn: "How it works", lrIndex: "Index", lrIndexLead: "Everything at a glance: tap any element to open its page. ← and → go to the next one.", lrTitleFm: "Inside JIANT FM", lrTitleByte: "Inside JIANT BYTE", lrTry: "Try it in the emulator", lrWhere: "On the FM-1: ", lrSince: "since %s", lrNone: "This guide is still being written.",
-    vRescue: "Rescue", rsTitle: "Rescue an FM-1", rsBeta: "experimental · not tried on hardware yet",
+    vRescue: "Rescue", rsTitle: "For an FM-1 that does not turn on.", rsBeta: "experimental · not tried on hardware yet",
     rsLead: "For an FM-1 that does not turn on, or that the computer does not see over USB (hard brick). A few-dollar RP2040 board does it all by itself: wired to the FM-1's USB-C with three wires, it writes the firmware again. No Python, no terminal: Studio makes the board's file.",
     rsFirstT: "Before you start", rsFirst: "If the FM-1 turns on and the computer sees it (even stuck or sounding wrong), you do not need this: use Install, which updates it over USB.", rsToInstall: "Go to Install",
     rs1: "What you need", rsNeedBoard: "An RP2040 board: Waveshare RP2040-Zero, Seeed XIAO RP2040 or Raspberry Pi Pico (or a similar one).",
@@ -341,44 +343,44 @@ const TEXT = {
     cvDevice: "Check and convert the FM-1", cvFile: "Convert a backup file…", cvChecking: "Looking for old projects…", cvNoChecker: "The firmware to check them could not be loaded; try again.",
     cvNone: "No old projects: everything opens with this firmware.", cvFound: "Old projects: %s (not converted).", cvConfirm: "There are %n old project(s): %s.\nA full backup is already kept in this browser. Convert them and write them to the FM-1?",
     cvConverting: "Converting %s…", cvDone: "Done: %s converted. Open them on the FM-1 (SAVE › PROJECTS).", cvFileDone: "Done: %s converted; the new file was downloaded.", cvFail: "Could not convert: %s", cvBefore: "Before converting",
-    vVis: "JIANT EYES", visTitle: "JIANT EYES", visLead: "A 2D world with physics living on the music: a soft ball jumps on each hit, circuit parts drop on each snare, the highs throw sparks and the forest sways with the level. The thermal palette measures: speed, distance and level. Works with the emulator, the FM-1, any MIDI device or any audio input. MIX: how many parts; DEFORM: how soft the ball; REACT: how hard it jumps.",
+    vVis: "Visuals", visTitle: "JIANT EYES: animations that follow the music.", visLead: "A 2D world with physics living on the music: a soft ball jumps on each hit, circuit parts drop on each snare, the highs throw sparks and the forest sways with the level. The thermal palette measures: speed, distance and level. Works with the emulator, the FM-1, any MIDI device or any audio input. MIX: how many parts; DEFORM: how soft the ball; REACT: how hard it jumps.",
     visSrc: "Source", visSrcUsb: "%s over USB (the device's recipe)", visSrcEmu: "The emulator", visStart: "▶ Start", visStop: "Stop", visPal: "PALETTE", visNew: "Another world",
-    visNoEmu: "Switch the emulator on (Emulator tab) and start again.", visOld: "The device did not answer: visuals over USB need JIANT BYTE with VIS.", visNone: "VIS is not available in this JIANT BYTE version. Try the emulator or any MIDI device.", visNoneEmu: "VIS is not available in this JIANT BYTE version: Studio draws from what the emulator plays.",
-    tourV_visT: "JIANT EYES", tourV_vis: "A world with physics moving with the music: a ball jumping on each hit in a forest, in a thermal palette. To project.", tourV_visH: "With BYTE, the emulator or any MIDI device.",
-    vLab: "Preset Lab", labTitle: "Design presets while you hear them", tourV_labT: "Preset Lab", tourV_lab: "Design sounds of any engine while you hear them, keep them in a bank and send them to the USER slots or a file.", tourV_labH: "With the FM-1 over USB or the emulator.",
-    vPe: "Project", peTitle: "The whole project", peLead: "The whole project, big: SONG, SEQ, SOUND, MOD · MIX and GEN. Keep it in a file, send it to the FM-1 or fetch it. Works with the FM-1 over USB and with the emulator.",
+    visNoEmu: "Switch the emulator on (Play › Emulator) and start again.", visOld: "The device did not answer: visuals over USB need JIANT BYTE with VIS.", visNone: "VIS is not available in this JIANT BYTE version. Try the emulator or any MIDI device.", visNoneEmu: "VIS is not available in this JIANT BYTE version: Studio draws from what the emulator plays.",
+    tourV_vis: "Animations that follow the music.", 
+    vLab: "Presets", labTitle: "Design a sound by ear and keep it.", tourV_lab: "Design sounds and send them to the USER slots.", 
+    vPe: "Arrange", peTitle: "A song from the inside: parts, sequences, sound, mix.", peLead: "The whole project, big: SONG, SEQ, SOUND, MOD · MIX and GEN. Keep it in a file, send it to the FM-1 or fetch it. Works with the FM-1 over USB and with the emulator.",
     peUnnamed: "UNTITLED", peImport: "Open .%s", peExport: "Save .%s", peSend: "Send to the FM-1", peFetch: "Fetch from the FM-1", peSound: "SOUND",
     peSoon_song: "SONG arrives with the firmware that keeps each song's sections (mutes, pattern, FILL, mutation and automation): the sections over the 6 tracks, to drag and stretch.",
     peSoon_seq: "SEQ arrives with note length, probability and micro-timing in the firmware: a piano roll per track.",
     peSoon_mod: "MOD · MIX arrives in the next delivery: the full matrix with ±200 % amounts, levels, pan, sends and effects.",
     peSoon_gen: "GEN arrives when the emulator can regenerate one track or one section: genre, seed, MOOD, ENERGY, and what you changed from the original.",
-    peNoDev: "Connect the FM-1 or switch the emulator on.", peAsk: "Read the tracks of the project playing.", peRead: "Read the project", peReading: "Reading…", peFail: "Could not complete", peTrackParams: "Track (common)", peGenEmu: "GEN works with the emulator: switch it on in the Emulator tab and pick it above.", peGenOld: "This emulator does not have the generator for Studio yet.", peGenNow: "WHAT THE GENERATOR MADE", peGenNew: "New piece", peGenTrack: "Regenerate only the track:", peGenSection: "Regenerate only the section:", peGenHelp: "Regenerating a track or a section leaves the rest as it is (section A remakes the whole piece). What it made is kept as the original: when you save the project, the file carries the original and your changes.", peGenHelpNoState: "This emulator does not return the generator's state: you can regenerate, but the file cannot carry the original.", peGenBack: "Back to the original", peGenBackConfirm: "Go back to the piece the generator made? Changes made with GEN are lost.", peGenBackDone: "Back to the original.", peGenChanged: "You changed the piece from the original.", peGenSame: "This is the original piece.", peSeqPick: "Pick a track to read its steps.", peSeqRefused: "The FM-1 did not take the change (is the song chain playing?).", peSeqHelp: "Click a cell: add or remove a note (up to 4 a step). VEL, PROB and µTIME: click at the height you want. µTIME (−32..+31 64ths) is web-only: the FM-1 plays it all the same.", peSeqHelpOld: "Click a cell: add or remove a note. VEL and PROB: click at the height you want. Micro-timing, length and components come with a firmware that exposes them.", peModMatrix: "MOD MATRIX", peModMix: "MIX (EACH TRACK'S LEVEL)", peModFx: "EFFECTS AND MASTER", peSongRead: "Read the song", peSongAsk: "Reads the sections of the FM-1's songs.", peSongOld: "This firmware's song index is another version: update JIANT BYTE.", peSongN: "Project", peSongEmpty: "This project has no song rows yet.", peSongSec: "SECTION", peSongCell: "Click: mute · right click: variation", peSongHelp: "Each column is a song row (its part A–D and its bars). Click a cell: mute that track in that row; right click: its variation (FILL, REV, OCT…). The letter in the cell is that track's pattern A–D.", peSongApply: "Apply to the FM-1", peSongUndo: "Undo", peSongConfirm: "The FM-1's song index is written (the rows, mutes and variations of all 6 projects). Go on?", peSongDone: "Song applied.", peFmTitle: "YOUR OWN FORMULA (MATH USER)", peFmFamily: "Family", peFmChaos: "Chaos", peFmGen: "Generate", peFmPlay: "▶ Listen", peFmStop: "■ Stop", peFmSend: "Send to the track", peFmClear: "Clear from the device", peFmNoLib: "Could not load the JIANT FM editor's formula compiler.", peFmOld: "This firmware takes no formulas of one's own: it needs JIANT FM V10.8.75 or later.", peFmHelp: "Type a formula of t (a bytebeat such as t*(t>>5|t>>8), or with sin(w) a floatbeat), or press Generate. Listen to it and send it: the track becomes ALGO USER.", peFmUnknown: "The track holds a formula of its own (%n bytes) not written in this browser: type a new one to replace it.", peFmErr: "Error:", peFmRefused: "The device did not take the formula.", peFmSent: "Formula sent to %s (ALGO USER). Save the project to keep it.", peFmCleared: "Formula cleared.", peFormula: "THE TRACK'S FORMULA", peFormulaSend: "Send the formula", peFormulaOk: "Formula sent.", peFormulaCut: "Sent, but cut at 255 characters.", peOnlyChanged: "Show only the changed ones (the rest are at their defaults)",
+    peNoDev: "Connect the FM-1 or switch the emulator on.", peAsk: "Read the tracks of the project playing.", peRead: "Read the project", peReading: "Reading…", peFail: "Could not complete", peTrackParams: "Track (common)", peGenEmu: "GEN works with the emulator: switch it on in Play › Emulator.", peGenOld: "This emulator does not have the generator for Studio yet.", peGenNow: "WHAT THE GENERATOR MADE", peGenNew: "New piece", peGenTrack: "Regenerate only the track:", peGenSection: "Regenerate only the section:", peGenHelp: "Regenerating a track or a section leaves the rest as it is (section A remakes the whole piece). What it made is kept as the original: when you save the project, the file carries the original and your changes.", peGenHelpNoState: "This emulator does not return the generator's state: you can regenerate, but the file cannot carry the original.", peGenBack: "Back to the original", peGenBackConfirm: "Go back to the piece the generator made? Changes made with GEN are lost.", peGenBackDone: "Back to the original.", peGenChanged: "You changed the piece from the original.", peGenSame: "This is the original piece.", peSeqPick: "Pick a track to read its steps.", peSeqRefused: "The FM-1 did not take the change (is the song chain playing?).", peSeqHelp: "Click a cell: add or remove a note (up to 4 a step). VEL, PROB and µTIME: click at the height you want. µTIME (−32..+31 64ths) is web-only: the FM-1 plays it all the same.", peSeqHelpOld: "Click a cell: add or remove a note. VEL and PROB: click at the height you want. Micro-timing, length and components come with a firmware that exposes them.", peModMatrix: "MOD MATRIX", peModMix: "MIX (EACH TRACK'S LEVEL)", peModFx: "EFFECTS AND MASTER", peSongRead: "Read the song", peSongAsk: "Reads the sections of the FM-1's songs.", peSongOld: "This firmware's song index is another version: update JIANT BYTE.", peSongN: "Project", peSongEmpty: "This project has no song rows yet.", peSongSec: "SECTION", peSongCell: "Click: mute · right click: variation", peSongHelp: "Each column is a song row (its part A–D and its bars). Click a cell: mute that track in that row; right click: its variation (FILL, REV, OCT…). The letter in the cell is that track's pattern A–D.", peSongApply: "Apply to the FM-1", peSongUndo: "Undo", peSongConfirm: "The FM-1's song index is written (the rows, mutes and variations of all 6 projects). Go on?", peSongDone: "Song applied.", peFmTitle: "YOUR OWN FORMULA (MATH USER)", peFmFamily: "Family", peFmChaos: "Chaos", peFmGen: "Generate", peFmPlay: "▶ Listen", peFmStop: "■ Stop", peFmSend: "Send to the track", peFmClear: "Clear from the device", peFmNoLib: "Could not load the JIANT FM editor's formula compiler.", peFmOld: "This firmware takes no formulas of one's own: it needs JIANT FM V10.8.75 or later.", peFmHelp: "Type a formula of t (a bytebeat such as t*(t>>5|t>>8), or with sin(w) a floatbeat), or press Generate. Listen to it and send it: the track becomes ALGO USER.", peFmUnknown: "The track holds a formula of its own (%n bytes) not written in this browser: type a new one to replace it.", peFmErr: "Error:", peFmRefused: "The device did not take the formula.", peFmSent: "Formula sent to %s (ALGO USER). Save the project to keep it.", peFmCleared: "Formula cleared.", peFormula: "THE TRACK'S FORMULA", peFormulaSend: "Send the formula", peFormulaOk: "Formula sent.", peFormulaCut: "Sent, but cut at 255 characters.", peOnlyChanged: "Show only the changed ones (the rest are at their defaults)",
     peSaved: "File saved.", peLoaded: "Opened: %s. Press “Send to the FM-1” to load it.", peBadFile: "That file is not a Studio project.", peNoFile: "Open a project file first.",
     peSendConfirm: "The music on %n will be replaced by “%s”. A full backup is kept in this browser first. Go on?", peSending: "Sending… ", peSent: "Done: the project is on the FM-1.", peBefore: "Before sending a project",
-    tourV_peT: "Project", tourV_pe: "The whole project, big: keep it, send it and edit all of its sound.", tourV_peH: "SOUND works today; the rest comes with the firmware.",
-    vAn: "Analysis", anTitle: "Analysis: the exact data", anLead: "Reads everything the FM-1 or the emulator holds: each track with its engine, preset, level and every parameter by name and value (and which ones changed), the globals and effects, the steps, the song and the generator. From the emulator it also listens for a few seconds: level, peaks, how long each track sustains and its spectrum. Download the file or copy the summary and pass it on as it is.",
+    tourV_pe: "Parts, sequences, sound and mix.", 
+    vAn: "Check-up", anTitle: "For when something sounds wrong: load and exact data.", anLead: "Reads everything the FM-1 or the emulator holds: each track with its engine, preset, level and every parameter by name and value (and which ones changed), the globals and effects, the steps, the song and the generator. From the emulator it also listens for a few seconds: level, peaks, how long each track sustains and its spectrum. Download the file or copy the summary and pass it on as it is.",
     anGo: "Analyze", anSteps: "Include the steps", anAudio: "Listen to 8 s of the emulator", anFrom: "From: %s (selects each track for an instant and goes back to yours)", anNoDev: "Connect the FM-1 or switch the emulator on.",
     anDone: "Done.", anFail: "Not everything could be read", anJson: "Download the file (JSON)", anCopy: "Copy the summary", anCopied: "Summary copied.", anNoCopy: "Could not copy: select the text.",
-    tourV_anT: "Analysis", tourV_an: "The device's or the emulator's exact data in a file, to send when something sounds wrong.", tourV_anH: "From the emulator it also measures how each track sounds.",
+    tourV_an: "Load test and exact data.", 
     rdUndo: "Back to the previous sound",
     vRadio: "Radio", rdTitle: "Tune in to JIANT radio", rdAsk: "Help me make it better by rating the songs", rdAskLive: "Help me make it better: rate this song", rdLead: "New pieces from the generator, one after another, and an ecosystem that lives on the music: each track moves its beings. Say whether you like each piece; your votes make the generator better. Turn the volume up.",
     rdStart: "Start", rdStop: "Stop", rdGenre: "Genre", rdMood: "MOOD", rdSeed: "seed", rdThanks: "Votes: %n · thank you!",
-    rdNoEmu: "The emulator could not be switched on: try again, or switch it on in the Emulator tab.", rdOld: "The published emulator does not have RADIO for this page yet: it comes with its next version.",
+    rdNoEmu: "The emulator could not be switched on: try again, or switch it on in Play › Emulator.", rdOld: "The published emulator does not have RADIO for this page yet: it comes with its next version.",
     rdPrivacy: "Your vote keeps only the piece's data (version, genre, seed) and whether you liked it; nothing personal. It helps improve the generator.",
-    tourV_radioT: "Radio", tourV_radio: "Listen to the generator's pieces on the emulator and vote for the ones you like.", tourV_radioH: "👍 or 👎 moves to the next one; ⏭ skips without a vote.",
-    vWt: "Wavetables", wtTitle: "Your wavetables for WAVE", wtLead: "Any sound (a file or the microphone) becomes an 8-frame table for JIANT BYTE's WAVE engine: Studio finds the period of each part of the sound, takes one cycle, aligns it with the one before and normalizes it. Hear it, download it as a WAV or send it to one of the device's USER slots.",
-    wtFile: "Load audio", wtMic: "Record from the microphone", wtMicStop: "Stop", wtMicName: "MIC", wtRecording: "Recording (up to 8 s): a held sound or a phrase that changes colour. Press Stop.",
+    tourV_radio: "Generated music, non-stop.", 
+    vWt: "Wavetables", wtTitle: "Your wavetables for WAVE", wtSub: "Turn any sound into a wave for the WAVE engine.", wtLead: "Studio finds the cycle that repeats in each part of the sound and lays out 8 frames; WAVE's POS knob sweeps them.",
+    wtFile: "Choose an audio file", wtMic: "Record from the microphone", wtMicStop: "Stop", wtMicName: "MIC", wtRecording: "Recording (up to 8 s): a held sound or a phrase that changes colour. Press Stop.",
     wtNoMic: "The microphone could not be opened (the browser gave no permission).", wtMade: "%s → 8 frames of 128 samples.", wtSilent: "That audio is silent.", wtBad: "That audio file could not be read.",
-    wtFrames: "The 8 frames", wtFramesHelp: "WAVE sweeps from frame 1 to 8 with its position knob; tap a frame to bring it to the front.", wtPlay: "Hear the sweep", wtWav: "Download WAV",
-    wtSlots: "The device's USER slots", wtReadSlots: "Read slots", wtSlot: "Slot", wtName: "Name", wtSend: "Send to the device", wtLoad: "Get from the device", wtEmpty: "empty",
-    wtByteOnly: "User wavetables are JIANT BYTE's: pick BYTE above.", wtNoDev: "Connect the FM-1 with JIANT BYTE (or switch the emulator on) to send it.", wtAsk: "Read the slots to see what the device holds.",
-    wtSlotsHelp: "%s's USER slots; the table sounds as soon as it arrives and is saved when it is done.", wtSent: "Done: %n in %s.", wtLoaded: "%s fetched from the device.", wtOld: "The device did not answer: this needs a JIANT BYTE version with user wavetables. Update it from Install.",
+    wtFrames: "The 8 frames", wtFramesHelp: "The 8 frames the POS knob sweeps. Tap one to bring it to the front.", wtPlay: "Hear the sweep", wtWav: "Download WAV",
+    wtSlots: "The device's USER slots", wtReadSlots: "See slots", wtSlot: "Slot", wtName: "Name", wtSend: "Send to the device", wtLoad: "Get from the device", wtEmpty: "empty",
+    wtByteOnly: "JIANT EAR has no WAVE engine. Wavetables play on JIANT FM and JIANT BYTE.", wtNoDev: "Connect the FM-1, or use the emulator, to send it.", wtAsk: "Tap “See slots” to read what the device has.",
+    wtSlotsHelp: "Pick where to keep it on %s.", wtSent: "Done: %n in %s.", wtLoaded: "%s fetched from the device.", wtOld: "The device did not answer. It needs user wavetables: JIANT FM V10.8.84 or newer, or a JIANT BYTE that has them.",
     wtBusy: "The device is saving: try again in a moment.", wtSlotBad: "That slot does not exist on the device.",
-    tourV_wtT: "Wavetables", tourV_wt: "Turn any sound into a wavetable for JIANT BYTE's WAVE and send it to the device.", tourV_wtH: "Works best with held sounds: a voice, a string, a drone.",
+    tourV_wt: "Your sound as a wave for WAVE.", 
     vProj: "Projects", projTitle: "Projects and backups",
     mdTitle: "MIDI TO THE DEVICE", mdHelp: "Drop a MIDI file (.mid) and pick the track each part goes to: its notes become sequencer steps (up to 64, up to 4 notes a step, long ones TIEd). On a DRUM track the General MIDI notes strike their lanes. Nothing is written to flash: SAVE on the device if you like it.", mdDrop: "Drop a MIDI file here or tap to pick one", mdGrid: "Quantize to", mdBar: "From bar", mdGo: "Send", mdNone: "— don't send", mdTrack: "Track %n", mdDrum: "drums", mdNotes: "%n notes", mdInfo: "%p parts · ♩ = %b · %m", mdBad: "Could not read that file: %s", mdNoDev: "Connect the FM-1 over USB (or switch the emulator on) to send.", mdPick: "Pick at least one destination track.", mdConfirm: "The steps of %s will be replaced. Go on?", mdSending: "Sending track %n…", mdDone: "Done: %s. Press PLAY; if you like it, keep it with SAVE.", mdFail: "The transfer stopped: %s", mdSteps: "track %t: %l steps", mdDropped: " (%d notes left out: past 64 steps or over 4 a step)",
-    cpuTitle: "CPU TEST", cpuHelp: "The heaviest song the FM-1 must play cleanly (4 tracks, 160 BPM, every effect). Studio keeps your music, sends the song, you press PLAY and it measures 30 seconds; then your music comes back. Nothing is written to flash.",
-    cpuGo: "Start CPU TEST", cpuStop: "Stop", cpuRescue: "Bring my music back", cpuNoDev: "Connect the FM-1 over USB (the emulator cannot measure).", cpuOld: "Needs firmware V10.9.14 or newer.",
+    cpuTitle: "Load test", cpuHelp: "The heaviest song the FM-1 must play cleanly (4 tracks, 160 BPM, every effect). Studio keeps your music, sends the song, you press PLAY and it measures 30 seconds; then your music comes back. Nothing is written to flash.",
+    cpuGo: "Start the test", cpuStop: "Stop", cpuRescue: "Bring my music back", cpuNoDev: "Connect the FM-1 over USB (the emulator cannot measure).", cpuOld: "Needs firmware V10.9.14 or newer.",
     cpuConfirm: "The current music is replaced by the test song while it runs (yours comes back at the end). Go on?", cpuSaving: "Keeping your music…", cpuSending: "Sending the test song…",
     cpuPlay: "Press PLAY on the FM-1.", cpuMeasuring: "Measuring: %s s left · load now %n %", cpuBack: "Bringing your music back…", cpuDone: "Done: your music is back.", cpuBackFail: "Could not bring your music back (%s): press “Bring my music back”.",
     cpuPass: "PASS · load avg %a %, max %m % · dropouts %l · voices shed %v · peak since power-on %p %", cpuFail: "FAIL · load avg %a %, max %m % · dropouts %l · voices shed %v · peak since power-on %p %",
@@ -402,7 +404,7 @@ const TEXT = {
     docSnd: "Cheat sheet · Sound", docSndText: "The engines, their parameters and the effects on one sheet.", docView: "View", docPdf: "PDF", docPng: "Image",
     docSoon: "on its way", docNew: "What's new", docNewText: "What changed in the latest version, with screenshots.", docMap: "Navigation map", docMapText: "Every section, its groups and pages in the order you walk them.",
     docPorts: "Manuals for other devices", docPortsText: "SMK-37, MPC Sample, the MPC plugin and the VST3 · AU · LV2 plugin.",
-    other: "Español", vPorts: "Other devices", vHome: "Home", vInstall: "Install", vEditor: "Editor", vScreen: "Live screen", vEmu: "Emulator", vRec: "Record",
+    other: "Español", vPorts: "SMK · MPC", vHome: "Home", vInstall: "Install", vEditor: "Editor", vScreen: "Screen", vEmu: "Emulator", vRec: "Record",
     tFm1: "FM-1", tEmu: "Emulator", target: "Target",
     eyebrow: "A free firmware for the M-VAVE FM-1",
     vidCap: "The presentation: every new feature, one by one, on the emulator.",
@@ -431,17 +433,17 @@ const TEXT = {
     noMidi: "This browser has no Web MIDI: use Chrome or Edge (none on iPhone).", denied: "The browser did not allow MIDI.",
     nowBusy: "An installer is writing: the FM-1 was let go for it.",
     docsLeadEar: "Everything to learn JIANT EAR: its user guide (in Spanish), the full manual (the panel, every page, the four engines, sampling, CHOP, saving and GEN) and its cheat sheet. They grow with each beta.", docGuideEar: "User guide", docCtlTextEar: "The panel, the four engines' pages, REC, CHOP, the slots and the banks on one sheet.", docInterTextEar: "How to use JIANT EAR, step by step: what each knob does, how to sample over USB, upload a WAV, chop a loop into a kit and save to flash. And what each beta brings.",
-    instTitleEar: "JIANT EAR", lrTitleEar: "Inside JIANT EAR",
+    instTitleEar: "Put or update JIANT EAR on the FM-1.", lrTitleEar: "Inside JIANT EAR",
     ideaE: "The idea · JIANT EAR", ideaT: "The FM-1's ear",
     ideaP: "BIO is something living inside the FM-1; BYTE is time made into sound. EAR is the one that listens. It does not make up its sounds: it takes them from outside (your voice, a record, the street, what another track plays) and prints them again, like a risograph press. Each sample is an ink and each track a pass; where two cross, a colour appears that was in neither. That is why its screen is made of inks that multiply, out of register, with the grain of the paper.",
     ideaV1: "Listen", ideaV1T: "REC over USB, on the bar: what comes in from the computer, what the FM-1 plays (resample) or both.",
     ideaV2: "Cut", ideaV2T: "CHOP finds a loop's hits and lays them into a kit of 8. SAMPLER slices it across the keys.",
     ideaV3: "Print", ideaV3T: "The sequencer, GEN and the four engines play the cuts again: in another order, in layers, on another track.",
     ideaSmp: "Open the samples", earEmu: "Try it in the emulator", ideaGuide: "Read the guide (Spanish)",
-    vSmp: "Samples", tourV_smpT: "Samples", tourV_smp: "JIANT EAR's 16 samples: hear them, download them as WAV, replace them with your files and chop loops into kits.", tourV_smpH: "With JIANT EAR, on the device or in the emulator.",
-    libTitle: "Library", libLead: "Two free banks. JIANT Dubstep, by Juan Jiant: kits, hits, MUTANT basses and loops at 140 made with JIANT BYTE's DRUM-W and MUTANT (a whole kit goes to KIT A or KIT B in one go). And “Stems, Loops, and Samples”, Guido1291's library (shared on Reddit, r/WeAreTheMusicMakers): found-object percussion, drum loops and stems from his tracks. Tap ▶ to hear one; to put it on the FM-1, drag it onto a slot above or pick the slot.", libKitTo: "To KIT %k", libKitSent: "Kit “%s” → slots %a–%b…", libKitDone: "Kit “%s” in slots %a–%b (in RAM: Save keeps them).", libKitPlay: "Hear the kit", libTo: "To a slot…", libGet: "Download", libNeed: "To send it to a slot, connect the FM-1 with EAR (or use the emulator) and read the slots.", libLoading: "Loading the library…", libSent: "“%s” to slot %n…", libItems: "%n sounds",
-    smpTitle: "Your 16 samples", smpLead: "JIANT EAR's two kits, slot by slot. Tap a wave to hear it; drop an audio file on a slot (or tap Replace) to put yours there. What you upload stays in RAM, in yellow, until you tap Save: then it goes into the flash and survives power-off.",
-    smpRead: "Read the device", smpSave: "Save to flash", smpNoEar: "Samples are JIANT EAR's: pick EAR above.", smpNoDev: "Connect the FM-1 with JIANT EAR, or switch EAR's emulator on (Emulator tab) and pick “Emulator” above.",
+    vSmp: "Sample packs", tourV_smp: "Build 16 sounds and send them to EAR.", 
+    libTitle: "Sound library", libLead: "JIANT Dubstep, by Juan Jiant, made with JIANT BYTE's DRUM-W and MUTANT. And “Stems, Loops, and Samples”, by Guido1291, shared on Reddit (r/WeAreTheMusicMakers). Both are free.", libKitTo: "To KIT %k", libKitSent: "Kit “%s” → slots %a–%b…", libKitDone: "Kit “%s” in slots %a–%b (in RAM: Save keeps them).", libKitPlay: "Hear the kit", libTo: "To a slot…", libGet: "Download", libNeed: "To send it to a slot, connect the FM-1 with EAR (or use the emulator) and read the slots.", libLoading: "Loading the library…", libSent: "“%s” to slot %n…", libItems: "%n sounds",
+    smpTitle: "16 sounds for JIANT EAR: pick them, hear them, send them.", smpLead: "JIANT EAR's two kits, slot by slot. Tap a wave to hear it; drop an audio file on a slot (or tap Replace) to put yours there. What you upload stays in RAM, in yellow, until you tap Save: then it goes into the flash and survives power-off.",
+    smpRead: "Read the device", smpSave: "Save to flash", smpNoEar: "Samples play on JIANT EAR, the sampler firmware.", smpNoDev: "Connect the FM-1 with JIANT EAR, or use its emulator.",
     smpOld: "The device did not answer SAMPLES: this needs JIANT EAR.", smpOldRead: "This JIANT EAR cannot be heard or chopped from here: update it to beta16 or later (Install).", smpAsk: "Read the device to see its samples.", smpReading: "Reading…",
     smpRam: "Recording RAM: %f free of %t", smpBank: "Sample flash: %f free of %t", smpOpts: "When uploading a file:", smpRate: "Quality", smpFmt: "Format",
     smpKitA: "slots 1–8 · DRUM-S's KIT A", smpKitB: "slots 9–16 · KIT B", smpFactory: "FACTORY", smpInRam: "IN RAM", smpSavedTag: "SAVED",
@@ -449,11 +451,11 @@ const TEXT = {
     smpChopAsk: "CHOP cuts “%s” into hits and lays them in the other kit (slots %k), replacing what is there. Go on?", smpChopDone: "CHOP: %n cuts in slots %a–%b (in RAM: Save keeps them).", smpChopNone: "CHOP found no hits in “%s”.",
     smpResetAsk: "Bring slot %n's factory sound back? What it holds is lost.", smpSaveAsk: "The samples in RAM are saved into the flash; the music stops for a moment. Go on?", smpSavedOk: "Saved to flash.",
     smpUp: "Uploading “%s”… %p %", smpUpDone: "“%s” in slot %n. It is in RAM: Save keeps it.", smpCut: " Cut to the room left.", smpErr: "Could not: %s", smpBusy: "Wait for the last thing to finish.", smpGet: "Fetching slot %n… %p %",
-    instTitleFm: "JIANT FM", instTitleByte: "JIANT BYTE",
+    instTitleFm: "Put or update JIANT FM on the FM-1.", instTitleByte: "Put or update JIANT BYTE on the FM-1.",
     instSafe: "While the installer writes, the editor, the screen and the emulator on this page (and in other tabs) let the FM-1 go and wait. Do not unplug or switch off the FM-1 until it has finished.",
-    edTarget: "Target: ", edEmuNote: "Editing the emulator: the editor talks to the FM-1 in the browser (Emulator tab). Switch it on there first.",
-    scrTitle: "The screen, big", scrStart: "Show", scrStop: "Stop", scrFull: "Full screen", scrExitFull: "Exit",
-    scrSharp: "Sharp pixels", scrWaitFm1: "Connect the FM-1 (Home) and press Show.", scrWaitEmu: "Switch the emulator on in the Emulator tab and press Show.",
+    edTarget: "Target: ", edEmuNote: "Editing the emulator: the editor talks to the FM-1 in the browser (Play › Emulator). Switch it on there first.",
+    scrTitle: "The FM-1's screen, big and live.", scrStart: "Show", scrStop: "Stop", scrFull: "Full screen", scrExitFull: "Exit",
+    scrSharp: "Sharp pixels", scrWaitFm1: "Connect the FM-1 (Home) and press Show.", scrWaitEmu: "Switch the emulator on in Play › Emulator and press Show.",
     scrNo: "This firmware has no screen mirror: update JIANT FM or JIANT BYTE.",
     scrNoFw: "Your FM-1 runs %s, which has no screen mirror yet: it comes with the next firmware release. Meanwhile pick Emulator up top and see the emulator's screen.",
     scrNoShort: "no screen mirror (comes in the next release)",
@@ -462,7 +464,7 @@ const TEXT = {
     scrOrient: "The FM-1's screen is square (240 × 240). In portrait it fills the width; in landscape, the height, with the controls beside it. Full screen keeps it centred and as big as it gets either way: turn the phone as you like.",
     scrRate: " KB/s", scrFps: " frames/s", scrWaiting: "waiting for the picture…",
     emuMidi: "MIDI that plays the emulator", emuMidiAll: "Every input", emuMidiNone: "None", emuMidiOff: "(switch the emulator on)",
-    recGuideT: "Step by step: record the emulator on a computer and download the track", recG1: "At the top pick «Emulator» (instead of FM-1) and open the EMULATOR tab: press Switch on. It plays on the computer, no FM-1 needed.", recG2: "Make your music in the emulator: the mouse or the computer keyboard plays the buttons (Z–' and Q–O are the keys).", recG3: "Come to this tab, RECORD. In Input pick «JIANT emulator · master (stereo)» for one track, or «· stems (8 channels)» for each track apart.", recG4: "Press Record, press PLAY in the emulator and, when you are done, Stop. The take appears below, in Takes.", recG5: "Download it: «WAV master» is the mix in one file; «Stems (ZIP)» has one WAV per track, aligned, for your DAW; «MIDI» the notes.", recG6: "In your DAW (Ableton, Reaper, FL…): drag the WAVs onto new tracks, all from bar 1. They are already in sync.", emuOpts: "Options: MIDI", leadMore: "Read more", spListen: "LISTEN", spListenS: "radio, visuals", spListenL: "Listen and watch", spCreate: "CREATE", spCreateS: "emulator, sound", spCreateL: "Make music", spRec: "RECORD", spRecS: "takes, stems", spRecL: "Record and take the audio with you", spManage: "MANAGE", spManageS: "projects, backups", spManageL: "Keep what you made in order", spDevice: "DEVICE", spDeviceS: "connect, install", spDeviceL: "The FM-1: connection, in and out", spLearn: "LEARN", spLearnS: "guides, manuals", spLearnL: "Understand JIANT", spConnFm1: "Use the FM-1 (USB)", spConnEmu: "Use the emulator", spBackup: "Back up now", spExportProj: "Export the project", spImport: "Import a file", spExportAudio: "Export audio", spStems: "A song's stems", spStemsD: "Each track of a backup in its own WAV, exact, on a phone too.", spHomeT: "Home", vEd: "Audio editor", edTitle: "Audio editor", edLead: "Your takes and files on tracks, as in a DAW: cut, trim, move, fade, raise the gain, normalize, reverse and duplicate, with undo. Then download the mix as a WAV or each track in a ZIP. It all happens in the browser.", edAdd: "Add the take", edFile: "Import audio", edEdit: "Edit", tourV_ed: "Your takes and files on tracks: cut, trim, fades, gain, normalize, and export the mix or each track.", tourV_edT: "Audio editor", ed_split: "CUT", ed_dup: "DUPLICATE", ed_rev: "REVERSE", ed_norm: "NORMALIZE", ed_del: "DELETE", ed_snap: "SNAP", ed_expMix: "Download the mix (WAV)", ed_expTracks: "Each track (ZIP)", ed_empty: "No tracks yet. Record a take (RECORD) and press «Add the take», or import an audio file.", ed_added: "Added: %s", ed_pick: "Pick a clip (tap it).", ed_pickHelp: "Tap a clip to pick it: drag it to move it, its edges to trim it. The ruler on top moves the position. Keys: space, S cut, D duplicate, Del delete, Ctrl+Z undo.", ed_splitHere: "Put the position inside the clip to cut it there.", ed_undone: "Undone.", ed_gain: "GAIN", ed_fin: "FADE IN", ed_fout: "FADE OUT", ed_rendering: "Mixing…", ed_exported: "Done: it is in your downloads.", recArrive: "%n channels arrive", recFewerAndroid: "%got channels come in and the FM-1 sends %need. It is a limit of Chrome on Android with this phone: the system does receive every track over USB (a native app records them), but Chrome hands only %got to the page. For each track apart on the phone: the JIANT Probe app records the stems live, or «A song's stems» (below) makes each track exact from a backup. On a computer with Chrome or Edge they all come in.", stNoRenderer: "The published emulator lacks its stems renderer: tell Juan. Meanwhile, record live with «JIANT emulator · stems».", ed_expMidi: "MIDI (.mid)", ed_met: "METRONOME", ed_loop: "LOOP", ed_auto: "AUTOMATE", ed_autoHelp: "Volume automation: tap a track to add a point, drag it to move it, double tap to remove it. Drag on the ruler to set the loop.", ed_mixer: "MIXER", ed_midiNo: "That is for audio: a MIDI clip can be moved, trimmed, cut, duplicated and deleted.", ed_noMidi: "No MIDI notes: record with a MIDI input chosen in RECORD.", ed_recNoIn: "Pick the input in RECORD (the FM-1, the emulator or a microphone) and come back.", stDoneMidi: "Done: the song's MIDI (a track for each FM-1 track, with its tempo) is in your downloads.", stNoMidi: "This emulator does not give the song's notes yet: record it with ● Record.", ebMidi: "To MIDI", stDoneMix: "Done: the song as one WAV is in your downloads (and each track below, in Takes).", ebRec: "Record", ebSong: "SONG", ebStems: "To stems", ebMix: "To audio", ebExport: "Export project", ebEditor: "To the editor", ebSwitchOn: "Switch the emulator on (Switch on, below) and tap again.", ebRecOn: "Recording the emulator: each track and its MIDI. Tap again to stop; the take goes to the audio editor.", ebRecDone: "Take ready: it is in the audio editor and in RECORD › Takes.", visSrcAudio: "Audio (a microphone, the FM-1 over USB or an interface)", visNoAudio: "Could not open that audio input: allow the microphone.", visWorld: "World", visAny: "Random", recTitle: "Record", recAudio: "Audio", recInput: "Input", recStart: "Record", recStop: "Stop",
+    recGuideT: "Step by step: record the emulator on a computer and download the track", recG1: "Open Play › Emulator and press Switch on. It plays on the computer, no FM-1 needed.", recG2: "Make your music in the emulator: the mouse or the computer keyboard plays the buttons (Z–' and Q–O are the keys).", recG3: "Come back to this page, Audio › Record. In Input pick «JIANT emulator · master (stereo)» for one track, or «· stems (8 channels)» for each track apart.", recG4: "Press Record, press PLAY in the emulator and, when you are done, Stop. The take appears below, in Takes.", recG5: "Download it: «WAV master» is the mix in one file; «Stems (ZIP)» has one WAV per track, aligned, for your DAW; «MIDI» the notes.", recG6: "In your DAW (Ableton, Reaper, FL…): drag the WAVs onto new tracks, all from bar 1. They are already in sync.", emuOpts: "Options: MIDI", leadMore: "Read more", spListen: "LISTEN", spListenS: "radio, visuals", spListenL: "Listen and watch", spCreate: "CREATE", spCreateS: "emulator, sound", spCreateL: "Make music", spRec: "RECORD", spRecS: "takes, stems", spRecL: "Record and take the audio with you", spManage: "MANAGE", spManageS: "projects, backups", spManageL: "Keep what you made in order", spDevice: "Device", spDeviceS: "connect, install", spDeviceL: "The FM-1: connection, in and out", spLearn: "LEARN", spLearnS: "guides, manuals", spLearnL: "Understand JIANT", spConnFm1: "Use the FM-1 (USB)", spConnEmu: "Use the emulator", spBackup: "Back up now", spExportProj: "Export the project", spImport: "Import a file", spExportAudio: "Export audio", spStems: "A song's stems", spStemsD: "Each track of a backup in its own WAV, exact, on a phone too.", spHomeT: "Home", vEd: "Cut and mix", edTitle: "Your takes on tracks: cut, move, mix, export.", edLead: "Your takes and files on tracks, as in a DAW: cut, trim, move, fade, raise the gain, normalize, reverse and duplicate, with undo. Then download the mix as a WAV or each track in a ZIP. It all happens in the browser.", edAdd: "Add the take", edFile: "Import audio", edEdit: "Edit", tourV_ed: "An audio editor for your takes.", ed_split: "CUT", ed_dup: "DUPLICATE", ed_rev: "REVERSE", ed_norm: "NORMALIZE", ed_del: "DELETE", ed_snap: "SNAP", ed_expMix: "Download the mix (WAV)", ed_expTracks: "Each track (ZIP)", ed_empty: "No tracks yet. Record a take (RECORD) and press «Add the take», or import an audio file.", ed_added: "Added: %s", ed_pick: "Pick a clip (tap it).", ed_pickHelp: "Tap a clip to pick it: drag it to move it, its edges to trim it. The ruler on top moves the position. Keys: space, S cut, D duplicate, Del delete, Ctrl+Z undo.", ed_splitHere: "Put the position inside the clip to cut it there.", ed_undone: "Undone.", ed_gain: "GAIN", ed_fin: "FADE IN", ed_fout: "FADE OUT", ed_rendering: "Mixing…", ed_exported: "Done: it is in your downloads.", recArrive: "%n channels arrive", recFewerAndroid: "%got channels come in and the FM-1 sends %need. It is a limit of Chrome on Android with this phone: the system does receive every track over USB (a native app records them), but Chrome hands only %got to the page. For each track apart on the phone: the JIANT Probe app records the stems live, or «A song's stems» (below) makes each track exact from a backup. On a computer with Chrome or Edge they all come in.", stNoRenderer: "The published emulator lacks its stems renderer: tell Juan. Meanwhile, record live with «JIANT emulator · stems».", ed_expMidi: "MIDI (.mid)", ed_met: "METRONOME", ed_loop: "LOOP", ed_auto: "AUTOMATE", ed_autoHelp: "Volume automation: tap a track to add a point, drag it to move it, double tap to remove it. Drag on the ruler to set the loop.", ed_mixer: "MIXER", ed_midiNo: "That is for audio: a MIDI clip can be moved, trimmed, cut, duplicated and deleted.", ed_noMidi: "No MIDI notes: record with a MIDI input chosen in RECORD.", ed_recNoIn: "Pick the input in RECORD (the FM-1, the emulator or a microphone) and come back.", stDoneMidi: "Done: the song's MIDI (a track for each FM-1 track, with its tempo) is in your downloads.", stNoMidi: "This emulator does not give the song's notes yet: record it with ● Record.", ebMidi: "To MIDI", stDoneMix: "Done: the song as one WAV is in your downloads (and each track below, in Takes).", ebRec: "Record", ebSong: "SONG", ebStems: "To stems", ebMix: "To audio", ebExport: "Export project", ebEditor: "Edit the take", ebSwitchOn: "Switch the emulator on (Switch on, below) and tap again.", ebRecOn: "Recording the emulator: each track and its MIDI. Tap again to stop; the take goes to the audio editor.", ebRecDone: "Take ready: it is in the audio editor and in RECORD › Takes.", visSrcAudio: "Audio (a microphone, the FM-1 over USB or an interface)", visNoAudio: "Could not open that audio input: allow the microphone.", visWorld: "World", visAny: "Random", recTitle: "The mix or each track, as WAV and MIDI.", recAudio: "Audio", recInput: "Input", recStart: "Record", recStop: "Stop",
     recProfile: "The FM-1's USB mode (MENU › SYSTEM › USB)", profAuto: "Detect by the channels that come in",
     profMaster: "AUDIO · STEREO · IN+OUT: the master (2 channels)", profStems: "STEMS: 8 channels (T1–T6, FX L R)",
     profStemsIn: "STEMS+IN: 10 channels (T1–T6, FX L R, VOX, DRY)",
@@ -479,9 +481,9 @@ const TEXT = {
     stReading: "Reading the FM-1's backup… ", stRender: "Making the stems: ", stDone: "Done: the ZIP with each track is in your downloads, and each WAV below, in Takes.", stNeedDev: "Connect the FM-1 (Home) or switch the emulator on, or pick a backup file.",
     recSaved: "Take saved: it is below, under Takes.",
     recSrcFm1: "The FM-1 over USB is an audio input: stereo (USB > AUDIO), or 8 channels in USB > STEMS (the 6 tracks and the effects apart). Pick it here.",
-    recSrcEmu: "Records the emulator's output (switch it on in the Emulator tab).",
+    recSrcEmu: "Records the emulator's output (switch it on in Play › Emulator).",
     recEmuStems: "JIANT emulator · stems (8 channels)", recEmuMaster: "JIANT emulator · master (stereo)", recEmuMidi: "JIANT emulator · MIDI OUT",
-    recEmuOff: "Switch the emulator on in the Emulator tab (Switch on) and come back.", recEmuOld: "The published emulator does not give stems or MIDI yet: they come with its next version. Meanwhile: “master (stereo)”.", recEmuStemsHelp: "From the emulator, as USB STEMS: each track alone (T1–T6) and the effects' return (FX L R), before the master; recorded together, exported as a WAV per track, the ZIP and the mix.",
+    recEmuOff: "Switch the emulator on in Play › Emulator (Switch on) and come back.", recEmuOld: "The published emulator does not give stems or MIDI yet: they come with its next version. Meanwhile: “master (stereo)”.", recEmuStemsHelp: "From the emulator, as USB STEMS: each track alone (T1–T6) and the effects' return (FX L R), before the master; recorded together, exported as a WAV per track, the ZIP and the mix.",
     recEmuMidiHelp: "The notes the emulator's MIDI OUT sends (MENU › CONTROL › MIDI OUT: KEYS the keys, ALL the sequencer and the arpeggiator too).",
     recNoDev: "No audio inputs (allow the microphone to list them).", recAsk: "Ask for audio permission",
     recMidi: "MIDI", recMidiHelp: "While recording, what comes in over MIDI is kept too: what you play on the FM-1 (MENU > MIDI OUT) or on a keyboard.",
@@ -490,7 +492,7 @@ const TEXT = {
     recStemsGo: "Open the emulator",
     recTakes: "Takes", recNone: "Nothing recorded yet.", recWav: "WAV master", recStemsZip: "Stems (ZIP)", recMid: "MIDI",
     recChannels: " channels", recNotes: " notes",
-    portsTitle: "JIANT FM on other devices",
+    portsTitle: "JIANT on other devices and in your DAW.",
     portsLead: "The same firmware from the same sources on other machines: a song sounds the same on every one. On the bigger CPUs it adds the SAMPLE and GRAIN engines, DRUM-X with samples and 8 voices a track. All free and GPL-3.0; some are still looking for testers.",
     shotSmk: "the SMK-37's panel running JIANT in the emulator", shotMpc: "the MPC Sample running JIANT in the emulator", shotLive: "JIANT FM on the MPC Live's screen (the test build on Linux)",
     shotDaw: "the plugin's editor: the live screen and tracks", shotDawSound: "the plugin's editor: the sound",
@@ -510,6 +512,8 @@ const TEXT = {
     pDaw1: "Up to 8 JIANTs in one session, each its own", pDaw2: "The standalone app answers the web editor (through a virtual MIDI cable)",
     pDaw3: "VST3 (macOS, Windows, Linux), AU and AUv3 (macOS, iPadOS), LV2 (Linux), standalone",
     foot: "JIANT Studio, by Juan Jiant",
+    spPlay: "Play", spSound: "Sounds", spSong: "Songs", spAudio: "Audio", spHelp: "Help", navSectors: "Sectors", navViews: "The sector's functions", chipNone: "Connect", wt1: "Pick a sound", wt2: "Hear it", wt3: "Send it to the FM-1", wtDropHelp: "WAV, MP3, AIFF… or drop it here. A held sound works best: a voice, a string.", wtWait: "Once you pick a sound, your wavetable is seen and heard here.", wtToFm: "Use JIANT FM", wtSendTo: "Send to %s", wtOver: "%s already holds “%n”. Replace it?", wtWhere: "To use it on the FM-1: WAVE engine, knob A, pick %s. POS sweeps the frames.", wtStopped: "It is playing and could not be stopped: press STOP on the FM-1 and try again.", wtFlash: "The FM-1 could not write it to its memory. Try again.", wtCorrupt: "It arrived with errors and the FM-1 refused it: that slot is as it was. Try again.", wtFmt: "That table is in a format Studio cannot open.", pkTab: "Build a pack", pkTabDev: "What is on the FM-1", pkName: "Pack name", pkNew: "MY PACK", pkSend: "Send to the FM-1", pkSave: "Save .zip", pkOpen: "Open .zip", pkClear: "Empty", pkPlay: "▶ Listen", pkEmpty: "empty", pkSize: "%n of 16 sounds · %s of %t", pkToEar: "Switch to EAR to send it", pkConn: "Connect to send it", pkLen: "Length", pkWhole: "whole", pkCut: "Sounds longer than %s s are cut there.", pkBig: "It does not fit: take sounds out, shorten them or lower the quality.", pkPadE: "Pad %p: choose a file, or tap + on a library sound.", pkPick: "Choose files", pkChange: "Change", pkDel: "Take out", pkGet: "Listen", pkAdd: "Add to pad %p", pkAdded: "“%s” on pad %p.", pkFull: "The pack is full: pick a pad to replace.", pkClearAsk: "Empty all 16 pads? What you did not save as a .zip is lost.", pkNeedEar: "Samples play on JIANT EAR, the sampler firmware. Build the pack now, send it later.", pkSendAsk: "These slots of the FM-1 are replaced and kept: %s. Stop the music first. Go on?", pkSending: "Sending %a of %b: “%s”…", pkKeeping: "Keeping it in the FM-1's memory…", pkDone: "Done: “%s” is on the FM-1. In JIANT EAR: DRUM-S engine, KIT A or KIT B.", pkStop: "It stopped at “%s”: %e. The ones before it are on the FM-1.", pkBad: "That file is not a pack: it takes a .zip saved here, or one with stored WAVs.", pkOpened: "Opened: “%s”, %n sounds.", pkNoAudio: "Could not read “%s”.", smpToEar: "Use JIANT EAR", smpConnect: "Connect",
+    vMidi: "MIDI import", vBk: "Backups", vCc: "MIDI map", sProj: "The 6 songs kept on the device: name, copy, file.", sBk: "The whole device in one copy, and back.", sMidi: "A .mid file onto the FM-1's tracks.", sWt: "Turn any sound into a wave for the WAVE engine.", sCc: "The CC and NRPN of each knob.", connT: "What are you working with?", fsOpen: "Find a function", fsPh: "What do you want to do? wavetable, pack, backup…", fsNone: "Nothing found with those words.", ebOut: "Export", tourWelcomeT: "JIANT Studio", tourFwT: "The firmware", tourPlayT: "Play", tourPlay: "The emulator, the radio, the big screen and the visuals.", tourSoundT: "Sounds", tourSound: "Presets, wavetables, sample packs and the editor with every knob.", tourSongT: "Songs", tourSong: "Your projects, each one's arrangement, and MIDI files to bring in.", tourAudioT: "Audio", tourAudio: "Record what plays, then cut and mix it.", tourDeviceT: "Device", tourDevice: "Install, back up, check and rescue the FM-1.", tourHelpT: "Help", tourHelp: "How each thing works, the manuals and the MIDI map.", tourFindT: "Find", tourV_midi: "A .mid file onto the tracks.", tourV_bk: "A full copy of the device, and restoring it.", tourV_cc: "The CC and NRPN of each knob.",
   },
 };
 let lang = (() => { try { const l = localStorage.getItem("jiant.studio.lang"); if (TEXT[l]) return l; } catch (_) {} return /^es/i.test(navigator.language || "") ? "es" : "en"; })();
@@ -697,18 +701,7 @@ try {
 } catch (_) {}
 
 /* ------------------------------------------------------------------------------------- views, firmware, target */
-/* the views' strip: its edges and arrows where it scrolls, the wheel sideways, the current one brought into view */
-{
-  const nv = document.querySelector("nav.views"), row = $("viewsrow");
-  const edges = () => { row.classList.toggle("l", nv.scrollLeft > 4); row.classList.toggle("r", nv.scrollLeft + nv.clientWidth < nv.scrollWidth - 4); };
-  nv.addEventListener("scroll", edges, { passive: true }); window.addEventListener("resize", edges);
-  nv.addEventListener("wheel", (e) => { if (Math.abs(e.deltaY) > Math.abs(e.deltaX) && nv.scrollWidth > nv.clientWidth) { nv.scrollLeft += e.deltaY; e.preventDefault(); } }, { passive: false });
-  $("navl").onclick = () => { nv.scrollLeft -= nv.clientWidth * 0.7; };
-  $("navr").onclick = () => { nv.scrollLeft += nv.clientWidth * 0.7; };
-  window.navShow = () => { const b = nv.querySelector('[aria-current="page"]'); if (b) nv.scrollTo({ left: b.offsetLeft - (nv.clientWidth - b.offsetWidth) / 2, behavior: "smooth" }); edges(); };
-  setTimeout(edges, 50);
-}
-const VIEWS = ["home", "install", "editor", "screen", "emu", "rec", "ed", "proj", "pe", "lab", "wt", "smp", "radio", "an", "vis", "learn", "docs", "rescue", "ports"];
+const VIEWS = ["home", "emu", "radio", "screen", "vis", "lab", "wt", "smp", "editor", "proj", "pe", "midi", "rec", "ed", "install", "bk", "an", "rescue", "ports", "learn", "docs", "cc"];
 function go(view, push = true) {
   if (!VIEWS.includes(view)) view = "home";
   state.view = view;
@@ -720,7 +713,7 @@ function go(view, push = true) {
   if (push && !(view === "learn" && /^#learn\//.test(location.hash))) history.replaceState(null, "", location.pathname + location.search + "#" + view);
   showFrames();
   render();
-  window.navShow && window.navShow(); requestAnimationFrame(clampLeads);
+  requestAnimationFrame(clampLeads);
   window.scrollTo({ top: 0 });
 }
 document.addEventListener("click", (e) => {
@@ -1565,7 +1558,7 @@ const bkJiant = (file) => { try { readBackup(file); return true; } catch (_) { r
 const stamp = (d) => d.toLocaleString(lang === "es" ? "es-AR" : "en-GB", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" });
 const fileName = (b) => `${(b.name || "backup").replace(/[^\w.-]+/g, "_")}.json`;
 function download(blob, name) { const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }
-function projSay(s) { $("projstat").textContent = s; }
+function projSay(s) { document.querySelectorAll(".projsay").forEach((e) => { e.textContent = s; }); }   // (Projects and Backups: the same line)
 function progress(done, total) { $("bkprog").hidden = !total; $("bkbar").style.width = total ? `${Math.round(done / total * 100)}%` : "0"; }
 /* the other tools let go (the editor in its frame, other tabs), the screen stops, then f; then they may come back */
 async function exclusive(f) {
@@ -2037,14 +2030,15 @@ function renderProj() {
   }) : [el("p", "bkempty", t("bkEmpty"))]));
 }
 
-/* ------------------------------------------------------------------------------------------- wavetables (BYTE) */
-/* any sound (a file or the microphone) -> WAVE's USER table, 8 frames x 128 (wavetable.js); heard as a sweep, saved as a
- * WAV, sent to a USER slot of JIANT BYTE over USB (protocol 1.5: WT_INFO 90, WT_WRITE 91 in chunks with an ack, WT_COMMIT
- * 92; WT_READ 93 back). The FM-1 or the emulator, as Projects */
-const wt = { frames: null, sel: 0, info: null, rec: null, working: false };
-const wtSay = (x) => { $("wtstat").textContent = x; };
+/* ------------------------------------------------------------------------------------------- wavetables */
+/* any sound (a file or the microphone) -> a table of 8 frames x 128 (wavetable.js), in three steps on one page: pick, hear,
+ * send. Two protocols, told apart by asking: the .jwt records (WT_LIST 101 .. WT_GET 106: JIANT FM's U1..U6, protocol 1.7)
+ * and the chunks of 1.5 (WT_INFO 90 .. WT_READ 93: JIANT BYTE's USER slots). The FM-1 or the emulator, as Projects */
+const wt = { frames: null, sel: 0, slot: 0, info: null, link: null, rec: null, working: false };
+const wtSay = (x) => { $("wtstat").textContent = x; };           // (step 1: the sound)
+const wtTell = (x) => { $("wtstat3").textContent = x; };         // (step 3: the device)
 function wtDraw() {
-  $("wtcard").hidden = !wt.frames; renderWtDev();
+  $("wtmade").hidden = !wt.frames; $("wtwait").hidden = !!wt.frames; renderWtDev();
   if (!wt.frames) return;
   const css = getComputedStyle(document.documentElement), fg = css.getPropertyValue("--accent").trim() || "#fff", dim = css.getPropertyValue("--dim").trim() || "#888";
   const box = $("wtframes");
@@ -2072,7 +2066,10 @@ async function wtFromBuffer(buf, name) {
     if (!$("wtname").value) $("wtname").value = name.replace(/\.[^.]+$/, "").toUpperCase().replace(/[^A-Z0-9 ]/g, "").slice(0, 8);
   } catch (e) { wtSay(e.message === "silent" ? t("wtSilent") : t("wtBad")); }
 }
-$("wtfilebtn").onclick = () => $("wtfile").click();
+{ const d = $("wtdrop");
+  d.addEventListener("dragover", (e) => { e.preventDefault(); d.classList.add("drop"); }); d.addEventListener("dragleave", () => d.classList.remove("drop"));
+  d.addEventListener("drop", async (e) => { e.preventDefault(); d.classList.remove("drop"); const f = e.dataTransfer.files[0]; if (f) await wtFromBuffer(await f.arrayBuffer(), f.name); });
+  d.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); $("wtfile").click(); } }); }
 $("wtfile").onchange = async () => { const f = $("wtfile").files[0]; if (f) await wtFromBuffer(await f.arrayBuffer(), f.name); $("wtfile").value = ""; };
 $("wtmic").onclick = async () => {
   if (wt.rec) { wt.rec.stop(); return; }
@@ -2091,55 +2088,94 @@ $("wtplay").onclick = () => {
   b.copyToChannel(x, 0); const s = ac.createBufferSource(); s.buffer = b; s.connect(ac.destination); s.onended = () => ac.close(); s.start();
 };
 $("wtwav").onclick = () => { if (!wt.frames) return; const a = document.createElement("a"); a.href = URL.createObjectURL(wtWav(wt.frames)); a.download = `${($("wtname").value || "WAVETABLE").trim()}.wav`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); };
-/* the device: its USER slots */
-function wtLink() { return state.fw === "byte" ? projLink() : null; }
+/* the device: its slots, U1..U6 on JIANT FM and USER 1..8 on JIANT BYTE */
+const wtLink = () => (state.fw === "ear" ? null : projLink());
+const wtSlotName = (i) => (state.fw === "byte" ? "USER " : "U") + (i + 1);
 function renderWtDev() {
   if (!$("wtdevcard")) return;
-  const L = wtLink();
-  $("wtdevcard").hidden = !wt.frames && !wt.info;
-  $("wtslotshelp").textContent = state.fw !== "byte" ? t("wtByteOnly") : !L ? t("wtNoDev") : wt.info ? t("wtSlotsHelp").replace("%s", L.name) : t("wtAsk");
-  const sel = $("wtslot"), cur = sel.value;
-  const n = wt.info ? wt.info.n : 8;
-  sel.replaceChildren(...Array.from({ length: n }, (_, i) => { const o = document.createElement("option"); o.value = i; o.textContent = `USER ${i + 1}${wt.info && wt.info.used[i] ? " · " + (wt.info.names[i] || "—") : wt.info ? " · " + t("wtEmpty") : ""}`; return o; }));
-  if (cur) sel.value = cur;
-  for (const id of ["wtsend", "wtload", "wtread"]) $(id).disabled = !L || wt.working;
-  $("wtsend").disabled ||= !wt.frames;
+  const L = wtLink(), ear = state.fw === "ear", off = !L || wt.working || state.busy;
+  if (wt.link && (!L || L.link !== wt.link)) { wt.info = null; wt.link = null; wt.slot = 0; $("wtwhere").hidden = true; }   // (another device: its slots are unknown)
+  $("wtslotshelp").textContent = ear ? t("wtByteOnly") : !L ? t("wtNoDev") : wt.info ? t("wtSlotsHelp").replace("%s", L.name) : t("wtAsk");
+  $("wtfix").hidden = !ear && !!L; $("wtfix").textContent = t(ear ? "wtToFm" : "chipNone");
+  $("wtslots").hidden = $("wtsendrow").hidden = ear || !L;
+  $("wtslots").replaceChildren(...Array.from({ length: wt.info ? wt.info.n : state.fw === "byte" ? 8 : 6 }, (_, i) => {
+    const b = document.createElement("button"), n = document.createElement("b"), w = document.createElement("span"), u = wt.info && wt.info.used[i];
+    b.type = "button"; b.className = "wtslot" + (u ? " used" : ""); b.dataset.slot = i; b.setAttribute("aria-pressed", String(i === wt.slot)); b.disabled = off;
+    n.textContent = wtSlotName(i); w.textContent = u ? wt.info.names[i] || "—" : wt.info ? t("wtEmpty") : "·"; b.append(n, w);
+    b.onclick = () => { wt.slot = i; renderWtDev(); const f = $("wtslots").children[i]; if (f) f.focus(); }; return b;
+  }));
+  $("wtsend").textContent = t("wtSendTo").replace("%s", wtSlotName(wt.slot));
+  $("wtsend").disabled = off || !wt.frames; $("wtread").disabled = off; $("wtload").disabled = off || !(wt.info && wt.info.used[wt.slot]);
+  if (L && !wt.info && !wt.working && !state.busy && state.view === "wt" && wt.asked !== L.link) { wt.asked = L.link; $("wtread").click(); }   // (read on arrival, once a device)
 }
-async function wtInfo(L) { wt.info = parseWtInfo(await L.link.request(WT.INFO, [], 900)); }
-$("wtread").onclick = async () => { const L = wtLink(); if (!L) return; try { await wtInfo(L); wtSay(""); } catch (_) { wtSay(t("wtOld")); } renderWtDev(); };
-$("wtsend").onclick = async () => {
-  const L = wtLink(); if (!L || !wt.frames) return;
-  const slot = +$("wtslot").value, name = ($("wtname").value || "USER").toUpperCase().slice(0, 8);
-  wt.working = true; renderWtDev(); $("wtprog").hidden = false;
+$("wtfix").onclick = () => { if (state.fw === "ear") { setFw("fm"); renderWtDev(); } else openConn(); };
+async function wtInfo(L) {
+  wt.info = null; wt.link = L.link;
   try {
-    for (let f = 0; f < FRAMES; f++) {
-      const i16 = toI16(wt.frames[f]);
-      for (let c = 0; c < CHUNKS; c++) {
-        const a = await L.link.request(WT.WRITE, [slot, f, c, ...wtPack(i16, c)], 900, (r) => r[0] === slot && r[1] === f && r[2] === c);
-        if (a[3]) throw new Error(t(a[3] === 2 ? "wtBusy" : "wtSlotBad"));
-        $("wtbar").style.width = `${Math.round(((f * CHUNKS + c + 1) / (FRAMES * CHUNKS)) * 100)}%`;
-      }
+    const l = parseWtList(await L.link.request(JWT.LIST, [], 1200));
+    if (l) { wt.info = { jwt: true, n: l.n, used: l.slots.map((x) => x.used || x.damaged), names: l.slots.map((x) => x.name) }; return; }
+  } catch (e) { if (e.message !== "timeout" || state.fw !== "byte") throw e; }
+  wt.info = parseWtInfo(await L.link.request(WT.INFO, [], 900));
+}
+$("wtread").onclick = async () => { const L = wtLink(); if (!L || wt.working) return; wt.working = true; renderWtDev(); try { await wtInfo(L); wtTell(""); } catch (_) { wtTell(t("wtOld")); } wt.working = false; renderWtDev(); };
+const wtRc = (rc) => { if (rc) throw new Error(t({ 2: "wtCorrupt", 3: "wtStopped", 4: "wtFlash" }[rc] || "wtBusy")); };
+const wtBar = (f) => { $("wtbar").style.width = `${Math.round(f * 100)}%`; };
+async function wtSendJwt(L, slot, name) {
+  const b = toJwt(wt.frames, name, crc32), q = L.link;
+  wtRc((await q.request(JWT.BEGIN, [slot, ...bkU32(b.length), ...bkU32(crc32(b))], 4000, (r) => r[0] === slot))[1]);
+  for (let o = 0; o < b.length; o += JWT.PIECE) {
+    wtRc((await q.request(JWT.DATA, [slot, ...bkU32(o), ...bkPack(b.subarray(o, o + JWT.PIECE))], 3000, (r) => r[0] === slot))[1]); wtBar((o + JWT.PIECE) / b.length);
+  }
+  wtRc((await q.request(JWT.END, [slot], 6000, (r) => r[0] === slot))[1]);
+}
+async function wtSendChunks(L, slot, name) {
+  for (let f = 0; f < FRAMES; f++) {
+    const i16 = toI16(wt.frames[f]);
+    for (let c = 0; c < CHUNKS; c++) {
+      const a = await L.link.request(WT.WRITE, [slot, f, c, ...wtPack(i16, c)], 900, (r) => r[0] === slot && r[1] === f && r[2] === c);
+      if (a[3]) throw new Error(t(a[3] === 2 ? "wtBusy" : "wtSlotBad"));
+      wtBar((f * CHUNKS + c + 1) / (FRAMES * CHUNKS));
     }
-    const r = await L.link.request(WT.COMMIT, [slot, ...[...name].map((ch) => ch.charCodeAt(0) & 127), 0], 3000, (r) => r[0] === slot);
-    if (r[1]) throw new Error(t("wtBusy"));
-    wtSay(t("wtSent").replace("%s", `USER ${slot + 1}`).replace("%n", name));
+  }
+  if ((await L.link.request(WT.COMMIT, [slot, ...[...name].map((ch) => ch.charCodeAt(0) & 127), 0], 3000, (r) => r[0] === slot))[1]) throw new Error(t("wtBusy"));
+}
+$("wtsend").onclick = async () => {
+  const L = wtLink(); if (!L || !wt.frames || wt.working) return;
+  const name = ($("wtname").value || "USER").toUpperCase().replace(/[^ -~]/g, "").slice(0, 8) || "USER", slot = wt.slot, where = wtSlotName(slot);
+  wt.working = true; $("wtwhere").hidden = true; wtBar(0); renderWtDev();
+  try {
+    if (!wt.info) await wtInfo(L);
+    if (wt.info.used[slot] && !confirm(t("wtOver").replace("%s", where).replace("%n", wt.info.names[slot] || "—"))) { wt.working = false; renderWtDev(); return; }
+    $("wtprog").hidden = false;
+    await (wt.info.jwt ? wtSendJwt : wtSendChunks)(L, slot, name);
+    wtTell(t("wtSent").replace("%s", where).replace("%n", name));
+    $("wtwhere").textContent = t("wtWhere").replace("%s", where); $("wtwhere").hidden = false;
     try { await wtInfo(L); } catch (_) {}
-  } catch (e) { wtSay(e.message === "timeout" ? t("wtOld") : e.message); }
+  } catch (e) { wtTell(e.message === "timeout" ? t("wtOld") : e.message); }
   wt.working = false; $("wtprog").hidden = true; renderWtDev();
 };
+async function wtGetJwt(L, slot) {
+  const get = async (off, n) => { const a = await L.link.request(JWT.GET, [slot, ...bkU32(off), n & 127, n >> 7], 2000, (r) => r[0] === slot); wtRc(a[1]); return bkUnpack(a.slice(9), a[7] | a[8] << 7); };
+  const h = await get(0, JWT.HDR), size = new DataView(h.buffer, h.byteOffset).getUint32(28, true);
+  if (size > 16384) throw new Error(t("wtFmt"));
+  const b = new Uint8Array(JWT.HDR + size); b.set(h);
+  for (let o = 0; o < size; o += JWT.PIECE) b.set(await get(JWT.HDR + o, Math.min(JWT.PIECE, size - o)), JWT.HDR + o);
+  try { return fromJwt(b); } catch (_) { throw new Error(t("wtFmt")); }
+}
 $("wtload").onclick = async () => {
-  const L = wtLink(); if (!L) return;
-  const slot = +$("wtslot").value; wt.working = true; renderWtDev();
+  const L = wtLink(); if (!L || wt.working || !wt.info) return;
+  const slot = wt.slot; wt.working = true; renderWtDev();
   try {
-    const frames = [];
-    for (let f = 0; f < FRAMES; f++) {
-      const s = [];
-      for (let c = 0; c < CHUNKS; c++) s.push(...wtUnpack((await L.link.request(WT.READ, [slot, f, c], 900, (r) => r[0] === slot && r[1] === f && r[2] === c)).slice(3)));
-      frames.push(Float32Array.from(s, (v) => v / 32000));
+    let frames = [], name = wt.info.names[slot];
+    if (wt.info.jwt) ({ frames, name } = await wtGetJwt(L, slot));
+    else for (let f = 0; f < FRAMES; f++) {
+      const x = [];
+      for (let c = 0; c < CHUNKS; c++) x.push(...wtUnpack((await L.link.request(WT.READ, [slot, f, c], 900, (r) => r[0] === slot && r[1] === f && r[2] === c)).slice(3)));
+      frames.push(Float32Array.from(x, (v) => v / 32000));
     }
-    if (wt.info && wt.info.names[slot]) $("wtname").value = wt.info.names[slot];
-    wtSet(frames, t("wtLoaded").replace("%s", `USER ${slot + 1}`));
-  } catch (_) { wtSay(t("wtOld")); }
+    if (name) $("wtname").value = name.slice(0, 8);
+    wtSet(frames, ""); wtTell(t("wtLoaded").replace("%s", wtSlotName(slot)));
+  } catch (e) { wtTell(e.message === "timeout" ? t("wtOld") : e.message); }
   wt.working = false; renderWtDev();
 };
 /* ------------------------------------------------------------------------------------------------ radio (votes) */
@@ -2990,7 +3026,8 @@ async function renderLearn() {
     if (n != null) { const c = document.createElement("b"); c.textContent = n; b.append(c); } b.addEventListener("click", f); return b; };
   $("lrsec").replaceChildren(chip(t("lvChip"), null, lr.sec === -2, () => { lr.sec = -2; history.replaceState(null, "", location.pathname + location.search + "#learn/live"); renderLearn(); }),
     chip(t("lrIndex"), secs.reduce((a, x) => a + x.items.length, 0), lr.sec === -1, () => lrOpen(-1, 0)),
-    ...secs.map((x, i) => chip(L(x.name), x.items.length, i === lr.sec, () => lrOpen(i, 0))));
+    ...secs.flatMap((x, i) => (i === lr.sec ? [chip(L(x.name), x.items.length, true, () => lrOpen(i, 0))] : [])));   // (the sectors are the index's own folds)
+  requestAnimationFrame(clampLeads);
   const S = secs[lr.sec];
   $("lrlive").hidden = lr.sec !== -2;
   $("lrcard").hidden = !S; $("lritems").hidden = !S; $("lrindex").hidden = !!S || !secs.length || lr.sec === -2;
@@ -3031,8 +3068,8 @@ function lrIndex(secs) {
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
   const tiles = [];
   $("lrindex").replaceChildren(...secs.map((S, si) => {
-    const sec = el("section", "lrisec");
-    sec.append(el("h2", null, L(S.name)), el("p", "dim", L(S.lead)));
+    const sec = el("details", "lrisec"), sum = el("summary"); sec.open = !si;
+    sum.append(el("h2", null, L(S.name)), el("span", "dim", String(S.items.length))); sec.append(sum, el("p", "dim", L(S.lead)));
     const grid = el("div", "lrigrid");
     grid.append(...S.items.map((it, ii) => {
       const b = el("button", "lritile"); b.type = "button";
@@ -3068,17 +3105,12 @@ document.addEventListener("keydown", (e) => { if (state.view !== "learn" || /inp
 /* The first time Studio opens (and from the ? button): each part in turn, lit while the rest dims, a card telling what
  * it is, what it does and how to use it; Next / Back / Skip, the arrow keys, Esc. Remembered in this browser */
 const TOUR = [
-  { k: "Welcome" },
-  { k: "Fw", sel: "#fwseg" },
-  { k: "Target", sel: "#targetseg" },
-  { k: "Dev", sel: "#devchip", view: "home" },
-  { k: "Find", sel: "#find", view: "home" },
-  ...["install", "editor", "screen", "emu", "rec", "proj", "pe", "wt", "smp", "radio", "an", "vis", "learn", "docs", "rescue", "ports"].map((v) => ({ k: "V_" + v, sel: `nav.views [data-go="${v}"]`, view: v })),
-  { k: "Lang", sel: "#lang" },
-  { k: "End", sel: "#tourbtn" },
+  { k: "Welcome" }, { k: "Fw", sel: "#fwseg" }, { k: "Target", sel: "#targetseg" },
+  ...["Play", "Sound", "Song", "Audio", "Device", "Help"].map((k) => ({ k, sel: `#spaces [data-space="${k}"]` })),
+  { k: "Find", sel: "#findbtn" },
 ];
 const tour = { i: 0, on: false };
-const TOUR_KEY = "jiant.studio.tour.1";
+const TOUR_KEY = "jiant.studio.tour.2";
 function tourShow(i) {
   const dir = i < tour.i ? -1 : 1;
   tour.i = Math.max(0, Math.min(TOUR.length - 1, i));
@@ -3577,7 +3609,7 @@ function render() {
   document.querySelectorAll("[data-install]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.install === state.fw)));
   document.querySelectorAll("[data-target]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.target === state.target)));
   document.querySelectorAll("nav.views button").forEach((b) => b.setAttribute("aria-current", b.dataset.go === state.view ? "page" : "false"));
-  if (window.__spReady) renderSpaces();
+  if (window.__spReady) { renderSpaces(); headDraw(); }
   renderConn(); if (state.view === "emu") emuVersions();
   // the device chip
   const dot = $("devdot");
@@ -3621,15 +3653,15 @@ function render() {
   renderTakes();
   if (state.view === "ports") renderPorts();
   if (state.view === "ed") renderEd();
-  if (state.view === "proj") { renderProj(); if (!pj.list && !pj.busy && projLink()) pjRead(); renderPj(); $("cvcard").hidden = state.fw !== "fm"; }
+  if (["bk", "midi", "an"].includes(state.view)) renderProj();
+  if (state.view === "proj") { renderProj();  if (!pj.list && !pj.busy && projLink()) pjRead(); renderPj(); $("cvcard").hidden = state.fw !== "fm"; }
   if (state.view === "wt") renderWtDev();
   if (state.view === "an") renderAn();
   if (state.view === "pe") renderPe();
   if (state.view === "lab") renderLab();
   if (state.view === "vis") { visSources(); if (!vis.on) $("visgo").textContent = t("visStart"); }
   if (state.view === "radio" || rd.vis) renderRadio();
-  document.querySelector('nav.views [data-go="wt"]').hidden = state.fw !== "byte";
-  document.querySelector('nav.views [data-go="smp"]').hidden = state.fw !== "ear";
+  if (state.view === "cc" && $("mr-lang").value !== lang) { $("mr-lang").value = lang; $("mr-lang").dispatchEvent(new Event("change")); }
   if (state.view === "smp") renderSmp();
   if (state.view === "learn") renderLearn();
   if (state.view === "rescue") { if (!rsStarted) rs.src = state.fw; rsRender(); }
@@ -3824,6 +3856,15 @@ function mockAccess() {
       if (f.cmd === 93) deliver(frame(93, [a[0], a[1], a[2], ...(W.data[a[0]][a[1] * 4 + a[2]] || new Array(96).fill(0))]));
       return;
     }
+    if (kind === "fm" && f.cmd >= 101 && f.cmd <= 106) {
+      const W = window.__jwt = window.__jwt || { slots: Array(6).fill(null), put: null }, a = f.a, S = W.slots, crcOf = (b) => new DataView(b.buffer, b.byteOffset).getUint32(24, true);
+      if (f.cmd === 101) deliver(frame(101, [1, 0, 6, 6, S.filter((x) => !x).length, ...S.flatMap((b) => b ? [1, b[5], b[7], b[9], 0, 0, 1, 0, ...bkU32(crcOf(b)), ...b.subarray(12, 24)] : Array(25).fill(0))]));
+      if (f.cmd === 102) { const n = bkR32(a, 1), bad = a[0] > 5 || n < 384 || n > 4352 || (n - 256) % 128; if (!bad) W.put = { s: a[0], b: new Uint8Array(n), crc: bkR32(a, 6), at: 0 }; deliver(frame(102, [a[0], bad ? 1 : 0])); }
+      if (f.cmd === 103) { const P = W.put, o = bkR32(a, 1); let rc = !P || P.s !== a[0] ? 5 : o !== P.at ? 1 : 0; if (!rc) { const d = bkUnpack(a.slice(6), Math.min(256, P.b.length - o)); P.b.set(d, o); P.at += d.length; } deliver(frame(103, [a[0], rc, ...bkU32(P ? P.at : 0)])); }
+      if (f.cmd === 104) { const P = W.put; W.put = null; const rc = !P ? 5 : P.at !== P.b.length ? 1 : crc32(P.b) !== P.crc || crc32(P.b.subarray(32)) !== crcOf(P.b) ? 2 : 0; if (!rc) S[P.s] = P.b; deliver(frame(104, [a[0], rc, ...bkU32(rc ? 0 : crcOf(P.b))])); }
+      if (f.cmd === 106) { const b = S[a[0]], o = bkR32(a, 1), n = a[6] | a[7] << 7; deliver(frame(106, b ? [a[0], 0, ...bkU32(o), n & 127, n >> 7, ...bkPack(b.subarray(o, o + n))] : [a[0], 6])); }
+      return;
+    }
     if (f.cmd === CMD.INFO) {
       const s = (x) => [...x].map((c) => c.charCodeAt(0)).concat(0);
       const eng = kind === "byte" ? ["ANALOG", "-", "PHASE", "MATH", "WAVE", "DRUM"] : ["ANALOG", "-", "PHASE", "MATH", "DRUM", "FM6"];   // (FM has MATH too)
@@ -3857,62 +3898,120 @@ lrRoute(location.hash);
 applyLang();
 go(QS.get("view") || (VIEWS.includes(fromHash) ? fromHash : state.view), false);
 
-/* ------------------------------------------------------------------------------------------------ the six spaces */
+/* ------------------------------------------------------------------------------------------------ the six sectors */
+/* Every page has one place and one name: a sector (the bar; at the bottom on a phone) and, under it, that sector's pages,
+ * five at most, all in sight: nothing opens over the page and nothing scrolls sideways. */
 const SPACES = [
-  { k: "Listen", v: ["radio", "vis", "screen"], ic: '<path d="M4 13a8 8 0 0 1 16 0v5h-3v-5M4 13v5h3v-5"/>' },
-  { k: "Create", v: ["emu", "pe", "lab", "editor", "wt", "smp"], ic: '<path d="M4 20l4-1 11-11-3-3L5 16l-1 4zM14 6l3 3"/>' },
-  { k: "Rec", v: ["rec", "ed"], ic: '<circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.6"/>' },
-  { k: "Manage", v: ["proj"], ic: '<path d="M4 6h6l2 2h8v10H4z"/>' },
-  { k: "Device", v: ["install", "an", "rescue", "ports"], ic: '<rect x="4" y="6" width="16" height="12" rx="1"/><path d="M8 10h3M8 14h8"/>' },
-  { k: "Learn", v: ["learn", "docs"], ic: '<path d="M4 7l8-3 8 3-8 3-8-3zM6 9v6c3 2 9 2 12 0V9"/>' },
+  { k: "Play", v: ["emu", "radio", "screen", "vis"], ic: '<path d="M7 5l12 7-12 7z"/>' },
+  { k: "Sound", v: ["lab", "wt", "smp", "editor"], ic: '<path d="M3 12h3l2-7 4 14 3-10 2 3h4"/>' },
+  { k: "Song", v: ["proj", "pe", "midi"], ic: '<path d="M4 6h10M4 12h16M4 18h7"/><circle cx="18" cy="6" r="1.6"/><circle cx="15" cy="18" r="1.6"/>' },
+  { k: "Audio", v: ["rec", "ed"], ic: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/>' },
+  { k: "Device", v: ["install", "bk", "an", "rescue", "ports"], ic: '<rect x="3" y="6" width="18" height="12" rx="1"/><path d="M7 10h4M7 14h10"/>' },
+  { k: "Help", v: ["learn", "docs", "cc"], ic: '<circle cx="12" cy="12" r="9"/><path d="M9.6 9.6a2.4 2.4 0 1 1 3.4 2.2c-.7.35-1 .8-1 1.6"/><path d="M12 16.4v.4"/>' },
 ];
 const spaceOf = (v) => SPACES.findIndex((s) => s.v.includes(v));
 const spLast = {};
-const VNAME = { smp: "vSmp", radio: "vRadio", home: "vHome", emu: "vEmu", screen: "vScreen", rec: "vRec", ed: "vEd", vis: "vVis", editor: "vEditor", pe: "vPe", lab: "vLab", proj: "vProj", wt: "vWt", learn: "vLearn", docs: "vDocs", install: "vInstall", an: "vAn", rescue: "vRescue", ports: "vPorts" };
+const VNAME = Object.fromEntries([...document.querySelectorAll("nav.views [data-go]")].map((b) => [b.dataset.go, b.dataset.t]));
+let spKey = "";
 function renderSpaces() {
-  if (!$("spaces")) return;                                      // (the tab strip as before: the spaces only as sheets)
-  const cur = spaceOf(state.view);
+  const cur = spaceOf(state.view), key = [cur, state.view, lang].join("|");
+  if (cur >= 0) spLast[cur] = state.view;
+  if (spKey === key) return; spKey = key;
+  const had = $("spaces").contains(document.activeElement);
   $("spaces").replaceChildren(...SPACES.map((s, i) => {
-    const b = document.createElement("button"); b.type = "button"; b.className = "spbtn"; b.dataset.space = i; b.setAttribute("aria-pressed", String(i === cur));
-    b.innerHTML = `<svg viewBox="0 0 24 24">${s.ic}</svg><b></b><i></i>`; b.querySelector("b").textContent = t("sp" + s.k); b.querySelector("i").textContent = t("sp" + s.k + "S");
-    b.onclick = () => { if (i !== cur) { const v = spLast[i] && s.v.includes(spLast[i]) ? spLast[i] : visibleViews(s)[0]; go(v); } openSheet(i); };
+    const b = document.createElement("button"); b.type = "button"; b.className = "spbtn"; b.dataset.space = s.k; b.setAttribute("aria-pressed", String(i === cur));
+    b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${s.ic}</svg><b></b>`; b.querySelector("b").textContent = t("sp" + s.k);
+    b.onclick = () => go(i === cur ? s.v[0] : spLast[i] || s.v[0]);
     return b;
   }));
-  $("viewsrow").classList.toggle("home", cur < 0);
-  document.querySelectorAll("nav.views [data-go]").forEach((b) => b.classList.toggle("offspace", cur < 0 || !SPACES[cur].v.includes(b.dataset.go)));
-  if (cur >= 0) spLast[cur] = state.view;
+  if (had && cur >= 0) $("spaces").children[cur].focus();
+  $("viewsrow").classList.toggle("home", cur < 0); $("viewsrow").classList.toggle("many", cur >= 0 && SPACES[cur].v.length > 4);
+  document.querySelectorAll("nav.views [data-go]").forEach((b) => { b.hidden = cur < 0 || !SPACES[cur].v.includes(b.dataset.go); });
 }
-const visibleViews = (s) => s.v.filter((v) => { const b = document.querySelector(`nav.views [data-go="${v}"]`); return !b || !b.hidden; });
-let sheetAt = -1;
-function openSheet(i) {
-  const s = SPACES[i], el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
-  sheetAt = i; $("sheett").textContent = t("sp" + s.k); $("sheets").textContent = t("sp" + s.k + "L");
-  const rows = [];
-  if (s.k === "Device") {
-    const c = el("div", "conncard"), st = el("div", "cst"), dot = el("span", "dot" + (state.dev || emuOn() ? " ok" : ""));
-    st.append(dot, document.createTextNode(state.target === "emu" ? t(emuOn() ? "cEmuOn" : "cEmuOff") : state.dev ? devName(state.dev) : t("bkNoDev")));
-    const a = el("div", "cacts"), bt = (k, f, ghost) => { const b = el("button", "btn" + (ghost ? " ghost" : ""), t(k)); b.type = "button"; b.onclick = () => { closeSheet(); f(); }; return b; };
-    a.append(bt(state.target === "emu" ? "spConnFm1" : "spConnEmu", () => { const to = state.target === "emu" ? "fm1" : "emu"; setTarget(to); }),
-      bt("spBackup", () => { go("proj"); setTimeout(() => $("bkgo").click(), 50); }, true), bt("spExportProj", () => go("pe"), true),
-      bt("spImport", () => { go("proj"); setTimeout(() => $("bkimport").click(), 50); }, true), bt("spExportAudio", () => go("rec"), true));
-    c.append(st, a); rows.push(c);
-  }
-  const item = (n, title, desc, f, cur) => { const r = el("button", "fnrow"); r.type = "button"; if (cur) r.setAttribute("aria-current", "true");
-    const mid = el("div"); mid.append(el("strong", null, title), el("p", null, desc)); r.append(el("span", "fk", String(n).padStart(2, "0")), mid, el("span", "fg", "›"));
-    r.onclick = () => { closeSheet(); f(); }; return r; };
-  let n = 0;
-  for (const v of visibleViews(s)) rows.push(item(++n, t(VNAME[v]), t("tourV_" + v), () => go(v), v === state.view));
-  if (s.k === "Rec") rows.push(item(++n, t("spStems"), t("spStemsD"), () => { go("rec"); setTimeout(() => { const x = $("stsong"); if (x) x.scrollIntoView({ behavior: "smooth", block: "center" }); }, 80); }));
-  $("sheetbody").replaceChildren(...rows);
-  $("sheet").hidden = false; $("scrim").hidden = false; scopes.sheet = true;
-  const f = $("sheetbody").querySelector('[aria-current="true"]') || $("sheetbody").querySelector(".fnrow"); if (f) f.focus({ preventScroll: true });
-}
-function closeSheet() { $("sheet").hidden = true; $("scrim").hidden = true; scopes.sheet = false; sheetAt = -1; }
+/* the sheet: the search */
+let sheetBack = null;
+function openSheet() { sheetBack = document.activeElement; $("sheett").textContent = t("fsOpen"); $("sheet").classList.add("top"); $("sheet").hidden = false; $("scrim").hidden = false; scopes.sheet = true; }
+/* what a page's "Connect" does: looks for the FM-1, or opens the emulator when that is the target */
+const openConn = () => { if (state.target === "emu") go("emu"); else find(); };
+function closeSheet() { if ($("sheet").hidden) return; $("sheet").hidden = true; $("scrim").hidden = true; scopes.sheet = false; if (sheetBack && sheetBack.isConnected) sheetBack.focus({ preventScroll: true }); }
 $("scrim").onclick = closeSheet; $("sheetx").onclick = closeSheet;
 document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("sheet").hidden) closeSheet(); });
-$("devchip").addEventListener("click", () => openSheet(SPACES.findIndex((s) => s.k === "Device")));
+$("devchip").addEventListener("click", openConn);
+/* each page's head carries the home's world: flat dots and lines on black in its sector's colour and the other five, the
+ * title out of register, its last word in that colour. One canvas, moved into the page open; it drifts slowly, still under
+ * prefers-reduced-motion. BYTE draws squares and steps, EAR dashes in greys */
+const HEAD = { cv: null, key: "", raf: 0, at: 0 };
+const HEAD_INK = { fm: ["#ffc66b", "#ff4a3d", "#ff8fd8", "#6fdc9c", "#8f8cff", "#b99aff"], byte: ["#ffe14d", "#ff7a1a", "#ff4a7a", "#5ee6a0", "#3b9bff", "#a77bff"], ear: ["#fff", "#bdbdbd", "#8c8c8c", "#fff", "#6a6a6a", "#d8d8d8"] };
+function headTitle(h1) {
+  const w = t(h1.dataset.t).split(" "); h1.replaceChildren(); const last = document.createElement("span"); last.className = "tint"; last.textContent = w.pop();
+  if (w.length) h1.append(w.join(" ") + " "); h1.append(last);
+}
+function headDraw() {
+  const si = spaceOf(state.view), sec = $("v-" + state.view), vh = sec && sec.querySelector(".viewhead");
+  if (si >= 0) document.documentElement.style.setProperty("--sec", state.fw === "ear" ? "#fff" : HEAD_INK[state.fw][si]);
+  if (si < 0 || !vh) { HEAD.key = ""; cancelAnimationFrame(HEAD.raf); return; }
+  const h1 = vh.querySelector("h1[data-t]"); if (h1 && h1.dataset.w !== lang) { h1.dataset.w = lang; headTitle(h1); }
+  const key = state.view + state.fw; if (HEAD.key === key) return; HEAD.key = key;
+  const cv = HEAD.cv || (HEAD.cv = Object.assign(document.createElement("canvas"), { className: "headcv" })); cv.setAttribute("aria-hidden", "true"); vh.prepend(cv);
+  let seed = 7; for (const c of state.view) seed = (seed * 31 + c.charCodeAt(0)) >>> 0;
+  const rnd = () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296, ink = HEAD_INK[state.fw], pick = () => (rnd() < 0.4 ? ink[si] : ink[Math.floor(rnd() * 6)]);
+  const dots = Array.from({ length: 64 }, () => ({ x: Math.pow(rnd(), 0.62), y: rnd(), r: rnd() < 0.08 ? 9 + rnd() * 10 : 1.6 + rnd() * 3.4, c: pick(), p: rnd() * 6.28, v: 0.3 + rnd() * 0.7 }));
+  const lines = Array.from({ length: 5 }, (_, i) => ({ x: 0.5 + rnd() * 0.42, y: 0.1 + rnd() * 0.75, w: 3 + rnd() * 4, n: 5 + Math.floor(rnd() * 4), a: rnd() * 6.28, c: i ? pick() : ink[si], p: rnd() * 6.28 }));
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches, g = cv.getContext("2d");
+  const frame = (ms) => {
+    if (HEAD.key !== key) return;
+    HEAD.raf = still ? 0 : requestAnimationFrame(frame); if (ms - HEAD.at < 40 && !still || document.hidden) return; HEAD.at = ms;
+    const k = Math.min(2, devicePixelRatio || 1), W = cv.clientWidth, H = cv.clientHeight, T = ms / 1000; if (!W) return;
+    if (cv.width !== Math.round(W * k) || cv.height !== Math.round(H * k)) { cv.width = Math.round(W * k); cv.height = Math.round(H * k); }
+    g.setTransform(k, 0, 0, k, 0, 0); g.clearRect(0, 0, W, H); g.lineCap = state.fw === "byte" ? "butt" : "round"; g.lineJoin = state.fw === "byte" ? "miter" : "round";
+    for (const l of lines) { if (W < 640 && l.y > 0.42) continue; g.strokeStyle = l.c; g.lineWidth = l.w; g.beginPath(); let x = l.x * W, y = l.y * H, a = l.a; g.moveTo(x, y);
+      for (let i = 0; i < l.n; i++) { a += Math.sin(i * 1.7 + l.p + T * 0.5) * 0.8; const d = 15; if (state.fw === "byte") { if (i & 1) x += Math.cos(l.a) < 0 ? -d : d; else y += Math.sin(a) < 0 ? -d : d; } else { x += Math.cos(a) * d; y += Math.sin(a) * d; } g.lineTo(x, y); } g.stroke(); }
+    for (const d of dots) { if (W < 640 && d.y > 0.4 && d.x < 0.8) continue; const x = d.x * W + Math.sin(T * d.v * 0.4 + d.p) * 9, y = d.y * H + Math.cos(T * d.v * 0.5 + d.p) * 7; g.fillStyle = d.c;
+      if (state.fw === "byte") g.fillRect(Math.round(x - d.r), Math.round(y - d.r), Math.ceil(d.r * 2), Math.ceil(d.r * 2)); else if (state.fw === "ear" && d.r < 6) g.fillRect(x, y, d.r * 3, 2); else { g.beginPath(); g.arc(x, y, d.r, 0, 6.29); g.fill(); } }
+  };
+  cancelAnimationFrame(HEAD.raf); if (still) requestAnimationFrame(() => frame(9000)); else frame(performance.now());
+}
+/* the search: every page, and what is inside them, by the words people use (both languages) */
+const FIND = [
+  ["emu", "probar sin equipo teclado tocar navegador simulador try without device play keyboard"], ["radio", "generador escuchar musica votar generator listen vote"],
+  ["screen", "espejo pantalla completa mirror full screen display"], ["vis", "eyes animacion proyectar vj pantalla visualizer animation"],
+  ["lab", "sonido sintesis banco user guardar sound bank patch synth"], ["wt", "onda tabla wave subir cargar convertir wav user u1 usuario upload load convert table"],
+  ["smp", "sample sampler kit bateria drum ear libreria sonidos subir wav chop loop pack upload library drums"], ["editor", "perillas parametros motor fm6 math formula secuenciador piano roll knobs parameters engine sequencer"],
+  ["proj", "cancion tema renombrar copiar borrar compartir exportar importar song rename copy delete share export"], ["pe", "proyecto editar cancion partes song seq mod mezcla piano roll jfm b1t3 project edit mix"],
+  ["midi", "mid archivo pista notas importar file track notes"], ["rec", "grabacion wav stems pistas audio usb daw toma recording take"],
+  ["ed", "editor de audio daw recortar fundido exportar mezcla editor trim fade export mixer"], ["install", "firmware actualizar version beta update flash"],
+  ["bk", "copia seguridad restaurar guardar todo archivo copy restore save everything"], ["an", "analisis cpu test carga cortes diagnostico raro crash analysis load glitch"],
+  ["rescue", "brick no enciende muerto rp2040 revivir dead unbrick"], ["ports", "smk-37 mpc sample live vst plugin au lv2 ipad teclado keyboard"],
+  ["learn", "aprender explicacion motores efectos vivo tutorial engines effects live"], ["docs", "manual guia pdf hoja de ayuda cheat sheet guide"], ["cc", "nrpn controlador learn controller"],
+];
+const FINDIN = [   // [page, element to bring into sight, es, en, words]
+  ["rec", "stgo", "Stems de una canción guardada", "Stems of a saved song", "pistas separadas wav tracks apart backup"],
+  ["smp", "smplib", "Librería de sonidos", "Sound library", "kits dubstep loops samples gratis free"],
+  ["smp", "smpdev", "Los samples que tiene el FM-1", "The samples on the FM-1", "chop afinar fabrica reemplazar tune factory replace", () => smpMode("dev")],
+  ["proj", "cvcard", "Convertir proyectos viejos", "Convert old projects", "old project open in studio v10.7 antes", () => { document.querySelector(".pjmore").open = true; }],
+  ["an", "cpucard", "Prueba de carga", "Load test", "cpu cortes performance glitch"],
+  ["emu", "ebout", "Exportar una canción desde el emulador", "Export a song from the emulator", "wav audio midi stems bajar download", () => { $("ebout").open = true; }],
+];
+const plain = (x) => x.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+function findRows(q) {
+  const ws = plain(q).split(/\s+/).filter(Boolean), hit = (name, more) => { const n = plain(name), all = n + " " + plain(more); return !ws.every((w) => all.includes(w)) ? 0 : ws.some((w) => n.includes(w)) ? 2 : 1; };
+  const rows = FIND.map(([v, w]) => ({ v, name: t(VNAME[v]), sub: `${t("sp" + SPACES[spaceOf(v)].k)} · ${t("tourV_" + v)}`, n: hit(TEXT.es[VNAME[v]] + " " + TEXT.en[VNAME[v]], w), go: () => go(v) }));
+  if (ws.length) for (const [v, id, es, en, w, f] of FINDIN) rows.push({ v, name: lang === "es" ? es : en, sub: `${t("sp" + SPACES[spaceOf(v)].k)} › ${t(VNAME[v])}`, n: hit(es + " " + en, w),
+    go: () => { go(v); if (f) f(); setTimeout(() => $(id).scrollIntoView({ block: "center" }), 120); } });
+  return rows.filter((r) => r.n).sort((x, y) => y.n - x.n);
+}
+function drawFind() {
+  const rows = findRows($("fsq").value);
+  $("fslist").replaceChildren(...(rows.length ? rows.map((r) => { const b = document.createElement("button"); b.type = "button"; b.className = "fnrow"; b.innerHTML = "<span><strong></strong><small></small></span><i>›</i>";
+    b.querySelector("strong").textContent = r.name; b.querySelector("small").textContent = r.sub; b.onclick = () => { sheetBack = null; closeSheet(); r.go(); }; return b; })
+    : [Object.assign(document.createElement("p"), { className: "dim", textContent: t("fsNone") })]));
+}
+$("findbtn").onclick = () => { openSheet(); $("fsq").value = ""; $("fsq").placeholder = t("fsPh"); drawFind(); $("fsq").focus(); };
+$("fsq").oninput = drawFind;
+$("fsq").onkeydown = (e) => { if (e.key === "Enter") { const b = $("fslist").querySelector("button"); if (b) b.click(); } };
+document.addEventListener("keydown", (e) => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") { e.preventDefault(); $("findbtn").click(); } });
 window.studioGo = (v) => go(v);
-window.__spReady = true; renderSpaces();
+window.__spReady = true; renderSpaces(); render();
 { /* on a phone the spaces sit at the bottom of the screen: out of the header (its sticky layer would hold them) */
   const mq = matchMedia("(max-width: 640px)"), sp = $("spaces"), home = $("viewsrow");
   const place = () => { if (!sp) return; if (mq.matches) { if (sp.parentElement !== document.body) document.body.append(sp); } else if (sp.nextElementSibling !== home) home.before(sp); };
@@ -4022,14 +4121,24 @@ try { const c = document.createElement("canvas"); c.width = c.height = 160; cons
  * smpwav.js, loaded beside this page as window.EarSmp): LIST, READ a slot (hear it, its wave, a WAV), a file into a slot
  * (BEGIN / DATA / END), CHOP a loop into the other kit, RESET, SAVE into the flash bank. Each slot's wave is fetched once
  * (on the emulator all of them at once; on the FM-1 when it is touched) and kept while the slot stays the same */
-const smp = { list: null, busy: false, wave: {}, src: null, ac: null, playing: null, old: false };
+const smp = { mode: "pack", err: "", list: null, busy: false, wave: {}, src: null, ac: null, playing: null, old: false };
 const SMP_INK = ["#ffd21a", "#ff3d2e", "#ff8fd8", "#17b26a", "#5cc8ff", "#b9a2ff", "#ff8a1f", "#1f3cff"];
 const smpKey = (s) => [s.name, s.fr, s.fmt, s.sh, s.user, s.saved].join("|");
 const kb = (n) => (n >= 1024 ? (n / 1024).toFixed(n >= 10240 ? 0 : 1) + " KB" : n + " B");
 const smpSend = (L, ms = 1500) => ([cmd, args]) => L.link.request(cmd, args, ms);
-function smpSay(x) { $("smpstat").textContent = x || ""; }
+function smpSay(x) { $("smpstat").textContent = $("pkstat").textContent = x || ""; }   // (the pack: told by its buttons too)
+function smpMode(m) { smp.mode = m; LIB.drawn = ""; smpSay(""); renderSmp(); }
+document.querySelectorAll("[data-smp]").forEach((b) => (b.onclick = () => smpMode(b.dataset.smp)));
 function renderSmp() {
+  if (!window.__smpReady) return;                                // (the page can open here, before this file is read to its end)
+  document.querySelectorAll("[data-smp]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.smp === smp.mode)));
+  $("pack").hidden = smp.mode !== "pack"; $("smpdev").hidden = smp.mode === "pack";
+  if (smp.mode === "pack") renderPack();
   libLoad(); libRender();
+  const ear = state.fw === "ear", con = !!projLink();
+  $("smpfix").hidden = ear && con; $("smpfix").textContent = t(ear ? "smpConnect" : "smpToEar");
+  $("smpread").hidden = $("smpsave").hidden = !(ear && con);
+  if (smp.mode === "pack") return;
   if (!window.__smpReady || !$("v-smp")) return;
   const E = window.EarSmp, L = projLink();
   $("smpread").disabled = $("smpsave").disabled = state.fw !== "ear" || !L || smp.busy;
@@ -4142,8 +4251,8 @@ async function smpWav(k) {
 async function smpOp(fn) {
   if (smp.busy) return smpSay(t("smpBusy"));
   const L = projLink(); if (!L) return smpSay(t("smpNoDev"));
-  smp.busy = true; renderSmp();
-  try { await fn(L); } catch (e) { smpSay(t("smpErr").replace("%s", e.message)); }
+  smp.busy = true; smp.err = ""; renderSmp();
+  try { await fn(L); } catch (e) { smp.err = e.message; smpSay(t("smpErr").replace("%s", e.message)); }
   try { smp.list = EarSmp.parseList(await smpSend(L)(EarSmp.req.list())) || smp.list; } catch (_) {}
   smp.busy = false; renderSmp();
   smpWaves();
@@ -4231,7 +4340,7 @@ async function libGet(f, n) {
 function libRender() {
   const D = LIB.data, box = $("liblist"), tabs = $("libtabs");
   if (!D || !box) return;
-  const can = !!(smp.list && projLink() && state.fw === "ear"), key = [LIB.folder, LIB.playing, can, lang, smp.busy].join("|");
+  const pack = smp.mode === "pack", can = pack || !!(smp.list && projLink() && state.fw === "ear"), key = [LIB.folder, LIB.playing, can, lang, smp.busy, smp.mode, pack ? pk.sel : 0].join("|");
   if (LIB.drawn === key) return; LIB.drawn = key;
   tabs.replaceChildren(...D.folders.map((fo, i) => { const b = document.createElement("button"); b.type = "button"; b.textContent = fo.name;
     b.title = t("libItems").replace("%n", fo.items.length); b.setAttribute("aria-pressed", String(i === LIB.folder));
@@ -4243,7 +4352,7 @@ function libRender() {
     r.querySelector(".ln").textContent = kt.n; r.querySelector(".lp").title = t("libKitPlay");
     r.querySelector(".lp").onclick = () => libKitPlay(kt);
     r.querySelector(".lka").textContent = t("libKitTo").replace("%k", "A"); r.querySelector(".lkb").textContent = t("libKitTo").replace("%k", "B");
-    r.querySelector(".lka").onclick = () => libKit(kt, 0); r.querySelector(".lkb").onclick = () => libKit(kt, 8);
+    r.querySelector(".lka").onclick = () => (pack ? pkKit(kt, 0) : libKit(kt, 0)); r.querySelector(".lkb").onclick = () => (pack ? pkKit(kt, 8) : libKit(kt, 8));
     return r;
   });
   box.replaceChildren(...kits, ...fo.items.map((it) => {
@@ -4253,6 +4362,10 @@ function libRender() {
     r.querySelector(".lp").onclick = () => libPlay(it.f);
     r.querySelector(".lg").onclick = () => libGet(it.f, it.n);
     r.querySelector(".ls").onchange = (e) => { const k = e.target.value; e.target.value = ""; if (k !== "") libToSlot(+k, it.f, it.n); };
+    if (pack) {                                                   // (building a pack: a sound goes to the pad picked)
+      const b = document.createElement("button"); b.type = "button"; b.className = "lg ladd"; b.textContent = "+ " + padName(pk.sel); b.title = t("pkAdd").replace("%p", padName(pk.sel)); b.setAttribute("aria-label", b.title);
+      b.onclick = () => pkFromLib(it); r.querySelector(".ls").replaceWith(b); r.querySelector(".lg").remove();
+    }
     r.addEventListener("dragstart", (e) => e.dataTransfer.setData("text/x-jiant-lib", JSON.stringify([it.f, it.n])));
     return r;
   }));
@@ -4289,6 +4402,161 @@ function smpReset(k) {
 $("smpread").onclick = () => { smp.list = null; smp.wave = {}; smpRead(); };
 $("smpsave").onclick = () => { if (!smp.list || !confirm(t("smpSaveAsk"))) return;
   smpOp(async (L) => { const a = await smpSend(L, 9000)(EarSmp.req.save()); if (a[1]) throw new Error(EarSmp.RC[a[1]]); smpSay(t("smpSavedOk")); }); };
+$("smpfix").onclick = () => { if (state.fw !== "ear") { setFw("ear"); renderSmp(); } else openConn(); };
+
+/* ---- a sample pack: sixteen pads (KIT A, KIT B) filled here with no device in sight, from files or the library, heard,
+ * kept in this browser as they change, saved and opened as a .zip of plain files (pack.json: the name and each pad's), and
+ * sent whole to JIANT EAR: each sound an upload into its slot, the RAM emptied into the flash (SAVE) whenever the next one
+ * would not fit, and once at the end */
+const PAD_ROLE = ["KICK", "SNARE", "CLAP", "CHAT", "OHAT", "TOM", "RIM", "PERC"];       // (DRUM-S's order)
+const PK_BANK = 188 * 1024;
+const pk = { name: "", pads: Array(16).fill(null), sel: 0, src: null, playing: -1, loaded: false, working: false, bufs: new Map() };
+const padName = (k) => (k < 8 ? "A" : "B") + (k % 8 + 1);
+const pkDb = (() => {                                             // (one record, the pack being built; nothing kept where IndexedDB is not allowed)
+  const tx = (mode, f) => new Promise((res) => { try { const r = indexedDB.open("jiant-studio-pack", 1); r.onupgradeneeded = () => r.result.createObjectStore("pack"); r.onerror = () => res(null);
+    r.onsuccess = () => { const q = f(r.result.transaction("pack", mode).objectStore("pack")); q.onsuccess = () => { r.result.close(); res(q.result); }; q.onerror = () => { r.result.close(); res(null); }; }; } catch (_) { res(null); } });
+  return { get: () => tx("readonly", (st) => st.get("draft")), put: (v) => tx("readwrite", (st) => st.put(v, "draft")) };
+})();
+let pkKeepT = 0;
+const pkKeep = () => { clearTimeout(pkKeepT); pkKeepT = setTimeout(() => pkDb.put({ name: pk.name, pads: pk.pads }), 200); };
+const pkCtx = () => smp.ac || (smp.ac = new AudioContext());
+const pkCount = () => pk.pads.filter(Boolean).length;
+async function pkBuf(p) { if (!pk.bufs.has(p.data)) pk.bufs.set(p.data, await pkCtx().decodeAudioData(p.data.slice(0))); return pk.bufs.get(p.data); }
+/* what the pack takes on the device at the quality picked (32 frames: 20 bytes in ADPCM, 32 in mu-law) */
+const pkSecs = (p) => Math.min(p.secs, p.max || Infinity);      // (max: the length picked for the pad, 0 the whole sound)
+const pkFrames = (p) => Math.ceil(pkSecs(p) * (44100 >> +$("smprate").value) / 32) * 32;
+const PK_RAM = 50940 - 64;                                      // (one sound at most: it goes through the RAM; longer, its end is cut)
+const pkRate = () => (+$("smpfmt").value ? 1 : 20 / 32), pkMax = () => PK_RAM / pkRate() / (44100 >> +$("smprate").value);
+const pkBytes = (p) => Math.min(PK_RAM, pkFrames(p) * pkRate());
+async function pkPut(k, data, name) {
+  data = data instanceof ArrayBuffer ? data : await data.arrayBuffer();
+  const p = { name: name.replace(/\.[^.]+$/, "").trim() || "SMP", ext: (/\.([a-z0-9]+)$/i.exec(name) || [0, "wav"])[1].toLowerCase(), data, secs: 0 };
+  try { p.secs = (await pkBuf(p)).duration; } catch (_) { smpSay(t("pkNoAudio").replace("%s", name)); return false; }
+  pk.pads[k] = p; pkKeep(); return true;
+}
+const pkNext = (from) => { for (let i = 0; i < 16; i++) { const k = (from + i) % 16; if (!pk.pads[k]) return k; } return -1; };
+async function pkFromLib(it) {
+  const k = pk.sel;
+  try {
+    if (!await pkPut(k, await libBlob(it.f), it.n.replace(/\.[^.]+$/, "") + "." + it.f.split(".").pop())) return;
+    smpSay(t("pkAdded").replace("%s", it.n).replace("%p", padName(k))); const n = pkNext(k); if (n >= 0) pk.sel = n; else smpSay(t("pkFull"));
+  } catch (e) { smpSay(t("smpErr").replace("%s", e.message)); }
+  LIB.drawn = ""; renderSmp();
+}
+async function pkKit(kt, base) {
+  try { for (let j = 0; j < kt.items.length && j < 8; j++) { await pkPut(base + j, await libBlob(kt.items[j].f), kt.items[j].n.replace(/\.[^.]+$/, "") + "." + kt.items[j].f.split(".").pop()); renderPack(); }
+    if (!pk.name) { pk.name = kt.n.slice(0, 24); pkKeep(); } smpSay(t("pkOpened").replace("%s", kt.n).replace("%n", Math.min(8, kt.items.length)));
+    const n = pkNext(pk.sel); if (n >= 0) pk.sel = n;
+  } catch (e) { smpSay(t("smpErr").replace("%s", e.message)); }
+  LIB.drawn = ""; renderSmp();
+}
+async function pkFiles(files, from) {                             // (several files: the picked pad, then the empty ones after it)
+  let k = from;
+  for (const f of files) { if (k < 0) { smpSay(t("pkFull")); break; } if (await pkPut(k, f, f.name)) { smpSay(t("pkAdded").replace("%s", f.name).replace("%p", padName(k))); k = pkNext(k); } }
+  if (k >= 0) pk.sel = k; LIB.drawn = ""; renderSmp();
+}
+function pkStop() { if (pk.src) { const x = pk.src; pk.src = null; x.forEach((n) => { try { n.stop(); } catch (_) {} }); } pk.playing = -1; }
+async function pkPlay(k) {
+  const was = pk.playing; pkStop(); if (was === k || !pk.pads[k]) { renderPack(); return; }
+  const b = await pkBuf(pk.pads[k]), n = pkCtx().createBufferSource(); n.buffer = b; n.connect(pkCtx().destination); n.start(0, 0, Math.min(pkSecs(pk.pads[k]), pkMax()));
+  pk.src = [n]; pk.playing = k; n.onended = () => { if (pk.src && pk.src[0] === n) { pkStop(); renderPack(); } }; renderPack();
+}
+/* a kit heard as a beat: two bars at 125, its kick, snare and hats where they are, the rest one after another */
+async function pkBeat(base) {
+  const id = 100 + base, was = pk.playing; pkStop(); if (was === id) { renderPack(); return; }
+  const at = [[0, [0, 7, 10, 16, 23, 26]], [1, [4, 12, 20, 28]], [2, [28]], [3, [2, 6, 10, 14, 18, 22, 26, 30]], [4, [14, 30]], [5, [21]], [6, [11, 27]], [7, [19]]];
+  const st = 60 / 125 / 4, ac = pkCtx(), t0 = ac.currentTime + 0.08, all = [];
+  for (const [j, steps] of at) { const p = pk.pads[base + j]; if (!p) continue; const b = await pkBuf(p);
+    for (const x of steps) { const n = ac.createBufferSource(), g = ac.createGain(); n.buffer = b; g.gain.value = 0.7; n.connect(g).connect(ac.destination); n.start(t0 + x * st, 0, Math.min(pkSecs(p), pkMax(), (32 - x) * st + 0.5)); all.push(n); } }
+  if (!all.length) return; pk.src = all; pk.playing = id; renderPack();
+  setTimeout(() => { if (pk.src === all) { pkStop(); renderPack(); } }, (32 * st + 1) * 1000);
+}
+function pkLen(p, off) {                                         // (the pad's length: whole, or its first seconds)
+  const l = document.createElement("label"), x = document.createElement("select"); l.className = "pklen"; l.append(t("pkLen") + " ", x); x.disabled = off;
+  x.append(...[0, 3, 2, 1, 0.5, 0.25].filter((v) => !v || v < p.secs).map((v) => { const o = document.createElement("option"); o.value = v; o.textContent = v ? v + " s" : t("pkWhole"); return o; })); x.value = p.max || 0;
+  x.onchange = () => { p.max = +x.value; pkKeep(); renderSmp(); }; return l;
+}
+/* a pad's sound as it is sent: the file itself, or its first seconds as a WAV (a short fade at the cut) */
+async function pkFile(p) {
+  if (!p.max || p.max >= p.secs) return new File([p.data], p.name + "." + p.ext);
+  const b = await pkBuf(p), n = Math.floor(p.max * b.sampleRate), fade = Math.min(n >> 2, Math.floor(b.sampleRate * 0.01));
+  const ch = Array.from({ length: Math.min(2, b.numberOfChannels) }, (_, c) => { const y = b.getChannelData(c).slice(0, n); for (let i = 0; i < fade; i++) y[n - 1 - i] *= i / fade; return y; });
+  return new File([wavFile(ch, b.sampleRate)], p.name + ".wav");
+}
+function renderPack() {
+  if (!$("pkA")) return;
+  if (!pk.loaded) { pk.loaded = true; pkDb.get().then((d) => { if (d && !pkCount() && Array.isArray(d.pads) && d.pads.length === 16) { pk.name = d.name || ""; pk.pads = d.pads; const n = pkNext(0); pk.sel = Math.max(0, n); LIB.drawn = ""; if (state.view === "smp") renderSmp(); } }); }
+  const n = pkCount(), used = pk.pads.reduce((m, p) => m + (p ? pkBytes(p) : 0), 0), fits = used <= PK_BANK, lk = state.fw === "ear" && projLink(), off = pk.working || smp.busy;
+  if (document.activeElement !== $("pkname")) $("pkname").value = pk.name;
+  $("pkname").placeholder = t("pkNew");
+  $("pksize").textContent = t("pkSize").replace("%n", n).replace("%s", kb(Math.round(used))).replace("%t", kb(PK_BANK)) + (!fits ? ". " + t("pkBig") : pk.pads.some((x) => x && pkSecs(x) > pkMax()) ? ". " + t("pkCut").replace("%s", pkMax().toFixed(1)) : "");
+  $("pksizebar").style.width = Math.min(100, used / PK_BANK * 100) + "%"; $("pksizebar").classList.toggle("over", !fits);
+  $("pksend").textContent = t(state.fw !== "ear" ? "pkToEar" : lk ? "pkSend" : "pkConn");
+  $("pksend").disabled = off || (lk && (!n || !fits)); $("pksave").disabled = off || !n; $("pkopen").disabled = off; $("pkclear").disabled = off || !n;
+  $("pkhint").hidden = state.fw === "ear";
+  for (const [id, base] of [["pkA", 0], ["pkB", 8]]) {
+    const box = $(id), had = box.contains(document.activeElement) ? document.activeElement.dataset.pad : null;
+    box.replaceChildren(...PAD_ROLE.map((role, j) => { const k = base + j, p = pk.pads[k], b = document.createElement("button");
+      b.type = "button"; b.className = "pkp" + (p ? " full" : "") + (pk.playing === k ? " on" : ""); b.dataset.pad = k; b.style.setProperty("--c", SMP_INK[j]); b.setAttribute("aria-pressed", String(k === pk.sel));
+      b.append(Object.assign(document.createElement("i"), { textContent: padName(k) }), Object.assign(document.createElement("b"), { textContent: p ? p.name : role }), Object.assign(document.createElement("small"), { textContent: p ? (Math.min(pkSecs(p), pkMax()) < p.secs - 0.01 ? `${p.secs.toFixed(1)} → ${Math.min(pkSecs(p), pkMax()).toFixed(1)} s` : `${p.secs.toFixed(p.secs < 1 ? 2 : 1)} s`) : t("pkEmpty") }));
+      b.onclick = () => { pk.sel = k; LIB.drawn = ""; if (p) pkPlay(k); renderSmp(); };
+      b.ondragover = (e) => { e.preventDefault(); b.classList.add("drop"); }; b.ondragleave = () => b.classList.remove("drop");
+      b.ondrop = (e) => { e.preventDefault(); pk.sel = k; const l = e.dataTransfer.getData("text/x-jiant-lib"); if (e.dataTransfer.files.length) pkFiles([...e.dataTransfer.files], k); else if (l) { const [f, nm] = JSON.parse(l); pkFromLib({ f, n: nm }); } };
+      return b; }));
+    if (had != null) { const f = box.querySelector(`[data-pad="${had}"]`); if (f) f.focus({ preventScroll: true }); }
+    const pb = $(base ? "pkplayB" : "pkplayA"); pb.disabled = !pk.pads.slice(base, base + 8).some(Boolean); pb.textContent = pk.playing === 100 + base ? "■" : t("pkPlay");
+  }
+  const p = pk.pads[pk.sel], act = (k, f, cls) => { const b = document.createElement("button"); b.type = "button"; b.className = "btn " + (cls || "ghost"); b.textContent = t(k); b.disabled = off; b.onclick = f; return b; };
+  $("pkpadname").textContent = p ? `${padName(pk.sel)} · ${p.name}` : t("pkPadE").replace("%p", padName(pk.sel));
+  $("pkpadacts").replaceChildren(act(p ? "pkChange" : "pkPick", () => { $("pkadd").value = ""; $("pkadd").click(); }, p ? "ghost" : " "), ...(p ? [act("pkGet", () => pkPlay(pk.sel)), pkLen(p, off), act("pkDel", () => { pkStop(); pk.pads[pk.sel] = null; pkKeep(); renderSmp(); })] : []));
+}
+$("pkadd").onchange = () => pkFiles([...$("pkadd").files], pk.sel);
+$("pkname").oninput = () => { pk.name = $("pkname").value; pkKeep(); };
+$("pkplayA").onclick = () => pkBeat(0); $("pkplayB").onclick = () => pkBeat(8);
+$("smprate").addEventListener("change", () => renderSmp()); $("smpfmt").addEventListener("change", () => renderSmp());
+$("pkclear").onclick = () => { if (!confirm(t("pkClearAsk"))) return; pkStop(); pk.pads.fill(null); pk.name = ""; pk.sel = 0; pk.bufs.clear(); pkKeep(); LIB.drawn = ""; smpSay(""); renderSmp(); };
+$("pksave").onclick = () => {
+  const name = pk.name.trim() || t("pkNew"), safe = (x) => x.replace(/[^\p{L}\p{N} ._-]/gu, "").trim() || "SMP";
+  const items = pk.pads.map((p, k) => p && { pad: padName(k), name: p.name, max: p.max || 0, file: `${padName(k)} ${safe(p.name)}.${p.ext}` });
+  const z = zipStored([{ name: "pack.json", data: new TextEncoder().encode(JSON.stringify({ jiantPack: 1, name, pads: items }, null, 1)) }, ...pk.pads.flatMap((p, k) => p ? [{ name: items[k].file, data: new Uint8Array(p.data) }] : [])]);
+  download(new Blob([z], { type: "application/zip" }), safe(name) + ".zip");
+};
+$("pkopen").onclick = () => { $("pkfile").value = ""; $("pkfile").click(); };
+$("pkfile").onchange = async () => {
+  const f = $("pkfile").files[0]; if (!f) return;
+  try {
+    const es = unzipStored(new Uint8Array(await f.arrayBuffer())), of = (n) => es.find((e) => e.name === n), js = of("pack.json"), J = js && JSON.parse(new TextDecoder().decode(js.data));
+    const list = J && Array.isArray(J.pads) ? J.pads.slice(0, 16).map((x) => x && of(x.file) && { e: of(x.file), n: x.name + "." + x.file.split(".").pop(), max: +x.max || 0 })
+      : es.filter((e) => /\.(wav|aiff?|mp3|flac|ogg|webm|m4a)$/i.test(e.name) && !/(^|\/)(\._|__MACOSX)/.test(e.name)).slice(0, 16).map((e) => ({ e, n: e.name.split("/").pop() }));
+    if (!list.some(Boolean)) throw new Error("empty");
+    if (pkCount() && !confirm(t("pkClearAsk"))) return;
+    pkStop(); pk.pads.fill(null); pk.bufs.clear();
+    for (let k = 0; k < list.length; k++) if (list[k] && await pkPut(k, list[k].e.data.buffer, list[k].n)) pk.pads[k].max = list[k].max || 0;
+    pk.name = String(J && J.name || f.name.replace(/\.zip$/i, "")).slice(0, 24); pk.sel = Math.max(0, pkNext(0)); pkKeep();
+    smpSay(t("pkOpened").replace("%s", pk.name).replace("%n", pkCount()));
+  } catch (_) { smpSay(t("pkBad")); }
+  LIB.drawn = ""; renderSmp();
+};
+$("pksend").onclick = async () => {
+  if (state.fw !== "ear") { setFw("ear"); return; }
+  if (!projLink()) { openConn(); return; }
+  const E = window.EarSmp, todo = pk.pads.flatMap((p, k) => (p ? [k] : [])); if (!E || !todo.length || pk.working) return;
+  if (!confirm(t("pkSendAsk").replace("%s", todo.map(padName).join(" ")))) return;
+  pkStop(); pk.working = true; let at = "";
+  const save = async () => { smpSay(t("pkKeeping")); await smpOp(async (L) => { const a = await smpSend(L, 9000)(E.req.save()); if (a[1]) throw new Error(E.RC[a[1]]); }); if (smp.err) throw new Error(smp.err); };
+  try {
+    if (!smp.list) { await smpRead(); if (!smp.list) throw new Error(t("smpOld")); }
+    for (let i = 0; i < todo.length; i++) {
+      const p = pk.pads[todo[i]]; at = p.name;
+      if (smp.list.arenaFree < pkBytes(p) + 64 && smp.list.slots.some((x) => x.user && !x.saved)) await save();
+      smpSay(t("pkSending").replace("%a", i + 1).replace("%b", todo.length).replace("%s", p.name));
+      await smpUpload(todo[i], await pkFile(p)); if (smp.err) throw new Error(smp.err);
+    }
+    await save(); smpSay(t("pkDone").replace("%s", pk.name.trim() || t("pkNew")));
+  } catch (e) { smpSay(t("pkStop").replace("%s", at).replace("%e", e.message)); }
+  pk.working = false; renderSmp();
+};
+window.__pack = pk;
 window.__smpReady = true; window.smpForget = () => { smp.list = null; smp.tried = false; smp.wave = {}; smp.old = false; $("smpstat").textContent = ""; };
 if (state.view === "smp") renderSmp();
 

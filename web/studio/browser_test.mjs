@@ -133,7 +133,7 @@ try {
     const before = await q.$$eval("#slots .slot .st", (x) => x.map((e) => e.textContent));
     await q.click("#slots .slot:nth-child(2) .btn.ghost"); await q.waitForTimeout(1500);
     const afterB = await q.$eval("#slots .slot:nth-child(2) .st", (e) => e.textContent);
-    await q.uncheck("#bkdl"); await q.click("#bkgo"); await q.waitForTimeout(4000);
+    await q.evaluate((v) => window.studioGo(v), "bk"); await q.uncheck("#bkdl"); await q.click("#bkgo"); await q.waitForTimeout(4000);
     const rows = await q.$$eval("#bklist .bkrow", (x) => x.map((e) => e.querySelector(".what").textContent));
     await q.click("#bklist .bkrow .acts .btn:not(.ghost)"); await q.waitForTimeout(5000);
     const stat = await q.textContent("#projstat");
@@ -143,9 +143,9 @@ try {
   /* (V10.9.14) CPU TEST over USB: the music kept, the test song sent, PLAY (the simulated load up), 30 s measured, the
      music back */
   {
-    const q = await page("?mock=1#proj", { width: 1280, height: 900 });
+    const q = await page("?mock=1#an", { width: 1280, height: 900 });
     q.on("dialog", (d) => d.accept());
-    await q.evaluate((v) => window.studioGo(v), "proj"); await q.waitForTimeout(600);
+    await q.evaluate((v) => window.studioGo(v), "an"); await q.waitForTimeout(600);
     await q.click("#cpugo"); await q.waitForTimeout(3000);
     const asked = await q.textContent("#cpustat");
     await q.evaluate(() => { window.__mockLoad = 62; }); await q.waitForTimeout(33000);
@@ -159,9 +159,9 @@ try {
     const ev = [], nt = (ms, len, n, v, ch = 0) => ev.push({ t: ms, data: [0x90 | ch, n, v] }, { t: ms + len, data: [0x80 | ch, n, 0] });
     nt(0, 500, 60, 100); nt(0, 500, 64, 90); nt(0, 500, 67, 80); nt(500, 125, 62, 110); nt(0, 60, 36, 120, 9); nt(1000, 60, 36, 100, 9);
     for (const fw of ["fm", "byte", "ear"]) {
-    const q = await page(`?mock=1${fw === "fm" ? "" : "&fw=" + fw}#proj`, { width: 1280, height: 900 });
+    const q = await page(`?mock=1${fw === "fm" ? "" : "&fw=" + fw}#midi`, { width: 1280, height: 900 });
     q.on("dialog", (d) => d.accept());
-    await q.evaluate((v) => window.studioGo(v), "proj"); await q.waitForTimeout(600);
+    await q.evaluate((v) => window.studioGo(v), "midi"); await q.waitForTimeout(600);
     await q.setInputFiles("#mdfile", { name: "test.mid", mimeType: "audio/midi", buffer: Buffer.from(midiFile(ev)) });
     await q.waitForTimeout(300);
     const rows = await q.$$eval("#mdparts .mdrow", (x) => x.length);
@@ -174,25 +174,56 @@ try {
       `MIDI to the device (${fw}): ${rows} parts; T1 step 0 ${s0.slice(2, 10)}, step 1 ${s1.slice(2, 10)}, step 4 ${s4.slice(2, 6)}; T4 step 8 ${k8.slice(2, 4)}; "${stat}"`);
     }
   }
-  /* wavetables (BYTE): a WAV of a gliding saw into 8 frames, sent to USER 3 of the simulated device, read back */
-  {
-    const q = await page("?mock=1&fw=byte#wt", { width: 1280, height: 900 });
+  /* wavetables: a WAV of a gliding saw into 8 frames, sent to slot 3 of the simulated device, read back: JIANT FM's U1..U6
+     (.jwt records, protocol 1.7) and JIANT BYTE's USER slots (1.5); on JIANT EAR the page says where they play */
+  for (const [fw, n0, label] of [["fm", 6, "U3"], ["byte", 8, "USER 3"]]) {
+    const q = await page(`?mock=1&fw=${fw}#wt`, { width: 1280, height: 900 });
     const sr = 44100, n = sr, d = Buffer.alloc(44 + n * 2); let ph = 0;
     d.write("RIFF", 0); d.writeUInt32LE(36 + n * 2, 4); d.write("WAVEfmt ", 8); d.writeUInt32LE(16, 16); d.writeUInt16LE(1, 20); d.writeUInt16LE(1, 22);
     d.writeUInt32LE(sr, 24); d.writeUInt32LE(sr * 2, 28); d.writeUInt16LE(2, 32); d.writeUInt16LE(16, 34); d.write("data", 36); d.writeUInt32LE(n * 2, 40);
     for (let i = 0; i < n; i++) { ph += 110 * (1 + i / n) / sr; d.writeInt16LE(Math.round(20000 * (2 * (ph - Math.floor(ph)) - 1)), 44 + i * 2); }
-    await q.setInputFiles("#wtfile", { name: "glide.wav", mimeType: "audio/wav", buffer: d }); await q.waitForTimeout(1500);
-    const frames = await q.$$eval("#wtframes canvas", (x) => x.length), name = await q.inputValue("#wtname");
-    await q.click("#wtread"); await q.waitForTimeout(600);
-    await q.selectOption("#wtslot", "2"); await q.click("#wtsend"); await q.waitForTimeout(2500);
-    const sent = await q.textContent("#wtstat"), opt = await q.$eval('#wtslot option[value="2"]', (o) => o.textContent);
+    await q.setInputFiles("#wtfile", { name: "glide.wav", mimeType: "audio/wav", buffer: d }); await q.waitForTimeout(3000);
+    const frames = await q.$$eval("#wtframes canvas", (x) => x.length), name = await q.inputValue("#wtname"), slots = await q.$$eval("#wtslots .wtslot", (x) => x.length);
+    await q.click('#wtslots [data-slot="2"]'); await q.click("#wtsend"); await q.waitForTimeout(2500);
+    const sent = await q.textContent("#wtstat3"), opt = await q.textContent('#wtslots [data-slot="2"]'), how = await q.textContent("#wtwhere");
     const px = () => q.evaluate(() => window.__wtFrames.map((f) => Array.from(f, (v) => Math.round(v * 1000))));
     const before = await px();
     await q.click("#wtload"); await q.waitForTimeout(2500);
-    const after = await px(), diff = before.flat().filter((v, i) => Math.abs(v - after.flat()[i]) > 1).length;
-    const fmHidden = await (await page("?mock=1&fw=fm")).$eval('nav.views [data-go="wt"]', (e) => e.hidden);
-    ok(frames === 8 && name === "GLIDE" && /GLIDE/.test(sent) && /GLIDE/.test(opt) && diff === 0 && fmHidden,
-      `wavetables: glide.wav -> 8 frames, sent to USER 3 ("${sent}"), read back the same; hidden on FM`);
+    const after = await px(), diff = before.flat().filter((v, i) => Math.abs(v - after.flat()[i]) > (fw === "fm" ? 5 : 1)).length;
+    ok(frames === 8 && slots === n0 && name === "GLIDE" && /GLIDE/.test(sent) && /GLIDE/.test(opt) && how.includes(label) && diff === 0,
+      `wavetables (${fw}): glide.wav -> 8 frames, ${slots} slots, sent ("${sent}"), read back the same`);
+    await q.context().close();
+  }
+  /* a sample pack with no device: a library kit into KIT A, a file on B1, its length cut, saved as a .zip, emptied, opened */
+  {
+    const c = await b.newContext({ viewport: { width: 390, height: 844 }, acceptDownloads: true }), q = await c.newPage(); q.on("pageerror", (e) => errs.push(e.message)); q.on("dialog", (d) => d.accept());
+    await q.goto(URL0 + "?notour#smp"); await q.waitForTimeout(2500);
+    await q.click("#liblist .lka"); await q.waitForTimeout(2500);
+    const sel = await q.getAttribute('#pkB [data-pad="8"]', "aria-pressed");
+    await q.evaluate(() => [...document.querySelectorAll("#libtabs button")].find((x) => /Loops 140/.test(x.textContent)).click()); await q.click("#liblist .ladd"); await q.waitForTimeout(1200);
+    await q.click('[data-pad="8"]'); await q.selectOption(".pklen select", "1"); await q.waitForTimeout(200);
+    const size = await q.textContent("#pksize");
+    const [dl] = await Promise.all([q.waitForEvent("download"), q.click("#pksave")]), path = await dl.path();
+    await q.click("#pkclear"); await q.waitForTimeout(300); const none = await q.evaluate(() => window.__pack.pads.filter(Boolean).length);
+    await q.setInputFiles("#pkfile", { name: "x.zip", mimeType: "application/zip", buffer: readFileSync(path) }); await q.waitForTimeout(2500);
+    const back = await q.evaluate(() => ({ n: window.__pack.pads.filter(Boolean).length, name: window.__pack.name, max: window.__pack.pads[8] && window.__pack.pads[8].max }));
+    await q.reload(); await q.waitForTimeout(1500); const kept = await q.evaluate(() => window.__pack.pads.filter(Boolean).length);
+    ok(sel === "true" && /^9 /.test(size) && none === 0 && back.n === 9 && back.max === 1 && kept === 9, `sample pack: ${size.trim()}; ${dl.suggestedFilename()} saved, opened again (${back.n} sounds, “${back.name}”), kept over a reload`);
+    await c.close();
+  }
+  /* the sectors: every page reached with two taps, all its sector's pages in sight, no page wider than a phone; the search */
+  {
+    const m = await page("?mock=1&notour", { width: 360, height: 740 }), out = [];
+    for (const k of ["Play", "Sound", "Song", "Audio", "Device", "Help"]) {
+      await m.click(`#spaces [data-space="${k}"]`); await m.waitForTimeout(250);
+      const vs = await m.$$eval("nav.views button:not([hidden])", (x) => x.map((e) => ({ v: e.dataset.go, in: e.getBoundingClientRect().left >= 0 && e.getBoundingClientRect().right <= innerWidth })));
+      for (const { v, in: seen } of vs) { await m.click(`nav.views [data-go="${v}"]`); await m.waitForTimeout(350);
+        const r = await m.evaluate((x) => ({ on: !document.getElementById("v-" + x).hidden, w: document.documentElement.scrollWidth - innerWidth }), v); out.push([v, seen && r.on && r.w <= 0]); }
+    }
+    await m.click("#findbtn"); await m.fill("#fsq", "subir onda"); await m.keyboard.press("Enter"); await m.waitForTimeout(300);
+    const found = await m.evaluate(() => location.hash);
+    ok(out.length === 21 && out.every((x) => x[1]) && found === "#wt", `six sectors, ${out.length} pages in sight at 360 px${out.filter((x) => !x[1]).map((x) => " BAD " + x[0]).join("")}; the search finds ${found}`);
+    await m.context().close();
   }
   /* radio: the generator's pieces voted (the pretend generator of ?mock=1); a vote posted to Supabase (intercepted), a
      409 taken as done, a skip posts nothing */
@@ -261,7 +292,7 @@ try {
     const h = await page("#learn", { width: 1280, height: 900 });
     await h.evaluate((v) => window.studioGo(v), "learn"); await h.waitForTimeout(1500);
     const tiles = await h.$$eval("#lrindex .lritile", (x) => x.length);
-    await h.click("#lrindex .lrisec:nth-child(2) .lritile:nth-child(3)"); await h.waitForTimeout(800);
+    await h.click("#lrindex .lrisec:nth-child(2) > summary"); await h.click("#lrindex .lrisec:nth-child(2) .lritile:nth-child(3)"); await h.waitForTimeout(800);
     const pg = await h.evaluate(() => ({ hash: location.hash, name: document.getElementById("lrname").textContent, how: document.querySelectorAll("#lrhow li").length }));
     const frame = () => h.evaluate(() => document.getElementById("lrcanvas").toDataURL());
     const f1 = await frame(); await h.waitForTimeout(400); const f2 = await frame();
@@ -300,7 +331,7 @@ try {
     const again = await q.evaluate(() => !document.getElementById("tour").hidden);
     await q.click("#tourbtn"); await q.waitForTimeout(300);
     const reopened = await q.evaluate(() => !document.getElementById("tour").hidden);
-    ok(first && n >= 15 && lit >= 15 && !again && reopened, `the quick tour: opens the first time, ${n + 1} steps (${lit} lit), not again once done, the ? opens it`);
+    ok(first && n >= 8 && lit >= 9 && !again && reopened, `the quick tour: opens the first time, ${n + 1} steps (${lit} lit), not again once done, the ? opens it`);
   }
   /* the manuals: JIANT FM's (the interactive manual opens here), JIANT BYTE's (what its site lacks says so) */
   {
@@ -310,7 +341,7 @@ try {
       pdfs: [...document.querySelectorAll("#doclist a")].filter((a) => /cheatsheet-.*\.pdf$/.test(a.href)).length }));
     await m.click("#doclist .doc.wide .links button"); await m.waitForTimeout(1500);
     const f = await m.evaluate(() => ({ open: !document.getElementById("mantry").hidden, src: document.getElementById("f-manual").src }));
-    await m.click('[data-fw="byte"]'); await m.evaluate((v) => window.studioGo(v), "docs"); await m.waitForTimeout(2500);
+    await m.click('#fwseg [data-fw="byte"]'); await m.evaluate((v) => window.studioGo(v), "docs"); await m.waitForTimeout(2500);
     const by = await m.evaluate(() => ({ title: document.getElementById("docstitle").textContent, cards: document.querySelectorAll("#doclist .doc").length,
       // (its own cheat sheets and full manual, made on JIANT's site; never JIANT FM's)
       pdf: [...document.querySelectorAll("#doclist a")].some((a) => a.href.includes("/JIANT/docs/cheatsheet-byte-controls.pdf")) &&

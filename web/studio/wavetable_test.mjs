@@ -1,5 +1,6 @@
 /* the wavetable converter: a sine, a saw sweep and noise into 8 x 128; the SysEx packing round trip */
-import { makeTable, pack, unpack, toI16, parseInfo, period, FRAMES, LEN, CHUNKS } from "./wavetable.js";
+import { makeTable, pack, unpack, toI16, parseInfo, period, toJwt, fromJwt, parseList, FRAMES, LEN, CHUNKS } from "./wavetable.js";
+import { crc32 } from "./studio-lib.js";
 let failed = 0; const ok = (c, m) => { console.log(`wavetable: ${m}`.padEnd(86), c ? "ok" : "FAIL"); if (!c) failed++; };
 const sr = 44100, n = sr;
 const sine = Float32Array.from({ length: n }, (_, i) => Math.sin(2 * Math.PI * 220 * i / sr));
@@ -21,4 +22,11 @@ for (let c = 0; c < CHUNKS; c++) { const b = pack(i16, c); if (b.some((x) => x >
 ok(rt && rt.every((v, k) => v === i16[k]), "SysEx packing: 4 chunks of 96 seven-bit bytes, back to the same int16");
 const info = parseInfo([8, 8, 128, 0b0000101, 0, ...[..."PAD"].map((c) => c.charCodeAt(0)), 0, 0, ...[..."VOX"].map((c) => c.charCodeAt(0)), 0, 0, 0, 0, 0, 0]);
 ok(info.n === 8 && info.used[0] && !info.used[1] && info.used[2] && info.names[0] === "PAD" && info.names[2] === "VOX", "WT_INFO: slots, used bits, names");
+/* (.jwt v1, JIANT FM: the same record through firmware/src/editor_wt.c on the host: stored, read back, played) */
+const j = toJwt(ts, "GLIDE", crc32), jd = new DataView(j.buffer), jb = fromJwt(j);
+ok(j.length === 1280 && String.fromCharCode(...j.subarray(0, 4)) === "JWT1" && j[4] === 1 && j[5] === 8 && j[6] === 7 && j[7] === 8 && jd.getUint32(28, true) === 1024 && jd.getUint32(24, true) === crc32(j.subarray(32)), ".jwt: its header, its size, its CRC");
+ok(jb.name === "GLIDE" && jb.frames.every((f, k) => f.every((v, i) => Math.abs(v - ts[k][i]) < 0.005)), ".jwt: back to the same eight frames (8 bits)");
+let bad = false; try { fromJwt(j.subarray(0, 600)); } catch (_) { bad = true; } ok(bad, ".jwt cut short: refused");
+const li = parseList([1, 0, 2, 6, 5, 1, 8, 8, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0, ...[..."PAD         "].map((c) => c.charCodeAt(0)), ...Array(25).fill(0)]);
+ok(li.n === 2 && li.slots[0].used && li.slots[0].name === "PAD" && li.slots[0].playing && !li.slots[1].used && parseList([1, 4]) === null, "WT_LIST: slots, names, playing");
 console.log(failed ? `WAVETABLE TESTS FAILED (${failed})` : "wavetable tests passed"); process.exit(failed ? 1 : 0);
