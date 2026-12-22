@@ -1,0 +1,623 @@
+{
+ "title": "JIANT Dubstep (BYTE)",
+ "author": "Juan Jiant",
+ "source": "JIANT BYTE v1.9.6 beta: MUTANT and DRUM-W, rendered",
+ "license": "free to use in your music",
+ "folders": [
+  {
+   "name": "JIANT Dubstep · Kicks",
+   "items": [
+    {
+     "n": "KICK 808BOOM",
+     "f": "jiant-dubstep-byte/01-kicks/jiant-kick-808boom.flac",
+     "d": 1.5
+    },
+    {
+     "n": "KICK BREAKS",
+     "f": "jiant-dubstep-byte/01-kicks/jiant-kick-breaks.flac",
+     "d": 1.5
+    },
+    {
+     "n": "KICK DRUMW",
+     "f": "jiant-dubstep-byte/01-kicks/jiant-kick-drumw.flac",
+     "d": 1.5
+    },
+    {
+     "n": "KICK DUBROOTS",
+     "f": "jiant-dubstep-byte/01-kicks/jiant-kick-dubroots.flac",
+     "d": 1.5
+    },
+    {
+     "n": "KICK INDUSTRIAL",
+     "f": "jiant-dubstep-byte/01-kicks/jiant-kick-industrial.flac",
+     "d": 1.5
+    },
+    {
+     "n": "KICK REF",
+     "f": "jiant-dubstep-byte/01-kicks/jiant-kick-ref.flac",
+     "d": 1.5
+    },
+    {
+     "n": "KICK TECHNORAW",
+     "f": "jiant-dubstep-byte/01-kicks/jiant-kick-technoraw.flac",
+     "d": 1.5
+    }
+   ]
+  },
+  {
+   "name": "JIANT Dubstep · Snares",
+   "items": [
+    {
+     "n": "SNARE 808BOOM",
+     "f": "jiant-dubstep-byte/02-snares/jiant-snare-808boom.flac",
+     "d": 0.52
+    },
+    {
+     "n": "SNARE BREAKS",
+     "f": "jiant-dubstep-byte/02-snares/jiant-snare-breaks.flac",
+     "d": 0.29
+    },
+    {
+     "n": "SNARE DRUMW",
+     "f": "jiant-dubstep-byte/02-snares/jiant-snare-drumw.flac",
+     "d": 0.33
+    },
+    {
+     "n": "SNARE DUBROOTS",
+     "f": "jiant-dubstep-byte/02-snares/jiant-snare-dubroots.flac",
+     "d": 0.39
+    },
+    {
+     "n": "SNARE INDUSTRIAL",
+     "f": "jiant-dubstep-byte/02-snares/jiant-snare-industrial.flac",
+     "d": 0.43
+    },
+    {
+     "n": "SNARE REF",
+     "f": "jiant-dubstep-byte/02-snares/jiant-snare-ref.flac",
+     "d": 0.32
+    },
+    {
+     "n": "SNARE TECHNORAW",
+     "f": "jiant-dubstep-byte/02-snares/jiant-snare-technoraw.flac",
+     "d": 0.31
+    }
+   ]
+  },
+  {
+   "name": "JIANT Dubstep · Claps",
+   "items": [
+    {
+     "n": "CLAP 808BOOM",
+     "f": "jiant-dubstep-byte/03-claps/jiant-clap-808boom.flac",
+     "d": 0.65
+    },
+    {
+     "n": "CLAP BREAKS",
+     "f": "jiant-dubstep-byte/03-claps/jiant-clap-breaks.flac",
+     "d": 0.36
+    },
+    {
+     "n": "CLAP DRUMW",
+     "f": "jiant-dubstep-byte/03-claps/jiant-clap-drumw.flac",
+     "d": 0.39
+    },
+    {
+     "n": "CLAP DUBROOTS",
+     "f": "jiant-dubstep-byte/03-claps/jiant-clap-dubroots.flac",
+     "d": 0.48
+    },
+    {
+     "n": "CLAP INDUSTRIAL",
+     "f": "jiant-dubstep-byte/03-claps/jiant-clap-industrial.flac",
+     "d": 0.49
+    },
+    {
+     "n": "CLAP REF",
+     "f": "jiant-dubstep-byte/03-claps/jiant-clap-ref.flac",
+     "d": 0.37
+    },
+    {
+     "n": "CLAP TECHNORAW",
+     "f": "jiant-dubstep-byte/03-claps/jiant-clap-technoraw.flac",
+     "d": 0.36
+    }
+   ]
+  },
+  {
+   "name": "JIANT Dubstep · Hats",
+   "items": [
+    {
+     "n": "HAT CLOSED 808BOOM",
+     "f": "jiant-dubstep-byte/04-hats/jiant-hat-closed-808boom.flac",
+     "d": 0.1
+    },
+    {
+     "n": "HAT CLOSED BREAKS",
+     "f": "jiant-dubstep-byte/04-hats/jiant-hat-closed-breaks.flac",
+     "d": 0.06
+    },
+    {
+     "n": "HAT CLOSED DRUMW",
+     "f": "jiant-dubstep-byte/04-hats/jiant-hat-closed-drumw.flac",
+     "d": 0.06
+    },
+    {
+     "n": "HAT CLOSED DUBROOTS",
+     "f": "jiant-dubstep-byte/04-hats/jiant-hat-closed-dubroots.flac",
+     "d": 0.07
+    },
+    {
+     "n": "HAT CLOSED INDUSTRIAL",
+     "f": "jiant-dubstep-byte/04-hats/jiant-hat-closed-industrial.flac",
+     "d": 0.07
+    },
+    {
+     "n": "HAT CLOSED REF",
+     "f": "jiant-dubstep-byte/04-hats/jiant-hat-closed-ref.flac",
+     "d": 0.06
+    },
+    {
+     "n": "HAT CLOSED TECHNORAW",
+     "f": "jiant-dubstep-byte/04-hats/jiant-hat-closed-technoraw.flac",
+     "d": 0.06
+    },
+    {
+     "n": "HAT OPEN 808BOOM",
+     "f": "jiant-dubstep-byte/04-hats/jiant-hat-open-808boom.flac",
+     "d": 0.8
+    },
+    {
+     "n": "HAT OPEN BREAKS",
+     "f": "jiant-dubstep-byte/04-hats/jiant-hat-open-breaks.flac",
+     "d": 0.42
+    },
+    {
+     "n": "HAT OPEN DRUMW",
+     "f": "jiant-dubstep-byte/04-hats/jiant-hat-open-drumw.flac",
+     "d": 0.46
+    },
+    {
+     "n": "HAT OPEN DUBROOTS",
+     "f": "jiant-dubstep-byte/04-hats/jiant-hat-open-dubroots.flac",
+     "d": 0.6
+    },
+    {
+     "n": "HAT OPEN INDUSTRIAL",
+     "f": "jiant-dubstep-byte/04-hats/jiant-hat-open-industrial.flac",
+     "d": 0.61
+    },
+    {
+     "n": "HAT OPEN REF",
+     "f": "jiant-dubstep-byte/04-hats/jiant-hat-open-ref.flac",
+     "d": 0.49
+    },
+    {
+     "n": "HAT OPEN TECHNORAW",
+     "f": "jiant-dubstep-byte/04-hats/jiant-hat-open-technoraw.flac",
+     "d": 0.43
+    }
+   ]
+  },
+  {
+   "name": "JIANT Dubstep · Percs",
+   "items": [
+    {
+     "n": "BELL 808BOOM",
+     "f": "jiant-dubstep-byte/05-percs/jiant-bell-808boom.flac",
+     "d": 0.46
+    },
+    {
+     "n": "BELL BREAKS",
+     "f": "jiant-dubstep-byte/05-percs/jiant-bell-breaks.flac",
+     "d": 0.24
+    },
+    {
+     "n": "BELL DRUMW",
+     "f": "jiant-dubstep-byte/05-percs/jiant-bell-drumw.flac",
+     "d": 0.27
+    },
+    {
+     "n": "BELL DUBROOTS",
+     "f": "jiant-dubstep-byte/05-percs/jiant-bell-dubroots.flac",
+     "d": 0.35
+    },
+    {
+     "n": "BELL INDUSTRIAL",
+     "f": "jiant-dubstep-byte/05-percs/jiant-bell-industrial.flac",
+     "d": 0.36
+    },
+    {
+     "n": "BELL REF",
+     "f": "jiant-dubstep-byte/05-percs/jiant-bell-ref.flac",
+     "d": 0.28
+    },
+    {
+     "n": "BELL TECHNORAW",
+     "f": "jiant-dubstep-byte/05-percs/jiant-bell-technoraw.flac",
+     "d": 0.25
+    },
+    {
+     "n": "RIM 808BOOM",
+     "f": "jiant-dubstep-byte/05-percs/jiant-rim-808boom.flac",
+     "d": 0.1
+    },
+    {
+     "n": "RIM BREAKS",
+     "f": "jiant-dubstep-byte/05-percs/jiant-rim-breaks.flac",
+     "d": 0.06
+    },
+    {
+     "n": "RIM DRUMW",
+     "f": "jiant-dubstep-byte/05-percs/jiant-rim-drumw.flac",
+     "d": 0.07
+    },
+    {
+     "n": "RIM DUBROOTS",
+     "f": "jiant-dubstep-byte/05-percs/jiant-rim-dubroots.flac",
+     "d": 0.08
+    },
+    {
+     "n": "RIM INDUSTRIAL",
+     "f": "jiant-dubstep-byte/05-percs/jiant-rim-industrial.flac",
+     "d": 0.08
+    },
+    {
+     "n": "RIM REF",
+     "f": "jiant-dubstep-byte/05-percs/jiant-rim-ref.flac",
+     "d": 0.07
+    },
+    {
+     "n": "RIM TECHNORAW",
+     "f": "jiant-dubstep-byte/05-percs/jiant-rim-technoraw.flac",
+     "d": 0.06
+    },
+    {
+     "n": "TOM 808BOOM",
+     "f": "jiant-dubstep-byte/05-percs/jiant-tom-808boom.flac",
+     "d": 1.09
+    },
+    {
+     "n": "TOM BREAKS",
+     "f": "jiant-dubstep-byte/05-percs/jiant-tom-breaks.flac",
+     "d": 0.56
+    },
+    {
+     "n": "TOM DRUMW",
+     "f": "jiant-dubstep-byte/05-percs/jiant-tom-drumw.flac",
+     "d": 0.65
+    },
+    {
+     "n": "TOM DUBROOTS",
+     "f": "jiant-dubstep-byte/05-percs/jiant-tom-dubroots.flac",
+     "d": 0.82
+    },
+    {
+     "n": "TOM INDUSTRIAL",
+     "f": "jiant-dubstep-byte/05-percs/jiant-tom-industrial.flac",
+     "d": 0.88
+    },
+    {
+     "n": "TOM REF",
+     "f": "jiant-dubstep-byte/05-percs/jiant-tom-ref.flac",
+     "d": 0.65
+    },
+    {
+     "n": "TOM TECHNORAW",
+     "f": "jiant-dubstep-byte/05-percs/jiant-tom-technoraw.flac",
+     "d": 0.6
+    }
+   ]
+  },
+  {
+   "name": "JIANT Dubstep · Designed Hits",
+   "items": [
+    {
+     "n": "DS CLAP FLAM3",
+     "f": "jiant-dubstep-byte/06-designed-hits/jiant-ds-clap-flam3.flac",
+     "d": 0.39
+    },
+    {
+     "n": "DS CLAP ROLL5",
+     "f": "jiant-dubstep-byte/06-designed-hits/jiant-ds-clap-roll5.flac",
+     "d": 0.65
+    },
+    {
+     "n": "DS KICK 808SUB",
+     "f": "jiant-dubstep-byte/06-designed-hits/jiant-ds-kick-808sub.flac",
+     "d": 1.5
+    },
+    {
+     "n": "DS KICK GLUE",
+     "f": "jiant-dubstep-byte/06-designed-hits/jiant-ds-kick-glue.flac",
+     "d": 1.5
+    },
+    {
+     "n": "DS SNARE BODY F",
+     "f": "jiant-dubstep-byte/06-designed-hits/jiant-ds-snare-body-f.flac",
+     "d": 0.3
+    },
+    {
+     "n": "DS SNARE BODY G",
+     "f": "jiant-dubstep-byte/06-designed-hits/jiant-ds-snare-body-g.flac",
+     "d": 0.31
+    },
+    {
+     "n": "DS SNARE FAT",
+     "f": "jiant-dubstep-byte/06-designed-hits/jiant-ds-snare-fat.flac",
+     "d": 0.32
+    },
+    {
+     "n": "DS SNARE FLAM2",
+     "f": "jiant-dubstep-byte/06-designed-hits/jiant-ds-snare-flam2.flac",
+     "d": 0.34
+    }
+   ]
+  },
+  {
+   "name": "JIANT Dubstep · Drum Loops 140",
+   "items": [
+    {
+     "n": "140 HALFTIME 1 808BOOM",
+     "f": "jiant-dubstep-byte/07-drum-loops-140/jiant-140-halftime-1-808boom.flac",
+     "d": 3.43
+    },
+    {
+     "n": "140 HALFTIME 1 DRUMW",
+     "f": "jiant-dubstep-byte/07-drum-loops-140/jiant-140-halftime-1-drumw.flac",
+     "d": 3.43
+    },
+    {
+     "n": "140 HALFTIME 1 INDUSTRIAL",
+     "f": "jiant-dubstep-byte/07-drum-loops-140/jiant-140-halftime-1-industrial.flac",
+     "d": 3.43
+    },
+    {
+     "n": "140 HALFTIME 1 REF",
+     "f": "jiant-dubstep-byte/07-drum-loops-140/jiant-140-halftime-1-ref.flac",
+     "d": 3.43
+    },
+    {
+     "n": "140 HALFTIME 2 808BOOM",
+     "f": "jiant-dubstep-byte/07-drum-loops-140/jiant-140-halftime-2-808boom.flac",
+     "d": 3.43
+    },
+    {
+     "n": "140 HALFTIME 2 DRUMW",
+     "f": "jiant-dubstep-byte/07-drum-loops-140/jiant-140-halftime-2-drumw.flac",
+     "d": 3.43
+    },
+    {
+     "n": "140 HALFTIME 2 INDUSTRIAL",
+     "f": "jiant-dubstep-byte/07-drum-loops-140/jiant-140-halftime-2-industrial.flac",
+     "d": 3.43
+    },
+    {
+     "n": "140 HALFTIME 2 REF",
+     "f": "jiant-dubstep-byte/07-drum-loops-140/jiant-140-halftime-2-ref.flac",
+     "d": 3.43
+    },
+    {
+     "n": "140 HALFTIME 3 808BOOM",
+     "f": "jiant-dubstep-byte/07-drum-loops-140/jiant-140-halftime-3-808boom.flac",
+     "d": 3.43
+    },
+    {
+     "n": "140 HALFTIME 3 DRUMW",
+     "f": "jiant-dubstep-byte/07-drum-loops-140/jiant-140-halftime-3-drumw.flac",
+     "d": 3.43
+    },
+    {
+     "n": "140 HALFTIME 3 INDUSTRIAL",
+     "f": "jiant-dubstep-byte/07-drum-loops-140/jiant-140-halftime-3-industrial.flac",
+     "d": 3.43
+    },
+    {
+     "n": "140 HALFTIME 3 REF",
+     "f": "jiant-dubstep-byte/07-drum-loops-140/jiant-140-halftime-3-ref.flac",
+     "d": 3.43
+    },
+    {
+     "n": "140 HALFTIME 4 808BOOM",
+     "f": "jiant-dubstep-byte/07-drum-loops-140/jiant-140-halftime-4-808boom.flac",
+     "d": 3.43
+    },
+    {
+     "n": "140 HALFTIME 4 DRUMW",
+     "f": "jiant-dubstep-byte/07-drum-loops-140/jiant-140-halftime-4-drumw.flac",
+     "d": 3.43
+    },
+    {
+     "n": "140 HALFTIME 4 INDUSTRIAL",
+     "f": "jiant-dubstep-byte/07-drum-loops-140/jiant-140-halftime-4-industrial.flac",
+     "d": 3.43
+    },
+    {
+     "n": "140 HALFTIME 4 REF",
+     "f": "jiant-dubstep-byte/07-drum-loops-140/jiant-140-halftime-4-ref.flac",
+     "d": 3.43
+    }
+   ]
+  },
+  {
+   "name": "JIANT Dubstep · MUTANT One-Shots F1",
+   "items": [
+    {
+     "n": "MUTANT BELL F1",
+     "f": "jiant-dubstep-byte/08-mutant-one-shots-f1/jiant-mutant-bell-f1.flac",
+     "d": 1.5
+    },
+    {
+     "n": "MUTANT CRUSH F1",
+     "f": "jiant-dubstep-byte/08-mutant-one-shots-f1/jiant-mutant-crush-f1.flac",
+     "d": 1.5
+    },
+    {
+     "n": "MUTANT DROP F1",
+     "f": "jiant-dubstep-byte/08-mutant-one-shots-f1/jiant-mutant-drop-f1.flac",
+     "d": 1.5
+    },
+    {
+     "n": "MUTANT GROWL F1",
+     "f": "jiant-dubstep-byte/08-mutant-one-shots-f1/jiant-mutant-growl-f1.flac",
+     "d": 1.5
+    },
+    {
+     "n": "MUTANT METAL F1",
+     "f": "jiant-dubstep-byte/08-mutant-one-shots-f1/jiant-mutant-metal-f1.flac",
+     "d": 1.5
+    },
+    {
+     "n": "MUTANT OI BOI F1",
+     "f": "jiant-dubstep-byte/08-mutant-one-shots-f1/jiant-mutant-oi-boi-f1.flac",
+     "d": 1.5
+    },
+    {
+     "n": "MUTANT RIDDIM F1",
+     "f": "jiant-dubstep-byte/08-mutant-one-shots-f1/jiant-mutant-riddim-f1.flac",
+     "d": 1.5
+    },
+    {
+     "n": "MUTANT RISER F1",
+     "f": "jiant-dubstep-byte/08-mutant-one-shots-f1/jiant-mutant-riser-f1.flac",
+     "d": 1.5
+    },
+    {
+     "n": "MUTANT SQUELCH F1",
+     "f": "jiant-dubstep-byte/08-mutant-one-shots-f1/jiant-mutant-squelch-f1.flac",
+     "d": 1.5
+    },
+    {
+     "n": "MUTANT STUTTER F1",
+     "f": "jiant-dubstep-byte/08-mutant-one-shots-f1/jiant-mutant-stutter-f1.flac",
+     "d": 1.5
+    },
+    {
+     "n": "MUTANT TALKER F1",
+     "f": "jiant-dubstep-byte/08-mutant-one-shots-f1/jiant-mutant-talker-f1.flac",
+     "d": 1.5
+    },
+    {
+     "n": "MUTANT WAH F1",
+     "f": "jiant-dubstep-byte/08-mutant-one-shots-f1/jiant-mutant-wah-f1.flac",
+     "d": 1.5
+    },
+    {
+     "n": "MUTANT WOW F1",
+     "f": "jiant-dubstep-byte/08-mutant-one-shots-f1/jiant-mutant-wow-f1.flac",
+     "d": 1.5
+    },
+    {
+     "n": "MUTANT WUB F1",
+     "f": "jiant-dubstep-byte/08-mutant-one-shots-f1/jiant-mutant-wub-f1.flac",
+     "d": 1.5
+    },
+    {
+     "n": "MUTANT YOI F1",
+     "f": "jiant-dubstep-byte/08-mutant-one-shots-f1/jiant-mutant-yoi-f1.flac",
+     "d": 1.5
+    },
+    {
+     "n": "MUTANT YOYO F1",
+     "f": "jiant-dubstep-byte/08-mutant-one-shots-f1/jiant-mutant-yoyo-f1.flac",
+     "d": 1.5
+    },
+    {
+     "n": "MUTANT YOY F1",
+     "f": "jiant-dubstep-byte/08-mutant-one-shots-f1/jiant-mutant-yoy-f1.flac",
+     "d": 1.5
+    }
+   ]
+  },
+  {
+   "name": "JIANT Dubstep · MUTANT Loops 140 Fm",
+   "items": [
+    {
+     "n": "140 BELL RIFF Fm",
+     "f": "jiant-dubstep-byte/09-mutant-loops-140-fm/jiant-140-bell-riff-fm.flac",
+     "d": 3.43
+    },
+    {
+     "n": "140 CRUSH RIFF Fm",
+     "f": "jiant-dubstep-byte/09-mutant-loops-140-fm/jiant-140-crush-riff-fm.flac",
+     "d": 3.43
+    },
+    {
+     "n": "140 DROP RIFF Fm",
+     "f": "jiant-dubstep-byte/09-mutant-loops-140-fm/jiant-140-drop-riff-fm.flac",
+     "d": 3.43
+    },
+    {
+     "n": "140 GROWL RIFF Fm",
+     "f": "jiant-dubstep-byte/09-mutant-loops-140-fm/jiant-140-growl-riff-fm.flac",
+     "d": 3.43
+    },
+    {
+     "n": "140 METAL RIFF Fm",
+     "f": "jiant-dubstep-byte/09-mutant-loops-140-fm/jiant-140-metal-riff-fm.flac",
+     "d": 3.43
+    },
+    {
+     "n": "140 OI BOI RIFF Fm",
+     "f": "jiant-dubstep-byte/09-mutant-loops-140-fm/jiant-140-oi-boi-riff-fm.flac",
+     "d": 3.43
+    },
+    {
+     "n": "140 RIDDIM RIFF Fm",
+     "f": "jiant-dubstep-byte/09-mutant-loops-140-fm/jiant-140-riddim-riff-fm.flac",
+     "d": 3.43
+    },
+    {
+     "n": "140 RISER RIFF Fm",
+     "f": "jiant-dubstep-byte/09-mutant-loops-140-fm/jiant-140-riser-riff-fm.flac",
+     "d": 3.43
+    },
+    {
+     "n": "140 SQUELCH RIFF Fm",
+     "f": "jiant-dubstep-byte/09-mutant-loops-140-fm/jiant-140-squelch-riff-fm.flac",
+     "d": 3.43
+    },
+    {
+     "n": "140 STUTTER RIFF Fm",
+     "f": "jiant-dubstep-byte/09-mutant-loops-140-fm/jiant-140-stutter-riff-fm.flac",
+     "d": 3.43
+    },
+    {
+     "n": "140 TALKER RIFF Fm",
+     "f": "jiant-dubstep-byte/09-mutant-loops-140-fm/jiant-140-talker-riff-fm.flac",
+     "d": 3.43
+    },
+    {
+     "n": "140 WAH RIFF Fm",
+     "f": "jiant-dubstep-byte/09-mutant-loops-140-fm/jiant-140-wah-riff-fm.flac",
+     "d": 3.43
+    },
+    {
+     "n": "140 WOW RIFF Fm",
+     "f": "jiant-dubstep-byte/09-mutant-loops-140-fm/jiant-140-wow-riff-fm.flac",
+     "d": 3.43
+    },
+    {
+     "n": "140 WUB RIFF Fm",
+     "f": "jiant-dubstep-byte/09-mutant-loops-140-fm/jiant-140-wub-riff-fm.flac",
+     "d": 3.43
+    },
+    {
+     "n": "140 YOI RIFF Fm",
+     "f": "jiant-dubstep-byte/09-mutant-loops-140-fm/jiant-140-yoi-riff-fm.flac",
+     "d": 3.43
+    },
+    {
+     "n": "140 YOYO RIFF Fm",
+     "f": "jiant-dubstep-byte/09-mutant-loops-140-fm/jiant-140-yoyo-riff-fm.flac",
+     "d": 3.43
+    },
+    {
+     "n": "140 YOY RIFF Fm",
+     "f": "jiant-dubstep-byte/09-mutant-loops-140-fm/jiant-140-yoy-riff-fm.flac",
+     "d": 3.43
+    }
+   ]
+  }
+ ]
+}
