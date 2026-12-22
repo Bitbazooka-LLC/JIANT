@@ -35,7 +35,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 BLOCKS, BLK, KEEP = 20, 0x30, 0x2F
-KEEP_OLD = 32                                    # (0.9.9-beta4) the milestones in web/CLASSIC (V10.8.57: 13 of them; V10.8.76: 16, so 16 dropped v0.9.9-par12, a stable reference; V10.8.99: 26, so 24 dropped it again and split-beta.yml refused the V10.9.00 beta; tests/test_installer_channels.py now checks it)
+KEEP_OLD = 40                                    # (0.9.9-beta4) the milestones in web/CLASSIC (V10.8.57: 13 of them; V10.8.76: 16, so 16 dropped v0.9.9-par12, a stable reference; V10.8.99: 26, so 24 dropped it again and split-beta.yml refused the V10.9.00 beta; tests/test_installer_channels.py now checks it) (V10.9.57: 33 with V10.9.55 kept, so 40)
 SAFE = re.compile(r"felucca-[A-Za-z0-9.-]+\.fwsc")
 
 
