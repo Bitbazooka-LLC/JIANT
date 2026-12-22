@@ -54,7 +54,7 @@ enum { MT_NONE, MT_T, MT_K, MT_CH, MT_W, MT_Y };
 /* a track's (MUTANT is mono): the CHAIN's l1 l2 (the splits) e0 e1 e2 (the bands'), TALK's formants' states, the
  * consonant's filter, its envelope (Q15), the note's age (samples, to 70 ms), the noise */
 static struct { int32_t ch[5], f[6], c[2]; uint16_t be, age; uint32_t ns; } mt_mx[NTRK] __attribute__((section(".eu_keep.mt")));
-static const int32_t MT_CT[3] = {4200, 7000, 9000};     /* (the bands' targets, their mean |x|: low, mid (the body), high) */
+static const int32_t MT_CT[3] = {4200, 7000, 6000};   /* (V10.9.59: the highs' 6000, were 9000) */     /* (the bands' targets, their mean |x|: low, mid (the body), high) */
 static __attribute__((noinline)) int32_t mt_log2(uint32_t u)   /* log2 u, Q12 (~0.01 octave) */
 {
     int32_t n = 31 - __builtin_clz(u | 1u), f = (int32_t)(((u << (31 - n)) >> 19) & 0xFFFu);
@@ -77,6 +77,19 @@ static void mutant_note_on(track_t *t, voice_t *v)
     v->s[2] = 0;                                         /* (the gesture from the note's start: its beats) */
     v->s[3] = (int32_t)deq_beat;
 }
+/* (V10.9.59, a user: "mutant suena horrible") the saw's and the square's edges band-limited (a polyBLEP: the two
+ * samples round each jump rounded off, so its images above Nyquist no longer fold back as the metallic "birds");
+ * mt_dt the note's phase step, Q16 of a cycle (mutant_render) */
+static uint32_t mt_dt;
+static int32_t mt_blep(uint32_t t)                       /* t the phase Q16 past the jump: the residual, Q15 */
+{
+    uint32_t d = mt_dt;
+    int32_t x;
+    if (d < 2u) return 0;
+    if (t < d) { x = (int32_t)((t << 15) / d); return 2 * x - (x * x >> 15) - 32768; }
+    if (t > 65535u - d) { x = (int32_t)(((t - 65536u) << 15) / (int32_t)d); return (x * x >> 15) + 2 * x + 32768; }
+    return 0;
+}
 static __attribute__((noinline)) int32_t mt_osc(uint32_t w, uint32_t ph, uint32_t ph2, uint32_t hp, int32_t mo)
 {
     int32_t a, b;
@@ -86,9 +99,14 @@ static __attribute__((noinline)) int32_t mt_osc(uint32_t w, uint32_t ph, uint32_
                                                          * phase, its subharmonic growl) */
     case MT_WUB: return SINE[(ph + (uint32_t)(SINE[ph >> 22] * mo) * 400u) >> 22];   /* (a sine bent by itself: ~2.4 rad) */
     case MT_GRL: return SINE[(ph + (uint32_t)(SINE[(ph << 1) >> 22] * mo) * 420u) >> 22];   /* (FM'd an octave up) */
-    case MT_SQR: return (ph >> 16) < 32768u + (uint32_t)mo * 200u ? 30000 : -30000;
+    case MT_SQR: {                                       /* (its edges at 0 and at the width, each band-limited) */
+        uint32_t t = ph >> 16, pw = 32768u + (uint32_t)mo * 200u;
+        pw = pw > 63000u ? 63000u : pw;
+        a = t < pw ? 30000 : -30000;
+        return a + ((mt_blep(t) - mt_blep((t - pw) & 0xFFFFu)) * 30000 >> 15);
+    }
     default:                                             /* SAW: a saw and its twin */
-        a = (int32_t)(ph >> 16) - 32768; b = (int32_t)(ph2 >> 16) - 32768;
+        a = (int32_t)(ph >> 16) - 32768 - mt_blep(ph >> 16); b = (int32_t)(ph2 >> 16) - 32768 - mt_blep(ph2 >> 16);
         return (a + b) >> 1;
     }
 }
@@ -167,7 +185,7 @@ static void mutant_render(track_t *t, voice_t *v, int32_t *out, uint32_t n, cons
 {
     const int16_t *p = t->p;
     int32_t mo = clamp(p[P_E1] + ((m->shape - (64 << 8)) >> 8), 0, 127), am = clamp(p[P_E6], 0, 127), md, dg;
-    int32_t md0, wb, mb, dm, gt, dgt, cgn[3], gn[3], fr;
+    int32_t md0, wb, mb, dm, gt, dgt, cgn[3], gn[3], fr, hm;
     uint32_t pat, pi, sp, cq, ea[3], w0, w1, i, b = deq_beat, d, inc = m->inc, inc2, ds;
     int32_t dv = clamp(p[P_E2], 0, 127), drv = 4096 + dv * 240, sub = 60 * 258;
     uint32_t vi = (uint32_t)clamp(p[P_E7], 0, 13), at = (uint32_t)clamp(p[P_E3], 0, 5);
@@ -194,15 +212,20 @@ static void mutant_render(track_t *t, voice_t *v, int32_t *out, uint32_t n, cons
     mb = mo; mo = md0 << 7; dm = ((md - md0) << 7) / (int32_t)(n ? n : 1u);   /* (the gesture, Q22: a ramp) */
     inc2 = inc + (inc >> 12) * (uint32_t)(2 + (mb + ((127 - mb) * md >> 15)) / 8);   /* (the twin: up to ~0.4 %) */
     /* the hold at the references' ~5 kHz on the note's cycle (ds steps a cycle, R / f0: its images stay harmonics) */
-    ds = dv >= 8 ? 5080u * 97391u / (inc | 1u) : 0u;
+    mt_dt = inc >> 16;
+    /* (V10.9.59) the hold and the crush only past DRIVE 96 (were from 8 and 64): DRIVE below it the clean drive and the
+     * CHAIN; the hold's share 0 -> 5/8 from 96 to 127, the crush past 110 (CRUSH and its kind there) */
+    ds = dv > 96 ? 5080u * 97391u / (inc | 1u) : 0u;
     ds = ds > 1024u ? 1024u : ds < 4u && ds ? 4u : ds;
-    cq = dv > 64 ? (uint32_t)((dv - 64) * md >> 15) * 6u / 63u : 0u;   /* (the bitcrush: up to 6 bits off) */
+    cq = dv > 110 ? (uint32_t)((dv - 110) * md >> 15) * 6u / 17u : 0u;   /* (the bitcrush: up to 6 bits off) */
+    hm = dv > 96 ? (dv - 96) * 5 * 256 / (31 * 8) : 0;   /* (the hold's share, Q8: 5/8 at 127) */
     dg = 4096 + dv * 96;                                 /* (the CHAIN's clipper) */
     {   /* the CHAIN's gains for this block, from its bands' levels (p: DRIVE's, three OTTs at the top) */
         uint32_t j;
         for (j = 0; j < 3u; j++) {
             int32_t o = (dv * 115 >> 7) * (mt_log2((uint32_t)MT_CT[j]) - mt_log2((uint32_t)ch[2 + j] + 16u)) >> 7;
-            cgn[j] = (int32_t)(dx_pow2((uint32_t)(16384 + clamp(o, -3 * 4096, 3 * 4096))) >> 8);   /* (Q12) */
+            cgn[j] = (int32_t)(dx_pow2((uint32_t)(16384 + clamp(o, -3 * 4096, j == 2u ? 4096 : 3 * 4096))) >> 8);   /* (Q12;
+                                                         * V10.9.59: the highs lifted +6 dB at most, were +18: the fizz) */
             ea[j] = 0;
         }
     }
@@ -231,7 +254,7 @@ static void mutant_render(track_t *t, voice_t *v, int32_t *out, uint32_t n, cons
         if (!ds) sh = y;
         else { uint32_t sg = ((v->ph[0] >> 20) * ds) >> 12;   /* (the cycle's step) */
                if (sg != dclk) dclk = sg, sh = y; }
-        y += (sh - y) * 5 >> 3;                          /* (the hold 5/8 in: its images ~-8 dB) */
+        y += (sh - y) * hm >> 8;                         /* (the hold, up to 5/8 in: its images ~-8 dB) */
         y = cq ? y >> cq << cq : y;
         y = clamp(y, -200000, 200000) >> 1;
         {   /* the CHAIN: three bands, each to its target, then the clipper */
