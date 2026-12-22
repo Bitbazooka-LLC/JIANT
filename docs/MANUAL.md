@@ -4205,4 +4205,4 @@ install JIANT. Going straight from another custom firmware has bricked an FM-1.
 
 ---
 
-If you resonate with my work, consider supporting me on Ko-fi (https://ko-fi.com/juanjiant) — in Argentina: Cafecito (https://cafecito.app/juanjiant).
+If you resonate with my work, consider supporting me on Gumroad (https://jiantsound.gumroad.com/l/irnjjm) — in Argentina: Cafecito (https://cafecito.app/juanjiant).

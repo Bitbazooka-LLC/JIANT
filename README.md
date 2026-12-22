@@ -269,7 +269,7 @@ that wrote or read where it should not. **Take a photo of it**, then power on an
 the CRASH line until power-off. Report both, with the version you installed, on the JIANT Discord server
 (GitHub issues are closed).
 
-> 🫶 If you resonate with my work, consider supporting me on **[Ko-fi](https://ko-fi.com/juanjiant)** (in Argentina:
+> 🫶 If you resonate with my work, consider supporting me on **[Gumroad](https://jiantsound.gumroad.com/l/irnjjm)** (in Argentina:
 > **[Cafecito](https://cafecito.app/juanjiant)**). Thanks for all the good energy, hope you enjoy this little beast ✨🎹
 
 ## Building and testing
@@ -2220,7 +2220,7 @@ The HUD skin, fixed (every finding of the HUD audit), and a faster screen there.
 - **STRETCH over REPEAT**: the other knob's result is the base now, so REPEAT x2 then STRETCH x2 stretches the
   repeats (it went back to the sequence before the repeat); the same knob still works from its own base.
 - **ABOUT / CREDITS** opens on the project's own information (JIANT FM for the MVAVE FM-1, by Juan Jiant, Argentina:
-  the site, the videos, Ko-fi and Cafecito), Felucca's credits and licences below as before.
+  the site, the videos, Gumroad and Cafecito), Felucca's credits and licences below as before.
 - **GEN screen**: the body is cleared once on entering, not on every knob or page (it flickered).
 - **MIDI CC for the engine's knobs** (asked on YouTube): CC16–23 set the engine's eight values (EDIT 1 / EDIT 2's
   knobs, E1–E8, whatever the engine), CC102 / CC103 the post filter's cutoff / resonance, CC104 DRIVE, CC105 SUSTAIN;
