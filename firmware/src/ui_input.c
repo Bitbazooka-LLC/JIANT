@@ -1449,6 +1449,16 @@ static void song_tap(uint32_t p)
     ar_bar = (uint16_t)ar_max();
     ar_sync();
 }
+extern volatile uint8_t clay_pk_said;
+static uint8_t clay_told;                               /* (V10.9.58) the tracks told so far, a power-on */
+static void clay_poll(void)                             /* (V10.9.58, each frame) the first CLAY punch-in key of a track:
+                                                         * why no note */
+{
+    if (clay_pk_said & (uint8_t)~clay_told) {
+        clay_told |= clay_pk_said;
+        ui_message("CLAY KEYS ON \xB7 OFF: SEQ>CLAY NOKEY");
+    }
+}
 static void fr_poll(void)                               /* (V10.9.29, each frame) COUNT-IN FREE's take: what came of it */
 {
     static uint8_t was;
@@ -2858,7 +2868,8 @@ static void ui_input_frame(void)
     if (!ui.menu)
         usb_serial_apply();                             /* (MENU > USB SERIAL: when the menu has closed) */
     if (scr_input(pressed, notes))                      /* MENU > SCREEN OFF: dark, or the wake gesture: swallowed */
-        return;                                         /* (before the buttons' timers: no tap or hold after it) */
+        return;
+    clay_poll();                                         /* (before the buttons' timers: no tap or hold after it) */
     home = btn_hold(&ui.home_t0, B_HOME, now, 1);
     rec = btn_hold(&ui.rec_t0, B_REC, now, 0);          /* (a tap; held, the REC layer: ui_layer.c) */
     seq = btn_hold(&ui.seq_t0, B_SEQ, now, !ui.menu && !dlg_on());

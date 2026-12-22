@@ -297,12 +297,15 @@ static int clay_keys(const track_t *t)               /* (seq.c kb_map, the page'
  * OCT-/+, 1/2 TEMPO, DEC-/+, STUTTER 1/8 1/16, ATK+, ARP / a kit's FILL, RANDOM) on the CLAY track alone, held (or as
  * the key's MODE), recorded on the punch-in lane as the FX layer's; the other keys play and strike its MOD as before.
  * keyboard_block (RAM) through CLAY_PK; let go, PERF_KP as a layer's key */
+volatile uint8_t clay_pk_said;                         /* (V10.9.58) a track's CLAY punch-in key pressed */
 static __attribute__((noinline)) int clay_pk(uint32_t k)
 {
     uint32_t e = perf_key(k), s = perf_slot(k);
     if (!clay_keys(&trk[song.sel]) || e >= PF_N || !(PF_BIT(e) & (PF_MIDI | PF_LOOPS)) || pk.edit ||
         (s < PK_KEYS && pk.e[s] && (pk.o[s] >> 4 & 3u)))   /* (a key LATCH or QUANT in the editor: its note) */
         return 0;
+    clay_pk_said |= (uint8_t)(1u << (song.sel & 7u));   /* (V10.9.58, Balto: "middle keys silent, upper arps") the UI
+                                                         * says why, once a track a power-on (ui_input.c fr_poll) */
     pk.exd |= PF_BIT(e); pk.exs |= PF_BIT(e);           /* (seq.c pk_target's, its track alone; not called: it stays
                                                          * inlined in the sound's perf_kpress. The FX layer's own press
                                                          * sets the key's back) */

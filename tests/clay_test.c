@@ -92,6 +92,9 @@ int main(void)
         song.sel = (uint8_t)tr; kb_prev = 0;
         fm1_in.notes = 1u << k; keyboard_block(); blocks(4);
         okd = k < 27u && (kb_layer >> k & 1u) && trk[tr].pfx_pit == -192 && trk[o].pfx_pit == 0 && kb_note[k] == KB_SILENT;
+        ui.msg[0] = 0; clay_told = 0; clay_poll();                     /* (V10.9.58) why no note: said (ui_input's, each frame) */
+        okd &= str_len(ui.msg) > 12u && !memcmp(ui.msg, "CLAY KEYS ON", 12);
+        if (!okd) printf("  (msg %s said %u)\n", ui.msg, clay_pk_said);
         fm1_in.notes = 0; keyboard_block(); blocks(4);
         ok = okd && trk[tr].pfx_pit == 0 && !(kb_layer >> k & 1u) && !(perf_held & PF_BIT(PF_OCTD));
         bad += check("clay KEYS ON: D4 OCT- a punch-in on the CLAY track alone while held, gone let go", ok);
@@ -217,7 +220,7 @@ int main(void)
         clay[tr][CL_RUN] = 1;
         blocks(32);
         key_on(0u, t);
-        rec_clear();
+        se_do(SE_CLEAR, 0);                         /* (V10.9.47: REC's CLEAR gone, SEQ + F3 the same) */
         blocks(128);
         ok = !clay_on(tr) && !clay_dn[tr] && !clay_nn[tr] && !form_lit[tr];
         for (k = 0; k < FORM_G; k++) ok &= !form_st[tr].g[k].fl;
