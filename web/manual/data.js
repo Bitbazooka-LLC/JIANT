@@ -647,6 +647,8 @@ recipes: [
 
 // ------------------------------------------------------------------------------------------- what's new (README's changelog, digested)
 news: [
+  {v: "V10.9.59 (beta)", items: [
+    ["MUTANT más limpio: sin aliasing metálico, la degradación lo-fi solo con DRIVE alto, mucha menos chicharra.", "MUTANT cleaner: no metallic aliasing, the lo-fi only with DRIVE high, far less fizz."]]},
   {v: "V10.9.58 (beta)", items: [
     ["Con DRONE CLAY y sus teclas, la primera tecla de punch-in avisa CLAY KEYS ON y dónde apagarlas (NOKEY).", "With DRONE CLAY and its keys, the first punch-in key says CLAY KEYS ON and where to turn them off (NOKEY)."]]},
   {v: "V10.9.57 (beta)", items: [

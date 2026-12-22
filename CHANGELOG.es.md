@@ -6,6 +6,7 @@ Firmware personalizado para el M-VAVE FM-1, de Juan Jiant. Primero la versión m
 
 | Versión | Fecha | Estado |
 | --- | --- | --- |
+| V10.9.59 | 2026-12-22 | Beta (la beta del instalador) |
 | V10.9.58 | 2026-12-22 | Beta (la beta del instalador) |
 | V10.9.57 | 2026-12-22 | Versión pública (la primera del instalador, el emulador del sitio) |
 | V10.9.56 | 2026-12-21 | Beta (la beta del instalador) |
@@ -86,6 +87,10 @@ Antes de instalar, revisá los apartados **Compatibilidad**.
 
 ---
 
+## V10.9.59 (beta) — MUTANT más limpio (2026-12-22)
+
+- **MUTANT**: SAW y SQR sin aliasing; la degradación desde DRIVE 96 y el crush desde 110 (antes 8 y 64); los agudos de la cadena de cuerpo +6 dB como mucho (antes +18).
+
 ## V10.9.58 (beta) — Las teclas de DRONE CLAY avisan (2026-12-22)
 
 - **DRONE CLAY**: la primera tecla de punch-in de una pista con las teclas de CLAY dice CLAY KEYS ON y dónde está NOKEY.
@@ -142,7 +147,7 @@ Antes de instalar, revisá los apartados **Compatibilidad**.
 
 ## V10.9.47 (beta) — la canción en tres gestos, MUTANT, DRUM-X REF, ROOM y GRAIN (2026-12-19)
 
-Todo lo de las betas V10.9.28 a V10.9.47 (ver el manual, [Lo nuevo en la beta V10.9.48](docs/MANUAL.es.md#lo-nuevo-en-la-beta-v10958-desde-v10926)):
+Todo lo de las betas V10.9.28 a V10.9.47 (ver el manual, [Lo nuevo en la beta V10.9.48](docs/MANUAL.es.md#lo-nuevo-en-la-beta-v10959-desde-v10926)):
 
 - **La canción en tres gestos**: SAVE + F3–B3 captura la música en la parte A–D, PLAY + F3–B3 toca una parte, REC + F3–B3 escribe la canción de a una vuelta (C4 deshace, D4 vacía, la canción se ve grande); SAVE + REC guarda todo; SAVE + KNOB 3 PLAY: PART / SONG. Ya no están: la cadena rápida, SAVE + C4–F4 y OVERWRITE?, el RECALL de SAVE + OCT−, SONG REC, las teclas CLEAR / UNDO / Q de REC.
 - **MUTANT**, un motor de bajos de dubstep en el lugar de ADDITIVE; WHEEL suma los BARS aditivos 16–19.
