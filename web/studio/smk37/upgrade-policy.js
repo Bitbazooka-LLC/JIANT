@@ -11,8 +11,7 @@ export function classify(text) {
 
 export const runningJiantMessage =
   'Este teclado ya ejecuta JIANT. Las versiones SMK RAM-only no permiten iniciar M-UPGRADE desde JIANT. ' +
-  'La actualización directa está bloqueada. Para cambiar de versión necesitás una vía de recuperación compatible con tu modelo. ' +
-  'Conservá el firmware oficial de M-VAVE y consultá las instrucciones de recuperación antes de escribir.';
+  'Para cambiar de versión o volver a M-VAVE usá JIANT SMK Rescue, la app de Android de esta misma página.';
 
 // Revalidate the identity at the actual start of the transfer.
 export async function installFrom(up, image, product, step, expected) {
