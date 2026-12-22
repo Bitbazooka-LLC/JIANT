@@ -3,6 +3,10 @@
 - `jiant-fm-en.mp4` / `jiant-fm-es.mp4`: JIANT FM V10.8.96, BIO Synthetic System: the round UI, the living background,
   DRONE CLAY, GEN's ostinato bass and modal harmony, SEQ EDIT live moves (music: GEN MINIMAL TECHNO, seed 6, 118 BPM,
   rendered by the emulator). Its titles are on screen in both languages, so it has no `.vtt`.
+- `jiant-fm-tutorial-en.mp4` / `-es.mp4`: the JIANT FM V10.9.60 tutorial: a wavetable from Studio into U1 and played on WAVE,
+  a funk made step by step (the song's gestures, ARRANGE), then what is new (MUTANT, DRUM-X's REF kicks, ANALOG ACID, COMB on
+  WAVE); its words on screen (no subtitles), the panel lit as it is pressed. Footage from the firmware's own engines and screen
+  (tools/video/capture_tut2.c, compose_tut2.py in the firmware branch), Studio's pages driven by Playwright (?mock=1).
 - `jiant-ear-en.mp4`: JIANT EAR, its engines (DRUM-S, SAMPLER, GRAIN), REC and the FX, on the emulator's screen.
 - `jiant-ear-jungle-en.mp4` / `-es.mp4`: the JIANT EAR tutorial, a WAV to a jungle (its words on screen, no subtitles); also at the
   top of the EAR guide (`ear/guia/`).
