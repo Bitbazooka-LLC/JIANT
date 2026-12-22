@@ -1,7 +1,7 @@
 # JIANT FM — User Manual
 
 **JIANT FM V10.9.26 · BIO Synthetic System, for the M-VAVE FM-1** (public release; the beta V10.9.51 is in
-[New in the beta V10.9.51](#new-in-the-beta-v10959-since-v10926), what changed since V10.9.20 is in
+[New in the beta V10.9.51](#new-in-the-beta-v10960-since-v10926), what changed since V10.9.20 is in
 [New in V10.9.26](#new-in-v10926-since-v10925), since V10.9.07 in
 [New in V10.9.20](#new-in-v10920-since-v10907), since V10.9.03 in
 [New in V10.9.07](#new-in-v10907-since-v10903), since V10.9.02 in
@@ -54,13 +54,14 @@ public version) or earlier: [What's new in this version](#whats-new-in-this-vers
 
 ## What's new in this version
 
-### New in the beta V10.9.59 (since V10.9.26)
+### New in the beta V10.9.60 (since V10.9.26)
 
-The beta V10.9.59 (the installer's beta and the site's emulator) brings everything from the betas V10.9.28 to V10.9.59.
+The beta V10.9.60 (the installer's beta and the site's emulator) brings everything from the betas V10.9.28 to V10.9.60.
 
-- **MUTANT cleaner** (V10.9.59): its SAW and SQR band-limited (no more metallic aliasing up the keyboard); DRIVE is
-  saturation and body up to 96, the lo-fi hold from 96 and the bitcrush from 110 (were from 8 and 64); the body chain lifts
-  the highs +6 dB at most (was +18): far less fizz. CRUSH keeps its crush.
+- **MUTANT cleaner, with more body** (V10.9.59–V10.9.60): its SAW and SQR band-limited (no more metallic aliasing up the
+  keyboard); a BODY layer (the low mids driven warm under the voice) and the mids up in the body chain; DRIVE's lo-fi grit
+  from 64, growing to 127, and the bitcrush from 110 (were from 8 and 64); the body chain lifts the highs +6 dB at most (was
+  +18): far less fizz. CRUSH keeps its crush; for the old character, DRIVE up.
 - **DRONE CLAY's keys say so** (V10.9.58): with DRONE CLAY on and its keys (RUN SONG or FREE), the first punch-in key
   (D4–F5, G#4) a track plays after power-on reads CLAY KEYS ON · OFF: SEQ>CLAY NOKEY (those keys are the track's
   punch-ins, not notes).
@@ -1399,7 +1400,7 @@ before loads as it was. PROGRAM CHANGE keeps 0.9.8's numbers (see [14](#14-midi-
   (V10.8.49) DRUM-X's KIT 2 no longer has a GAIN of its own: LEVEL's is the one. A kit or project saved with that
   gain still sounds as it did.
 - **ANALOG**: two oscillators. WAVE: SAW, SQR, TRI, SIN, PWM, SYNC, RING, SAW3, **PLS3** (beta V10.9.48: SAW3 and PLS3
-  are replaced by **ACID**, a TB-303-style voice, see [New in the beta](#new-in-the-beta-v10959-since-v10926)) (V10.22: three pulses, oscillator 3 detuned the other way;
+  are replaced by **ACID**, a TB-303-style voice, see [New in the beta](#new-in-the-beta-v10960-since-v10926)) (V10.22: three pulses, oscillator 3 detuned the other way;
   MORPH sets the pulse width). Since V10.7.21 it has one page, **OSC**: WAVE, DETUNE, MIX and **INT**, oscillator 2's interval (±24 semitones); in **SAW3** and **PLS3** (V10.7.22) the page is WAVE, INT, **INT 3** (oscillator 3's own interval, V10.39; no noise in those two WAVEs) and DETUNE. CUT and RES are on FILTER, NOISE, DRIVE (and MIX in SAW3 / PLS3) on FOCUS, MORPH and DRIFT on MORE, GAIN on LEVEL (V10.8.44). A random choice (GEN, the dice) keeps INT and INT 3 at 0, a fourth, a fifth or an octave
   (V10.38). Its filter is per voice.
 - **FM6**: a six-operator FM engine (Dexed's msfa), 32 algorithms drawn on screen, four voices per track. The knobs of its two pages, **ALGO** (ALG, FEEDBK, MOD, RATIO) and **PATCH** (SLOT, MOD ENV, VEL MOD, SPREAD), are macros over the patch. **SLOT**: the factory patches F1–F8, OWN (an edited or imported patch) and B1–B32
