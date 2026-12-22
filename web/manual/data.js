@@ -647,6 +647,8 @@ recipes: [
 
 // ------------------------------------------------------------------------------------------- what's new (README's changelog, digested)
 news: [
+  {v: "V10.9.60 (beta)", items: [
+    ["MUTANT con más cuerpo: medios graves saturados y la suciedad lo-fi de DRIVE de vuelta desde 64.", "MUTANT with more body: warm low mids, and DRIVE's lo-fi grit back from 64."]]},
   {v: "V10.9.59 (beta)", items: [
     ["MUTANT más limpio: sin aliasing metálico, la degradación lo-fi solo con DRIVE alto, mucha menos chicharra.", "MUTANT cleaner: no metallic aliasing, the lo-fi only with DRIVE high, far less fizz."]]},
   {v: "V10.9.58 (beta)", items: [
