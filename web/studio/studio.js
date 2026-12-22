@@ -199,7 +199,7 @@ const TEXT = {
     ideaV3: "Imprimir", ideaV3T: "El secuenciador, GEN y los cuatro motores vuelven a tocar lo cortado: en otro orden, en capas, en otra pista.",
     ideaSmp: "Abrir los samples", earEmu: "Probar en el emulador", ideaGuide: "Leer la guía",
     vSmp: "Samples", tourV_smpT: "Samples", tourV_smp: "Los 16 samples de JIANT EAR: escuchalos, bajalos como WAV, reemplazalos con tus archivos y cortá loops en kits.", tourV_smpH: "Con JIANT EAR, en el equipo o en el emulador.",
-    libTitle: "Librería", libLead: "«Stems, Loops, and Samples», la librería libre de Guido1291 (compartida en Reddit, r/WeAreTheMusicMakers): percusión de objetos, loops de batería y stems de sus temas. Tocá ▶ para escuchar; para ponerlo en el FM-1, arrastralo sobre un slot de arriba o elegí el slot.", libTo: "A un slot…", libGet: "Bajar", libNeed: "Para mandarlo a un slot, conectá el FM-1 con EAR (o usá el emulador) y leé los slots.", libLoading: "Cargando la librería…", libSent: "«%s» va al slot %n…", libItems: "%n sonidos",
+    libTitle: "Librería", libLead: "Dos bancos libres. JIANT Dubstep, de Juan Jiant: kits, golpes, bajos MUTANT y loops a 140 hechos con DRUM-W y MUTANT de JIANT BYTE (un kit entero va de una al KIT A o al KIT B). Y «Stems, Loops, and Samples», la librería de Guido1291 (compartida en Reddit, r/WeAreTheMusicMakers): percusión de objetos, loops de batería y stems de sus temas. Tocá ▶ para escuchar; para ponerlo en el FM-1, arrastralo sobre un slot de arriba o elegí el slot.", libKitTo: "Al KIT %k", libKitSent: "Kit «%s» → slots %a–%b…", libKitDone: "Kit «%s» en los slots %a–%b (en RAM: Guardar los conserva).", libKitPlay: "Escuchar el kit", libTo: "A un slot…", libGet: "Bajar", libNeed: "Para mandarlo a un slot, conectá el FM-1 con EAR (o usá el emulador) y leé los slots.", libLoading: "Cargando la librería…", libSent: "«%s» va al slot %n…", libItems: "%n sonidos",
     smpTitle: "Tus 16 samples", smpLead: "Los dos kits de JIANT EAR, slot por slot. Tocá una onda para escucharla; arrastrá un archivo de audio encima de un slot (o tocá Reemplazar) para poner el tuyo. Lo que subís queda en la RAM, en amarillo, hasta que tocás Guardar: ahí pasa a la flash y sobrevive al apagado.",
     smpRead: "Leer el equipo", smpSave: "Guardar en la flash", smpNoEar: "Los samples son de JIANT EAR: elegí EAR arriba.", smpNoDev: "Conectá el FM-1 con JIANT EAR, o prendé el emulador de EAR (pestaña Emulador) y elegí «Emulador» arriba.",
     smpOld: "El equipo no respondió a SAMPLES: hace falta JIANT EAR.", smpOldRead: "Este JIANT EAR no deja escuchar ni cortar desde acá: actualizalo a la beta16 o posterior (Instalar).", smpAsk: "Leé el equipo para ver sus samples.", smpReading: "Leyendo…",
@@ -439,7 +439,7 @@ const TEXT = {
     ideaV3: "Print", ideaV3T: "The sequencer, GEN and the four engines play the cuts again: in another order, in layers, on another track.",
     ideaSmp: "Open the samples", earEmu: "Try it in the emulator", ideaGuide: "Read the guide (Spanish)",
     vSmp: "Samples", tourV_smpT: "Samples", tourV_smp: "JIANT EAR's 16 samples: hear them, download them as WAV, replace them with your files and chop loops into kits.", tourV_smpH: "With JIANT EAR, on the device or in the emulator.",
-    libTitle: "Library", libLead: "“Stems, Loops, and Samples”, Guido1291's free library (shared on Reddit, r/WeAreTheMusicMakers): found-object percussion, drum loops and stems from his tracks. Tap ▶ to hear one; to put it on the FM-1, drag it onto a slot above or pick the slot.", libTo: "To a slot…", libGet: "Download", libNeed: "To send it to a slot, connect the FM-1 with EAR (or use the emulator) and read the slots.", libLoading: "Loading the library…", libSent: "“%s” to slot %n…", libItems: "%n sounds",
+    libTitle: "Library", libLead: "Two free banks. JIANT Dubstep, by Juan Jiant: kits, hits, MUTANT basses and loops at 140 made with JIANT BYTE's DRUM-W and MUTANT (a whole kit goes to KIT A or KIT B in one go). And “Stems, Loops, and Samples”, Guido1291's library (shared on Reddit, r/WeAreTheMusicMakers): found-object percussion, drum loops and stems from his tracks. Tap ▶ to hear one; to put it on the FM-1, drag it onto a slot above or pick the slot.", libKitTo: "To KIT %k", libKitSent: "Kit “%s” → slots %a–%b…", libKitDone: "Kit “%s” in slots %a–%b (in RAM: Save keeps them).", libKitPlay: "Hear the kit", libTo: "To a slot…", libGet: "Download", libNeed: "To send it to a slot, connect the FM-1 with EAR (or use the emulator) and read the slots.", libLoading: "Loading the library…", libSent: "“%s” to slot %n…", libItems: "%n sounds",
     smpTitle: "Your 16 samples", smpLead: "JIANT EAR's two kits, slot by slot. Tap a wave to hear it; drop an audio file on a slot (or tap Replace) to put yours there. What you upload stays in RAM, in yellow, until you tap Save: then it goes into the flash and survives power-off.",
     smpRead: "Read the device", smpSave: "Save to flash", smpNoEar: "Samples are JIANT EAR's: pick EAR above.", smpNoDev: "Connect the FM-1 with JIANT EAR, or switch EAR's emulator on (Emulator tab) and pick “Emulator” above.",
     smpOld: "The device did not answer SAMPLES: this needs JIANT EAR.", smpOldRead: "This JIANT EAR cannot be heard or chopped from here: update it to beta16 or later (Install).", smpAsk: "Read the device to see its samples.", smpReading: "Reading…",
@@ -4169,7 +4169,9 @@ function smpUpload(k, file) {
     smpSay(t("smpUpDone").replace("%s", file.name).replace("%n", k + 1) + (p.cut ? t("smpCut") : "") + (pt ? " " + t("smpNoteIs").replace("%s", E.noteName(pt.root, pt.cents)) + "." : ""));
   });
 }
-/* the library: Guido1291's "Stems, Loops, and Samples" (lib/library.json), to hear, to download and to send to a slot */
+/* the library (lib/library.json): JIANT Dubstep (Juan's, BYTE's DRUM-W and MUTANT rendered; its kits: eight sounds a kit, in
+ * DRUM-S's order KICK SNARE CLAP CHAT OHAT TOM RIM PERC, sent whole to KIT A or KIT B) and Guido1291's "Stems, Loops, and
+ * Samples", to hear, to download and to send to a slot */
 async function libLoad() {
   if (LIB.data || LIB.loading) return;
   LIB.loading = true; $("libstat").textContent = t("libLoading");
@@ -4198,6 +4200,30 @@ async function libToSlot(k, f, n) {
   try { const b = await libBlob(f); await smpUpload(k, new File([b], n.replace(/\.[^.]+$/, "") + "." + f.split(".").pop(), { type: b.type })); }
   catch (e) { smpSay(t("smpErr").replace("%s", e.message)); }
 }
+/* a kit of the library: its eight sounds into slots base+1 .. base+8, one after another (each an upload, as a slot's) */
+async function libKit(kt, base) {
+  if (!smp.list || !projLink()) { $("libstat").textContent = t("libNeed"); return; }
+  const a = base + 1, b = base + kt.items.length;
+  smpSay(t("libKitSent").replace("%s", kt.n).replace("%a", a).replace("%b", b));
+  for (let j = 0; j < kt.items.length && j < 8; j++) await libToSlot(base + j, kt.items[j].f, kt.items[j].n);
+  smpSay(t("libKitDone").replace("%s", kt.n).replace("%a", a).replace("%b", b));
+}
+/* the kit heard: KICK, SNARE, CHAT, CLAP in a bar's half-time (its blobs decoded once) */
+async function libKitPlay(kt) {
+  const key = kt.items[0].f;
+  if (LIB.src) { try { LIB.src.stop(); } catch (_) {} LIB.src = null; const was = LIB.playing; LIB.playing = null; LIB.drawn = ""; libRender(); if (was === key) return; }
+  LIB.playing = key; LIB.drawn = ""; libRender();
+  try {
+    const ac = smp.ac || (smp.ac = new AudioContext());
+    const bufs = await Promise.all([0, 1, 2, 3].map(async (j) => ac.decodeAudioData(await (await libBlob(kt.items[j].f)).arrayBuffer())));
+    if (LIB.playing !== key) return;
+    const st = 60 / 140 / 4, t0 = ac.currentTime + 0.05, seq = [[0, 0], [3, 2], [3, 4], [3, 6], [1, 8], [3, 10], [3, 12], [0, 14], [3, 14], [0, 16], [3, 18], [3, 20], [3, 22], [1, 24], [2, 24], [3, 26], [3, 28], [3, 30]];
+    const all = seq.map(([j, s16]) => { const src = ac.createBufferSource(); src.buffer = bufs[j]; src.connect(ac.destination); src.start(t0 + s16 * st); return src; });
+    const last = all[all.length - 1], h = { stop: () => all.forEach((x) => { try { x.stop(); } catch (_) {} }) };
+    LIB.src = h;
+    last.onended = () => { if (LIB.src === h) { LIB.src = null; LIB.playing = null; LIB.drawn = ""; libRender(); } };
+  } catch (e) { LIB.playing = null; LIB.drawn = ""; libRender(); $("libstat").textContent = t("smpErr").replace("%s", e.message); }
+}
 async function libGet(f, n) {
   const a = document.createElement("a"); a.href = URL.createObjectURL(await libBlob(f)); a.download = n.replace(/\.[^.]+$/, "") + "." + f.split(".").pop(); a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 4000);
@@ -4211,7 +4237,16 @@ function libRender() {
     b.title = t("libItems").replace("%n", fo.items.length); b.setAttribute("aria-pressed", String(i === LIB.folder));
     b.onclick = () => { LIB.folder = i; LIB.drawn = ""; libRender(); }; return b; }));
   const fo = D.folders[LIB.folder] || D.folders[0], opts = `<option value="">${t("libTo")}</option>` + Array.from({ length: 16 }, (_, k) => `<option value="${k}">${k + 1}</option>`).join("");
-  box.replaceChildren(...fo.items.map((it) => {
+  const kits = (fo.kits || []).map((kt) => {
+    const r = document.createElement("div"); r.className = "librow libkit"; const hot = LIB.playing === kt.items[0].f;
+    r.innerHTML = `<button type="button" class="lp${hot ? " hot" : ""}">${hot ? "■" : "▶"}</button><span class="ln"></span><span class="ld">8</span><button type="button" class="lg lka"${can && !smp.busy ? "" : " disabled"}></button><button type="button" class="lg lkb"${can && !smp.busy ? "" : " disabled"}></button>`;
+    r.querySelector(".ln").textContent = kt.n; r.querySelector(".lp").title = t("libKitPlay");
+    r.querySelector(".lp").onclick = () => libKitPlay(kt);
+    r.querySelector(".lka").textContent = t("libKitTo").replace("%k", "A"); r.querySelector(".lkb").textContent = t("libKitTo").replace("%k", "B");
+    r.querySelector(".lka").onclick = () => libKit(kt, 0); r.querySelector(".lkb").onclick = () => libKit(kt, 8);
+    return r;
+  });
+  box.replaceChildren(...kits, ...fo.items.map((it) => {
     const r = document.createElement("div"); r.className = "librow"; r.draggable = true;
     r.innerHTML = `<button type="button" class="lp${LIB.playing === it.f ? " hot" : ""}">${LIB.playing === it.f ? "■" : "▶"}</button><span class="ln"></span><span class="ld">${it.d < 10 ? it.d.toFixed(1) : Math.round(it.d)} s</span><button type="button" class="lg"></button><select class="ls"${can && !smp.busy ? "" : " disabled"}>${opts}</select>`;
     r.querySelector(".ln").textContent = it.n; r.querySelector(".lg").textContent = t("libGet");

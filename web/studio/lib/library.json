@@ -1,1093 +1,1984 @@
 {
-"title": "Stems, Loops, and Samples",
-"author": "Guido1291",
-"source": "https://www.reddit.com/r/WeAreTheMusicMakers/",
-"drive": "https://drive.google.com/drive/folders/12T5M8vR0Oa6RjI6TuzUAjPpdHDKAT16o",
-"folders": [
-{
-"name": "Samples",
-"items": [
-{
-"n": "Ankle Bells",
-"f": "samples/ankle-bells.flac",
-"d": 0.5
-},
-{
-"n": "Bell Ting C Mallet",
-"f": "samples/bell-ting-c-mallet.flac",
-"d": 2.49
-},
-{
-"n": "Bell Tone C Finger",
-"f": "samples/bell-tone-c-finger.flac",
-"d": 3.0
-},
-{
-"n": "Bell Tone C Mallet",
-"f": "samples/bell-tone-c-mallet.flac",
-"d": 3.0
-},
-{
-"n": "Bell Water C",
-"f": "samples/bell-water-c.flac",
-"d": 3.0
-},
-{
-"n": "Big Pot 1",
-"f": "samples/big-pot-1.flac",
-"d": 4.02
-},
-{
-"n": "Big Pot 2",
-"f": "samples/big-pot-2.flac",
-"d": 6.79
-},
-{
-"n": "Big Pot 3",
-"f": "samples/big-pot-3.flac",
-"d": 3.32
-},
-{
-"n": "Can 1",
-"f": "samples/can-1.flac",
-"d": 1.23
-},
-{
-"n": "Can 2",
-"f": "samples/can-2.flac",
-"d": 1.17
-},
-{
-"n": "Can 3",
-"f": "samples/can-3.flac",
-"d": 1.13
-},
-{
-"n": "Clave",
-"f": "samples/clave.flac",
-"d": 0.5
-},
-{
-"n": "Djembe Closed Bass",
-"f": "samples/djembe-closed-bass.flac",
-"d": 1.5
-},
-{
-"n": "Djembe Closed Tone",
-"f": "samples/djembe-closed-tone.flac",
-"d": 1.5
-},
-{
-"n": "Djembe Open Bass",
-"f": "samples/djembe-open-bass.flac",
-"d": 1.5
-},
-{
-"n": "Djembe Open Tone",
-"f": "samples/djembe-open-tone.flac",
-"d": 2.0
-},
-{
-"n": "Glass Bottle 1",
-"f": "samples/glass-bottle-1.flac",
-"d": 1.42
-},
-{
-"n": "Glass Bottle 2",
-"f": "samples/glass-bottle-2.flac",
-"d": 1.27
-},
-{
-"n": "Glass Bottle 3",
-"f": "samples/glass-bottle-3.flac",
-"d": 0.49
-},
-{
-"n": "Glass Bottle 4",
-"f": "samples/glass-bottle-4.flac",
-"d": 1.37
-},
-{
-"n": "Glass Bottle 5",
-"f": "samples/glass-bottle-5.flac",
-"d": 1.44
-},
-{
-"n": "Guitar Body",
-"f": "samples/guitar-body.flac",
-"d": 4.75
-},
-{
-"n": "Guitar Dissonant 2",
-"f": "samples/guitar-dissonant-2.flac",
-"d": 12.36
-},
-{
-"n": "Guitar Dissonant",
-"f": "samples/guitar-dissonant.flac",
-"d": 7.73
-},
-{
-"n": "Guitar e high",
-"f": "samples/guitar-e-high.flac",
-"d": 7.56
-},
-{
-"n": "Guitar E low f 1",
-"f": "samples/guitar-e-low-f-1.flac",
-"d": 6.11
-},
-{
-"n": "Guitar E low f 2",
-"f": "samples/guitar-e-low-f-2.flac",
-"d": 12.13
-},
-{
-"n": "Guitar E low p",
-"f": "samples/guitar-e-low-p.flac",
-"d": 8.2
-},
-{
-"n": "Jug C# Long",
-"f": "samples/jug-c-long.flac",
-"d": 1.42
-},
-{
-"n": "Jug C# med",
-"f": "samples/jug-c-med.flac",
-"d": 1.01
-},
-{
-"n": "Jug C# short",
-"f": "samples/jug-c-short.flac",
-"d": 0.84
-},
-{
-"n": "Maraca Swirl",
-"f": "samples/maraca-swirl.flac",
-"d": 3.5
-},
-{
-"n": "Nut Shaker",
-"f": "samples/nut-shaker.flac",
-"d": 0.5
-},
-{
-"n": "One Shot",
-"f": "samples/one-shot.flac",
-"d": 0.5
-},
-{
-"n": "Pan 1",
-"f": "samples/pan-1.flac",
-"d": 1.58
-},
-{
-"n": "Pizza pan 1",
-"f": "samples/pizza-pan-1.flac",
-"d": 1.69
-},
-{
-"n": "Pizza pan 2",
-"f": "samples/pizza-pan-2.flac",
-"d": 2.46
-},
-{
-"n": "Pizza pan 3",
-"f": "samples/pizza-pan-3.flac",
-"d": 2.17
-},
-{
-"n": "Plastic Bowl 1",
-"f": "samples/plastic-bowl-1.flac",
-"d": 1.0
-},
-{
-"n": "Plastic Bowl 2",
-"f": "samples/plastic-bowl-2.flac",
-"d": 0.87
-},
-{
-"n": "Plastic Bowl 3",
-"f": "samples/plastic-bowl-3.flac",
-"d": 0.94
-},
-{
-"n": "Plastic Bowl 4",
-"f": "samples/plastic-bowl-4.flac",
-"d": 0.21
-},
-{
-"n": "Pot 1",
-"f": "samples/pot-1.flac",
-"d": 2.03
-},
-{
-"n": "Pot 2",
-"f": "samples/pot-2.flac",
-"d": 0.29
-},
-{
-"n": "pot 3",
-"f": "samples/pot-3.flac",
-"d": 1.92
-},
-{
-"n": "Pot Lid 1",
-"f": "samples/pot-lid-1.flac",
-"d": 6.26
-},
-{
-"n": "Pot Lid 2",
-"f": "samples/pot-lid-2.flac",
-"d": 7.9
-},
-{
-"n": "Pot Lid 3",
-"f": "samples/pot-lid-3.flac",
-"d": 6.71
-},
-{
-"n": "Pot Lid 4",
-"f": "samples/pot-lid-4.flac",
-"d": 9.46
-},
-{
-"n": "Tamborine Shake",
-"f": "samples/tamborine-shake.flac",
-"d": 4.0
-}
-]
-},
-{
-"name": "Drum Loops",
-"items": [
-{
-"n": "Cave 120bpm",
-"f": "drum-loops/cave-120bpm.m4a",
-"d": 56.0
-},
-{
-"n": "Debate 130bpm",
-"f": "drum-loops/debate-130bpm.m4a",
-"d": 66.46
-},
-{
-"n": "DnB 150bpm",
-"f": "drum-loops/dnb-150bpm.m4a",
-"d": 25.6
-},
-{
-"n": "Funkier Djembe 125bpm",
-"f": "drum-loops/funkier-djembe-125bpm.m4a",
-"d": 30.72
-},
-{
-"n": "Funky Djembe 125bpm",
-"f": "drum-loops/funky-djembe-125bpm.m4a",
-"d": 61.44
-},
-{
-"n": "Jungle 130bpm",
-"f": "drum-loops/jungle-130bpm.m4a",
-"d": 88.62
-},
-{
-"n": "Linear 150bpm",
-"f": "drum-loops/linear-150bpm.m4a",
-"d": 38.4
-},
-{
-"n": "Machine 180bpm",
-"f": "drum-loops/machine-180bpm.m4a",
-"d": 85.33
-},
-{
-"n": "Offbeets 150bpm",
-"f": "drum-loops/offbeets-150bpm.m4a",
-"d": 102.4
-},
-{
-"n": "Smack 180bpm",
-"f": "drum-loops/smack-180bpm.m4a",
-"d": 85.33
-},
-{
-"n": "Smack Atk 180bpm",
-"f": "drum-loops/smack-atk-180bpm.m4a",
-"d": 85.33
-},
-{
-"n": "Throwback 180bpm",
-"f": "drum-loops/throwback-180bpm.m4a",
-"d": 85.33
-},
-{
-"n": "World Disco 130bpm",
-"f": "drum-loops/world-disco-130bpm.m4a",
-"d": 118.15
-}
-]
-},
-{
-"name": "1:25 AM · F# 125bpm",
-"items": [
-{
-"n": "125 Bass 1",
-"f": "1-25-am-f-125bpm-stems/125-bass-1.m4a",
-"d": 15.36
-},
-{
-"n": "125 Bass 2",
-"f": "1-25-am-f-125bpm-stems/125-bass-2.m4a",
-"d": 15.36
-},
-{
-"n": "125 Bass 3",
-"f": "1-25-am-f-125bpm-stems/125-bass-3.m4a",
-"d": 15.36
-},
-{
-"n": "125 Bass 4",
-"f": "1-25-am-f-125bpm-stems/125-bass-4.m4a",
-"d": 15.36
-},
-{
-"n": "125 Clave 1",
-"f": "1-25-am-f-125bpm-stems/125-clave-1.m4a",
-"d": 7.68
-},
-{
-"n": "125 Djembe 1",
-"f": "1-25-am-f-125bpm-stems/125-djembe-1.m4a",
-"d": 7.68
-},
-{
-"n": "125 Djembe 2",
-"f": "1-25-am-f-125bpm-stems/125-djembe-2.m4a",
-"d": 7.68
-},
-{
-"n": "125 Hi Hat 1",
-"f": "1-25-am-f-125bpm-stems/125-hi-hat-1.m4a",
-"d": 7.68
-},
-{
-"n": "125 Kick 1",
-"f": "1-25-am-f-125bpm-stems/125-kick-1.m4a",
-"d": 7.68
-},
-{
-"n": "125 Kick 2",
-"f": "1-25-am-f-125bpm-stems/125-kick-2.m4a",
-"d": 7.68
-},
-{
-"n": "125 Kick 3",
-"f": "1-25-am-f-125bpm-stems/125-kick-3.m4a",
-"d": 7.68
-},
-{
-"n": "125 Organ 1",
-"f": "1-25-am-f-125bpm-stems/125-organ-1.m4a",
-"d": 15.36
-},
-{
-"n": "125 Ride 1",
-"f": "1-25-am-f-125bpm-stems/125-ride-1.m4a",
-"d": 7.68
-},
-{
-"n": "125 Ride 2",
-"f": "1-25-am-f-125bpm-stems/125-ride-2.m4a",
-"d": 7.68
-},
-{
-"n": "125 Ride 3",
-"f": "1-25-am-f-125bpm-stems/125-ride-3.m4a",
-"d": 7.68
-},
-{
-"n": "125 Shaker 1",
-"f": "1-25-am-f-125bpm-stems/125-shaker-1.m4a",
-"d": 7.68
-},
-{
-"n": "125 Snare 1",
-"f": "1-25-am-f-125bpm-stems/125-snare-1.m4a",
-"d": 7.68
-},
-{
-"n": "125 Snare 2",
-"f": "1-25-am-f-125bpm-stems/125-snare-2.m4a",
-"d": 4.8
-},
-{
-"n": "125 Synth 1",
-"f": "1-25-am-f-125bpm-stems/125-synth-1.m4a",
-"d": 15.36
-},
-{
-"n": "125 Synth 2",
-"f": "1-25-am-f-125bpm-stems/125-synth-2.m4a",
-"d": 15.36
-},
-{
-"n": "125 Synth 3",
-"f": "1-25-am-f-125bpm-stems/125-synth-3.m4a",
-"d": 15.36
-},
-{
-"n": "125 Synth 4",
-"f": "1-25-am-f-125bpm-stems/125-synth-4.m4a",
-"d": 15.36
-},
-{
-"n": "125 Synth 5",
-"f": "1-25-am-f-125bpm-stems/125-synth-5.m4a",
-"d": 15.36
-},
-{
-"n": "125 Synth 6",
-"f": "1-25-am-f-125bpm-stems/125-synth-6.m4a",
-"d": 7.68
-},
-{
-"n": "125 Synth 7",
-"f": "1-25-am-f-125bpm-stems/125-synth-7.m4a",
-"d": 15.36
-},
-{
-"n": "125 Synth 8",
-"f": "1-25-am-f-125bpm-stems/125-synth-8.m4a",
-"d": 15.36
-},
-{
-"n": "125 Tamborine 1",
-"f": "1-25-am-f-125bpm-stems/125-tamborine-1.m4a",
-"d": 7.68
-}
-]
-},
-{
-"name": "Bombs over Agrabah · C 130bpm",
-"items": [
-{
-"n": "BOA Bass 1",
-"f": "bombs-over-agrabah-c-130bpm-stems/boa-bass-1.m4a",
-"d": 14.77
-},
-{
-"n": "BOA Bass 2",
-"f": "bombs-over-agrabah-c-130bpm-stems/boa-bass-2.m4a",
-"d": 33.23
-},
-{
-"n": "BOA Bass 3",
-"f": "bombs-over-agrabah-c-130bpm-stems/boa-bass-3.m4a",
-"d": 33.23
-},
-{
-"n": "BOA Bass 4",
-"f": "bombs-over-agrabah-c-130bpm-stems/boa-bass-4.m4a",
-"d": 14.77
-},
-{
-"n": "BOA Bass 5",
-"f": "bombs-over-agrabah-c-130bpm-stems/boa-bass-5.m4a",
-"d": 14.77
-},
-{
-"n": "BOA Doubmek 1",
-"f": "bombs-over-agrabah-c-130bpm-stems/boa-doubmek-1.m4a",
-"d": 14.77
-},
-{
-"n": "BOA Doubmek 2",
-"f": "bombs-over-agrabah-c-130bpm-stems/boa-doubmek-2.m4a",
-"d": 14.77
-},
-{
-"n": "BOA Doubmek 3",
-"f": "bombs-over-agrabah-c-130bpm-stems/boa-doubmek-3.m4a",
-"d": 14.77
-},
-{
-"n": "BOA FX 1",
-"f": "bombs-over-agrabah-c-130bpm-stems/boa-fx-1.m4a",
-"d": 14.77
-},
-{
-"n": "BOA Hi Hat 1",
-"f": "bombs-over-agrabah-c-130bpm-stems/boa-hi-hat-1.m4a",
-"d": 14.77
-},
-{
-"n": "BOA Hi Hat 2",
-"f": "bombs-over-agrabah-c-130bpm-stems/boa-hi-hat-2.m4a",
-"d": 7.38
-},
-{
-"n": "BOA Hi Hat 3",
-"f": "bombs-over-agrabah-c-130bpm-stems/boa-hi-hat-3.m4a",
-"d": 14.77
-},
-{
-"n": "BOA Hi Hat 4",
-"f": "bombs-over-agrabah-c-130bpm-stems/boa-hi-hat-4.m4a",
-"d": 33.23
-},
-{
-"n": "BOA Hi Hat 5",
-"f": "bombs-over-agrabah-c-130bpm-stems/boa-hi-hat-5.m4a",
-"d": 14.77
-},
-{
-"n": "BOA Kick 1",
-"f": "bombs-over-agrabah-c-130bpm-stems/boa-kick-1.m4a",
-"d": 14.77
-},
-{
-"n": "BOA Kick 2",
-"f": "bombs-over-agrabah-c-130bpm-stems/boa-kick-2.m4a",
-"d": 7.38
-},
-{
-"n": "BOA Kick 3",
-"f": "bombs-over-agrabah-c-130bpm-stems/boa-kick-3.m4a",
-"d": 33.23
-},
-{
-"n": "BOA Pad 1",
-"f": "bombs-over-agrabah-c-130bpm-stems/boa-pad-1.m4a",
-"d": 33.23
-},
-{
-"n": "BOA Pad 2",
-"f": "bombs-over-agrabah-c-130bpm-stems/boa-pad-2.m4a",
-"d": 14.77
-},
-{
-"n": "BOA Shaker 1",
-"f": "bombs-over-agrabah-c-130bpm-stems/boa-shaker-1.m4a",
-"d": 14.77
-},
-{
-"n": "BOA Shaker 2",
-"f": "bombs-over-agrabah-c-130bpm-stems/boa-shaker-2.m4a",
-"d": 14.77
-},
-{
-"n": "BOA Shaker 3",
-"f": "bombs-over-agrabah-c-130bpm-stems/boa-shaker-3.m4a",
-"d": 7.45
-},
-{
-"n": "BOA Snare 1",
-"f": "bombs-over-agrabah-c-130bpm-stems/boa-snare-1.m4a",
-"d": 14.77
-},
-{
-"n": "BOA Snare 2",
-"f": "bombs-over-agrabah-c-130bpm-stems/boa-snare-2.m4a",
-"d": 7.38
-},
-{
-"n": "BOA Snare 3",
-"f": "bombs-over-agrabah-c-130bpm-stems/boa-snare-3.m4a",
-"d": 33.23
-},
-{
-"n": "BOA Snare 4",
-"f": "bombs-over-agrabah-c-130bpm-stems/boa-snare-4.m4a",
-"d": 14.77
-},
-{
-"n": "BOA Synth 1",
-"f": "bombs-over-agrabah-c-130bpm-stems/boa-synth-1.m4a",
-"d": 14.77
-},
-{
-"n": "BOA Synth 2",
-"f": "bombs-over-agrabah-c-130bpm-stems/boa-synth-2.m4a",
-"d": 33.23
-},
-{
-"n": "BOA Synth 3",
-"f": "bombs-over-agrabah-c-130bpm-stems/boa-synth-3.m4a",
-"d": 14.77
-},
-{
-"n": "BOA Synth 4",
-"f": "bombs-over-agrabah-c-130bpm-stems/boa-synth-4.m4a",
-"d": 29.54
-},
-{
-"n": "BOA Synth 5",
-"f": "bombs-over-agrabah-c-130bpm-stems/boa-synth-5.m4a",
-"d": 14.77
-},
-{
-"n": "BOA Synth 6",
-"f": "bombs-over-agrabah-c-130bpm-stems/boa-synth-6.m4a",
-"d": 29.54
-},
-{
-"n": "BOA Synth 7",
-"f": "bombs-over-agrabah-c-130bpm-stems/boa-synth-7.m4a",
-"d": 14.77
-},
-{
-"n": "BOA Synth 8",
-"f": "bombs-over-agrabah-c-130bpm-stems/boa-synth-8.m4a",
-"d": 7.38
-},
-{
-"n": "BOA Toms 1",
-"f": "bombs-over-agrabah-c-130bpm-stems/boa-toms-1.m4a",
-"d": 7.38
-},
-{
-"n": "BOA Toms 2",
-"f": "bombs-over-agrabah-c-130bpm-stems/boa-toms-2.m4a",
-"d": 33.23
-},
-{
-"n": "BOA Toms 3",
-"f": "bombs-over-agrabah-c-130bpm-stems/boa-toms-3.m4a",
-"d": 14.77
-}
-]
-},
-{
-"name": "Centric · Dmin 100bpm",
-"items": [
-{
-"n": "Centric Bell 1",
-"f": "centric-dmin-100bpm-stems/centric-bell-1.m4a",
-"d": 19.2
-},
-{
-"n": "Centric Bell 2",
-"f": "centric-dmin-100bpm-stems/centric-bell-2.m4a",
-"d": 19.2
-},
-{
-"n": "Centric Bell 3",
-"f": "centric-dmin-100bpm-stems/centric-bell-3.m4a",
-"d": 19.2
-},
-{
-"n": "Centric Bell 4",
-"f": "centric-dmin-100bpm-stems/centric-bell-4.m4a",
-"d": 19.2
-},
-{
-"n": "Centric Bowl",
-"f": "centric-dmin-100bpm-stems/centric-bowl.m4a",
-"d": 19.2
-},
-{
-"n": "Centric Clave",
-"f": "centric-dmin-100bpm-stems/centric-clave.m4a",
-"d": 19.2
-},
-{
-"n": "Centric Djembe",
-"f": "centric-dmin-100bpm-stems/centric-djembe.m4a",
-"d": 19.2
-},
-{
-"n": "Centric Guitar 1",
-"f": "centric-dmin-100bpm-stems/centric-guitar-1.m4a",
-"d": 19.2
-},
-{
-"n": "Centric Guitar 2",
-"f": "centric-dmin-100bpm-stems/centric-guitar-2.m4a",
-"d": 19.2
-},
-{
-"n": "Centric Kick",
-"f": "centric-dmin-100bpm-stems/centric-kick.m4a",
-"d": 19.2
-},
-{
-"n": "Centric Pan",
-"f": "centric-dmin-100bpm-stems/centric-pan.m4a",
-"d": 19.2
-},
-{
-"n": "Centric Shaker",
-"f": "centric-dmin-100bpm-stems/centric-shaker.m4a",
-"d": 19.2
-}
-]
-},
-{
-"name": "Lounge · Bmin 170",
-"items": [
-{
-"n": "Lounge bass",
-"f": "lounge-bmin-170/lounge-bass.m4a",
-"d": 11.29
-},
-{
-"n": "Lounge Piano L",
-"f": "lounge-bmin-170/lounge-piano-l.m4a",
-"d": 11.29
-},
-{
-"n": "Lounge Piano R",
-"f": "lounge-bmin-170/lounge-piano-r.m4a",
-"d": 11.29
-},
-{
-"n": "Lounge Strings",
-"f": "lounge-bmin-170/lounge-strings.m4a",
-"d": 11.29
-},
-{
-"n": "Lounge Strings",
-"f": "lounge-bmin-170/lounge-strings.m4a",
-"d": 11.29
-},
-{
-"n": "Lounge Synth Stab",
-"f": "lounge-bmin-170/lounge-synth-stab.m4a",
-"d": 11.29
-},
-{
-"n": "Lounge",
-"f": "lounge-bmin-170/lounge.m4a",
-"d": 79.06
-}
-]
-},
-{
-"name": "Saturday Morning · Eb 120bpm",
-"items": [
-{
-"n": "SM Bass 1",
-"f": "saturday-morning-eb-120bpm-stems/sm-bass-1.m4a",
-"d": 16.0
-},
-{
-"n": "SM Bass Wubwubwub",
-"f": "saturday-morning-eb-120bpm-stems/sm-bass-wubwubwub.m4a",
-"d": 16.0
-},
-{
-"n": "SM Bell 1",
-"f": "saturday-morning-eb-120bpm-stems/sm-bell-1.m4a",
-"d": 8.0
-},
-{
-"n": "SM Bell 2",
-"f": "saturday-morning-eb-120bpm-stems/sm-bell-2.m4a",
-"d": 16.0
-},
-{
-"n": "SM Dance Strings",
-"f": "saturday-morning-eb-120bpm-stems/sm-dance-strings.m4a",
-"d": 16.0
-},
-{
-"n": "SM Hi Hat 1",
-"f": "saturday-morning-eb-120bpm-stems/sm-hi-hat-1.m4a",
-"d": 8.0
-},
-{
-"n": "SM Hi Hat 2",
-"f": "saturday-morning-eb-120bpm-stems/sm-hi-hat-2.m4a",
-"d": 8.0
-},
-{
-"n": "SM Kick 1",
-"f": "saturday-morning-eb-120bpm-stems/sm-kick-1.m4a",
-"d": 8.0
-},
-{
-"n": "SM Kick 2",
-"f": "saturday-morning-eb-120bpm-stems/sm-kick-2.m4a",
-"d": 8.0
-},
-{
-"n": "SM Kick 3",
-"f": "saturday-morning-eb-120bpm-stems/sm-kick-3.m4a",
-"d": 8.0
-},
-{
-"n": "SM Kick 4",
-"f": "saturday-morning-eb-120bpm-stems/sm-kick-4.m4a",
-"d": 8.0
-},
-{
-"n": "SM Kick 5",
-"f": "saturday-morning-eb-120bpm-stems/sm-kick-5.m4a",
-"d": 8.0
-},
-{
-"n": "SM Organ 1",
-"f": "saturday-morning-eb-120bpm-stems/sm-organ-1.m4a",
-"d": 16.0
-},
-{
-"n": "SM Organ 2",
-"f": "saturday-morning-eb-120bpm-stems/sm-organ-2.m4a",
-"d": 16.0
-},
-{
-"n": "SM Organ 3",
-"f": "saturday-morning-eb-120bpm-stems/sm-organ-3.m4a",
-"d": 16.0
-},
-{
-"n": "SM Perc 1",
-"f": "saturday-morning-eb-120bpm-stems/sm-perc-1.m4a",
-"d": 8.0
-},
-{
-"n": "SM Snare 1",
-"f": "saturday-morning-eb-120bpm-stems/sm-snare-1.m4a",
-"d": 8.0
-},
-{
-"n": "SM Snare 2",
-"f": "saturday-morning-eb-120bpm-stems/sm-snare-2.m4a",
-"d": 8.0
-},
-{
-"n": "SM Snare 3",
-"f": "saturday-morning-eb-120bpm-stems/sm-snare-3.m4a",
-"d": 8.0
-},
-{
-"n": "SM Strings Alto 1",
-"f": "saturday-morning-eb-120bpm-stems/sm-strings-alto-1.m4a",
-"d": 32.0
-},
-{
-"n": "SM Strings Alto 2",
-"f": "saturday-morning-eb-120bpm-stems/sm-strings-alto-2.m4a",
-"d": 16.0
-},
-{
-"n": "SM Strings Baritone 1",
-"f": "saturday-morning-eb-120bpm-stems/sm-strings-baritone-1.m4a",
-"d": 32.0
-},
-{
-"n": "SM Strings Baritone 2",
-"f": "saturday-morning-eb-120bpm-stems/sm-strings-baritone-2.m4a",
-"d": 16.0
-},
-{
-"n": "SM Strings Bass 1",
-"f": "saturday-morning-eb-120bpm-stems/sm-strings-bass-1.m4a",
-"d": 32.0
-},
-{
-"n": "SM Strings Bass 2",
-"f": "saturday-morning-eb-120bpm-stems/sm-strings-bass-2.m4a",
-"d": 16.0
-},
-{
-"n": "SM Strings Soprano 1",
-"f": "saturday-morning-eb-120bpm-stems/sm-strings-soprano-1.m4a",
-"d": 32.0
-},
-{
-"n": "SM Strings Soprano 2",
-"f": "saturday-morning-eb-120bpm-stems/sm-strings-soprano-2.m4a",
-"d": 16.0
-},
-{
-"n": "SM Strings Tenor 1",
-"f": "saturday-morning-eb-120bpm-stems/sm-strings-tenor-1.m4a",
-"d": 32.0
-},
-{
-"n": "SM Strings Tenor 2",
-"f": "saturday-morning-eb-120bpm-stems/sm-strings-tenor-2.m4a",
-"d": 16.0
-},
-{
-"n": "SM Synth Arp 1",
-"f": "saturday-morning-eb-120bpm-stems/sm-synth-arp-1.m4a",
-"d": 16.0
-},
-{
-"n": "SM Synth Arp 2",
-"f": "saturday-morning-eb-120bpm-stems/sm-synth-arp-2.m4a",
-"d": 16.0
-},
-{
-"n": "SM Synth Arp 3",
-"f": "saturday-morning-eb-120bpm-stems/sm-synth-arp-3.m4a",
-"d": 16.0
-},
-{
-"n": "SM Synth Arp 4",
-"f": "saturday-morning-eb-120bpm-stems/sm-synth-arp-4.m4a",
-"d": 16.0
-},
-{
-"n": "SM Synth Lead 1",
-"f": "saturday-morning-eb-120bpm-stems/sm-synth-lead-1.m4a",
-"d": 16.0
-},
-{
-"n": "SM Synth Lead 2",
-"f": "saturday-morning-eb-120bpm-stems/sm-synth-lead-2.m4a",
-"d": 16.0
-},
-{
-"n": "SM Tom 1",
-"f": "saturday-morning-eb-120bpm-stems/sm-tom-1.m4a",
-"d": 8.0
-}
-]
-},
-{
-"name": "Sonder · F 180bpm",
-"items": [
-{
-"n": "S Bass 1",
-"f": "sonder-f-180bpm-stems/s-bass-1.m4a",
-"d": 10.67
-},
-{
-"n": "S Bass 2",
-"f": "sonder-f-180bpm-stems/s-bass-2.m4a",
-"d": 10.67
-},
-{
-"n": "S Bass 3",
-"f": "sonder-f-180bpm-stems/s-bass-3.m4a",
-"d": 10.67
-},
-{
-"n": "S Clap 1",
-"f": "sonder-f-180bpm-stems/s-clap-1.m4a",
-"d": 10.67
-},
-{
-"n": "S Clap 2",
-"f": "sonder-f-180bpm-stems/s-clap-2.m4a",
-"d": 10.67
-},
-{
-"n": "S Hi hat 1",
-"f": "sonder-f-180bpm-stems/s-hi-hat-1.m4a",
-"d": 10.67
-},
-{
-"n": "S Hi hat 2",
-"f": "sonder-f-180bpm-stems/s-hi-hat-2.m4a",
-"d": 10.67
-},
-{
-"n": "S Hi hat 3",
-"f": "sonder-f-180bpm-stems/s-hi-hat-3.m4a",
-"d": 10.67
-},
-{
-"n": "S Hi hat 4",
-"f": "sonder-f-180bpm-stems/s-hi-hat-4.m4a",
-"d": 10.67
-},
-{
-"n": "S Hi hat 5",
-"f": "sonder-f-180bpm-stems/s-hi-hat-5.m4a",
-"d": 10.67
-},
-{
-"n": "S Hi hat 6",
-"f": "sonder-f-180bpm-stems/s-hi-hat-6.m4a",
-"d": 5.33
-},
-{
-"n": "S Kick 1",
-"f": "sonder-f-180bpm-stems/s-kick-1.m4a",
-"d": 10.67
-},
-{
-"n": "S Kick 2",
-"f": "sonder-f-180bpm-stems/s-kick-2.m4a",
-"d": 10.67
-},
-{
-"n": "S Kick 3",
-"f": "sonder-f-180bpm-stems/s-kick-3.m4a",
-"d": 10.67
-},
-{
-"n": "S Kick 4",
-"f": "sonder-f-180bpm-stems/s-kick-4.m4a",
-"d": 10.67
-},
-{
-"n": "S Organ 1",
-"f": "sonder-f-180bpm-stems/s-organ-1.m4a",
-"d": 10.67
-},
-{
-"n": "S Organ 2",
-"f": "sonder-f-180bpm-stems/s-organ-2.m4a",
-"d": 10.67
-},
-{
-"n": "S Snare 1",
-"f": "sonder-f-180bpm-stems/s-snare-1.m4a",
-"d": 10.67
-},
-{
-"n": "S Snare 2",
-"f": "sonder-f-180bpm-stems/s-snare-2.m4a",
-"d": 10.67
-},
-{
-"n": "S Strings 1",
-"f": "sonder-f-180bpm-stems/s-strings-1.m4a",
-"d": 10.67
-},
-{
-"n": "S Strings 2",
-"f": "sonder-f-180bpm-stems/s-strings-2.m4a",
-"d": 10.67
-},
-{
-"n": "S Synth Lead 1",
-"f": "sonder-f-180bpm-stems/s-synth-lead-1.m4a",
-"d": 10.67
-},
-{
-"n": "S Synth Lead 2",
-"f": "sonder-f-180bpm-stems/s-synth-lead-2.m4a",
-"d": 5.33
-},
-{
-"n": "S Synth Lead 3",
-"f": "sonder-f-180bpm-stems/s-synth-lead-3.m4a",
-"d": 10.67
-},
-{
-"n": "S Synth Lead 4",
-"f": "sonder-f-180bpm-stems/s-synth-lead-4.m4a",
-"d": 10.67
-},
-{
-"n": "S Synth Lead 5",
-"f": "sonder-f-180bpm-stems/s-synth-lead-5.m4a",
-"d": 10.67
-},
-{
-"n": "S Synth Lead 6",
-"f": "sonder-f-180bpm-stems/s-synth-lead-6.m4a",
-"d": 10.67
-}
-]
-}
-]
+ "title": "Stems, Loops, and Samples",
+ "author": "Guido1291",
+ "source": "https://www.reddit.com/r/WeAreTheMusicMakers/",
+ "drive": "https://drive.google.com/drive/folders/12T5M8vR0Oa6RjI6TuzUAjPpdHDKAT16o",
+ "folders": [
+  {
+   "name": "JIANT · Dubstep Kits",
+   "by": "Juan Jiant",
+   "kits": [
+    {
+     "n": "DUBSTEP",
+     "items": [
+      {
+       "n": "KICK DS",
+       "f": "jiant-dubstep-byte/06-designed-hits/jiant-ds-kick-glue.flac"
+      },
+      {
+       "n": "SNARE DS",
+       "f": "jiant-dubstep-byte/06-designed-hits/jiant-ds-snare-body-f.flac"
+      },
+      {
+       "n": "CLAP DS",
+       "f": "jiant-dubstep-byte/06-designed-hits/jiant-ds-clap-flam3.flac"
+      },
+      {
+       "n": "CHAT DS",
+       "f": "jiant-dubstep-byte/04-hats/jiant-hat-closed-ref.flac"
+      },
+      {
+       "n": "OHAT DS",
+       "f": "jiant-dubstep-byte/04-hats/jiant-hat-open-ref.flac"
+      },
+      {
+       "n": "TOM DS",
+       "f": "jiant-dubstep-byte/06-designed-hits/jiant-ds-kick-808sub.flac"
+      },
+      {
+       "n": "RIM DS",
+       "f": "jiant-dubstep-byte/06-designed-hits/jiant-ds-snare-flam2.flac"
+      },
+      {
+       "n": "PERC DS",
+       "f": "jiant-dubstep-byte/06-designed-hits/jiant-ds-clap-roll5.flac"
+      }
+     ]
+    },
+    {
+     "n": "REF",
+     "items": [
+      {
+       "n": "KICK REF",
+       "f": "jiant-dubstep-byte/01-kicks/jiant-kick-ref.flac"
+      },
+      {
+       "n": "SNARE REF",
+       "f": "jiant-dubstep-byte/02-snares/jiant-snare-ref.flac"
+      },
+      {
+       "n": "CLAP REF",
+       "f": "jiant-dubstep-byte/03-claps/jiant-clap-ref.flac"
+      },
+      {
+       "n": "CHAT REF",
+       "f": "jiant-dubstep-byte/04-hats/jiant-hat-closed-ref.flac"
+      },
+      {
+       "n": "OHAT REF",
+       "f": "jiant-dubstep-byte/04-hats/jiant-hat-open-ref.flac"
+      },
+      {
+       "n": "TOM REF",
+       "f": "jiant-dubstep-byte/05-percs/jiant-tom-ref.flac"
+      },
+      {
+       "n": "RIM REF",
+       "f": "jiant-dubstep-byte/05-percs/jiant-rim-ref.flac"
+      },
+      {
+       "n": "PERC REF",
+       "f": "jiant-dubstep-byte/05-percs/jiant-bell-ref.flac"
+      }
+     ]
+    },
+    {
+     "n": "DRUM-W",
+     "items": [
+      {
+       "n": "KICK DRUM-W",
+       "f": "jiant-dubstep-byte/01-kicks/jiant-kick-drumw.flac"
+      },
+      {
+       "n": "SNARE DRUM-W",
+       "f": "jiant-dubstep-byte/02-snares/jiant-snare-drumw.flac"
+      },
+      {
+       "n": "CLAP DRUM-W",
+       "f": "jiant-dubstep-byte/03-claps/jiant-clap-drumw.flac"
+      },
+      {
+       "n": "CHAT DRUM-W",
+       "f": "jiant-dubstep-byte/04-hats/jiant-hat-closed-drumw.flac"
+      },
+      {
+       "n": "OHAT DRUM-W",
+       "f": "jiant-dubstep-byte/04-hats/jiant-hat-open-drumw.flac"
+      },
+      {
+       "n": "TOM DRUM-W",
+       "f": "jiant-dubstep-byte/05-percs/jiant-tom-drumw.flac"
+      },
+      {
+       "n": "RIM DRUM-W",
+       "f": "jiant-dubstep-byte/05-percs/jiant-rim-drumw.flac"
+      },
+      {
+       "n": "PERC DRUM-W",
+       "f": "jiant-dubstep-byte/05-percs/jiant-bell-drumw.flac"
+      }
+     ]
+    },
+    {
+     "n": "808 BOOM",
+     "items": [
+      {
+       "n": "KICK 808 BOOM",
+       "f": "jiant-dubstep-byte/01-kicks/jiant-kick-808boom.flac"
+      },
+      {
+       "n": "SNARE 808 BOOM",
+       "f": "jiant-dubstep-byte/02-snares/jiant-snare-808boom.flac"
+      },
+      {
+       "n": "CLAP 808 BOOM",
+       "f": "jiant-dubstep-byte/03-claps/jiant-clap-808boom.flac"
+      },
+      {
+       "n": "CHAT 808 BOOM",
+       "f": "jiant-dubstep-byte/04-hats/jiant-hat-closed-808boom.flac"
+      },
+      {
+       "n": "OHAT 808 BOOM",
+       "f": "jiant-dubstep-byte/04-hats/jiant-hat-open-808boom.flac"
+      },
+      {
+       "n": "TOM 808 BOOM",
+       "f": "jiant-dubstep-byte/05-percs/jiant-tom-808boom.flac"
+      },
+      {
+       "n": "RIM 808 BOOM",
+       "f": "jiant-dubstep-byte/05-percs/jiant-rim-808boom.flac"
+      },
+      {
+       "n": "PERC 808 BOOM",
+       "f": "jiant-dubstep-byte/05-percs/jiant-bell-808boom.flac"
+      }
+     ]
+    },
+    {
+     "n": "INDUSTRIAL",
+     "items": [
+      {
+       "n": "KICK INDUSTRIAL",
+       "f": "jiant-dubstep-byte/01-kicks/jiant-kick-industrial.flac"
+      },
+      {
+       "n": "SNARE INDUSTRIAL",
+       "f": "jiant-dubstep-byte/02-snares/jiant-snare-industrial.flac"
+      },
+      {
+       "n": "CLAP INDUSTRIAL",
+       "f": "jiant-dubstep-byte/03-claps/jiant-clap-industrial.flac"
+      },
+      {
+       "n": "CHAT INDUSTRIAL",
+       "f": "jiant-dubstep-byte/04-hats/jiant-hat-closed-industrial.flac"
+      },
+      {
+       "n": "OHAT INDUSTRIAL",
+       "f": "jiant-dubstep-byte/04-hats/jiant-hat-open-industrial.flac"
+      },
+      {
+       "n": "TOM INDUSTRIAL",
+       "f": "jiant-dubstep-byte/05-percs/jiant-tom-industrial.flac"
+      },
+      {
+       "n": "RIM INDUSTRIAL",
+       "f": "jiant-dubstep-byte/05-percs/jiant-rim-industrial.flac"
+      },
+      {
+       "n": "PERC INDUSTRIAL",
+       "f": "jiant-dubstep-byte/05-percs/jiant-bell-industrial.flac"
+      }
+     ]
+    },
+    {
+     "n": "DUB ROOTS",
+     "items": [
+      {
+       "n": "KICK DUB ROOTS",
+       "f": "jiant-dubstep-byte/01-kicks/jiant-kick-dubroots.flac"
+      },
+      {
+       "n": "SNARE DUB ROOTS",
+       "f": "jiant-dubstep-byte/02-snares/jiant-snare-dubroots.flac"
+      },
+      {
+       "n": "CLAP DUB ROOTS",
+       "f": "jiant-dubstep-byte/03-claps/jiant-clap-dubroots.flac"
+      },
+      {
+       "n": "CHAT DUB ROOTS",
+       "f": "jiant-dubstep-byte/04-hats/jiant-hat-closed-dubroots.flac"
+      },
+      {
+       "n": "OHAT DUB ROOTS",
+       "f": "jiant-dubstep-byte/04-hats/jiant-hat-open-dubroots.flac"
+      },
+      {
+       "n": "TOM DUB ROOTS",
+       "f": "jiant-dubstep-byte/05-percs/jiant-tom-dubroots.flac"
+      },
+      {
+       "n": "RIM DUB ROOTS",
+       "f": "jiant-dubstep-byte/05-percs/jiant-rim-dubroots.flac"
+      },
+      {
+       "n": "PERC DUB ROOTS",
+       "f": "jiant-dubstep-byte/05-percs/jiant-bell-dubroots.flac"
+      }
+     ]
+    },
+    {
+     "n": "TECHNO RAW",
+     "items": [
+      {
+       "n": "KICK TECHNO RAW",
+       "f": "jiant-dubstep-byte/01-kicks/jiant-kick-technoraw.flac"
+      },
+      {
+       "n": "SNARE TECHNO RAW",
+       "f": "jiant-dubstep-byte/02-snares/jiant-snare-technoraw.flac"
+      },
+      {
+       "n": "CLAP TECHNO RAW",
+       "f": "jiant-dubstep-byte/03-claps/jiant-clap-technoraw.flac"
+      },
+      {
+       "n": "CHAT TECHNO RAW",
+       "f": "jiant-dubstep-byte/04-hats/jiant-hat-closed-technoraw.flac"
+      },
+      {
+       "n": "OHAT TECHNO RAW",
+       "f": "jiant-dubstep-byte/04-hats/jiant-hat-open-technoraw.flac"
+      },
+      {
+       "n": "TOM TECHNO RAW",
+       "f": "jiant-dubstep-byte/05-percs/jiant-tom-technoraw.flac"
+      },
+      {
+       "n": "RIM TECHNO RAW",
+       "f": "jiant-dubstep-byte/05-percs/jiant-rim-technoraw.flac"
+      },
+      {
+       "n": "PERC TECHNO RAW",
+       "f": "jiant-dubstep-byte/05-percs/jiant-bell-technoraw.flac"
+      }
+     ]
+    },
+    {
+     "n": "BREAKS",
+     "items": [
+      {
+       "n": "KICK BREAKS",
+       "f": "jiant-dubstep-byte/01-kicks/jiant-kick-breaks.flac"
+      },
+      {
+       "n": "SNARE BREAKS",
+       "f": "jiant-dubstep-byte/02-snares/jiant-snare-breaks.flac"
+      },
+      {
+       "n": "CLAP BREAKS",
+       "f": "jiant-dubstep-byte/03-claps/jiant-clap-breaks.flac"
+      },
+      {
+       "n": "CHAT BREAKS",
+       "f": "jiant-dubstep-byte/04-hats/jiant-hat-closed-breaks.flac"
+      },
+      {
+       "n": "OHAT BREAKS",
+       "f": "jiant-dubstep-byte/04-hats/jiant-hat-open-breaks.flac"
+      },
+      {
+       "n": "TOM BREAKS",
+       "f": "jiant-dubstep-byte/05-percs/jiant-tom-breaks.flac"
+      },
+      {
+       "n": "RIM BREAKS",
+       "f": "jiant-dubstep-byte/05-percs/jiant-rim-breaks.flac"
+      },
+      {
+       "n": "PERC BREAKS",
+       "f": "jiant-dubstep-byte/05-percs/jiant-bell-breaks.flac"
+      }
+     ]
+    }
+   ],
+   "items": []
+  },
+  {
+   "name": "JIANT · Hits",
+   "by": "Juan Jiant",
+   "items": [
+    {
+     "n": "KICK 808BOOM",
+     "f": "jiant-dubstep-byte/01-kicks/jiant-kick-808boom.flac",
+     "d": 1.5
+    },
+    {
+     "n": "KICK BREAKS",
+     "f": "jiant-dubstep-byte/01-kicks/jiant-kick-breaks.flac",
+     "d": 1.5
+    },
+    {
+     "n": "KICK DRUMW",
+     "f": "jiant-dubstep-byte/01-kicks/jiant-kick-drumw.flac",
+     "d": 1.5
+    },
+    {
+     "n": "KICK DUBROOTS",
+     "f": "jiant-dubstep-byte/01-kicks/jiant-kick-dubroots.flac",
+     "d": 1.5
+    },
+    {
+     "n": "KICK INDUSTRIAL",
+     "f": "jiant-dubstep-byte/01-kicks/jiant-kick-industrial.flac",
+     "d": 1.5
+    },
+    {
+     "n": "KICK REF",
+     "f": "jiant-dubstep-byte/01-kicks/jiant-kick-ref.flac",
+     "d": 1.5
+    },
+    {
+     "n": "KICK TECHNORAW",
+     "f": "jiant-dubstep-byte/01-kicks/jiant-kick-technoraw.flac",
+     "d": 1.5
+    },
+    {
+     "n": "SNARE 808BOOM",
+     "f": "jiant-dubstep-byte/02-snares/jiant-snare-808boom.flac",
+     "d": 0.52
+    },
+    {
+     "n": "SNARE BREAKS",
+     "f": "jiant-dubstep-byte/02-snares/jiant-snare-breaks.flac",
+     "d": 0.29
+    },
+    {
+     "n": "SNARE DRUMW",
+     "f": "jiant-dubstep-byte/02-snares/jiant-snare-drumw.flac",
+     "d": 0.33
+    },
+    {
+     "n": "SNARE DUBROOTS",
+     "f": "jiant-dubstep-byte/02-snares/jiant-snare-dubroots.flac",
+     "d": 0.39
+    },
+    {
+     "n": "SNARE INDUSTRIAL",
+     "f": "jiant-dubstep-byte/02-snares/jiant-snare-industrial.flac",
+     "d": 0.43
+    },
+    {
+     "n": "SNARE REF",
+     "f": "jiant-dubstep-byte/02-snares/jiant-snare-ref.flac",
+     "d": 0.32
+    },
+    {
+     "n": "SNARE TECHNORAW",
+     "f": "jiant-dubstep-byte/02-snares/jiant-snare-technoraw.flac",
+     "d": 0.31
+    },
+    {
+     "n": "CLAP 808BOOM",
+     "f": "jiant-dubstep-byte/03-claps/jiant-clap-808boom.flac",
+     "d": 0.65
+    },
+    {
+     "n": "CLAP BREAKS",
+     "f": "jiant-dubstep-byte/03-claps/jiant-clap-breaks.flac",
+     "d": 0.36
+    },
+    {
+     "n": "CLAP DRUMW",
+     "f": "jiant-dubstep-byte/03-claps/jiant-clap-drumw.flac",
+     "d": 0.39
+    },
+    {
+     "n": "CLAP DUBROOTS",
+     "f": "jiant-dubstep-byte/03-claps/jiant-clap-dubroots.flac",
+     "d": 0.48
+    },
+    {
+     "n": "CLAP INDUSTRIAL",
+     "f": "jiant-dubstep-byte/03-claps/jiant-clap-industrial.flac",
+     "d": 0.49
+    },
+    {
+     "n": "CLAP REF",
+     "f": "jiant-dubstep-byte/03-claps/jiant-clap-ref.flac",
+     "d": 0.37
+    },
+    {
+     "n": "CLAP TECHNORAW",
+     "f": "jiant-dubstep-byte/03-claps/jiant-clap-technoraw.flac",
+     "d": 0.36
+    },
+    {
+     "n": "HAT CLOSED 808BOOM",
+     "f": "jiant-dubstep-byte/04-hats/jiant-hat-closed-808boom.flac",
+     "d": 0.1
+    },
+    {
+     "n": "HAT CLOSED BREAKS",
+     "f": "jiant-dubstep-byte/04-hats/jiant-hat-closed-breaks.flac",
+     "d": 0.06
+    },
+    {
+     "n": "HAT CLOSED DRUMW",
+     "f": "jiant-dubstep-byte/04-hats/jiant-hat-closed-drumw.flac",
+     "d": 0.06
+    },
+    {
+     "n": "HAT CLOSED DUBROOTS",
+     "f": "jiant-dubstep-byte/04-hats/jiant-hat-closed-dubroots.flac",
+     "d": 0.07
+    },
+    {
+     "n": "HAT CLOSED INDUSTRIAL",
+     "f": "jiant-dubstep-byte/04-hats/jiant-hat-closed-industrial.flac",
+     "d": 0.07
+    },
+    {
+     "n": "HAT CLOSED REF",
+     "f": "jiant-dubstep-byte/04-hats/jiant-hat-closed-ref.flac",
+     "d": 0.06
+    },
+    {
+     "n": "HAT CLOSED TECHNORAW",
+     "f": "jiant-dubstep-byte/04-hats/jiant-hat-closed-technoraw.flac",
+     "d": 0.06
+    },
+    {
+     "n": "HAT OPEN 808BOOM",
+     "f": "jiant-dubstep-byte/04-hats/jiant-hat-open-808boom.flac",
+     "d": 0.8
+    },
+    {
+     "n": "HAT OPEN BREAKS",
+     "f": "jiant-dubstep-byte/04-hats/jiant-hat-open-breaks.flac",
+     "d": 0.42
+    },
+    {
+     "n": "HAT OPEN DRUMW",
+     "f": "jiant-dubstep-byte/04-hats/jiant-hat-open-drumw.flac",
+     "d": 0.46
+    },
+    {
+     "n": "HAT OPEN DUBROOTS",
+     "f": "jiant-dubstep-byte/04-hats/jiant-hat-open-dubroots.flac",
+     "d": 0.6
+    },
+    {
+     "n": "HAT OPEN INDUSTRIAL",
+     "f": "jiant-dubstep-byte/04-hats/jiant-hat-open-industrial.flac",
+     "d": 0.61
+    },
+    {
+     "n": "HAT OPEN REF",
+     "f": "jiant-dubstep-byte/04-hats/jiant-hat-open-ref.flac",
+     "d": 0.49
+    },
+    {
+     "n": "HAT OPEN TECHNORAW",
+     "f": "jiant-dubstep-byte/04-hats/jiant-hat-open-technoraw.flac",
+     "d": 0.43
+    },
+    {
+     "n": "BELL 808BOOM",
+     "f": "jiant-dubstep-byte/05-percs/jiant-bell-808boom.flac",
+     "d": 0.46
+    },
+    {
+     "n": "BELL BREAKS",
+     "f": "jiant-dubstep-byte/05-percs/jiant-bell-breaks.flac",
+     "d": 0.24
+    },
+    {
+     "n": "BELL DRUMW",
+     "f": "jiant-dubstep-byte/05-percs/jiant-bell-drumw.flac",
+     "d": 0.27
+    },
+    {
+     "n": "BELL DUBROOTS",
+     "f": "jiant-dubstep-byte/05-percs/jiant-bell-dubroots.flac",
+     "d": 0.35
+    },
+    {
+     "n": "BELL INDUSTRIAL",
+     "f": "jiant-dubstep-byte/05-percs/jiant-bell-industrial.flac",
+     "d": 0.36
+    },
+    {
+     "n": "BELL REF",
+     "f": "jiant-dubstep-byte/05-percs/jiant-bell-ref.flac",
+     "d": 0.28
+    },
+    {
+     "n": "BELL TECHNORAW",
+     "f": "jiant-dubstep-byte/05-percs/jiant-bell-technoraw.flac",
+     "d": 0.25
+    },
+    {
+     "n": "RIM 808BOOM",
+     "f": "jiant-dubstep-byte/05-percs/jiant-rim-808boom.flac",
+     "d": 0.1
+    },
+    {
+     "n": "RIM BREAKS",
+     "f": "jiant-dubstep-byte/05-percs/jiant-rim-breaks.flac",
+     "d": 0.06
+    },
+    {
+     "n": "RIM DRUMW",
+     "f": "jiant-dubstep-byte/05-percs/jiant-rim-drumw.flac",
+     "d": 0.07
+    },
+    {
+     "n": "RIM DUBROOTS",
+     "f": "jiant-dubstep-byte/05-percs/jiant-rim-dubroots.flac",
+     "d": 0.08
+    },
+    {
+     "n": "RIM INDUSTRIAL",
+     "f": "jiant-dubstep-byte/05-percs/jiant-rim-industrial.flac",
+     "d": 0.08
+    },
+    {
+     "n": "RIM REF",
+     "f": "jiant-dubstep-byte/05-percs/jiant-rim-ref.flac",
+     "d": 0.07
+    },
+    {
+     "n": "RIM TECHNORAW",
+     "f": "jiant-dubstep-byte/05-percs/jiant-rim-technoraw.flac",
+     "d": 0.06
+    },
+    {
+     "n": "TOM 808BOOM",
+     "f": "jiant-dubstep-byte/05-percs/jiant-tom-808boom.flac",
+     "d": 1.09
+    },
+    {
+     "n": "TOM BREAKS",
+     "f": "jiant-dubstep-byte/05-percs/jiant-tom-breaks.flac",
+     "d": 0.56
+    },
+    {
+     "n": "TOM DRUMW",
+     "f": "jiant-dubstep-byte/05-percs/jiant-tom-drumw.flac",
+     "d": 0.65
+    },
+    {
+     "n": "TOM DUBROOTS",
+     "f": "jiant-dubstep-byte/05-percs/jiant-tom-dubroots.flac",
+     "d": 0.82
+    },
+    {
+     "n": "TOM INDUSTRIAL",
+     "f": "jiant-dubstep-byte/05-percs/jiant-tom-industrial.flac",
+     "d": 0.88
+    },
+    {
+     "n": "TOM REF",
+     "f": "jiant-dubstep-byte/05-percs/jiant-tom-ref.flac",
+     "d": 0.65
+    },
+    {
+     "n": "TOM TECHNORAW",
+     "f": "jiant-dubstep-byte/05-percs/jiant-tom-technoraw.flac",
+     "d": 0.6
+    },
+    {
+     "n": "DS CLAP FLAM3",
+     "f": "jiant-dubstep-byte/06-designed-hits/jiant-ds-clap-flam3.flac",
+     "d": 0.39
+    },
+    {
+     "n": "DS CLAP ROLL5",
+     "f": "jiant-dubstep-byte/06-designed-hits/jiant-ds-clap-roll5.flac",
+     "d": 0.65
+    },
+    {
+     "n": "DS KICK 808SUB",
+     "f": "jiant-dubstep-byte/06-designed-hits/jiant-ds-kick-808sub.flac",
+     "d": 1.5
+    },
+    {
+     "n": "DS KICK GLUE",
+     "f": "jiant-dubstep-byte/06-designed-hits/jiant-ds-kick-glue.flac",
+     "d": 1.5
+    },
+    {
+     "n": "DS SNARE BODY F",
+     "f": "jiant-dubstep-byte/06-designed-hits/jiant-ds-snare-body-f.flac",
+     "d": 0.3
+    },
+    {
+     "n": "DS SNARE BODY G",
+     "f": "jiant-dubstep-byte/06-designed-hits/jiant-ds-snare-body-g.flac",
+     "d": 0.31
+    },
+    {
+     "n": "DS SNARE FAT",
+     "f": "jiant-dubstep-byte/06-designed-hits/jiant-ds-snare-fat.flac",
+     "d": 0.32
+    },
+    {
+     "n": "DS SNARE FLAM2",
+     "f": "jiant-dubstep-byte/06-designed-hits/jiant-ds-snare-flam2.flac",
+     "d": 0.34
+    }
+   ]
+  },
+  {
+   "name": "JIANT · MUTANT",
+   "by": "Juan Jiant",
+   "items": [
+    {
+     "n": "MUTANT BELL F1",
+     "f": "jiant-dubstep-byte/08-mutant-one-shots-f1/jiant-mutant-bell-f1.flac",
+     "d": 1.5
+    },
+    {
+     "n": "MUTANT CRUSH F1",
+     "f": "jiant-dubstep-byte/08-mutant-one-shots-f1/jiant-mutant-crush-f1.flac",
+     "d": 1.5
+    },
+    {
+     "n": "MUTANT DROP F1",
+     "f": "jiant-dubstep-byte/08-mutant-one-shots-f1/jiant-mutant-drop-f1.flac",
+     "d": 1.5
+    },
+    {
+     "n": "MUTANT GROWL F1",
+     "f": "jiant-dubstep-byte/08-mutant-one-shots-f1/jiant-mutant-growl-f1.flac",
+     "d": 1.5
+    },
+    {
+     "n": "MUTANT METAL F1",
+     "f": "jiant-dubstep-byte/08-mutant-one-shots-f1/jiant-mutant-metal-f1.flac",
+     "d": 1.5
+    },
+    {
+     "n": "MUTANT OI BOI F1",
+     "f": "jiant-dubstep-byte/08-mutant-one-shots-f1/jiant-mutant-oi-boi-f1.flac",
+     "d": 1.5
+    },
+    {
+     "n": "MUTANT RIDDIM F1",
+     "f": "jiant-dubstep-byte/08-mutant-one-shots-f1/jiant-mutant-riddim-f1.flac",
+     "d": 1.5
+    },
+    {
+     "n": "MUTANT RISER F1",
+     "f": "jiant-dubstep-byte/08-mutant-one-shots-f1/jiant-mutant-riser-f1.flac",
+     "d": 1.5
+    },
+    {
+     "n": "MUTANT SQUELCH F1",
+     "f": "jiant-dubstep-byte/08-mutant-one-shots-f1/jiant-mutant-squelch-f1.flac",
+     "d": 1.5
+    },
+    {
+     "n": "MUTANT STUTTER F1",
+     "f": "jiant-dubstep-byte/08-mutant-one-shots-f1/jiant-mutant-stutter-f1.flac",
+     "d": 1.5
+    },
+    {
+     "n": "MUTANT TALKER F1",
+     "f": "jiant-dubstep-byte/08-mutant-one-shots-f1/jiant-mutant-talker-f1.flac",
+     "d": 1.5
+    },
+    {
+     "n": "MUTANT WAH F1",
+     "f": "jiant-dubstep-byte/08-mutant-one-shots-f1/jiant-mutant-wah-f1.flac",
+     "d": 1.5
+    },
+    {
+     "n": "MUTANT WOW F1",
+     "f": "jiant-dubstep-byte/08-mutant-one-shots-f1/jiant-mutant-wow-f1.flac",
+     "d": 1.5
+    },
+    {
+     "n": "MUTANT WUB F1",
+     "f": "jiant-dubstep-byte/08-mutant-one-shots-f1/jiant-mutant-wub-f1.flac",
+     "d": 1.5
+    },
+    {
+     "n": "MUTANT YOI F1",
+     "f": "jiant-dubstep-byte/08-mutant-one-shots-f1/jiant-mutant-yoi-f1.flac",
+     "d": 1.5
+    },
+    {
+     "n": "MUTANT YOYO F1",
+     "f": "jiant-dubstep-byte/08-mutant-one-shots-f1/jiant-mutant-yoyo-f1.flac",
+     "d": 1.5
+    },
+    {
+     "n": "MUTANT YOY F1",
+     "f": "jiant-dubstep-byte/08-mutant-one-shots-f1/jiant-mutant-yoy-f1.flac",
+     "d": 1.5
+    }
+   ]
+  },
+  {
+   "name": "JIANT · Loops 140",
+   "by": "Juan Jiant",
+   "items": [
+    {
+     "n": "140 HALFTIME 1 808BOOM",
+     "f": "jiant-dubstep-byte/07-drum-loops-140/jiant-140-halftime-1-808boom.flac",
+     "d": 3.43
+    },
+    {
+     "n": "140 HALFTIME 1 DRUMW",
+     "f": "jiant-dubstep-byte/07-drum-loops-140/jiant-140-halftime-1-drumw.flac",
+     "d": 3.43
+    },
+    {
+     "n": "140 HALFTIME 1 INDUSTRIAL",
+     "f": "jiant-dubstep-byte/07-drum-loops-140/jiant-140-halftime-1-industrial.flac",
+     "d": 3.43
+    },
+    {
+     "n": "140 HALFTIME 1 REF",
+     "f": "jiant-dubstep-byte/07-drum-loops-140/jiant-140-halftime-1-ref.flac",
+     "d": 3.43
+    },
+    {
+     "n": "140 HALFTIME 2 808BOOM",
+     "f": "jiant-dubstep-byte/07-drum-loops-140/jiant-140-halftime-2-808boom.flac",
+     "d": 3.43
+    },
+    {
+     "n": "140 HALFTIME 2 DRUMW",
+     "f": "jiant-dubstep-byte/07-drum-loops-140/jiant-140-halftime-2-drumw.flac",
+     "d": 3.43
+    },
+    {
+     "n": "140 HALFTIME 2 INDUSTRIAL",
+     "f": "jiant-dubstep-byte/07-drum-loops-140/jiant-140-halftime-2-industrial.flac",
+     "d": 3.43
+    },
+    {
+     "n": "140 HALFTIME 2 REF",
+     "f": "jiant-dubstep-byte/07-drum-loops-140/jiant-140-halftime-2-ref.flac",
+     "d": 3.43
+    },
+    {
+     "n": "140 HALFTIME 3 808BOOM",
+     "f": "jiant-dubstep-byte/07-drum-loops-140/jiant-140-halftime-3-808boom.flac",
+     "d": 3.43
+    },
+    {
+     "n": "140 HALFTIME 3 DRUMW",
+     "f": "jiant-dubstep-byte/07-drum-loops-140/jiant-140-halftime-3-drumw.flac",
+     "d": 3.43
+    },
+    {
+     "n": "140 HALFTIME 3 INDUSTRIAL",
+     "f": "jiant-dubstep-byte/07-drum-loops-140/jiant-140-halftime-3-industrial.flac",
+     "d": 3.43
+    },
+    {
+     "n": "140 HALFTIME 3 REF",
+     "f": "jiant-dubstep-byte/07-drum-loops-140/jiant-140-halftime-3-ref.flac",
+     "d": 3.43
+    },
+    {
+     "n": "140 HALFTIME 4 808BOOM",
+     "f": "jiant-dubstep-byte/07-drum-loops-140/jiant-140-halftime-4-808boom.flac",
+     "d": 3.43
+    },
+    {
+     "n": "140 HALFTIME 4 DRUMW",
+     "f": "jiant-dubstep-byte/07-drum-loops-140/jiant-140-halftime-4-drumw.flac",
+     "d": 3.43
+    },
+    {
+     "n": "140 HALFTIME 4 INDUSTRIAL",
+     "f": "jiant-dubstep-byte/07-drum-loops-140/jiant-140-halftime-4-industrial.flac",
+     "d": 3.43
+    },
+    {
+     "n": "140 HALFTIME 4 REF",
+     "f": "jiant-dubstep-byte/07-drum-loops-140/jiant-140-halftime-4-ref.flac",
+     "d": 3.43
+    },
+    {
+     "n": "140 BELL RIFF Fm",
+     "f": "jiant-dubstep-byte/09-mutant-loops-140-fm/jiant-140-bell-riff-fm.flac",
+     "d": 3.43
+    },
+    {
+     "n": "140 CRUSH RIFF Fm",
+     "f": "jiant-dubstep-byte/09-mutant-loops-140-fm/jiant-140-crush-riff-fm.flac",
+     "d": 3.43
+    },
+    {
+     "n": "140 DROP RIFF Fm",
+     "f": "jiant-dubstep-byte/09-mutant-loops-140-fm/jiant-140-drop-riff-fm.flac",
+     "d": 3.43
+    },
+    {
+     "n": "140 GROWL RIFF Fm",
+     "f": "jiant-dubstep-byte/09-mutant-loops-140-fm/jiant-140-growl-riff-fm.flac",
+     "d": 3.43
+    },
+    {
+     "n": "140 METAL RIFF Fm",
+     "f": "jiant-dubstep-byte/09-mutant-loops-140-fm/jiant-140-metal-riff-fm.flac",
+     "d": 3.43
+    },
+    {
+     "n": "140 OI BOI RIFF Fm",
+     "f": "jiant-dubstep-byte/09-mutant-loops-140-fm/jiant-140-oi-boi-riff-fm.flac",
+     "d": 3.43
+    },
+    {
+     "n": "140 RIDDIM RIFF Fm",
+     "f": "jiant-dubstep-byte/09-mutant-loops-140-fm/jiant-140-riddim-riff-fm.flac",
+     "d": 3.43
+    },
+    {
+     "n": "140 RISER RIFF Fm",
+     "f": "jiant-dubstep-byte/09-mutant-loops-140-fm/jiant-140-riser-riff-fm.flac",
+     "d": 3.43
+    },
+    {
+     "n": "140 SQUELCH RIFF Fm",
+     "f": "jiant-dubstep-byte/09-mutant-loops-140-fm/jiant-140-squelch-riff-fm.flac",
+     "d": 3.43
+    },
+    {
+     "n": "140 STUTTER RIFF Fm",
+     "f": "jiant-dubstep-byte/09-mutant-loops-140-fm/jiant-140-stutter-riff-fm.flac",
+     "d": 3.43
+    },
+    {
+     "n": "140 TALKER RIFF Fm",
+     "f": "jiant-dubstep-byte/09-mutant-loops-140-fm/jiant-140-talker-riff-fm.flac",
+     "d": 3.43
+    },
+    {
+     "n": "140 WAH RIFF Fm",
+     "f": "jiant-dubstep-byte/09-mutant-loops-140-fm/jiant-140-wah-riff-fm.flac",
+     "d": 3.43
+    },
+    {
+     "n": "140 WOW RIFF Fm",
+     "f": "jiant-dubstep-byte/09-mutant-loops-140-fm/jiant-140-wow-riff-fm.flac",
+     "d": 3.43
+    },
+    {
+     "n": "140 WUB RIFF Fm",
+     "f": "jiant-dubstep-byte/09-mutant-loops-140-fm/jiant-140-wub-riff-fm.flac",
+     "d": 3.43
+    },
+    {
+     "n": "140 YOI RIFF Fm",
+     "f": "jiant-dubstep-byte/09-mutant-loops-140-fm/jiant-140-yoi-riff-fm.flac",
+     "d": 3.43
+    },
+    {
+     "n": "140 YOYO RIFF Fm",
+     "f": "jiant-dubstep-byte/09-mutant-loops-140-fm/jiant-140-yoyo-riff-fm.flac",
+     "d": 3.43
+    },
+    {
+     "n": "140 YOY RIFF Fm",
+     "f": "jiant-dubstep-byte/09-mutant-loops-140-fm/jiant-140-yoy-riff-fm.flac",
+     "d": 3.43
+    }
+   ]
+  },
+  {
+   "name": "Samples",
+   "items": [
+    {
+     "n": "Ankle Bells",
+     "f": "samples/ankle-bells.flac",
+     "d": 0.5
+    },
+    {
+     "n": "Bell Ting C Mallet",
+     "f": "samples/bell-ting-c-mallet.flac",
+     "d": 2.49
+    },
+    {
+     "n": "Bell Tone C Finger",
+     "f": "samples/bell-tone-c-finger.flac",
+     "d": 3.0
+    },
+    {
+     "n": "Bell Tone C Mallet",
+     "f": "samples/bell-tone-c-mallet.flac",
+     "d": 3.0
+    },
+    {
+     "n": "Bell Water C",
+     "f": "samples/bell-water-c.flac",
+     "d": 3.0
+    },
+    {
+     "n": "Big Pot 1",
+     "f": "samples/big-pot-1.flac",
+     "d": 4.02
+    },
+    {
+     "n": "Big Pot 2",
+     "f": "samples/big-pot-2.flac",
+     "d": 6.79
+    },
+    {
+     "n": "Big Pot 3",
+     "f": "samples/big-pot-3.flac",
+     "d": 3.32
+    },
+    {
+     "n": "Can 1",
+     "f": "samples/can-1.flac",
+     "d": 1.23
+    },
+    {
+     "n": "Can 2",
+     "f": "samples/can-2.flac",
+     "d": 1.17
+    },
+    {
+     "n": "Can 3",
+     "f": "samples/can-3.flac",
+     "d": 1.13
+    },
+    {
+     "n": "Clave",
+     "f": "samples/clave.flac",
+     "d": 0.5
+    },
+    {
+     "n": "Djembe Closed Bass",
+     "f": "samples/djembe-closed-bass.flac",
+     "d": 1.5
+    },
+    {
+     "n": "Djembe Closed Tone",
+     "f": "samples/djembe-closed-tone.flac",
+     "d": 1.5
+    },
+    {
+     "n": "Djembe Open Bass",
+     "f": "samples/djembe-open-bass.flac",
+     "d": 1.5
+    },
+    {
+     "n": "Djembe Open Tone",
+     "f": "samples/djembe-open-tone.flac",
+     "d": 2.0
+    },
+    {
+     "n": "Glass Bottle 1",
+     "f": "samples/glass-bottle-1.flac",
+     "d": 1.42
+    },
+    {
+     "n": "Glass Bottle 2",
+     "f": "samples/glass-bottle-2.flac",
+     "d": 1.27
+    },
+    {
+     "n": "Glass Bottle 3",
+     "f": "samples/glass-bottle-3.flac",
+     "d": 0.49
+    },
+    {
+     "n": "Glass Bottle 4",
+     "f": "samples/glass-bottle-4.flac",
+     "d": 1.37
+    },
+    {
+     "n": "Glass Bottle 5",
+     "f": "samples/glass-bottle-5.flac",
+     "d": 1.44
+    },
+    {
+     "n": "Guitar Body",
+     "f": "samples/guitar-body.flac",
+     "d": 4.75
+    },
+    {
+     "n": "Guitar Dissonant 2",
+     "f": "samples/guitar-dissonant-2.flac",
+     "d": 12.36
+    },
+    {
+     "n": "Guitar Dissonant",
+     "f": "samples/guitar-dissonant.flac",
+     "d": 7.73
+    },
+    {
+     "n": "Guitar e high",
+     "f": "samples/guitar-e-high.flac",
+     "d": 7.56
+    },
+    {
+     "n": "Guitar E low f 1",
+     "f": "samples/guitar-e-low-f-1.flac",
+     "d": 6.11
+    },
+    {
+     "n": "Guitar E low f 2",
+     "f": "samples/guitar-e-low-f-2.flac",
+     "d": 12.13
+    },
+    {
+     "n": "Guitar E low p",
+     "f": "samples/guitar-e-low-p.flac",
+     "d": 8.2
+    },
+    {
+     "n": "Jug C# Long",
+     "f": "samples/jug-c-long.flac",
+     "d": 1.42
+    },
+    {
+     "n": "Jug C# med",
+     "f": "samples/jug-c-med.flac",
+     "d": 1.01
+    },
+    {
+     "n": "Jug C# short",
+     "f": "samples/jug-c-short.flac",
+     "d": 0.84
+    },
+    {
+     "n": "Maraca Swirl",
+     "f": "samples/maraca-swirl.flac",
+     "d": 3.5
+    },
+    {
+     "n": "Nut Shaker",
+     "f": "samples/nut-shaker.flac",
+     "d": 0.5
+    },
+    {
+     "n": "One Shot",
+     "f": "samples/one-shot.flac",
+     "d": 0.5
+    },
+    {
+     "n": "Pan 1",
+     "f": "samples/pan-1.flac",
+     "d": 1.58
+    },
+    {
+     "n": "Pizza pan 1",
+     "f": "samples/pizza-pan-1.flac",
+     "d": 1.69
+    },
+    {
+     "n": "Pizza pan 2",
+     "f": "samples/pizza-pan-2.flac",
+     "d": 2.46
+    },
+    {
+     "n": "Pizza pan 3",
+     "f": "samples/pizza-pan-3.flac",
+     "d": 2.17
+    },
+    {
+     "n": "Plastic Bowl 1",
+     "f": "samples/plastic-bowl-1.flac",
+     "d": 1.0
+    },
+    {
+     "n": "Plastic Bowl 2",
+     "f": "samples/plastic-bowl-2.flac",
+     "d": 0.87
+    },
+    {
+     "n": "Plastic Bowl 3",
+     "f": "samples/plastic-bowl-3.flac",
+     "d": 0.94
+    },
+    {
+     "n": "Plastic Bowl 4",
+     "f": "samples/plastic-bowl-4.flac",
+     "d": 0.21
+    },
+    {
+     "n": "Pot 1",
+     "f": "samples/pot-1.flac",
+     "d": 2.03
+    },
+    {
+     "n": "Pot 2",
+     "f": "samples/pot-2.flac",
+     "d": 0.29
+    },
+    {
+     "n": "pot 3",
+     "f": "samples/pot-3.flac",
+     "d": 1.92
+    },
+    {
+     "n": "Pot Lid 1",
+     "f": "samples/pot-lid-1.flac",
+     "d": 6.26
+    },
+    {
+     "n": "Pot Lid 2",
+     "f": "samples/pot-lid-2.flac",
+     "d": 7.9
+    },
+    {
+     "n": "Pot Lid 3",
+     "f": "samples/pot-lid-3.flac",
+     "d": 6.71
+    },
+    {
+     "n": "Pot Lid 4",
+     "f": "samples/pot-lid-4.flac",
+     "d": 9.46
+    },
+    {
+     "n": "Tamborine Shake",
+     "f": "samples/tamborine-shake.flac",
+     "d": 4.0
+    }
+   ]
+  },
+  {
+   "name": "Drum Loops",
+   "items": [
+    {
+     "n": "Cave 120bpm",
+     "f": "drum-loops/cave-120bpm.m4a",
+     "d": 56.0
+    },
+    {
+     "n": "Debate 130bpm",
+     "f": "drum-loops/debate-130bpm.m4a",
+     "d": 66.46
+    },
+    {
+     "n": "DnB 150bpm",
+     "f": "drum-loops/dnb-150bpm.m4a",
+     "d": 25.6
+    },
+    {
+     "n": "Funkier Djembe 125bpm",
+     "f": "drum-loops/funkier-djembe-125bpm.m4a",
+     "d": 30.72
+    },
+    {
+     "n": "Funky Djembe 125bpm",
+     "f": "drum-loops/funky-djembe-125bpm.m4a",
+     "d": 61.44
+    },
+    {
+     "n": "Jungle 130bpm",
+     "f": "drum-loops/jungle-130bpm.m4a",
+     "d": 88.62
+    },
+    {
+     "n": "Linear 150bpm",
+     "f": "drum-loops/linear-150bpm.m4a",
+     "d": 38.4
+    },
+    {
+     "n": "Machine 180bpm",
+     "f": "drum-loops/machine-180bpm.m4a",
+     "d": 85.33
+    },
+    {
+     "n": "Offbeets 150bpm",
+     "f": "drum-loops/offbeets-150bpm.m4a",
+     "d": 102.4
+    },
+    {
+     "n": "Smack 180bpm",
+     "f": "drum-loops/smack-180bpm.m4a",
+     "d": 85.33
+    },
+    {
+     "n": "Smack Atk 180bpm",
+     "f": "drum-loops/smack-atk-180bpm.m4a",
+     "d": 85.33
+    },
+    {
+     "n": "Throwback 180bpm",
+     "f": "drum-loops/throwback-180bpm.m4a",
+     "d": 85.33
+    },
+    {
+     "n": "World Disco 130bpm",
+     "f": "drum-loops/world-disco-130bpm.m4a",
+     "d": 118.15
+    }
+   ]
+  },
+  {
+   "name": "1:25 AM · F# 125bpm",
+   "items": [
+    {
+     "n": "125 Bass 1",
+     "f": "1-25-am-f-125bpm-stems/125-bass-1.m4a",
+     "d": 15.36
+    },
+    {
+     "n": "125 Bass 2",
+     "f": "1-25-am-f-125bpm-stems/125-bass-2.m4a",
+     "d": 15.36
+    },
+    {
+     "n": "125 Bass 3",
+     "f": "1-25-am-f-125bpm-stems/125-bass-3.m4a",
+     "d": 15.36
+    },
+    {
+     "n": "125 Bass 4",
+     "f": "1-25-am-f-125bpm-stems/125-bass-4.m4a",
+     "d": 15.36
+    },
+    {
+     "n": "125 Clave 1",
+     "f": "1-25-am-f-125bpm-stems/125-clave-1.m4a",
+     "d": 7.68
+    },
+    {
+     "n": "125 Djembe 1",
+     "f": "1-25-am-f-125bpm-stems/125-djembe-1.m4a",
+     "d": 7.68
+    },
+    {
+     "n": "125 Djembe 2",
+     "f": "1-25-am-f-125bpm-stems/125-djembe-2.m4a",
+     "d": 7.68
+    },
+    {
+     "n": "125 Hi Hat 1",
+     "f": "1-25-am-f-125bpm-stems/125-hi-hat-1.m4a",
+     "d": 7.68
+    },
+    {
+     "n": "125 Kick 1",
+     "f": "1-25-am-f-125bpm-stems/125-kick-1.m4a",
+     "d": 7.68
+    },
+    {
+     "n": "125 Kick 2",
+     "f": "1-25-am-f-125bpm-stems/125-kick-2.m4a",
+     "d": 7.68
+    },
+    {
+     "n": "125 Kick 3",
+     "f": "1-25-am-f-125bpm-stems/125-kick-3.m4a",
+     "d": 7.68
+    },
+    {
+     "n": "125 Organ 1",
+     "f": "1-25-am-f-125bpm-stems/125-organ-1.m4a",
+     "d": 15.36
+    },
+    {
+     "n": "125 Ride 1",
+     "f": "1-25-am-f-125bpm-stems/125-ride-1.m4a",
+     "d": 7.68
+    },
+    {
+     "n": "125 Ride 2",
+     "f": "1-25-am-f-125bpm-stems/125-ride-2.m4a",
+     "d": 7.68
+    },
+    {
+     "n": "125 Ride 3",
+     "f": "1-25-am-f-125bpm-stems/125-ride-3.m4a",
+     "d": 7.68
+    },
+    {
+     "n": "125 Shaker 1",
+     "f": "1-25-am-f-125bpm-stems/125-shaker-1.m4a",
+     "d": 7.68
+    },
+    {
+     "n": "125 Snare 1",
+     "f": "1-25-am-f-125bpm-stems/125-snare-1.m4a",
+     "d": 7.68
+    },
+    {
+     "n": "125 Snare 2",
+     "f": "1-25-am-f-125bpm-stems/125-snare-2.m4a",
+     "d": 4.8
+    },
+    {
+     "n": "125 Synth 1",
+     "f": "1-25-am-f-125bpm-stems/125-synth-1.m4a",
+     "d": 15.36
+    },
+    {
+     "n": "125 Synth 2",
+     "f": "1-25-am-f-125bpm-stems/125-synth-2.m4a",
+     "d": 15.36
+    },
+    {
+     "n": "125 Synth 3",
+     "f": "1-25-am-f-125bpm-stems/125-synth-3.m4a",
+     "d": 15.36
+    },
+    {
+     "n": "125 Synth 4",
+     "f": "1-25-am-f-125bpm-stems/125-synth-4.m4a",
+     "d": 15.36
+    },
+    {
+     "n": "125 Synth 5",
+     "f": "1-25-am-f-125bpm-stems/125-synth-5.m4a",
+     "d": 15.36
+    },
+    {
+     "n": "125 Synth 6",
+     "f": "1-25-am-f-125bpm-stems/125-synth-6.m4a",
+     "d": 7.68
+    },
+    {
+     "n": "125 Synth 7",
+     "f": "1-25-am-f-125bpm-stems/125-synth-7.m4a",
+     "d": 15.36
+    },
+    {
+     "n": "125 Synth 8",
+     "f": "1-25-am-f-125bpm-stems/125-synth-8.m4a",
+     "d": 15.36
+    },
+    {
+     "n": "125 Tamborine 1",
+     "f": "1-25-am-f-125bpm-stems/125-tamborine-1.m4a",
+     "d": 7.68
+    }
+   ]
+  },
+  {
+   "name": "Bombs over Agrabah · C 130bpm",
+   "items": [
+    {
+     "n": "BOA Bass 1",
+     "f": "bombs-over-agrabah-c-130bpm-stems/boa-bass-1.m4a",
+     "d": 14.77
+    },
+    {
+     "n": "BOA Bass 2",
+     "f": "bombs-over-agrabah-c-130bpm-stems/boa-bass-2.m4a",
+     "d": 33.23
+    },
+    {
+     "n": "BOA Bass 3",
+     "f": "bombs-over-agrabah-c-130bpm-stems/boa-bass-3.m4a",
+     "d": 33.23
+    },
+    {
+     "n": "BOA Bass 4",
+     "f": "bombs-over-agrabah-c-130bpm-stems/boa-bass-4.m4a",
+     "d": 14.77
+    },
+    {
+     "n": "BOA Bass 5",
+     "f": "bombs-over-agrabah-c-130bpm-stems/boa-bass-5.m4a",
+     "d": 14.77
+    },
+    {
+     "n": "BOA Doubmek 1",
+     "f": "bombs-over-agrabah-c-130bpm-stems/boa-doubmek-1.m4a",
+     "d": 14.77
+    },
+    {
+     "n": "BOA Doubmek 2",
+     "f": "bombs-over-agrabah-c-130bpm-stems/boa-doubmek-2.m4a",
+     "d": 14.77
+    },
+    {
+     "n": "BOA Doubmek 3",
+     "f": "bombs-over-agrabah-c-130bpm-stems/boa-doubmek-3.m4a",
+     "d": 14.77
+    },
+    {
+     "n": "BOA FX 1",
+     "f": "bombs-over-agrabah-c-130bpm-stems/boa-fx-1.m4a",
+     "d": 14.77
+    },
+    {
+     "n": "BOA Hi Hat 1",
+     "f": "bombs-over-agrabah-c-130bpm-stems/boa-hi-hat-1.m4a",
+     "d": 14.77
+    },
+    {
+     "n": "BOA Hi Hat 2",
+     "f": "bombs-over-agrabah-c-130bpm-stems/boa-hi-hat-2.m4a",
+     "d": 7.38
+    },
+    {
+     "n": "BOA Hi Hat 3",
+     "f": "bombs-over-agrabah-c-130bpm-stems/boa-hi-hat-3.m4a",
+     "d": 14.77
+    },
+    {
+     "n": "BOA Hi Hat 4",
+     "f": "bombs-over-agrabah-c-130bpm-stems/boa-hi-hat-4.m4a",
+     "d": 33.23
+    },
+    {
+     "n": "BOA Hi Hat 5",
+     "f": "bombs-over-agrabah-c-130bpm-stems/boa-hi-hat-5.m4a",
+     "d": 14.77
+    },
+    {
+     "n": "BOA Kick 1",
+     "f": "bombs-over-agrabah-c-130bpm-stems/boa-kick-1.m4a",
+     "d": 14.77
+    },
+    {
+     "n": "BOA Kick 2",
+     "f": "bombs-over-agrabah-c-130bpm-stems/boa-kick-2.m4a",
+     "d": 7.38
+    },
+    {
+     "n": "BOA Kick 3",
+     "f": "bombs-over-agrabah-c-130bpm-stems/boa-kick-3.m4a",
+     "d": 33.23
+    },
+    {
+     "n": "BOA Pad 1",
+     "f": "bombs-over-agrabah-c-130bpm-stems/boa-pad-1.m4a",
+     "d": 33.23
+    },
+    {
+     "n": "BOA Pad 2",
+     "f": "bombs-over-agrabah-c-130bpm-stems/boa-pad-2.m4a",
+     "d": 14.77
+    },
+    {
+     "n": "BOA Shaker 1",
+     "f": "bombs-over-agrabah-c-130bpm-stems/boa-shaker-1.m4a",
+     "d": 14.77
+    },
+    {
+     "n": "BOA Shaker 2",
+     "f": "bombs-over-agrabah-c-130bpm-stems/boa-shaker-2.m4a",
+     "d": 14.77
+    },
+    {
+     "n": "BOA Shaker 3",
+     "f": "bombs-over-agrabah-c-130bpm-stems/boa-shaker-3.m4a",
+     "d": 7.45
+    },
+    {
+     "n": "BOA Snare 1",
+     "f": "bombs-over-agrabah-c-130bpm-stems/boa-snare-1.m4a",
+     "d": 14.77
+    },
+    {
+     "n": "BOA Snare 2",
+     "f": "bombs-over-agrabah-c-130bpm-stems/boa-snare-2.m4a",
+     "d": 7.38
+    },
+    {
+     "n": "BOA Snare 3",
+     "f": "bombs-over-agrabah-c-130bpm-stems/boa-snare-3.m4a",
+     "d": 33.23
+    },
+    {
+     "n": "BOA Snare 4",
+     "f": "bombs-over-agrabah-c-130bpm-stems/boa-snare-4.m4a",
+     "d": 14.77
+    },
+    {
+     "n": "BOA Synth 1",
+     "f": "bombs-over-agrabah-c-130bpm-stems/boa-synth-1.m4a",
+     "d": 14.77
+    },
+    {
+     "n": "BOA Synth 2",
+     "f": "bombs-over-agrabah-c-130bpm-stems/boa-synth-2.m4a",
+     "d": 33.23
+    },
+    {
+     "n": "BOA Synth 3",
+     "f": "bombs-over-agrabah-c-130bpm-stems/boa-synth-3.m4a",
+     "d": 14.77
+    },
+    {
+     "n": "BOA Synth 4",
+     "f": "bombs-over-agrabah-c-130bpm-stems/boa-synth-4.m4a",
+     "d": 29.54
+    },
+    {
+     "n": "BOA Synth 5",
+     "f": "bombs-over-agrabah-c-130bpm-stems/boa-synth-5.m4a",
+     "d": 14.77
+    },
+    {
+     "n": "BOA Synth 6",
+     "f": "bombs-over-agrabah-c-130bpm-stems/boa-synth-6.m4a",
+     "d": 29.54
+    },
+    {
+     "n": "BOA Synth 7",
+     "f": "bombs-over-agrabah-c-130bpm-stems/boa-synth-7.m4a",
+     "d": 14.77
+    },
+    {
+     "n": "BOA Synth 8",
+     "f": "bombs-over-agrabah-c-130bpm-stems/boa-synth-8.m4a",
+     "d": 7.38
+    },
+    {
+     "n": "BOA Toms 1",
+     "f": "bombs-over-agrabah-c-130bpm-stems/boa-toms-1.m4a",
+     "d": 7.38
+    },
+    {
+     "n": "BOA Toms 2",
+     "f": "bombs-over-agrabah-c-130bpm-stems/boa-toms-2.m4a",
+     "d": 33.23
+    },
+    {
+     "n": "BOA Toms 3",
+     "f": "bombs-over-agrabah-c-130bpm-stems/boa-toms-3.m4a",
+     "d": 14.77
+    }
+   ]
+  },
+  {
+   "name": "Centric · Dmin 100bpm",
+   "items": [
+    {
+     "n": "Centric Bell 1",
+     "f": "centric-dmin-100bpm-stems/centric-bell-1.m4a",
+     "d": 19.2
+    },
+    {
+     "n": "Centric Bell 2",
+     "f": "centric-dmin-100bpm-stems/centric-bell-2.m4a",
+     "d": 19.2
+    },
+    {
+     "n": "Centric Bell 3",
+     "f": "centric-dmin-100bpm-stems/centric-bell-3.m4a",
+     "d": 19.2
+    },
+    {
+     "n": "Centric Bell 4",
+     "f": "centric-dmin-100bpm-stems/centric-bell-4.m4a",
+     "d": 19.2
+    },
+    {
+     "n": "Centric Bowl",
+     "f": "centric-dmin-100bpm-stems/centric-bowl.m4a",
+     "d": 19.2
+    },
+    {
+     "n": "Centric Clave",
+     "f": "centric-dmin-100bpm-stems/centric-clave.m4a",
+     "d": 19.2
+    },
+    {
+     "n": "Centric Djembe",
+     "f": "centric-dmin-100bpm-stems/centric-djembe.m4a",
+     "d": 19.2
+    },
+    {
+     "n": "Centric Guitar 1",
+     "f": "centric-dmin-100bpm-stems/centric-guitar-1.m4a",
+     "d": 19.2
+    },
+    {
+     "n": "Centric Guitar 2",
+     "f": "centric-dmin-100bpm-stems/centric-guitar-2.m4a",
+     "d": 19.2
+    },
+    {
+     "n": "Centric Kick",
+     "f": "centric-dmin-100bpm-stems/centric-kick.m4a",
+     "d": 19.2
+    },
+    {
+     "n": "Centric Pan",
+     "f": "centric-dmin-100bpm-stems/centric-pan.m4a",
+     "d": 19.2
+    },
+    {
+     "n": "Centric Shaker",
+     "f": "centric-dmin-100bpm-stems/centric-shaker.m4a",
+     "d": 19.2
+    }
+   ]
+  },
+  {
+   "name": "Lounge · Bmin 170",
+   "items": [
+    {
+     "n": "Lounge bass",
+     "f": "lounge-bmin-170/lounge-bass.m4a",
+     "d": 11.29
+    },
+    {
+     "n": "Lounge Piano L",
+     "f": "lounge-bmin-170/lounge-piano-l.m4a",
+     "d": 11.29
+    },
+    {
+     "n": "Lounge Piano R",
+     "f": "lounge-bmin-170/lounge-piano-r.m4a",
+     "d": 11.29
+    },
+    {
+     "n": "Lounge Strings",
+     "f": "lounge-bmin-170/lounge-strings.m4a",
+     "d": 11.29
+    },
+    {
+     "n": "Lounge Strings",
+     "f": "lounge-bmin-170/lounge-strings.m4a",
+     "d": 11.29
+    },
+    {
+     "n": "Lounge Synth Stab",
+     "f": "lounge-bmin-170/lounge-synth-stab.m4a",
+     "d": 11.29
+    },
+    {
+     "n": "Lounge",
+     "f": "lounge-bmin-170/lounge.m4a",
+     "d": 79.06
+    }
+   ]
+  },
+  {
+   "name": "Saturday Morning · Eb 120bpm",
+   "items": [
+    {
+     "n": "SM Bass 1",
+     "f": "saturday-morning-eb-120bpm-stems/sm-bass-1.m4a",
+     "d": 16.0
+    },
+    {
+     "n": "SM Bass Wubwubwub",
+     "f": "saturday-morning-eb-120bpm-stems/sm-bass-wubwubwub.m4a",
+     "d": 16.0
+    },
+    {
+     "n": "SM Bell 1",
+     "f": "saturday-morning-eb-120bpm-stems/sm-bell-1.m4a",
+     "d": 8.0
+    },
+    {
+     "n": "SM Bell 2",
+     "f": "saturday-morning-eb-120bpm-stems/sm-bell-2.m4a",
+     "d": 16.0
+    },
+    {
+     "n": "SM Dance Strings",
+     "f": "saturday-morning-eb-120bpm-stems/sm-dance-strings.m4a",
+     "d": 16.0
+    },
+    {
+     "n": "SM Hi Hat 1",
+     "f": "saturday-morning-eb-120bpm-stems/sm-hi-hat-1.m4a",
+     "d": 8.0
+    },
+    {
+     "n": "SM Hi Hat 2",
+     "f": "saturday-morning-eb-120bpm-stems/sm-hi-hat-2.m4a",
+     "d": 8.0
+    },
+    {
+     "n": "SM Kick 1",
+     "f": "saturday-morning-eb-120bpm-stems/sm-kick-1.m4a",
+     "d": 8.0
+    },
+    {
+     "n": "SM Kick 2",
+     "f": "saturday-morning-eb-120bpm-stems/sm-kick-2.m4a",
+     "d": 8.0
+    },
+    {
+     "n": "SM Kick 3",
+     "f": "saturday-morning-eb-120bpm-stems/sm-kick-3.m4a",
+     "d": 8.0
+    },
+    {
+     "n": "SM Kick 4",
+     "f": "saturday-morning-eb-120bpm-stems/sm-kick-4.m4a",
+     "d": 8.0
+    },
+    {
+     "n": "SM Kick 5",
+     "f": "saturday-morning-eb-120bpm-stems/sm-kick-5.m4a",
+     "d": 8.0
+    },
+    {
+     "n": "SM Organ 1",
+     "f": "saturday-morning-eb-120bpm-stems/sm-organ-1.m4a",
+     "d": 16.0
+    },
+    {
+     "n": "SM Organ 2",
+     "f": "saturday-morning-eb-120bpm-stems/sm-organ-2.m4a",
+     "d": 16.0
+    },
+    {
+     "n": "SM Organ 3",
+     "f": "saturday-morning-eb-120bpm-stems/sm-organ-3.m4a",
+     "d": 16.0
+    },
+    {
+     "n": "SM Perc 1",
+     "f": "saturday-morning-eb-120bpm-stems/sm-perc-1.m4a",
+     "d": 8.0
+    },
+    {
+     "n": "SM Snare 1",
+     "f": "saturday-morning-eb-120bpm-stems/sm-snare-1.m4a",
+     "d": 8.0
+    },
+    {
+     "n": "SM Snare 2",
+     "f": "saturday-morning-eb-120bpm-stems/sm-snare-2.m4a",
+     "d": 8.0
+    },
+    {
+     "n": "SM Snare 3",
+     "f": "saturday-morning-eb-120bpm-stems/sm-snare-3.m4a",
+     "d": 8.0
+    },
+    {
+     "n": "SM Strings Alto 1",
+     "f": "saturday-morning-eb-120bpm-stems/sm-strings-alto-1.m4a",
+     "d": 32.0
+    },
+    {
+     "n": "SM Strings Alto 2",
+     "f": "saturday-morning-eb-120bpm-stems/sm-strings-alto-2.m4a",
+     "d": 16.0
+    },
+    {
+     "n": "SM Strings Baritone 1",
+     "f": "saturday-morning-eb-120bpm-stems/sm-strings-baritone-1.m4a",
+     "d": 32.0
+    },
+    {
+     "n": "SM Strings Baritone 2",
+     "f": "saturday-morning-eb-120bpm-stems/sm-strings-baritone-2.m4a",
+     "d": 16.0
+    },
+    {
+     "n": "SM Strings Bass 1",
+     "f": "saturday-morning-eb-120bpm-stems/sm-strings-bass-1.m4a",
+     "d": 32.0
+    },
+    {
+     "n": "SM Strings Bass 2",
+     "f": "saturday-morning-eb-120bpm-stems/sm-strings-bass-2.m4a",
+     "d": 16.0
+    },
+    {
+     "n": "SM Strings Soprano 1",
+     "f": "saturday-morning-eb-120bpm-stems/sm-strings-soprano-1.m4a",
+     "d": 32.0
+    },
+    {
+     "n": "SM Strings Soprano 2",
+     "f": "saturday-morning-eb-120bpm-stems/sm-strings-soprano-2.m4a",
+     "d": 16.0
+    },
+    {
+     "n": "SM Strings Tenor 1",
+     "f": "saturday-morning-eb-120bpm-stems/sm-strings-tenor-1.m4a",
+     "d": 32.0
+    },
+    {
+     "n": "SM Strings Tenor 2",
+     "f": "saturday-morning-eb-120bpm-stems/sm-strings-tenor-2.m4a",
+     "d": 16.0
+    },
+    {
+     "n": "SM Synth Arp 1",
+     "f": "saturday-morning-eb-120bpm-stems/sm-synth-arp-1.m4a",
+     "d": 16.0
+    },
+    {
+     "n": "SM Synth Arp 2",
+     "f": "saturday-morning-eb-120bpm-stems/sm-synth-arp-2.m4a",
+     "d": 16.0
+    },
+    {
+     "n": "SM Synth Arp 3",
+     "f": "saturday-morning-eb-120bpm-stems/sm-synth-arp-3.m4a",
+     "d": 16.0
+    },
+    {
+     "n": "SM Synth Arp 4",
+     "f": "saturday-morning-eb-120bpm-stems/sm-synth-arp-4.m4a",
+     "d": 16.0
+    },
+    {
+     "n": "SM Synth Lead 1",
+     "f": "saturday-morning-eb-120bpm-stems/sm-synth-lead-1.m4a",
+     "d": 16.0
+    },
+    {
+     "n": "SM Synth Lead 2",
+     "f": "saturday-morning-eb-120bpm-stems/sm-synth-lead-2.m4a",
+     "d": 16.0
+    },
+    {
+     "n": "SM Tom 1",
+     "f": "saturday-morning-eb-120bpm-stems/sm-tom-1.m4a",
+     "d": 8.0
+    }
+   ]
+  },
+  {
+   "name": "Sonder · F 180bpm",
+   "items": [
+    {
+     "n": "S Bass 1",
+     "f": "sonder-f-180bpm-stems/s-bass-1.m4a",
+     "d": 10.67
+    },
+    {
+     "n": "S Bass 2",
+     "f": "sonder-f-180bpm-stems/s-bass-2.m4a",
+     "d": 10.67
+    },
+    {
+     "n": "S Bass 3",
+     "f": "sonder-f-180bpm-stems/s-bass-3.m4a",
+     "d": 10.67
+    },
+    {
+     "n": "S Clap 1",
+     "f": "sonder-f-180bpm-stems/s-clap-1.m4a",
+     "d": 10.67
+    },
+    {
+     "n": "S Clap 2",
+     "f": "sonder-f-180bpm-stems/s-clap-2.m4a",
+     "d": 10.67
+    },
+    {
+     "n": "S Hi hat 1",
+     "f": "sonder-f-180bpm-stems/s-hi-hat-1.m4a",
+     "d": 10.67
+    },
+    {
+     "n": "S Hi hat 2",
+     "f": "sonder-f-180bpm-stems/s-hi-hat-2.m4a",
+     "d": 10.67
+    },
+    {
+     "n": "S Hi hat 3",
+     "f": "sonder-f-180bpm-stems/s-hi-hat-3.m4a",
+     "d": 10.67
+    },
+    {
+     "n": "S Hi hat 4",
+     "f": "sonder-f-180bpm-stems/s-hi-hat-4.m4a",
+     "d": 10.67
+    },
+    {
+     "n": "S Hi hat 5",
+     "f": "sonder-f-180bpm-stems/s-hi-hat-5.m4a",
+     "d": 10.67
+    },
+    {
+     "n": "S Hi hat 6",
+     "f": "sonder-f-180bpm-stems/s-hi-hat-6.m4a",
+     "d": 5.33
+    },
+    {
+     "n": "S Kick 1",
+     "f": "sonder-f-180bpm-stems/s-kick-1.m4a",
+     "d": 10.67
+    },
+    {
+     "n": "S Kick 2",
+     "f": "sonder-f-180bpm-stems/s-kick-2.m4a",
+     "d": 10.67
+    },
+    {
+     "n": "S Kick 3",
+     "f": "sonder-f-180bpm-stems/s-kick-3.m4a",
+     "d": 10.67
+    },
+    {
+     "n": "S Kick 4",
+     "f": "sonder-f-180bpm-stems/s-kick-4.m4a",
+     "d": 10.67
+    },
+    {
+     "n": "S Organ 1",
+     "f": "sonder-f-180bpm-stems/s-organ-1.m4a",
+     "d": 10.67
+    },
+    {
+     "n": "S Organ 2",
+     "f": "sonder-f-180bpm-stems/s-organ-2.m4a",
+     "d": 10.67
+    },
+    {
+     "n": "S Snare 1",
+     "f": "sonder-f-180bpm-stems/s-snare-1.m4a",
+     "d": 10.67
+    },
+    {
+     "n": "S Snare 2",
+     "f": "sonder-f-180bpm-stems/s-snare-2.m4a",
+     "d": 10.67
+    },
+    {
+     "n": "S Strings 1",
+     "f": "sonder-f-180bpm-stems/s-strings-1.m4a",
+     "d": 10.67
+    },
+    {
+     "n": "S Strings 2",
+     "f": "sonder-f-180bpm-stems/s-strings-2.m4a",
+     "d": 10.67
+    },
+    {
+     "n": "S Synth Lead 1",
+     "f": "sonder-f-180bpm-stems/s-synth-lead-1.m4a",
+     "d": 10.67
+    },
+    {
+     "n": "S Synth Lead 2",
+     "f": "sonder-f-180bpm-stems/s-synth-lead-2.m4a",
+     "d": 5.33
+    },
+    {
+     "n": "S Synth Lead 3",
+     "f": "sonder-f-180bpm-stems/s-synth-lead-3.m4a",
+     "d": 10.67
+    },
+    {
+     "n": "S Synth Lead 4",
+     "f": "sonder-f-180bpm-stems/s-synth-lead-4.m4a",
+     "d": 10.67
+    },
+    {
+     "n": "S Synth Lead 5",
+     "f": "sonder-f-180bpm-stems/s-synth-lead-5.m4a",
+     "d": 10.67
+    },
+    {
+     "n": "S Synth Lead 6",
+     "f": "sonder-f-180bpm-stems/s-synth-lead-6.m4a",
+     "d": 10.67
+    }
+   ]
+  }
+ ]
 }
