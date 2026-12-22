@@ -647,6 +647,8 @@ recipes: [
 
 // ------------------------------------------------------------------------------------------- what's new (README's changelog, digested)
 news: [
+  {v: "V10.9.58 (beta)", items: [
+    ["Con DRONE CLAY y sus teclas, la primera tecla de punch-in avisa CLAY KEYS ON y dónde apagarlas (NOKEY).", "With DRONE CLAY and its keys, the first punch-in key says CLAY KEYS ON and where to turn them off (NOKEY)."]]},
   {v: "V10.9.57 (beta)", items: [
     ["Con REC apretado, la pantalla dice dónde quedaron borrar (SEQ + F3) y deshacer (GLO + G4) la pista.", "With REC held, the screen says where a track's clear (SEQ + F3) and undo (GLO + G4) went."]]},
   {v: "V10.9.56 (beta)", items: [
