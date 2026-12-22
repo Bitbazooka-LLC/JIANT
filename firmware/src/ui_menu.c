@@ -48,7 +48,7 @@ static const char ABOUT_PROJECT[] BTAPP_RO =
     "\003juanjiant-bit.github.io/JIANT\0"
     "\003Videos: youtube.com/@JUANJIANT\0"
     "\004Support the work:\0"
-    "\003ko-fi.com/juanjiant\0"
+    "\003jiantsound.gumroad.com/l/irnjjm\0"
     "\003cafecito.app/juanjiant (Argentina)\0"
     "\004Free software, GPL-3.0-only: the full notices and the sources it builds on travel with the source.\0";
 static const char ABOUT_CREDITS[] BTAPP_RO =
