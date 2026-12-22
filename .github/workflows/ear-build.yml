@@ -76,13 +76,13 @@ jobs:
         with:
           name: ear-build
           path: out/
-      - name: The packages on ear-out/beta119 (a branch of files only, new commits)
+      - name: The packages on ear-out/beta129 (a branch of files only, new commits)
         if: success()
         shell: bash
         run: |
           set -e
           git config user.name "EAR build"; git config user.email "ear-build@users.noreply.github.com"
           rm -rf /tmp/o && mkdir /tmp/o && cp out/*.fwsc out/*.wasm out/SHA256SUMS out/SOURCE_COMMIT /tmp/o/
-          git fetch --depth 1 origin ear-out/beta119
-          git worktree add -f /tmp/ob FETCH_HEAD
-          cd /tmp/ob && git rm -rqf --ignore-unmatch . && cp /tmp/o/* . && git add -A && git commit -qm "EAR build of $GITHUB_SHA" && git push -q origin HEAD:ear-out/beta119
+          git init -q /tmp/ob && cd /tmp/ob && cp /tmp/o/* . && git add -A && git -c user.name="EAR build" -c user.email="ear-build@users.noreply.github.com" commit -qm "EAR build of $GITHUB_SHA"
+          AUTH=$(git -C "$GITHUB_WORKSPACE" config --get http.https://github.com/.extraheader || true)
+          git -c http.https://github.com/.extraheader="$AUTH" push -q -f "https://github.com/$GITHUB_REPOSITORY" HEAD:refs/heads/ear-out/beta129

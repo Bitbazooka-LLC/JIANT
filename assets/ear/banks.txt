@@ -1,6 +1,6 @@
 # JIANT EAR's factory banks (tools/gen_ear_samples.py): bank slot name sh root fmt(U mu-law, A ADPCM)  # source
 # the same role in each slot in every bank (a pattern carries over); tonal slots tuned to their ROOT
-bank 1 OBJETO # the default: a classic analog drum machine kit (synthesized); (beta80) 9..16 the author's samples_nuevos: voices, a pad, a drone, two beats (all three banks share them)
+bank 1 OBJETO # the default: a classic analog drum machine kit (synthesized); (beta80) 9..16 the author's samples_nuevos: voices, a pad, a drone; (beta129) 15, 16 two Amen breaks (all three banks share them)
 bank 2 DURO   # gabber, breakcore drums; (beta80) its 14 a fifth voice
 1  1 KICK   0  60 A  # synthesized (tools: the analog kit, beta26): a sine swept 156 -> 46 Hz, a click, 0.42 s; (beta33) ADPCM at 44.1 kHz: 60 dB, not mu-law's 38 (its grit on a low sine), the click whole
 1  2 SNARE  1  60 U  # synthesized: two tones (185, 330 Hz) and band-passed noise, 0.30 s
@@ -16,8 +16,8 @@ bank 2 DURO   # gabber, breakcore drums; (beta80) its 14 a fifth voice
 1 12 DRONE  2  56 A  # (beta80) samples_nuevos A02, a drone on G#3 (-46 c), 0.50..1.70 s, 11k
 1 13 VOZ3   2  60 A  # (beta80) samples_nuevos A04, a voice, 0..1.16 s, 11k
 1 14 VOZ4   2  60 A  # (beta80) samples_nuevos A06, a voice, 0..1.23 s, 11k
-1 15 LOOP   2  60 A  # (beta80) samples_nuevos A08, a beat, its first bar (0.20..2.00 s), 11k
-1 16 BEAT   2  60 A  # (beta80) samples_nuevos A05, a beat, its first bar (0..1.90 s), 11k
+1 15 AMEN1  2  60 A  # (beta129, the owner: "como samples por defecto") amen_break_2_.wav, the Amen's first bar (1.416 s, 169.4 BPM), 11k
+1 16 AMEN2  2  60 A  # (beta129) amen_break.wav, a two-step on the Amen, its first bar (of 1.75: it loops), 11k
 2  1 KICK   1  60 U  # A03_181, 0.34 s, 7456 B
 2  2 SNARE  1  60 U  # A02_040, 0.09 s, 1888 B
 2  3 CLAP   1  60 A  # (noise: ADPCM, beta17) f07_B09_006, 0.25 s, 5536 B
@@ -32,8 +32,8 @@ bank 2 DURO   # gabber, breakcore drums; (beta80) its 14 a fifth voice
 2 12 DRONE  2  56 =1  # bank 1's
 2 13 VOZ3   2  60 =1  # bank 1's
 2 14 VOZ5   2  60 A  # (beta80) samples_nuevos A09, a voice, 0..1.36 s, 11k
-2 15 LOOP   2  60 =1  # bank 1's
-2 16 BEAT   2  60 =1  # bank 1's
+2 15 AMEN1  2  60 =1  # bank 1's
+2 16 AMEN2  2  60 =1  # bank 1's
 bank 3 GOLPE  # the drum kit cut from Guido1291's drum stems (OBJETO's until beta25); 9..16 OBJETO's (=B: shared, no bytes)
 3  1 KICK   1  60 A  # Guido1291's Sonder Stems/S Kick 1 (a hit at 7.01 s), 0.25 s; (beta33) ADPCM: 52 dB, not mu-law's 38 (the source a 22 kHz cut)
 3  2 SNARE  1  60 U  # 1_25 AM Stems/125 Snare 1 (7.20 s), 0.29 s
@@ -49,5 +49,5 @@ bank 3 GOLPE  # the drum kit cut from Guido1291's drum stems (OBJETO's until bet
 3 12 DRONE  2  56 =1  # bank 1's
 3 13 VOZ3   2  60 =1  # bank 1's
 3 14 VOZ4   2  60 =1  # bank 1's
-3 15 LOOP   2  60 =1  # bank 1's
-3 16 BEAT   2  60 =1  # bank 1's
+3 15 AMEN1  2  60 =1  # bank 1's
+3 16 AMEN2  2  60 =1  # bank 1's
