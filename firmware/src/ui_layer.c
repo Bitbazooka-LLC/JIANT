@@ -1105,7 +1105,13 @@ static void ly_song(void)
         cv_rrect(x, y, 52, 26, 8, ux_mix(T_SURF, T_THEME, 40), T_SURF);
         cv_text_in(x, y + 3, 52, &AF_M, b, T_TEXT, ux_mix(T_SURF, T_THEME, 40));
     }
-    cv_text_in(4, (int32_t)gh - 16, 232, &AF_X, "F3-B3 + A-D  \xB7  C4 UNDO  \xB7  D4 CLEAR", T_MID, T_SURF);
+    cv_text_in(4, (int32_t)gh - (n > 8u ? 16 : 28), 232, &AF_X, "SONG: F3-B3 ADD \xB7 C4 UNDO \xB7 D4 CLEAR", T_MID,
+               T_SURF);                                 /* (V10.9.57: a song past two lines of passes, this line alone) */
+    if (n > 8u)
+        return;
+    /* (V10.9.57, users: "how do I erase the track now?", "will not let you erase or undo") REC no longer clears or undoes
+     * a track: where that went */
+    cv_text_in(4, (int32_t)gh - 16, 232, &AF_X, "TRACK: SEQ+F3 CLEAR \xB7 GLO+G4 UNDO", T_DIM, T_SURF);
 }
 /* a key's fill and its name's ink by its state (named: n) */
 static uint16_t pk_fill(uint32_t st, int blk, int n, uint16_t *ink)
