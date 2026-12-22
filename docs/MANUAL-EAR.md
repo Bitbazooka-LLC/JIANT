@@ -1,7 +1,7 @@
 # JIANT EAR — User Manual
 
-**JIANT EAR beta128 for the M-VAVE FM-1** (a test release; the installer's package and the emulator in JIANT Studio
-are both beta128). The device reports itself as **JIANT EAR V10.8.89**: the JIANT FM version it was built from.
+**JIANT EAR beta129 for the M-VAVE FM-1** (a test release; the installer's package and the emulator in JIANT Studio
+are both beta129). The device reports itself as **JIANT EAR V10.8.89**: the JIANT FM version it was built from.
 
 > *Versión en español: [MANUAL-EAR.es.md](MANUAL-EAR.es.md).*
 
@@ -327,7 +327,7 @@ RADIO's chops stay in key: the BEAT's toms and percs as recorded, the voices by 
 ## 6. Samples: slots and banks
 
 - **16 slots.** 1–8 are the kit: KICK, SNARE, CLAP, CHAT, OHAT, TOM, RIM, PERC. 9–16 are sounds to play: VOZ1, PAD,
-  VOZ2, DRONE, VOZ3, VOZ4, LOOP, BEAT (voices, a pad, a drone and two beats, in every bank). The same roles sit in the
+  VOZ2, DRONE, VOZ3, VOZ4, AMEN1, AMEN2 (voices, a pad, a drone and two breaks, in every bank). The same roles sit in the
   same slots in every bank, so a pattern or a preset works with any of them.
 - **3 factory banks**, chosen on **SAVE › TOOLS › BANK** and saved with the project:
   - **OBJETO** (the default at power-on): in 1–8 a classic analog drum machine, synthesized (kick with pitch drop,
@@ -374,7 +374,7 @@ loop of decay. On a RADIO track, **CAPTURE** does the recording (see [5](#5-the-
 
 ## 8. CHOP: a loop made a kit
 
-1. Put the loop in a slot: record it, upload it, capture it from RADIO, or use the factory **LOOP** (slot 15).
+1. Put the loop in a slot: record it, upload it, capture it from RADIO, or use the factory **AMEN1** (slot 15).
 2. On a **DRUM-S** track set **TARGET** (KIT 2) to that slot; on SAMPLER or GRAIN, its **SLOT**.
 3. On the REC page: **DO → CHOP**, then **OCT+** (on RADIO: **OCT−** chops TARGET).
 4. EAR finds up to **8 hits** and puts them into the **other kit**: a loop in 9–16 goes to 1–8, one in 1–8 to 9–16. A
@@ -483,6 +483,8 @@ until **Save to flash**.
 
 What each beta brought, newest first (the firmware's own changes; the site and Studio changed alongside).
 
+- **beta129**: two new factory breaks, **AMEN1** (slot 15, was LOOP) and **AMEN2** (slot 16, was BEAT), the same in the three
+  banks: one bar each, ready for CHOP.
 - **beta128**: **FREEZE** fixed. SAMPLER freezes where the sample still sounds, not in its silent end; DRUM-S: FREEZE is
   how long the frozen sound lasts (1: 0.5 s, 64: about 5 s, 127: a minute) and with SYNTH the body and claps freeze with
   the hit; GRAIN LIVE and MST freeze what was playing when the note came.
