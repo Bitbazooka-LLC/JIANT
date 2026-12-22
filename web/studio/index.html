@@ -1149,6 +1149,90 @@
   @media (max-width: 560px) {
     .support-banner { align-items: flex-start; flex-direction: column; gap: 12px; padding: 16px; }
   }
+  /* ==== the bar: six sectors and, under them, the pages of the one open; nothing scrolls. Layout only: the look is each
+     firmware's own ==== */
+  .spaces { order: 4; } .viewsrow { order: 5; margin: 0 -16px -10px; } .viewsrow.home { display: none; }
+  .spbtn { grid-auto-flow: column; justify-content: center; align-items: center; gap: 9px; padding: 11px 6px 12px; }
+  .spbtn svg { width: 19px; height: 19px; } html:root .spbtn b { font: 800 13px/1 var(--display); letter-spacing: .03em; text-transform: uppercase; }
+  html:root[data-skin="byte"] .spbtn b { font-size: 11px; }
+  html:root[data-skin="ear"] .spbtn b { color: #8c8c8c; } html:root[data-skin="ear"] .spbtn[aria-pressed="true"] b { color: #fff; } html:root[data-skin="ear"] .spbtn[aria-pressed="true"]::after { background: #fff; }
+  nav.views, html:root:not([data-skin="byte"]) nav.views { overflow: visible; -webkit-mask: none; mask: none; padding: 7px 12px; gap: 4px; justify-content: center; }
+  nav.views [hidden] { display: none; } body.onhome .spaces { margin-bottom: -10px; }
+  .projstat:empty { display: none; }
+  /* wavetables: three steps */
+  .wstep { margin-bottom: 12px; } .wstep > h2 { display: flex; align-items: center; gap: 10px; margin: 0 0 12px; }
+  .wstep .num { width: 26px; height: 26px; font-size: 14px; flex: none; } .wstep .row { margin-top: 10px; } .wstep .row:empty { display: none; }
+  .wtslots { display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: 6px; margin: 10px 0 12px; } .wtslots[hidden], .wtsend[hidden] { display: none; }
+  .wtslot { display: grid; gap: 5px; text-align: left; padding: 10px; min-height: 56px; background: var(--field); color: var(--fg); border: 2px solid var(--line); border-radius: var(--radius-s); cursor: pointer; }
+  .wtslot b { font: 700 14px/1 var(--mono); } .wtslot span { font: 12px/1.1 var(--mono); color: var(--dim); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .wtslot.used span { color: var(--fg); } .wtslot[aria-pressed="true"] { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, var(--field)); } .wtslot:disabled { opacity: .55; cursor: default; }
+  .wtsend input:not([type]) { background: var(--field); color: var(--fg); border: var(--border) solid var(--line); border-radius: var(--radius-s); padding: 9px 10px; font-size: 16px; }
+  /* sample packs */
+  .smptabs { margin: 0 0 12px; }
+  .pkbar { display: grid; gap: 12px; margin-top: 14px; } .pkname { display: grid; gap: 4px; font: 12px var(--mono); color: var(--dim); }
+  .pkname input { background: var(--field); color: var(--fg); border: var(--border) solid var(--line); border-radius: var(--radius-s); padding: 10px 12px; font: 700 17px/1.2 var(--body); max-width: 340px; width: 100%; box-sizing: border-box; }
+  .smpmeter .bar i.over { background: var(--e-red, #ff3d2e); }
+  .pkgrids { display: grid; grid-template-columns: 1fr 1fr; gap: 0 18px; } .smpkit .btn { margin-left: auto; min-height: 36px; padding: 6px 14px; font-size: 13px; } .smpkit { align-items: center; }
+  .pkpads { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 7px; }
+  .pkp { display: grid; align-content: space-between; gap: 4px; text-align: left; min-width: 0; min-height: 84px; padding: 9px; background: var(--field); color: var(--fg); border: 2px solid var(--line); border-radius: var(--radius-s); cursor: pointer; }
+  .pkp i { font: 700 11px/1 var(--mono); font-style: normal; color: var(--dim); } .pkp b { font: 700 13px/1.15 var(--body); color: var(--dim); overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow-wrap: anywhere; } .pkp small { font: 11px/1 var(--mono); color: var(--dim); }
+  .pkp.full { background: color-mix(in srgb, var(--c) 22%, var(--field)); border-color: color-mix(in srgb, var(--c) 45%, var(--field)); } .pkp.full b, .pkp.full i { color: var(--fg); }
+  .pkp[aria-pressed="true"] { border-color: var(--fg); } .pkp.on { background: var(--c); } .pkp.on b, .pkp.on i, .pkp.on small { color: #111; } .pkp.drop { border-style: dashed; border-color: var(--accent); }
+  .pklen { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--dim); } .pklen select { min-height: 38px; }
+  .pkpad { margin: 12px 0; display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; justify-content: space-between; padding: 12px 14px; } .pkpad b { overflow-wrap: anywhere; min-width: 0; }
+  html:root[data-skin="ear"] :is(.pkp, .wtslot, .pkname input, #fsq) { border-radius: 0; }
+  .smplib { margin-top: 16px; } .librow .ladd { min-width: 54px; min-height: 34px; font-weight: 700; cursor: pointer; } .liblist { grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); }
+  @media (max-width: 900px) { .pkgrids { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 640px) {
+    .spbtn { grid-auto-flow: row; justify-items: center; gap: 5px; padding: 9px 1px 8px; border-right: 0; } .spbtn svg { width: 21px; height: 21px; }
+    html:root .spbtn b { font: 700 11px/1 var(--body) !important; letter-spacing: 0; text-transform: none; } body.onhome .spaces { margin: 0; }
+    .viewsrow { order: 6; margin: 0 -12px -8px; } nav.views, html:root:not([data-skin="byte"]) nav.views { padding: 5px 6px; gap: 2px; }
+    html:root nav.views button { flex: 1 1 auto; padding: 11px 5px !important; font: 700 13px/1.1 var(--body) !important; letter-spacing: 0 !important; text-transform: none !important; white-space: nowrap; }
+    html:root[data-skin="byte"] :is(.spbtn b, nav.views button) { font-family: "Instrument Sans", system-ui, sans-serif !important; }
+    footer { padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px)); } .sheet { z-index: 45; }
+    .pkp { min-height: 74px; padding: 7px; } .pkp b { font-size: 12px; } .pkpads { gap: 5px; } .pkbar .btn, .pkpad .btn { flex: 1 1 auto; }
+    .libtabs { flex-wrap: nowrap; overflow-x: auto; } .libtabs button { flex: none; min-height: 38px; }
+    .wtslots { grid-template-columns: repeat(3, minmax(0, 1fr)); } .smptabs { display: flex; } .smptabs button { flex: 1; }
+  }
+  .ebout { position: relative; } .ebout > summary { list-style: none; } .ebout > summary::-webkit-details-marker { display: none; }
+  .eboutin { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+  .ebout[open] { flex: 1 1 100%; order: 3; } .ebstat { order: 4; min-height: 0; }
+  .ebout > summary { width: max-content; }
+  .lrisec > summary { display: flex; align-items: baseline; gap: 10px; padding: 10px 0; } .lrisec > summary h2 { margin: 0; } .lrisec > summary::before { content: "+"; font: 700 18px/1 var(--mono); color: var(--accent); width: 14px; } .lrisec[open] > summary::before { content: "–"; }
+  #midi-ref { margin-top: 12px !important; } #mr-lang { display: none; }
+  #fsq { width: 100%; box-sizing: border-box; font: 17px/1.2 var(--body); padding: 12px 14px; background: var(--field); color: var(--fg); border: var(--border) solid var(--line); border-radius: var(--radius-s); }
+  #fslist { display: grid; gap: 4px; }
+  #fslist .fnrow { grid-template-columns: minmax(0, 1fr) auto; padding: 9px 12px; border-color: transparent; } #fslist .fnrow small { display: block; color: var(--dim); font-size: 13px; } #fslist .fnrow i { font-style: normal; color: var(--dim); font-size: 18px; }
+  .stat:empty { display: none; } .wtsend .chk input { width: auto; } #sheet.top { top: 60px; } .sheethead { min-height: 56px; } .tourbtn svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+  .fold > summary { cursor: pointer; font-weight: 700; } .vsub { margin: 0; color: #efe6c8; font-size: 16px; line-height: 1.35; max-width: 34ch; }
+  :root[data-skin="byte"] .vsub { color: #e9e4f5; } :root[data-skin="ear"] .vsub { color: #fff; }
+  /* the page's head */
+  .view > .viewhead { position: relative; isolation: isolate; overflow: hidden; background: #000; border-radius: var(--radius-s); padding: 26px 24px; margin: 0 0 16px; min-height: 172px; align-items: flex-end; }
+  .headcv { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; }
+  .view > .viewhead h1 { font-size: clamp(44px, 7.4vw, 88px); line-height: .92; margin: 0 0 10px; color: #f2ecdc; overflow-wrap: normal; }
+  html:root[data-skin="fm"] .view > .viewhead h1 { text-shadow: -.045em .02em 0 #1f33d6, .035em -.015em 0 #a82a1c; }
+  .view > .viewhead h1 .tint { color: var(--sec); }
+  .view > .viewhead :is(.btn.ghost, .field select) { background: #000; }
+  #emutitle, #edtitle, #docstitle { display: none; }
+  html:root[data-skin="fm"] .view:not(#v-home) { --accent: var(--sec); --hud: var(--sec); }
+  html:root[data-skin="fm"] .view:not(#v-home) .btn:not(.ghost) { background: var(--sec); border-color: var(--sec); color: #0c0a12; }
+  html:root[data-skin="fm"] .spbtn[aria-pressed="true"] svg { stroke: var(--sec); } html:root[data-skin="fm"] .spbtn[aria-pressed="true"]::after { background: var(--sec); }
+  html:root[data-skin="fm"] .wstep .num { background: var(--sec); color: #0c0a12; }
+  /* the pages of a sector: the home's pills, a dot each */
+  html:root nav.views button { display: inline-flex; align-items: center; justify-content: center; gap: 7px; } nav.views button[hidden] { display: none !important; }
+  html:root:not([data-skin="ear"]) nav.views button::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--c, #ffc66b); flex: none; } html:root[data-skin="byte"] nav.views button::before { border-radius: 0; }
+  html:root nav.views button:nth-child(5n+2) { --c: #ff4a3d; } html:root nav.views button:nth-child(5n+3) { --c: #ff8fd8; } html:root nav.views button:nth-child(5n+4) { --c: #6fdc9c; } html:root nav.views button:nth-child(5n) { --c: #8f8cff; }
+  html:root[data-skin="fm"] nav.views button { border: 1.5px solid rgba(242,236,220,.24); color: #efe6c8; } html:root[data-skin="fm"] nav.views button[aria-current="page"] { color: #111; border-color: transparent; }
+  body.radiodock :is(#emubar, #v-emu .viewhead) { display: none; } #mr-lang { display: none; }
+  @media (max-width: 900px) { body.radiodock main { display: flex; flex-direction: column; align-items: stretch; } body.radiodock #v-radio { order: -1; } }
+  @media (max-width: 640px) {
+    .view > .viewhead { margin: -14px -16px 14px; border-radius: 0; padding: 40px 16px 18px; min-height: 190px; } .view > .viewhead h1 { font-size: clamp(42px, 13.2vw, 62px); }
+    html:root nav.views { gap: 4px !important; } html:root nav.views button { gap: 5px; padding: 9px 7px !important; font-size: 12.5px !important; } html:root nav.views button::before { width: 6px !important; height: 6px !important; }
+    html:root .many nav.views { gap: 2px !important; padding: 5px 3px; } html:root .many nav.views button { padding: 9px 5px !important; font-size: 12px !important; } html:root .many nav.views button::before { display: none; }
+    .view > .viewhead { padding-top: 74px; }
+    #sheet.top { top: 0; bottom: auto; border-width: 0 0 2px; max-height: 60svh; animation: none; } .connbar { margin-top: 4px; padding: 6px 16px; }
+    main { padding-top: 14px; } body.onhome main { padding-top: 24px; }
+  }
 </style>
 </head>
 <body>
@@ -1157,32 +1241,30 @@
   <div class="bar">
     <a class="brand" href="#home" data-go="home" aria-label="JIANT Studio">JIANT <span class="fw" id="brandfw">FM</span> <small>studio</small></a>
     <canvas class="heatscope" id="heatscope" width="480" height="40" aria-hidden="true"></canvas>
-    <div class="viewsrow" id="viewsrow"><button class="navarrow l" id="navl" type="button" aria-label="←" tabindex="-1">‹</button>
-    <nav class="views" aria-label="Studio">
-      <button data-go="radio" data-t="vRadio" class="navradio"></button>
-      <button data-go="home" data-t="vHome"></button>
-      <span class="navgrp" data-t="gPlay"></span>
+    <nav class="spaces" id="spaces" data-t-label="navSectors"></nav>
+    <div class="viewsrow" id="viewsrow"><nav class="views" data-t-label="navViews">
       <button data-go="emu" data-t="vEmu"></button>
+      <button data-go="radio" data-t="vRadio"></button>
       <button data-go="screen" data-t="vScreen"></button>
-      <button data-go="rec" data-t="vRec"></button>
-      <button data-go="ed" data-t="vEd"></button>
       <button data-go="vis" data-t="vVis"></button>
-      <span class="navgrp" data-t="gMake"></span>
-      <button data-go="editor" data-t="vEditor"></button>
-      <button data-go="pe" data-t="vPe"></button>
       <button data-go="lab" data-t="vLab"></button>
-      <button data-go="proj" data-t="vProj"></button>
       <button data-go="wt" data-t="vWt"></button>
       <button data-go="smp" data-t="vSmp"></button>
-      <span class="navgrp" data-t="gLearn"></span>
-      <button data-go="learn" data-t="vLearn"></button>
-      <button data-go="docs" data-t="vDocs"></button>
-      <span class="navgrp" data-t="gDevice"></span>
+      <button data-go="editor" data-t="vEditor"></button>
+      <button data-go="proj" data-t="vProj"></button>
+      <button data-go="pe" data-t="vPe"></button>
+      <button data-go="midi" data-t="vMidi"></button>
+      <button data-go="rec" data-t="vRec"></button>
+      <button data-go="ed" data-t="vEd"></button>
       <button data-go="install" data-t="vInstall"></button>
+      <button data-go="bk" data-t="vBk"></button>
       <button data-go="an" data-t="vAn"></button>
       <button data-go="rescue" data-t="vRescue"></button>
       <button data-go="ports" data-t="vPorts"></button>
-    </nav><button class="navarrow r" id="navr" type="button" aria-label="→" tabindex="-1">›</button></div>
+      <button data-go="learn" data-t="vLearn"></button>
+      <button data-go="docs" data-t="vDocs"></button>
+      <button data-go="cc" data-t="vCc"></button>
+    </nav></div>
     <div class="controls">
       <span class="seg" role="group" aria-label="Firmware" id="fwseg">
         <button data-fw="fm" aria-pressed="true">FM</button><button data-fw="byte" aria-pressed="false">BYTE</button><button data-fw="ear" aria-pressed="false">EAR</button>
@@ -1192,6 +1274,7 @@
       </span>
       <span class="chip" id="devchip" role="status"><span class="dot" id="devdot"></span><span id="devtext"></span></span>
       <button class="lang" id="lang"></button>
+      <button class="tourbtn" id="findbtn" type="button" data-t-label="fsOpen"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg></button>
       <button class="tourbtn" id="tourbtn" type="button" data-t-label="tourOpen">?</button>
     </div>
   </div>
@@ -1200,7 +1283,10 @@
 <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheett" hidden>
   <div class="sheethead"><canvas class="sheetscope" id="sheetscope" width="900" height="120" aria-hidden="true"></canvas>
     <div class="sheetti"><b id="sheett"></b><span id="sheets"></span></div><button class="sheetx" id="sheetx" type="button" aria-label="×">×</button></div>
-  <div class="sheetbody" id="sheetbody"></div>
+  <div class="sheetbody" id="findsheet">
+    <input id="fsq" type="search" autocomplete="off" spellcheck="false" data-t-label="fsOpen">
+    <div id="fslist"></div>
+  </div>
 </div>
 <div class="connbar" id="connbar" role="status"><span class="dot" id="conndot"></span><span id="conntext"></span><span class="connacts" id="connacts"></span></div>
 
@@ -1301,7 +1387,7 @@
 
   <!-- ======================================================================================= install -->
   <section class="view" id="v-install" hidden>
-    <div class="viewhead"><div><p class="eyebrow" data-t="vInstall"></p><h1 id="insttitle"></h1></div>
+    <div class="viewhead"><div><h1 data-t="vInstall"></h1><p class="vsub" id="insttitle"></p></div>
       <span class="seg" role="group" aria-label="Firmware"><button data-fw="fm" aria-pressed="true">JIANT FM</button><button data-fw="byte" aria-pressed="false">JIANT BYTE</button><button data-fw="ear" aria-pressed="false">JIANT EAR</button></span></div>
     <p class="note safe" data-t="instSafe"></p>
     <div class="framebox"><iframe id="f-install" title="Installer" loading="lazy"></iframe></div>
@@ -1309,14 +1395,14 @@
 
   <!-- ======================================================================================= editor -->
   <section class="view" id="v-editor" hidden>
-    <div class="viewhead"><div><p class="eyebrow" data-t="vEditor"></p><h1 id="edtitle"></h1></div><span class="stat" id="edtarget"></span></div>
+    <div class="viewhead"><div><h1 data-t="vEditor"></h1><p class="vsub" id="edtitle"></p></div><span class="stat" id="edtarget"></span></div>
     <p class="note" id="ednote" hidden></p>
     <div class="framebox"><iframe id="f-editor" title="Editor" loading="lazy"></iframe></div>
   </section>
 
   <!-- ======================================================================================= screen -->
   <section class="view" id="v-screen" hidden>
-    <div class="viewhead"><div><p class="eyebrow" data-t="vScreen"></p><h1 data-t="scrTitle"></h1></div></div>
+    <div class="viewhead"><div><h1 data-t="vScreen"></h1><p class="vsub" data-t="scrTitle"></p></div></div>
     <div class="screen-wrap">
       <div class="stage" id="stage">
         <canvas id="scr" width="240" height="240" aria-label=""></canvas>
@@ -1342,12 +1428,12 @@
   <!-- ======================================================================================= projects and backups -->
   <!-- ======================================================================================= preset lab (presetlab.js) -->
   <section class="view" id="v-lab" hidden>
-    <div class="viewhead"><div><p class="eyebrow" data-t="vLab"></p><h1 data-t="labTitle"></h1></div></div>
+    <div class="viewhead"><div><h1 data-t="vLab"></h1><p class="vsub" data-t="labTitle"></p></div></div>
     <div class="card" id="labbody"></div>
   </section>
   <!-- ======================================================================================= project editor -->
   <section class="view" id="v-pe" hidden>
-    <div class="viewhead"><div><p class="eyebrow" data-t="vPe"></p><h1 data-t="peTitle"></h1></div></div>
+    <div class="viewhead"><div><h1 data-t="vPe"></h1><p class="vsub" data-t="peTitle"></p></div></div>
     <p class="lead" data-t="peLead"></p>
     <div class="card pebar">
       <div class="peproj"><input id="pename" maxlength="40" aria-label="Project name"><span class="tag" id="petags"></span></div>
@@ -1361,40 +1447,13 @@
 
   <!-- ======================================================================================= projects -->
   <section class="view" id="v-proj" hidden>
-    <div class="viewhead"><div><p class="eyebrow" data-t="vProj"></p><h1 data-t="projTitle"></h1></div>
-      <div class="emuctl"><button class="btn" id="bkgo" type="button" data-t="bkNow"></button><button class="btn ghost" id="bkimport" type="button" data-t="bkImport"></button><input id="bkfile" type="file" accept=".json,application/json" hidden></div></div>
-    <p class="lead" data-t="projLead"></p>
-    <p class="projstat" id="projstat" role="status"></p>
-    <div class="bkprog" id="bkprog" hidden><i id="bkbar"></i></div>
+    <div class="viewhead"><div><h1 data-t="vProj"></h1><p class="vsub" data-t="sProj"></p></div>
+      <div class="emuctl"><button class="btn ghost" id="pjread" type="button" data-t="pjRead"></button></div></div>
+    <p class="projstat projsay" role="status"></p>
     <div class="card" id="pjcard">
-      <div class="viewhead" style="margin-bottom:6px"><div><h2 data-t="pjTitle"></h2><p class="dim" id="pjhelp"></p></div><button class="btn ghost" id="pjread" type="button" data-t="pjRead"></button></div>
+      <div class="viewhead" style="margin-bottom:6px"><div><p class="dim" id="pjhelp"></p></div></div>
       <p class="projstat" id="pjstat" role="status"></p>
       <div class="pjgrid" id="pjgrid"></div><input id="pjfile" type="file" accept=".json,application/json" hidden>
-    </div>
-    <div class="card">
-      <div class="viewhead" style="margin-bottom:6px"><div><h2 data-t="bkLibTitle"></h2><p class="dim" data-t="bkLibHelp"></p></div>
-        <label class="chk"><input type="checkbox" id="bkdl" checked> <span data-t="bkAlsoFile"></span></label></div>
-      <div class="bklist" id="bklist"></div>
-    </div>
-    <div class="card" id="cpucard">
-      <div class="viewhead" style="margin-bottom:6px"><div><h2 data-t="cpuTitle"></h2><p class="dim" data-t="cpuHelp"></p></div>
-        <div class="emuctl"><button class="btn" id="cpugo" type="button" data-t="cpuGo"></button><button class="btn ghost" id="cpurescue" type="button" data-t="cpuRescue" hidden></button></div></div>
-      <p class="projstat" id="cpustat" role="status"></p>
-      <p class="projstat" id="cpures" role="status" hidden></p>
-    </div>
-    <div class="card" id="mdcard">
-      <div class="viewhead" style="margin-bottom:6px"><div><h2 data-t="mdTitle"></h2><p class="dim" data-t="mdHelp"></p></div></div>
-      <label class="mddrop" id="mddrop" tabindex="0"><input type="file" id="mdfile" accept=".mid,.midi,.rmi,audio/midi" hidden><b data-t="mdDrop"></b><small id="mdname"></small></label>
-      <div id="mdbody" hidden>
-        <p class="dim" id="mdinfo"></p>
-        <div class="mdparts" id="mdparts"></div>
-        <div class="emuctl" style="margin-top:10px;flex-wrap:wrap;gap:10px">
-          <label class="field"><span data-t="mdGrid"></span><select id="mdgrid"><option value="2">1/8</option><option value="4" selected>1/16</option><option value="8">1/32</option></select></label>
-          <label class="field"><span data-t="mdBar"></span><input id="mdbar" type="number" min="1" value="1" style="width:5em"></label>
-          <button class="btn" id="mdgo" type="button" data-t="mdGo"></button>
-        </div>
-      </div>
-      <p class="projstat" id="mdstat" role="status"></p>
     </div>
     <details class="card pjmore"><summary data-t="pjMore"></summary>
     <div class="card" id="cvcard">
@@ -1409,61 +1468,118 @@
     </details>
   </section>
 
+  <!-- ======================================================================================= backups -->
+  <section class="view" id="v-bk" hidden>
+    <div class="viewhead"><div><h1 data-t="vBk"></h1><p class="vsub" data-t="sBk"></p></div>
+      <div class="emuctl"><button class="btn" id="bkgo" type="button" data-t="bkNow"></button><button class="btn ghost" id="bkimport" type="button" data-t="bkImport"></button><input id="bkfile" type="file" accept=".json,application/json" hidden></div></div>
+    <p class="projstat projsay" id="projstat" role="status"></p>
+    <div class="bkprog" id="bkprog" hidden><i id="bkbar"></i></div>
+    <div class="card">
+      <div class="viewhead" style="margin-bottom:6px"><div><p class="dim" data-t="bkLibHelp"></p></div>
+        <label class="chk"><input type="checkbox" id="bkdl" checked> <span data-t="bkAlsoFile"></span></label></div>
+      <div class="bklist" id="bklist"></div>
+    </div>
+    <p class="lead" data-t="projLead"></p>
+  </section>
+
+  <!-- ======================================================================================= a MIDI file into the tracks -->
+  <section class="view" id="v-midi" hidden>
+    <div class="viewhead"><div><h1 data-t="vMidi"></h1><p class="vsub" data-t="sMidi"></p></div></div>
+    <div class="card" id="mdcard">
+            <label class="mddrop" id="mddrop" tabindex="0"><input type="file" id="mdfile" accept=".mid,.midi,.rmi,audio/midi" hidden><b data-t="mdDrop"></b><small id="mdname"></small></label>
+      <div id="mdbody" hidden>
+        <p class="dim" id="mdinfo"></p>
+        <div class="mdparts" id="mdparts"></div>
+        <div class="emuctl" style="margin-top:10px;flex-wrap:wrap;gap:10px">
+          <label class="field"><span data-t="mdGrid"></span><select id="mdgrid"><option value="2">1/8</option><option value="4" selected>1/16</option><option value="8">1/32</option></select></label>
+          <label class="field"><span data-t="mdBar"></span><input id="mdbar" type="number" min="1" value="1" style="width:5em"></label>
+          <button class="btn" id="mdgo" type="button" data-t="mdGo"></button>
+        </div>
+      </div>
+      <p class="projstat" id="mdstat" role="status"></p>
+    </div>
+    <p class="lead" data-t="mdHelp"></p>
+  </section>
+
   <!-- ======================================================================================= wavetables (BYTE) -->
   <section class="view" id="v-wt" hidden>
-    <div class="viewhead"><div><p class="eyebrow" data-t="vWt"></p><h1 data-t="wtTitle"></h1></div>
-      <div class="emuctl"><button class="btn" id="wtfilebtn" type="button" data-t="wtFile"></button><input id="wtfile" type="file" accept="audio/*,.wav,.aif,.aiff,.mp3,.flac,.ogg" hidden>
-        <button class="btn ghost" id="wtmic" type="button" data-t="wtMic"></button></div></div>
-    <p class="lead" data-t="wtLead"></p>
-    <p class="projstat" id="wtstat" role="status"></p>
-    <div class="card" id="wtcard" hidden>
-      <div class="viewhead" style="margin-bottom:6px"><div><h2 data-t="wtFrames"></h2><p class="dim" data-t="wtFramesHelp"></p></div>
-        <div class="emuctl"><button class="btn ghost" id="wtplay" type="button" data-t="wtPlay"></button><button class="btn ghost" id="wtwav" type="button" data-t="wtWav"></button></div></div>
-      <div class="wtframes" id="wtframes"></div>
-      <canvas class="wtsweep" id="wtsweep" width="960" height="220" aria-label="sweep"></canvas>
+    <div class="viewhead"><div><h1 data-t="vWt"></h1><p class="vsub" data-t="sWt"></p></div></div>
+    <div class="card wstep" id="wtstep1"><h2><span class="num">1</span><span data-t="wt1"></span></h2>
+      <label class="mddrop" id="wtdrop" tabindex="0"><input id="wtfile" type="file" accept="audio/*,.wav,.aif,.aiff,.mp3,.flac,.ogg" hidden><b data-t="wtFile"></b><small data-t="wtDropHelp"></small></label>
+      <div class="row"><button class="btn ghost" id="wtmic" type="button" data-t="wtMic"></button></div>
+      <p class="projstat" id="wtstat" role="status"></p>
     </div>
-    <div class="card" id="wtdevcard" hidden>
-      <div class="viewhead" style="margin-bottom:6px"><div><h2 data-t="wtSlots"></h2><p class="dim" id="wtslotshelp"></p></div><button class="btn ghost" id="wtread" type="button" data-t="wtReadSlots"></button></div>
-      <div class="wtsend"><label><span data-t="wtSlot"></span> <select id="wtslot"></select></label>
-        <label><span data-t="wtName"></span> <input id="wtname" maxlength="8" spellcheck="false" autocomplete="off"></label>
-        <button class="btn" id="wtsend" type="button" data-t="wtSend"></button><button class="btn ghost" id="wtload" type="button" data-t="wtLoad"></button></div>
+    <div class="card wstep" id="wtcard"><h2><span class="num">2</span><span data-t="wt2"></span></h2>
+      <p class="dim" id="wtwait" data-t="wtWait"></p>
+      <div id="wtmade" hidden>
+        <div class="wtframes" id="wtframes"></div>
+        <canvas class="wtsweep" id="wtsweep" width="960" height="220" aria-label="sweep"></canvas>
+        <div class="row"><button class="btn" id="wtplay" type="button" data-t="wtPlay"></button><button class="btn ghost" id="wtwav" type="button" data-t="wtWav"></button></div>
+        <p class="dim small" data-t="wtFramesHelp"></p>
+      </div>
+    </div>
+    <div class="card wstep" id="wtdevcard"><h2><span class="num">3</span><span data-t="wt3"></span></h2>
+      <p class="dim" id="wtslotshelp"></p>
+      <div class="row"><button class="btn" id="wtfix" type="button" hidden></button></div>
+      <div class="wtslots" id="wtslots" role="group"></div>
+      <div class="wtsend" id="wtsendrow"><label><span data-t="wtName"></span> <input id="wtname" maxlength="8" spellcheck="false" autocomplete="off"></label>
+        <button class="btn" id="wtsend" type="button"></button><button class="btn ghost" id="wtload" type="button" data-t="wtLoad"></button><button class="btn ghost" id="wtread" type="button" data-t="wtReadSlots"></button></div>
       <div class="bkprog" id="wtprog" hidden><i id="wtbar"></i></div>
+      <p class="projstat" id="wtstat3" role="status"></p>
+      <p class="note" id="wtwhere" hidden></p>
     </div>
+    <p class="lead" data-t="wtLead"></p>
   </section>
 
   <!-- ======================================================================================= samples (JIANT EAR) -->
   <section class="view" id="v-smp" hidden>
-    <div class="viewhead"><div><p class="eyebrow" data-t="vSmp"></p><h1 data-t="smpTitle"></h1></div>
-      <div class="emuctl"><button class="btn" id="smpread" type="button" data-t="smpRead"></button><button class="btn ghost" id="smpsave" type="button" data-t="smpSave"></button></div></div>
+    <div class="viewhead"><div><h1 data-t="vSmp"></h1><p class="vsub" data-t="smpTitle"></p></div>
+    </div>
+    <div class="seg smptabs" role="group" id="smptabs"><button type="button" data-smp="pack" data-t="pkTab"></button><button type="button" data-smp="dev" data-t="pkTabDev"></button></div>
+    <p class="projstat" id="smpstat" role="status" aria-live="polite"></p>
+    <div id="pack">
+      <p class="note" id="pkhint" data-t="pkNeedEar" hidden></p>
+      <div class="card pkpad" id="pkpad"><b id="pkpadname"></b><div class="row" id="pkpadacts"></div></div>
+      <div class="pkgrids"><div><div class="smpkit"><h2>KIT A</h2><button class="btn ghost" type="button" id="pkplayA" data-t="pkPlay"></button></div><div class="pkpads" id="pkA"></div></div>
+        <div><div class="smpkit"><h2>KIT B</h2><button class="btn ghost" type="button" id="pkplayB" data-t="pkPlay"></button></div><div class="pkpads" id="pkB"></div></div></div>
+      <div class="card pkbar"><label class="pkname"><span data-t="pkName"></span><input id="pkname" maxlength="24" autocomplete="off" spellcheck="false"></label>
+        <div class="row"><button class="btn" id="pksend" type="button"></button><button class="btn ghost" id="pksave" type="button" data-t="pkSave"></button><button class="btn ghost" id="pkopen" type="button" data-t="pkOpen"></button><button class="btn ghost" id="pkclear" type="button" data-t="pkClear"></button></div>
+        <p class="projstat" id="pkstat"></p>
+        <div class="smpmeter"><span id="pksize"></span><div class="bar"><i id="pksizebar" style="--c:var(--accent)"></i></div></div>
+        <input id="pkfile" type="file" accept=".zip,application/zip" hidden><input id="pkadd" type="file" accept="audio/*,.wav,.aif,.aiff,.mp3,.flac,.ogg" multiple hidden></div>
+    </div>
+    <div id="smpdev" hidden>
+    <div class="row"><button class="btn" id="smpread" type="button" data-t="smpRead"></button><button class="btn ghost" id="smpsave" type="button" data-t="smpSave"></button><button class="btn" id="smpfix" type="button" hidden></button></div>
     <p class="lead" data-t="smpLead"></p>
-    <p class="projstat" id="smpstat" role="status"></p>
     <div id="smpbody" hidden>
       <div class="smpmeters">
         <div class="smpmeter"><span id="smpram"></span><div class="bar"><i id="smprambar" style="--c:var(--e-yel)"></i></div></div>
         <div class="smpmeter"><span id="smpbank"></span><div class="bar"><i id="smpbankbar" style="--c:var(--e-pink)"></i></div></div>
-      </div>
-      <div class="smpopts"><span data-t="smpOpts"></span>
-        <label><span data-t="smpRate"></span><select id="smprate"><option value="0">44.1 kHz</option><option value="1" selected>22 kHz</option><option value="2">11 kHz</option></select></label>
-        <label><span data-t="smpFmt"></span><select id="smpfmt"><option value="1">µ-law 8 bit</option><option value="0" selected>ADPCM 4 bit</option></select></label>
       </div>
       <div class="smpkit"><h2>KIT A</h2><span data-t="smpKitA"></span></div>
       <div class="smpgrid" id="smpgridA"></div>
       <div class="smpkit"><h2>KIT B</h2><span data-t="smpKitB"></span></div>
       <div class="smpgrid" id="smpgridB"></div>
     </div>
+    </div>
+    <div class="smpopts"><span data-t="smpOpts"></span>
+        <label><span data-t="smpRate"></span><select id="smprate"><option value="0">44.1 kHz</option><option value="1" selected>22 kHz</option><option value="2">11 kHz</option></select></label>
+        <label><span data-t="smpFmt"></span><select id="smpfmt"><option value="1">µ-law 8 bit</option><option value="0" selected>ADPCM 4 bit</option></select></label>
+      </div>
     <div class="smplib" id="smplib">
       <div class="smpkit"><h2 data-t="libTitle"></h2></div>
-      <p class="lead" data-t="libLead"></p>
+      
       <p class="projstat" id="libstat" role="status"></p>
       <div class="libtabs" id="libtabs"></div>
       <div class="liblist" id="liblist"></div>
+      <p class="dim small" data-t="libLead"></p>
     </div>
     <input id="smpfile" type="file" accept="audio/*,.wav,.aif,.aiff,.mp3,.flac,.ogg" hidden>
   </section>
 
   <!-- ======================================================================================= analysis -->
   <section class="view" id="v-an" hidden>
-    <div class="viewhead"><div><p class="eyebrow" data-t="vAn"></p><h1 data-t="anTitle"></h1></div>
+    <div class="viewhead"><div><h1 data-t="vAn"></h1><p class="vsub" data-t="anTitle"></p></div>
       <div class="emuctl"><button class="btn" id="ango" type="button" data-t="anGo"></button></div></div>
     <p class="lead" data-t="anLead"></p>
     <div class="wtsend"><label class="chk"><input type="checkbox" id="ansteps" checked> <span data-t="anSteps"></span></label>
@@ -1475,11 +1591,17 @@
       <div class="emuctl" style="margin-bottom:10px"><button class="btn" id="anjson" type="button" data-t="anJson"></button><button class="btn ghost" id="ancopy" type="button" data-t="anCopy"></button></div>
       <pre class="anpre" id="anpre"></pre>
     </div>
+    <div class="card" id="cpucard">
+      <div class="viewhead" style="margin-bottom:6px"><div><h2 data-t="cpuTitle"></h2><p class="dim" data-t="cpuHelp"></p></div>
+        <div class="emuctl"><button class="btn" id="cpugo" type="button" data-t="cpuGo"></button><button class="btn ghost" id="cpurescue" type="button" data-t="cpuRescue" hidden></button></div></div>
+      <p class="projstat" id="cpustat" role="status"></p>
+      <p class="projstat" id="cpures" role="status" hidden></p>
+    </div>
   </section>
 
   <!-- ======================================================================================= VIS (visuals) -->
   <section class="view" id="v-vis" hidden>
-    <div class="viewhead"><div><p class="eyebrow" data-t="vVis"></p><h1 data-t="visTitle"></h1></div>
+    <div class="viewhead"><div><h1 data-t="vVis"></h1><p class="vsub" data-t="visTitle"></p></div>
       <div class="emuctl"><label class="field"><span data-t="visWorld"></span><select id="visworld"></select></label><label class="field"><span data-t="visSrc"></span><select id="vissrc"></select></label><button class="btn" id="visgo" type="button"></button></div></div>
     <p class="lead" data-t="visLead"></p>
     <div class="visstage" id="visstage"><canvas id="viscv"></canvas><p class="visrec" id="visrec" hidden></p><button class="btn ghost visfull" id="visfull" type="button" data-t-label="scrFull" aria-label="Full screen">⛶</button></div>
@@ -1510,11 +1632,47 @@
 
   <!-- ======================================================================================= how it works -->
   <section class="view" id="v-learn" hidden>
-    <div class="viewhead"><div><p class="eyebrow" data-t="vLearn"></p><h1 id="lrtitle"></h1></div></div>
+    <div class="viewhead"><div><h1 data-t="vLearn"></h1><p class="vsub" id="lrtitle"></p></div></div>
     <p class="lead" id="lrintro"></p>
 
+
+    <nav class="lrsec" id="lrsec" aria-label="sectors"></nav>
+    <p class="dim lrlead" id="lrlead"></p>
+    <div class="lrindex" id="lrindex" hidden></div>
+    <div class="lrlive" id="lrlive" hidden>
+      <div class="row"><button class="btn" type="button" id="lvgo"></button><span class="dim small" id="lvstat" role="status" aria-live="polite"></span></div>
+      <div class="lvbody">
+        <article class="card lvcard" id="lvcard" hidden>
+          <p class="lvline" id="lvline"></p>
+          <h2 id="lvtitle"></h2>
+          <div class="lvval" id="lvval"><div class="lvmeter"><i id="lvbar"></i></div><b id="lvvaltext"></b></div>
+          <p class="lrstate" id="lvwhat"></p>
+          <p class="lvhow" id="lvhow"></p>
+          <div class="lrstage" id="lvstage" hidden><canvas id="lvcanvas" aria-hidden="true"></canvas></div>
+          <a class="btn ghost" id="lvmore" hidden></a>
+        </article>
+        <ol class="lvlog" id="lvlog"></ol>
+      </div>
+    </div>
+    <div class="lrbody">
+      <div class="lritems" id="lritems" role="listbox"></div>
+      <article class="card lrcard" id="lrcard" aria-live="polite">
+        <div class="lrstage"><canvas id="lrcanvas" aria-hidden="true"></canvas></div>
+        <div class="lrhead"><h2 id="lrname"></h2><span class="lrtag" id="lrtag"></span></div>
+        <p class="lrstate" id="lrstate"></p>
+        <ul class="lrhow" id="lrhow"></ul>
+        <p class="lrwhere" id="lrwhere"></p>
+        <div class="row lrnav"><button class="btn ghost" type="button" id="lrback" data-t="lrIndex"></button><button class="btn ghost" type="button" id="lrprev">←</button><span class="dim small" id="lrpos"></span><button class="btn ghost" type="button" id="lrnext">→</button>
+          <button class="btn ghost" type="button" data-go="emu" data-t="lrTry"></button></div>
+      </article>
+    </div>
+  </section>
+
+  <!-- ======================================================================================= the MIDI map -->
+  <section class="view" id="v-cc" hidden>
+    <div class="viewhead"><div><h1 data-t="vCc"></h1><p class="vsub" data-t="sCc"></p></div></div>
     <!-- MIDI reference: fixed CCs from midi_control.c; globals from docs/NRPN.md -->
-    <section id="midi-ref" aria-labelledby="midi-title">
+    <section id="midi-ref">
       <style>
         #midi-ref{margin:20px 0 28px;padding:20px;border:1px solid var(--line);border-radius:18px;background:var(--panel);color:var(--fg)}
         #midi-ref h2{margin:0 0 8px} #midi-ref p{line-height:1.55}
@@ -1530,7 +1688,7 @@
         #midi-ref details{margin:14px 0} #midi-ref summary{cursor:pointer;font-weight:600}
         #midi-ref .mr-note{color:var(--dim);font-size:.92rem}
       </style>
-      <h2 id="midi-title">MIDI · CC / NRPN</h2>
+      
       <p data-mr="intro"></p>
       <div class="mr-controls">
         <label><span data-mr="scope"></span> <select id="mr-scope"><option value="cc">CC</option><option value="global" data-mr="globals"></option></select></label>
@@ -1590,42 +1748,11 @@
       })();
       </script>
     </section>
-
-    <nav class="lrsec" id="lrsec" aria-label="sectors"></nav>
-    <p class="dim lrlead" id="lrlead"></p>
-    <div class="lrindex" id="lrindex" hidden></div>
-    <div class="lrlive" id="lrlive" hidden>
-      <div class="row"><button class="btn" type="button" id="lvgo"></button><span class="dim small" id="lvstat" role="status" aria-live="polite"></span></div>
-      <div class="lvbody">
-        <article class="card lvcard" id="lvcard" hidden>
-          <p class="lvline" id="lvline"></p>
-          <h2 id="lvtitle"></h2>
-          <div class="lvval" id="lvval"><div class="lvmeter"><i id="lvbar"></i></div><b id="lvvaltext"></b></div>
-          <p class="lrstate" id="lvwhat"></p>
-          <p class="lvhow" id="lvhow"></p>
-          <div class="lrstage" id="lvstage" hidden><canvas id="lvcanvas" aria-hidden="true"></canvas></div>
-          <a class="btn ghost" id="lvmore" hidden></a>
-        </article>
-        <ol class="lvlog" id="lvlog"></ol>
-      </div>
-    </div>
-    <div class="lrbody">
-      <div class="lritems" id="lritems" role="listbox"></div>
-      <article class="card lrcard" id="lrcard" aria-live="polite">
-        <div class="lrstage"><canvas id="lrcanvas" aria-hidden="true"></canvas></div>
-        <div class="lrhead"><h2 id="lrname"></h2><span class="lrtag" id="lrtag"></span></div>
-        <p class="lrstate" id="lrstate"></p>
-        <ul class="lrhow" id="lrhow"></ul>
-        <p class="lrwhere" id="lrwhere"></p>
-        <div class="row lrnav"><button class="btn ghost" type="button" id="lrback" data-t="lrIndex"></button><button class="btn ghost" type="button" id="lrprev">←</button><span class="dim small" id="lrpos"></span><button class="btn ghost" type="button" id="lrnext">→</button>
-          <button class="btn ghost" type="button" data-go="emu" data-t="lrTry"></button></div>
-      </article>
-    </div>
   </section>
 
   <!-- ======================================================================================= rescue (FM-1 Rescue) -->
   <section class="view" id="v-rescue" hidden>
-    <div class="viewhead"><div><p class="eyebrow" data-t="vRescue"></p><h1 data-t="rsTitle"></h1></div>
+    <div class="viewhead"><div><h1 data-t="vRescue"></h1><p class="vsub" data-t="rsTitle"></p></div>
       <span class="badge warn" data-t="rsBeta"></span></div>
     <p class="lead" data-t="rsLead"></p>
     <div class="card rsfirst"><b data-t="rsFirstT"></b><p data-t="rsFirst"></p><button class="btn ghost" type="button" data-go="install" data-t="rsToInstall"></button></div>
@@ -1661,7 +1788,7 @@
 
   <!-- ======================================================================================= manuals -->
   <section class="view" id="v-docs" hidden>
-    <div class="viewhead"><div><p class="eyebrow" data-t="vDocs"></p><h1 id="docstitle"></h1></div></div>
+    <div class="viewhead"><div><h1 data-t="vDocs"></h1><p class="vsub" id="docstitle"></p></div></div>
     <p class="lead" id="docslead"></p>
     <div class="docs" id="doclist"></div>
     <div class="card devtry" id="mantry" hidden>
@@ -1671,7 +1798,7 @@
   </section>
 
   <section class="view" id="v-ports" hidden>
-    <div class="viewhead"><div><p class="eyebrow" data-t="vPorts"></p><h1 data-t="portsTitle"></h1></div>
+    <div class="viewhead"><div><h1 data-t="vPorts"></h1><p class="vsub" data-t="portsTitle"></p></div>
       <div class="emuctl"><a class="btn" href="../docs/guide/manual.html" target="_blank" rel="noopener" data-t="portsManuals"></a><a class="btn ghost" href="../docs/guide/ports.html" target="_blank" rel="noopener" data-t="portsHow"></a></div></div>
     <p class="lead" data-t="portsLead"></p>
     <div class="ports" id="portlist"></div>
@@ -1689,14 +1816,15 @@
 
   <!-- ======================================================================================= emulator -->
   <section class="view" id="v-emu" hidden>
-    <div class="viewhead"><div><p class="eyebrow" data-t="vEmu"></p><h1 id="emutitle"></h1><div class="vpills" id="emuverbox" role="group" data-t-label="emuVer" hidden><button type="button" data-ver="" data-t="emuVerRec"></button><button type="button" data-ver="beta" id="emuvbeta" data-t="emuVerBetaS"></button><label class="vmore"><select id="emuver" data-t-label="emuVer"></select></label></div></div><div class="emuctl"><details class="emuopt" id="emuopt"><summary data-t="emuOpts"></summary><div class="emuctl"><label class="field" style="min-width:240px"><span data-t="emuMidi"></span><select id="emumidi"></select></label></div></details><button class="btn" id="emufull" type="button" data-t="scrFull"></button></div></div>
+    <div class="viewhead"><div><h1 data-t="vEmu"></h1><p class="vsub" id="emutitle"></p><div class="vpills" id="emuverbox" role="group" data-t-label="emuVer" hidden><button type="button" data-ver="" data-t="emuVerRec"></button><button type="button" data-ver="beta" id="emuvbeta" data-t="emuVerBetaS"></button><label class="vmore"><select id="emuver" data-t-label="emuVer"></select></label></div></div><div class="emuctl"><details class="emuopt" id="emuopt"><summary data-t="emuOpts"></summary><div class="emuctl"><label class="field" style="min-width:240px"><span data-t="emuMidi"></span><select id="emumidi"></select></label></div></details><button class="btn" id="emufull" type="button" data-t="scrFull"></button></div></div>
     <div class="emubar" id="emubar">
       <button class="hb rec" id="ebrec" type="button"><i>●</i><b data-t="ebRec"></b><small id="ebrect">00:00</small></button>
-      <label class="hb sel"><span data-t="ebSong"></span><select id="ebsong" aria-label="song"><option value="0">1</option><option value="1">2</option><option value="2">3</option><option value="3">4</option><option value="4">5</option><option value="5">6</option><option value="live" data-t="stLive"></option></select></label>
-      <button class="hb" id="ebstems" type="button"><i>▤</i><b data-t="ebStems"></b></button>
-      <button class="hb" id="ebmix" type="button"><i>♪</i><b data-t="ebMix"></b></button>
-      <button class="hb" id="ebmidi" type="button"><i>♫</i><b data-t="ebMidi"></b></button>
-      <button class="hb" id="ebexport" type="button"><i>⇩</i><b data-t="ebExport"></b></button>
+      <details class="ebout" id="ebout"><summary class="hb"><i>⇩</i><b data-t="ebOut"></b></summary>
+        <div class="eboutin"><label class="hb sel"><span data-t="ebSong"></span><select id="ebsong" aria-label="song"><option value="0">1</option><option value="1">2</option><option value="2">3</option><option value="3">4</option><option value="4">5</option><option value="5">6</option><option value="live" data-t="stLive"></option></select></label>
+        <button class="hb" id="ebmix" type="button"><i>♪</i><b data-t="ebMix"></b></button>
+        <button class="hb" id="ebstems" type="button"><i>▤</i><b data-t="ebStems"></b></button>
+        <button class="hb" id="ebmidi" type="button"><i>♫</i><b data-t="ebMidi"></b></button>
+        <button class="hb" id="ebexport" type="button"><i>⇩</i><b data-t="ebExport"></b></button></div></details>
       <button class="hb" id="ebeditor" type="button"><i>▥</i><b data-t="ebEditor"></b></button>
       <p class="ebstat" id="ebstat" role="status"></p>
     </div>
@@ -1705,7 +1833,7 @@
 
   <!-- ======================================================================================= audio editor -->
   <section class="view" id="v-ed" hidden>
-    <div class="viewhead"><div><p class="eyebrow" data-t="vEd"></p><h1 data-t="edTitle"></h1></div>
+    <div class="viewhead"><div><h1 data-t="vEd"></h1><p class="vsub" data-t="edTitle"></p></div>
       <div class="emuctl"><select id="edtake" aria-label="take"></select><button class="btn" id="edadd" type="button" data-t="edAdd"></button>
         <button class="btn ghost" id="edfile" type="button" data-t="edFile"></button><input id="edfilein" type="file" accept="audio/*,.wav,.mp3,.ogg,.flac" multiple hidden></div></div>
     <p class="lead" data-t="edLead"></p>
@@ -1714,8 +1842,8 @@
 
   <!-- ======================================================================================= record -->
   <section class="view" id="v-rec" hidden>
-    <div class="viewhead"><div><p class="eyebrow" data-t="vRec"></p><h1 data-t="recTitle"></h1></div></div>
-    <details class="card recguide" id="recguide" open><summary data-t="recGuideT"></summary>
+    <div class="viewhead"><div><h1 data-t="vRec"></h1><p class="vsub" data-t="recTitle"></p></div></div>
+    <details class="card recguide" id="recguide"><summary data-t="recGuideT"></summary>
       <ol><li data-t="recG1"></li><li data-t="recG2"></li><li data-t="recG3"></li><li data-t="recG4"></li><li data-t="recG5"></li><li data-t="recG6"></li></ol></details>
     <div class="card recsrc">
       <div class="srcgrid">
