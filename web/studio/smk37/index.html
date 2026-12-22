@@ -6,7 +6,7 @@ body{max-width:700px;margin:5vh auto;padding:24px}h1{line-height:1.1;font-size:c
 a{color:#ffc084}small{color:#ffc084}section{border-top:1px solid #686168;margin-top:24px;padding-top:18px}
 button{font:inherit;font-weight:650;padding:10px 18px;margin:8px 8px 8px 0;border:0;border-radius:5px;background:#ffc084;color:#171012}
 button:disabled{background:#38343a;color:#aaa}label{display:block;margin:15px 0}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.5 monospace}
-</style><body><small>JIANT FM</small><h1>Instalador SMK-37</h1>
+</style><body><small>JIANT FM · JIANT BYTE</small><h1>Instalador SMK-37</h1>
 <p>JIANT FM V10.9.07 para M-VAVE SMK-37 Pro y Elite: para un teclado con el firmware de fábrica v016. <b>¿Ya tenés JIANT?</b> Esta página no puede actualizarlo: usá la <a href="#actualizar">app de Android</a>. Distribución estilo Rhythmer: las 37 teclas con escalas y acordes, pads PLAY/STEPS, faders con bancos LEVEL/PAN/REVERB/DELAY, ruedas, pedal y MIDI OUT por el jack (<a href="https://github.com/juanjiant-bit/JIANT/blob/ae1572018ca349fbbfc90ed14d3489bfe4c327af/docs/SMK37.md" target="_blank" rel="noopener">controles</a>). Sin Bluetooth en el SMK. El generador (GENE, RADIO) funciona en la RAM: lo que generes suena, pero el SMK no lo guarda al apagar. Al instalar se usa también el área de ajustes del firmware de fábrica: si volvés al oficial, sus ajustes vuelven a los valores por defecto (la calibración no se toca).</p>
 <figure style="margin:18px 0"><a href="controls.svg" target="_blank" rel="noopener"><img src="controls.svg" alt="Los controles del SMK-37 en JIANT FM V10.9.07: el nombre impreso de cada control y, en naranja, lo que hace en JIANT" style="display:block;width:100%;height:auto;border-radius:8px"></a>
 <figcaption style="font-size:14px;color:#c9c2cc;margin-top:6px">Los controles en JIANT (tocá para agrandar). Todos los detalles en el <a href="../../docs/guide/smk37.html#the-control-mapping-rhythmers-layout">manual del SMK-37</a>.</figcaption></figure>
@@ -18,8 +18,13 @@ button:disabled{background:#38343a;color:#aaa}label{display:block;margin:15px 0}
 <p>Antes de escribir guarda una copia de toda la memoria y revisa que el firmware sea para tu modelo. No toca la calibración ni el arranque.</p>
 <p style="font-size:15px;color:#c9c2cc">Versión de prueba: ya se usó en un SMK-37 Pro real; en el Elite todavía no se probó. Escribir un firmware siempre tiene el riesgo de que el teclado no arranque: usala bajo tu responsabilidad. <b>Modo controlador MIDI:</b> KNOB BANK + FADER BANK apretados 1 segundo, para entrar y para salir. <a href="https://github.com/juanjiant-bit/JIANT/tree/smk37/rescue/android/smk-rescue" target="_blank" rel="noopener">Código (GPL-3.0)</a> · SHA-256 <span style="overflow-wrap:anywhere">dfc0878a01ecb0c2301a894564df97b3c4d091c72fa28f23f561795b9b7bd0ef</span></p>
 </section>
-<section><h2 style="margin:.2em 0">Primera instalación, desde el firmware de fábrica</h2><button id="detect">Detectar teclado</button><output id="device" aria-live="polite"></output>
-<label><input type="checkbox" id="accept" disabled> Quiero instalar JIANT en el teclado detectado.</label>
+<section><h2 style="margin:.2em 0">Primera instalación, desde el firmware de fábrica</h2>
+<fieldset style="border:1px solid #686168;border-radius:6px;padding:4px 14px"><legend>Qué instalar</legend>
+<label style="margin:8px 0"><input type="radio" name="fw" value="fm" checked> JIANT FM V10.9.07</label>
+<label style="margin:8px 0"><input type="radio" name="fw" value="byte"> JIANT BYTE v1.9.6 <span style="font-size:15px;color:#c9c2cc">(beta: todavía no se probó en un teclado real)</span></label>
+<p style="font-size:15px;color:#c9c2cc;margin:6px 0 10px">JIANT BYTE en el SMK-37 trae el modo controlador MIDI (KNOB BANK + FADER BANK 1 segundo). No tiene SWARM, porque necesita Bluetooth. Como JIANT FM, funciona en la RAM y no guarda al apagar. <a href="https://github.com/juanjiant-bit/JIANT-BYTE/tree/f32b715e6d4fcf588c4c160e299a0f70ad902a31" target="_blank" rel="noopener">Código de JIANT BYTE</a></p></fieldset>
+<button id="detect">Detectar teclado</button><output id="device" aria-live="polite"></output>
+<label><input type="checkbox" id="accept" disabled> Quiero instalar el firmware elegido en el teclado detectado.</label>
 <button id="install" disabled>Instalar JIANT</button><p id="status" role="status">La detección solo consulta la identidad MIDI.</p>
 <p id="stock" hidden><a href="https://www.m-vave.com/download" target="_blank" rel="noopener">Descargas oficiales de M-VAVE</a> · Elegí M-UPGRADE y el firmware SMK-37 PRO V016.</p>
 </section><section id="stocksec"><h2 style="margin:.2em 0">Volver al firmware oficial de M-VAVE</h2>
@@ -34,18 +39,23 @@ button:disabled{background:#38343a;color:#aaa}label{display:block;margin:15px 0}
 import {Updater} from './fm1ota.js';
 import {classify, runningJiantMessage, installFrom} from './upgrade-policy.js';
 import {productOf, logicalImage, sha256hex} from './fm1pkg.js';
-const images = {
-  "SMK-37 Pro": {file:"felucca-smk37-pro.fwsc", sha:"7ce49aec0fb1e8971676f8189a2d0b59497e0f22d03d3d5323b706a740448577"},
-  "SMK-37 Elite": {file:"felucca-smk37-elite.fwsc", sha:"f50be3ab749e3945a0c5b52f1c13a029a9c2ddf05f2fed8cb4396c9f2d9e359c"}
+const firmwares = {
+  fm: {name:"JIANT FM V10.9.07", images:{
+    "SMK-37 Pro": {file:"felucca-smk37-pro.fwsc", sha:"7ce49aec0fb1e8971676f8189a2d0b59497e0f22d03d3d5323b706a740448577"},
+    "SMK-37 Elite": {file:"felucca-smk37-elite.fwsc", sha:"f50be3ab749e3945a0c5b52f1c13a029a9c2ddf05f2fed8cb4396c9f2d9e359c"}}},
+  byte: {name:"JIANT BYTE v1.9.6", images:{
+    "SMK-37 Pro": {file:"jiant-byte-smk37-pro.fwsc", sha:"e6317cae62aa2772ea595856bd289e26057d19f5323d0614b3064d2d18bee77f"},
+    "SMK-37 Elite": {file:"jiant-byte-smk37-elite.fwsc", sha:"e9788148e350a8df51c85cafe664c04863c6d3c9f2fe079613a9c59f8e8d90e0"}}}
 };
+const chosen = () => firmwares[(document.querySelector('input[name=fw]:checked') || {}).value] || firmwares.fm;
 const get = id => document.getElementById(id);
 const detect = get('detect'), accept = get('accept'), install = get('install');
 let selection, busy = false;
 const log = s => { get('log').textContent += s + '\n'; };
 const status = s => { get('status').textContent = s; log(s); };
 const midi = () => navigator.requestMIDIAccess({sysex:true});
-async function imageFor(model) {
-  const p = images[model];
+async function imageFor(model, fw) {
+  const p = fw.images[model];
   const response = await fetch(p.file);
   if (!response.ok) throw Error('No se pudo descargar el firmware de ' + model);
   const bytes = new Uint8Array(await response.arrayBuffer());
@@ -80,16 +90,22 @@ detect.onclick = () => run(async () => {
     status(runningJiantMessage);
     return;
   }
-  await imageFor(target.model);
-  selection = target;
-  install.textContent = target.loader ? 'Reanudar escritura' : target.jiant ? 'Actualizar JIANT' : 'Instalar JIANT';
-  status('Paquete verificado para ' + target.model + '.');
+  selection = Object.assign({fw: chosen()}, target);
+  await imageFor(target.model, selection.fw);
+  install.textContent = target.loader ? 'Reanudar escritura' : 'Instalar ' + selection.fw.name;
+  status(selection.fw.name + ': paquete verificado para ' + target.model + '.');
 });
 accept.onchange = () => { install.disabled = busy || !selection || !accept.checked; };
+document.querySelectorAll('input[name=fw]').forEach(r => r.onchange = () => {   // a choice changed after detecting
+  if (busy || !selection) return;
+  selection.fw = chosen(); accept.checked = false; install.disabled = true;
+  if (!selection.loader) install.textContent = 'Instalar ' + selection.fw.name;
+  status('Ahora: ' + selection.fw.name + ' para ' + selection.model + '.');
+});
 install.onclick = () => run(async () => {
   const target = selection;
   if (!target || target.jiant || !accept.checked) return;
-  const {image, product} = await imageFor(target.model);
+  const {image, product} = await imageFor(target.model, target.fw);
   const up = updater(await midi());
   const step = (s, value) => {
     if (s === 'write' || s === 'verify') {
