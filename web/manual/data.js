@@ -647,6 +647,9 @@ recipes: [
 
 // ------------------------------------------------------------------------------------------- what's new (README's changelog, digested)
 news: [
+  {v: "V10.9.61 (beta)", items: [
+    ["MUTANT: wobbles de filtro LP y NOTCH. ANIMAL: SIZE siempre en tono y RATE a tempo.", "MUTANT: LP and NOTCH filter wobbles. ANIMAL: SIZE always in key, RATE in time."],
+    ["WHEEL: el modo ADD completo, diez espectros con TILT, ODD y STRCH.", "WHEEL: ADD in full, ten spectra with TILT, ODD and STRCH."]]},
   {v: "V10.9.60 (beta)", items: [
     ["MUTANT con más cuerpo: medios graves saturados y la suciedad lo-fi de DRIVE de vuelta desde 64.", "MUTANT with more body: warm low mids, and DRIVE's lo-fi grit back from 64."]]},
   {v: "V10.9.59 (beta)", items: [

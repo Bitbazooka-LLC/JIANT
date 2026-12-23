@@ -6,6 +6,7 @@ Firmware personalizado para el M-VAVE FM-1, de Juan Jiant. Primero la versión m
 
 | Versión | Fecha | Estado |
 | --- | --- | --- |
+| V10.9.61 | 2026-12-22 | Beta (la beta del instalador) |
 | V10.9.60 | 2026-12-22 | Versión pública (la primera del instalador, el emulador del sitio) |
 | V10.9.59 | 2026-12-22 | Beta (la beta del instalador) |
 | V10.9.58 | 2026-12-22 | Beta (la beta del instalador) |
@@ -88,6 +89,12 @@ Antes de instalar, revisá los apartados **Compatibilidad**.
 
 ---
 
+## V10.9.61 (beta) — Wobbles de filtro en MUTANT, ANIMAL en tono y a tempo, ADD completo en WHEEL (2026-12-22)
+
+- **MUTANT**: VOWEL LP y NOTCH; presets LP WOB, NEURO.
+- **ANIMAL**: SIZE por grados de la escala (CHR: octavas y quintas); RATE a tempo debajo de 0; presets TRILL 16TH, CHIRP 8TH.
+- **WHEEL**: los diez espectros de ADD, con TILT ODD STRCH; presets ADD SWEEP, ADD BELLS.
+
 ## V10.9.60 (beta) — MUTANT con más cuerpo (2026-12-22)
 
 - **MUTANT**: una capa BODY (los medios graves saturados), los medios de la cadena más arriba, la suciedad lo-fi de DRIVE de vuelta desde 64 (creciendo hasta 127).
@@ -152,7 +159,7 @@ Antes de instalar, revisá los apartados **Compatibilidad**.
 
 ## V10.9.47 (beta) — la canción en tres gestos, MUTANT, DRUM-X REF, ROOM y GRAIN (2026-12-19)
 
-Todo lo de las betas V10.9.28 a V10.9.47 (ver el manual, [Lo nuevo en la beta V10.9.48](docs/MANUAL.es.md#lo-nuevo-en-la-beta-v10960-desde-v10926)):
+Todo lo de las betas V10.9.28 a V10.9.47 (ver el manual, [Lo nuevo en la beta V10.9.48](docs/MANUAL.es.md#lo-nuevo-en-la-beta-v10961-desde-v10926)):
 
 - **La canción en tres gestos**: SAVE + F3–B3 captura la música en la parte A–D, PLAY + F3–B3 toca una parte, REC + F3–B3 escribe la canción de a una vuelta (C4 deshace, D4 vacía, la canción se ve grande); SAVE + REC guarda todo; SAVE + KNOB 3 PLAY: PART / SONG. Ya no están: la cadena rápida, SAVE + C4–F4 y OVERWRITE?, el RECALL de SAVE + OCT−, SONG REC, las teclas CLEAR / UNDO / Q de REC.
 - **MUTANT**, un motor de bajos de dubstep en el lugar de ADDITIVE; WHEEL suma los BARS aditivos 16–19.
