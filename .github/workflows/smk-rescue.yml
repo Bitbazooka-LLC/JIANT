@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-only
 # JIANT SMK Rescue (android/smk-rescue): its tests against a simulated SMK-37 with the real packages, then the APK with
-# JIANT FM for the SMK-37 inside (the smk37-out branch: smk37.yml's packages, by their SHA-256). The APK goes to the
+# JIANT FM and (0.3) JIANT BYTE for the SMK-37 inside (each repo's smk37-out branch: smk37.yml's packages, by their SHA-256). The APK goes to the
 # smk-rescue-out branch (files only). Publishes nothing on the site.
 name: SMK rescue
 on:
@@ -11,8 +11,10 @@ on:
 permissions:
   contents: write
 env:
-  FM_VERSION: V10.9.55
-  FM_COMMIT: 18919c24557f56d48f0cd7529be2452f4dd8affb
+  FM_VERSION: V10.9.56
+  FM_COMMIT: 6d77c2266ce817a7e34be7a96c1f3b9c50a39350
+  BYTE_VERSION: v1.9.7
+  BYTE_COMMIT: 8b5c42c7d1403f4ef5c84268a27672668fa53d47   # (0.3) JIANT-BYTE smk37/byte-v1.9.6's smk37-out
   OLD: 966fa0621722178388482e89f96091cc0a044498   # (v0.9.18, the first SMK release: the tests' installed firmware)
 jobs:
   apk:
@@ -43,12 +45,21 @@ jobs:
             git show "$OLD:web/studio/smk37/felucca-smk37-$m.fwsc" > /tmp/old-$m.fwsc
           done
           echo "$FM_VERSION" > $A/version.txt
+          git clone -q --depth 1 -b smk37-out https://github.com/juanjiant-bit/JIANT-BYTE /tmp/bfw
+          test "$(cat /tmp/bfw/SOURCE_COMMIT)" = "$BYTE_COMMIT"
+          (cd /tmp/bfw && sha256sum -c SHA256SUMS)
+          for m in pro elite; do
+            cp /tmp/bfw/felucca-smk37-$m.fwsc $A/smk37-byte-$m.fwsc
+            cp /tmp/bfw/midi/felucca-smk37-$m-MIDI.fwsc $A/smk37-byte-$m-MIDI.fwsc
+          done
+          echo "$BYTE_VERSION" > $A/byte-version.txt
           cp LICENSE $A/LICENSE-GPL-3.0.txt; cp LICENSES/Apache-2.0.txt $A/LICENSE-Apache-2.0.txt
       - name: the tests
         run: |
           A=android/smk-rescue/app/src/main
           sh android/smk-rescue/test/run.sh $A/assets/wl82loader.bin /tmp/old-pro.fwsc $A/assets-firmware/smk37-pro.fwsc \
-            $A/assets-firmware/smk37-pro-MIDI.fwsc $A/assets-firmware/smk37-elite.fwsc /tmp/old-elite.fwsc
+            $A/assets-firmware/smk37-pro-MIDI.fwsc $A/assets-firmware/smk37-elite.fwsc /tmp/old-elite.fwsc \
+            - $A/assets-firmware/smk37-byte-pro.fwsc $A/assets-firmware/smk37-byte-pro-MIDI.fwsc
       - name: the APK
         run: gradle -p android/smk-rescue assembleDebug --no-daemon
       - name: KVM for the emulator

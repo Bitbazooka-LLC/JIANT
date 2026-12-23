@@ -79,7 +79,7 @@ public class SmkRescueTest {
     public static void main(String[] a) throws Exception {
         byte[] ld = rd(a[0]), old = rd(a[1]), neu = rd(a[2]), midi = rd(a[3]), elite = rd(a[4]), old2 = rd(a[5]);
         Smk.Image im = Smk.parse(neu);
-        ck(im.product.equals("SMK-37 Pro_909") && im.end == Smk.C3_END && !im.stock, "JIANT V10.9.55: Pro, with its VM part");
+        ck(im.product.equals("SMK-37 Pro_909") && im.end == Smk.C3_END && !im.stock, "JIANT FM: Pro, with its VM part");
         ck(Smk.parse(old).product.equals("SMK-37 Pro_900") && Smk.parse(old).end == Smk.APP_END, "JIANT v0.9.18: Pro_900");
         byte[] dev = device(old), was = dev.clone();
         Sim s = new Sim(dev); s.stallFirst = 1;
@@ -92,14 +92,14 @@ public class SmkRescueTest {
         int n = Smk.install(u, im, c1, (x, y) -> {});
         boolean ok = n > 100;
         for (int i = 0; i < 0x100000; i++) ok &= i >= 0x4000 && i < Smk.C3_END ? dev[i] == im.flash[i] : dev[i] == was[i];
-        ck(ok, "v0.9.18 -> V10.9.55: " + n + " sectors; the boot head, pairing, calibration, key map and resources untouched");
+        ck(ok, "v0.9.18 -> JIANT FM: " + n + " sectors; the boot head, pairing, calibration, key map and resources untouched");
         u.run(); ck(s.ran, "and it leaves the boot mode");
         Smk.Image back = Smk.ofBackup(c1);
         ck(Smk.install(up(new Sim(dev), ld), back, dev.clone(), (x, y) -> {}) > 0 && Arrays.equals(dev, was), "the copy put back: every byte as it was");
         ck(Smk.install(up(new Sim(dev), ld), back, dev.clone(), (x, y) -> {}) == 0, "the same again: nothing to write");
         Smk.Image mi = Smk.parse(midi);
         dev = device(neu); s = new Sim(dev);
-        ck("SMK-37 Pro_909".equals(Smk.installed(dev)) && Smk.install(up(s, ld), mi, dev.clone(), (x, y) -> {}) < 200 && Arrays.equals(Arrays.copyOfRange(dev, 0x4000, Smk.C3_END), Arrays.copyOfRange(mi.flash, 0x4000, Smk.C3_END)), "V10.9.55 -> its MIDI build");
+        ck("SMK-37 Pro_909".equals(Smk.installed(dev)) && Smk.install(up(s, ld), mi, dev.clone(), (x, y) -> {}) < 200 && Arrays.equals(Arrays.copyOfRange(dev, 0x4000, Smk.C3_END), Arrays.copyOfRange(mi.flash, 0x4000, Smk.C3_END)), "JIANT FM -> its MIDI build");
 
         ok = true;                                           // cut anywhere: no firmware that looks whole, then finished
         for (int cut : new int[]{0, 1, 7, 8, 300, 900, 1100, 1300}) {
@@ -127,7 +127,20 @@ public class SmkRescueTest {
         byte[] y = was.clone(); for (int o = 32; o < 0x400; o++) y[o] ^= 1; ck(refused(() -> Smk.check(y)) != null, "an unknown boot head refused");
         byte[] z = neu.clone(); z[400000] ^= 1; ck(refused(() -> Smk.parse(z)) != null, "a damaged package refused");
         ck(refused(() -> Smk.parse(Arrays.copyOf(neu, 300000))) != null && refused(() -> Smk.parse(new byte[9000])) != null, "a short file, a blank one refused");
-        if (a.length > 6) ck(refused(() -> Smk.parse(rd(a[6]))) != null, "an FM-1 package refused");
+        if (a.length > 6 && !a[6].equals("-")) ck(refused(() -> Smk.parse(rd(a[6]))) != null, "an FM-1 package refused");
+        if (a.length > 8) {                                  // (0.3) JIANT BYTE: its flash.bin to 0x9D000 (no VM part)
+            Smk.Image bi = Smk.parse(rd(a[7])), bm = Smk.parse(rd(a[8]));
+            ck(bi.product.equals("SMK-37 Pro_919") && bi.end == Smk.APP_END && bm.product.equals("SMK-37 Pro_919"), "JIANT BYTE: Pro_919, the app area alone");
+            byte[] fd = device(neu), fw = fd.clone(); Sim bs = new Sim(fd);
+            Smk.fits(bi, fw);
+            int bn = Smk.install(up(bs, ld), bi, fw, (p, q) -> {});
+            boolean bo = bn > 100;
+            for (int i = 0; i < 0x100000; i++) bo &= i >= 0x4000 && i < Smk.APP_END ? fd[i] == bi.flash[i] : fd[i] == fw[i];
+            ck(bo, "JIANT FM -> JIANT BYTE: " + bn + " sectors, only the app area (0x9D000 on as it was)");
+            ck("SMK-37 Pro_919".equals(Smk.installed(fd)) && Smk.check(fd).equals("SMK-37 Pro"), "then it knows JIANT BYTE installed");
+            ck(Smk.install(up(new Sim(fd), ld), bm, fd.clone(), (p, q) -> {}) > 0 && Arrays.equals(Arrays.copyOfRange(fd, 0x4000, Smk.APP_END), Arrays.copyOfRange(bm.flash, 0x4000, Smk.APP_END)), "JIANT BYTE -> its MIDI build");
+            ck(Smk.install(up(new Sim(fd), ld), im, fd.clone(), (p, q) -> {}) > 0 && Arrays.equals(Arrays.copyOfRange(fd, 0x4000, Smk.C3_END), Arrays.copyOfRange(im.flash, 0x4000, Smk.C3_END)), "JIANT BYTE -> JIANT FM again, its VM part too");
+        }
         Smk.Image st = Smk.parse(old); st.stock = true;      // (M-VAVE's own is not in the repo: its boot head rule, on ours)
         ck(refused(() -> Smk.fits(st, was)) == null, "an official one whose boot head is the keyboard's: taken");
         byte[] h = was.clone(); h[0x2000] ^= 1; ck(refused(() -> Smk.fits(st, h)) != null, "another boot head: refused");

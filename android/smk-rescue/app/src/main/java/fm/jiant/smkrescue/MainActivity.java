@@ -2,7 +2,7 @@
 // Copyright (C) 2026 Juan Ignacio Antonucci (Juan Jiant)
 // JIANT SMK Rescue: an SMK-37 in the chip's boot mode (OCTAVE - and + held 5 s with JIANT running), on the phone's OTG cable.
 // 1 READ: the loader in RAM, the whole flash twice (nothing written), checked, the copy kept in the phone.
-// 2 WRITE: only after a copy, of the firmware picked: JIANT FM (inside the app), M-VAVE's own .fwsc, or the copy back.
+// 2 WRITE: only after a copy, of the firmware picked: JIANT FM or (0.3) JIANT BYTE (inside the app), M-VAVE's own .fwsc, or the copy back.
 package fm.jiant.smkrescue;
 
 import android.app.Activity;
@@ -274,12 +274,15 @@ public class MainActivity extends Activity {
     private void menu() throws Exception {
         String model = Smk.check(copy), was = Smk.installed(copy);
         String ver = new String(all(getAssets().open("version.txt")), "UTF-8").trim();
+        String bver = new String(all(getAssets().open("byte-version.txt")), "UTF-8").trim();   // (0.3)
         String p = model.endsWith("Elite") ? "elite" : "pro";
         show("Copia guardada", "Teclado: " + model + "\nTenía instalado: " + was + "\nLa copia está en Descargas/JIANT-SMK37.\n\n¿Qué le pongo?\n"
                 + "Lo que elijas reemplaza el firmware. La calibración de fábrica no se toca.", YEL);
         runOnUiThread(() -> {
             button("JIANT FM " + ver + "\nsinte + modo controlador MIDI", ORA, () -> pick(p));
             button("JIANT FM " + ver + " · MIDI\narranca siempre como controlador", ORA, () -> pick(p + "-MIDI"));
+            button("JIANT BYTE " + bver + " (beta)\nsinte + modo controlador MIDI", ORA, () -> pick("byte-" + p));
+            button("JIANT BYTE " + bver + " · MIDI (beta)\narranca siempre como controlador", ORA, () -> pick("byte-" + p + "-MIDI"));
             button("Un archivo .fwsc\n(el oficial de M-VAVE u otro)", CARD, () -> startActivityForResult(
                     new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*"), 1));
             if (!Arrays.equals(now, copy)) button("Volver a la copia", CARD, () -> run(() -> confirm(Smk.ofBackup(copy))));
