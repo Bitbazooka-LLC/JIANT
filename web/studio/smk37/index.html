@@ -7,7 +7,16 @@ a{color:#ffc084}small{color:#ffc084}section{border-top:1px solid #686168;margin-
 button{font:inherit;font-weight:650;padding:10px 18px;margin:8px 8px 8px 0;border:0;border-radius:5px;background:#ffc084;color:#171012}
 button:disabled{background:#38343a;color:#aaa}label{display:block;margin:15px 0}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.5 monospace}
 </style><body><small>JIANT FM · JIANT BYTE</small><h1>Instalador SMK-37</h1>
-<p>JIANT FM V10.9.07 para M-VAVE SMK-37 Pro y Elite: para un teclado con el firmware de fábrica v016. <b>¿Ya tenés JIANT?</b> Esta página no puede actualizarlo: usá la <a href="#actualizar">app de Android</a>. Distribución estilo Rhythmer: las 37 teclas con escalas y acordes, pads PLAY/STEPS, faders con bancos LEVEL/PAN/REVERB/DELAY, ruedas, pedal y MIDI OUT por el jack (<a href="https://github.com/juanjiant-bit/JIANT/blob/ae1572018ca349fbbfc90ed14d3489bfe4c327af/docs/SMK37.md" target="_blank" rel="noopener">controles</a>). Sin Bluetooth en el SMK. El generador (GENE, RADIO) funciona en la RAM: lo que generes suena, pero el SMK no lo guarda al apagar. Al instalar se usa también el área de ajustes del firmware de fábrica: si volvés al oficial, sus ajustes vuelven a los valores por defecto (la calibración no se toca).</p>
+<p>JIANT FM V10.9.56 y JIANT BYTE v1.9.7 para M-VAVE SMK-37 Pro y Elite: para un teclado con el firmware de fábrica v016. <b>¿Ya tenés JIANT?</b> Esta página no puede actualizarlo: usá la <a href="#actualizar">app de Android</a>. Distribución estilo Rhythmer: las 37 teclas con escalas y acordes, pads PLAY/STEPS, faders con bancos LEVEL/PAN/REVERB/DELAY, ruedas, pedal y MIDI OUT por el jack (<a href="https://github.com/juanjiant-bit/JIANT/blob/6d77c2266ce817a7e34be7a96c1f3b9c50a39350/docs/SMK37.md" target="_blank" rel="noopener">controles</a>). Sin Bluetooth en el SMK. El generador (GENE, RADIO) funciona en la RAM: lo que generes suena, pero el SMK no lo guarda al apagar. Al instalar se usa también el área de ajustes del firmware de fábrica: si volvés al oficial, sus ajustes vuelven a los valores por defecto (la calibración no se toca).</p>
+<section id="novedades" style="border:1px solid #686168;border-radius:8px;padding:2px 16px;margin:16px 0"><h2 style="margin:.6em 0 .2em;font-size:20px">Novedades</h2>
+<p style="margin:.4em 0"><b>22/12/2026 · JIANT FM V10.9.56 y JIANT BYTE v1.9.7</b></p>
+<ul style="margin:.2em 0 .8em;padding-left:20px">
+<li><b>USB solo MIDI, sin audio.</b> Mantené <b>FADER BANK</b> apretado al prender, o elegí MENU &gt; SYSTEM &gt; USB &gt; <b>MIDI</b>. El teclado se reconecta como un dispositivo MIDI USB, sin placa de audio, así el iPad o la compu siguen sonando por su propia salida. Al apagar vuelve con audio. Pedido en los comentarios de YouTube.</li>
+<li><b>Modo controlador MIDI.</b> KNOB BANK + FADER BANK apretados 1 segundo: las teclas, pads, perillas, faders, ruedas y pedal mandan MIDI a otro equipo.</li>
+<li><b>JIANT BYTE en el SMK-37</b> (beta), para elegir en la primera instalación.</li>
+<li><b>App de Android para actualizar</b> un SMK que ya tiene JIANT, o volver al firmware de M-VAVE: <a href="#actualizar">JIANT SMK Rescue</a>.</li>
+</ul>
+<p style="font-size:15px;color:#c9c2cc;margin:.2em 0 .8em">Lo de USB solo MIDI todavía no se probó en un teclado real con un iPad: contanos cómo te va.</p></section>
 <figure style="margin:18px 0"><a href="controls.svg" target="_blank" rel="noopener"><img src="controls.svg" alt="Los controles del SMK-37 en JIANT FM V10.9.07: el nombre impreso de cada control y, en naranja, lo que hace en JIANT" style="display:block;width:100%;height:auto;border-radius:8px"></a>
 <figcaption style="font-size:14px;color:#c9c2cc;margin-top:6px">Los controles en JIANT (tocá para agrandar). Todos los detalles en el <a href="../../docs/guide/smk37.html#the-control-mapping-rhythmers-layout">manual del SMK-37</a>.</figcaption></figure>
 <p>La instalación reemplaza el firmware. Tené a mano el firmware oficial de tu modelo (abajo). Los proyectos y ajustes de esta versión de JIANT se pierden al apagar. <b>Una vez instalado, para cambiar de versión o volver a M-VAVE vas a necesitar la app de Android.</b></p>
@@ -20,9 +29,9 @@ button:disabled{background:#38343a;color:#aaa}label{display:block;margin:15px 0}
 </section>
 <section><h2 style="margin:.2em 0">Primera instalación, desde el firmware de fábrica</h2>
 <fieldset style="border:1px solid #686168;border-radius:6px;padding:4px 14px"><legend>Qué instalar</legend>
-<label style="margin:8px 0"><input type="radio" name="fw" value="fm" checked> JIANT FM V10.9.07</label>
-<label style="margin:8px 0"><input type="radio" name="fw" value="byte"> JIANT BYTE v1.9.6 <span style="font-size:15px;color:#c9c2cc">(beta: todavía no se probó en un teclado real)</span></label>
-<p style="font-size:15px;color:#c9c2cc;margin:6px 0 10px">JIANT BYTE en el SMK-37 trae el modo controlador MIDI (KNOB BANK + FADER BANK 1 segundo). No tiene SWARM, porque necesita Bluetooth. Como JIANT FM, funciona en la RAM y no guarda al apagar. <a href="https://github.com/juanjiant-bit/JIANT-BYTE/tree/f32b715e6d4fcf588c4c160e299a0f70ad902a31" target="_blank" rel="noopener">Código de JIANT BYTE</a></p></fieldset>
+<label style="margin:8px 0"><input type="radio" name="fw" value="fm" checked> JIANT FM V10.9.56</label>
+<label style="margin:8px 0"><input type="radio" name="fw" value="byte"> JIANT BYTE v1.9.7 <span style="font-size:15px;color:#c9c2cc">(beta: todavía no se probó en un teclado real)</span></label>
+<p style="font-size:15px;color:#c9c2cc;margin:6px 0 10px">JIANT BYTE en el SMK-37 trae el modo controlador MIDI (KNOB BANK + FADER BANK 1 segundo). No tiene SWARM, porque necesita Bluetooth. Como JIANT FM, funciona en la RAM y no guarda al apagar. <a href="https://github.com/juanjiant-bit/JIANT-BYTE/tree/8b5c42c7d1403f4ef5c84268a27672668fa53d47" target="_blank" rel="noopener">Código de JIANT BYTE</a></p></fieldset>
 <button id="detect">Detectar teclado</button><output id="device" aria-live="polite"></output>
 <label><input type="checkbox" id="accept" disabled> Quiero instalar el firmware elegido en el teclado detectado.</label>
 <button id="install" disabled>Instalar JIANT</button><p id="status" role="status">La detección solo consulta la identidad MIDI.</p>
@@ -40,12 +49,12 @@ import {Updater} from './fm1ota.js';
 import {classify, runningJiantMessage, installFrom} from './upgrade-policy.js';
 import {productOf, logicalImage, sha256hex} from './fm1pkg.js';
 const firmwares = {
-  fm: {name:"JIANT FM V10.9.07", images:{
-    "SMK-37 Pro": {file:"felucca-smk37-pro.fwsc", sha:"7ce49aec0fb1e8971676f8189a2d0b59497e0f22d03d3d5323b706a740448577"},
-    "SMK-37 Elite": {file:"felucca-smk37-elite.fwsc", sha:"f50be3ab749e3945a0c5b52f1c13a029a9c2ddf05f2fed8cb4396c9f2d9e359c"}}},
-  byte: {name:"JIANT BYTE v1.9.6", images:{
-    "SMK-37 Pro": {file:"jiant-byte-smk37-pro.fwsc", sha:"e6317cae62aa2772ea595856bd289e26057d19f5323d0614b3064d2d18bee77f"},
-    "SMK-37 Elite": {file:"jiant-byte-smk37-elite.fwsc", sha:"e9788148e350a8df51c85cafe664c04863c6d3c9f2fe079613a9c59f8e8d90e0"}}}
+  fm: {name:"JIANT FM V10.9.56", images:{
+    "SMK-37 Pro": {file:"felucca-smk37-pro.fwsc", sha:"f275abb614229ba6e6f75d25e3a83601b57ad98ac7959f105610afc2d8807a5d"},
+    "SMK-37 Elite": {file:"felucca-smk37-elite.fwsc", sha:"db58fb416a1ac30e26d24ded096217fdafb9154e1f78cbb95bcd66a6b10d73f8"}}},
+  byte: {name:"JIANT BYTE v1.9.7", images:{
+    "SMK-37 Pro": {file:"jiant-byte-smk37-pro.fwsc", sha:"0a20f56fe687ae299bc86b78bf22a2c6a9aaf71a9278de98869d4b4622a90b60"},
+    "SMK-37 Elite": {file:"jiant-byte-smk37-elite.fwsc", sha:"5ba88a300f502c8499a5a75b0fbc79bd21d22e2eb878224cb3f93b5daef4c835"}}}
 };
 const chosen = () => firmwares[(document.querySelector('input[name=fw]:checked') || {}).value] || firmwares.fm;
 const get = id => document.getElementById(id);
