@@ -1,0 +1,514 @@
+--------- beginning of system
+12-23 02:04:51.945  2333  2605 E ActivityThread: Failed to find provider info for com.google.pixel.livewallpaper.provider
+--------- beginning of main
+12-23 02:04:51.953  2750  2750 E viceentitlement: Not starting debugger since process cannot load the jdwp agent.
+12-23 02:04:51.969   519   752 E WifiStaIfaceAidlImpl: installApfPacketFilter failed with service-specific exception: android.os.ServiceSpecificException:  (code 4)
+12-23 02:04:51.972   336   366 E Netd    : no such netId 100
+12-23 02:04:51.976   519   761 E ConnectivityService: Exception in networkAddRouteParcel for non-gateway: android.os.ServiceSpecificException: Machine is not on the network (code 64)
+12-23 02:04:51.980   336   366 E Netd    : no such netId 100
+12-23 02:04:51.982   519   761 E ConnectivityService: Exception in networkAddRouteParcel for gateway: android.os.ServiceSpecificException: Machine is not on the network (code 64)
+12-23 02:04:52.007   519   761 E ConnectivityService: Unexpected ServiceSpecificException
+12-23 02:04:52.007   519   761 E ConnectivityService: android.os.ServiceSpecificException: Machine is not on the network (code 64)
+12-23 02:04:52.007   519   761 E ConnectivityService: 	at android.os.Parcel.createExceptionOrNull(Parcel.java:3071)
+12-23 02:04:52.007   519   761 E ConnectivityService: 	at android.os.Parcel.createException(Parcel.java:3041)
+12-23 02:04:52.007   519   761 E ConnectivityService: 	at android.os.Parcel.readException(Parcel.java:3024)
+12-23 02:04:52.007   519   761 E ConnectivityService: 	at android.os.Parcel.readException(Parcel.java:2966)
+12-23 02:04:52.007   519   761 E ConnectivityService: 	at android.net.connectivity.android.net.INetd$Stub$Proxy.setNetworkAllowlist(INetd.java:3754)
+12-23 02:04:52.007   519   761 E ConnectivityService: 	at android.net.connectivity.com.android.server.ConnectivityService.updateProfileAllowedNetworks(ConnectivityService.java:9229)
+12-23 02:04:52.007   519   761 E ConnectivityService: 	at android.net.connectivity.com.android.server.ConnectivityService.updateNetworkInfo(ConnectivityService.java:9882)
+12-23 02:04:52.007   519   761 E ConnectivityService: 	at android.net.connectivity.com.android.server.ConnectivityService.-$$Nest$mupdateNetworkInfo(ConnectivityService.java:0)
+12-23 02:04:52.007   519   761 E ConnectivityService: 	at android.net.connectivity.com.android.server.ConnectivityService$NetworkStateTrackerHandler.maybeHandleNetworkAgentMessage(ConnectivityService.java:3877)
+12-23 02:04:52.007   519   761 E ConnectivityService: 	at android.net.connectivity.com.android.server.ConnectivityService$NetworkStateTrackerHandler.handleMessage(ConnectivityService.java:4242)
+12-23 02:04:52.007   519   761 E ConnectivityService: 	at android.os.Handler.dispatchMessage(Handler.java:106)
+12-23 02:04:52.007   519   761 E ConnectivityService: 	at android.os.Looper.loopOnce(Looper.java:205)
+12-23 02:04:52.007   519   761 E ConnectivityService: 	at android.os.Looper.loop(Looper.java:294)
+12-23 02:04:52.007   519   761 E ConnectivityService: 	at android.os.HandlerThread.run(HandlerThread.java:67)
+12-23 02:04:52.095   519   767 E AppOps  : attributionTag VCN not declared in manifest of android
+12-23 02:04:52.270   832  1005 E RoleControllerServiceImpl: Default/fallback role holder package doesn't qualify for the role, package: com.google.android.gms.supervision, role: android.app.role.SYSTEM_SUPERVISION
+12-23 02:04:52.302  1268  1394 E CellBroadcastConfigService: fails to setCellBroadcastRanges, result = 2
+12-23 02:04:52.384   519   752 E WifiStaIfaceAidlImpl: installApfPacketFilter failed with service-specific exception: android.os.ServiceSpecificException:  (code 4)
+12-23 02:04:52.385   519   752 E WifiStaIfaceAidlImpl: setDtimMultiplier failed with service-specific exception: android.os.ServiceSpecificException:  (code 4)
+12-23 02:04:52.530  2835  2835 E gle.android.tts: Not starting debugger since process cannot load the jdwp agent.
+12-23 02:04:52.541  2849  2849 E .android.dialer: Not starting debugger since process cannot load the jdwp agent.
+--------- beginning of kernel
+12-23 02:04:52.757     0     0 E apexd   : Didn't generate uevent for [com.android.apex.cts.shim] removal
+12-23 02:04:52.762     0     0 E apexd   : Didn't generate uevent for [com.android.btservices] removal
+12-23 02:04:52.772     0     0 E apexd   : Didn't generate uevent for [com.android.devicelock] removal
+12-23 02:04:52.779     0     0 E apexd   : Didn't generate uevent for [com.android.i18n] removal
+12-23 02:04:52.787     0     0 E apexd   : Didn't generate uevent for [com.android.runtime] removal
+12-23 02:04:52.792     0     0 E apexd   : Didn't generate uevent for [com.android.tzdata] removal
+12-23 02:04:52.610   519   752 E WifiStaIfaceAidlImpl: stopRssiMonitoring failed with service-specific exception: android.os.ServiceSpecificException:  (code 5)
+12-23 02:04:52.803     0     0 E apexd   : Didn't generate uevent for [com.android.virt] removal
+12-23 02:04:52.816     0     0 E apexd   : Didn't generate uevent for [com.android.vndk.v34] removal
+12-23 02:04:52.625   336   356 E NetlinkEvent: NetlinkEvent::FindParam(): Parameter 'INTERFACE' not found
+12-23 02:04:52.827     0     0 E apexd   : Didn't generate uevent for [com.google.android.widevine] removal
+12-23 02:04:52.625   336   356 E NetlinkEvent: NetlinkEvent::FindParam(): Parameter 'STATE' not found
+12-23 02:04:52.625   336   356 E NetlinkEvent: NetlinkEvent::FindParam(): Parameter 'TIME_NS' not found
+12-23 02:04:52.625   336   356 E NetlinkEvent: NetlinkEvent::FindParam(): Parameter 'UID' not found
+12-23 02:04:52.838     0     0 E apexd   : Didn't generate uevent for [com.google.mainline.primary.libs] removal
+12-23 02:04:52.667   832  1005 E RoleControllerServiceImpl: Default/fallback role holder package doesn't qualify for the role, package: com.google.android.gms, role: android.app.role.SYSTEM_CALL_STREAMING
+12-23 02:04:52.951  1407  1505 E bwfc    : Phenotype API error. Event # edax@cfdcabaa, EventCode: 5 [CONTEXT service_id=51 ]
+12-23 02:04:52.951  1407  1505 E bwfc    : bwdx: 29503
+12-23 02:04:52.951  1407  1505 E bwfc    : 	at bwft.a(:com.google.android.gms@231818047@23.18.18 (190800-535401451):4)
+12-23 02:04:52.951  1407  1505 E bwfc    : 	at bwfg.b(:com.google.android.gms@231818047@23.18.18 (190800-535401451):7)
+12-23 02:04:52.951  1407  1505 E bwfc    : 	at bwff.g(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-23 02:04:52.951  1407  1505 E bwfc    : 	at bwfc.e(:com.google.android.gms@231818047@23.18.18 (190800-535401451):4)
+12-23 02:04:52.951  1407  1505 E bwfc    : 	at bwfc.f(:com.google.android.gms@231818047@23.18.18 (190800-535401451):2)
+12-23 02:04:52.951  1407  1505 E bwfc    : 	at avsy.eo(:com.google.android.gms@231818047@23.18.18 (190800-535401451):1)
+12-23 02:04:52.951  1407  1505 E bwfc    : 	at avtf.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):14)
+12-23 02:04:52.951  1407  1505 E bwfc    : 	at dfhf.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):2)
+12-23 02:04:52.951  1407  1505 E bwfc    : 	at aced.c(:com.google.android.gms@231818047@23.18.18 (190800-535401451):6)
+12-23 02:04:52.951  1407  1505 E bwfc    : 	at aced.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):8)
+12-23 02:04:52.951  1407  1505 E bwfc    : 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-23 02:04:52.951  1407  1505 E bwfc    : 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-23 02:04:52.951  1407  1505 E bwfc    : 	at acjn.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-23 02:04:52.951  1407  1505 E bwfc    : 	at java.lang.Thread.run(Thread.java:1012)
+12-23 02:04:53.060   832  2907 E BackupHelper: Could not parse delayed permissions
+12-23 02:04:53.060   832  2907 E BackupHelper: java.io.FileNotFoundException: /data/user_de/0/com.google.android.permissioncontroller/files/delayed_restore_permissions.xml: open failed: ENOENT (No such file or directory)
+12-23 02:04:53.060   832  2907 E BackupHelper: 	at libcore.io.IoBridge.open(IoBridge.java:574)
+12-23 02:04:53.060   832  2907 E BackupHelper: 	at java.io.FileInputStream.<init>(FileInputStream.java:160)
+12-23 02:04:53.060   832  2907 E BackupHelper: 	at android.app.ContextImpl.openFileInput(ContextImpl.java:745)
+12-23 02:04:53.060   832  2907 E BackupHelper: 	at com.android.permissioncontroller.permission.service.BackupHelper.restoreDelayedState(BackupHelper.java:409)
+12-23 02:04:53.060   832  2907 E BackupHelper: 	at com.android.permissioncontroller.permission.service.PermissionControllerServiceImpl.onRestoreDelayedRuntimePermissionsBackup(PermissionControllerServiceImpl.java:426)
+12-23 02:04:53.060   832  2907 E BackupHelper: 	at com.android.permissioncontroller.permission.service.PermissionControllerServiceImpl.lambda$onApplyStagedRuntimePermissionBackup$4(PermissionControllerServiceImpl.java:420)
+12-23 02:04:53.060   832  2907 E BackupHelper: 	at com.android.permissioncontroller.permission.service.PermissionControllerServiceImpl.$r8$lambda$tLRxnveBSElsWBMXSZfvxMhS6zQ(PermissionControllerServiceImpl.java:0)
+12-23 02:04:53.060   832  2907 E BackupHelper: 	at com.android.permissioncontroller.permission.service.PermissionControllerServiceImpl$$ExternalSyntheticLambda10.run(R8$$SyntheticClass:0)
+12-23 02:04:53.060   832  2907 E BackupHelper: 	at android.os.AsyncTask$SerialExecutor$1.run(AsyncTask.java:305)
+12-23 02:04:53.060   832  2907 E BackupHelper: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-23 02:04:53.060   832  2907 E BackupHelper: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-23 02:04:53.060   832  2907 E BackupHelper: 	at java.lang.Thread.run(Thread.java:1012)
+12-23 02:04:53.060   832  2907 E BackupHelper: Caused by: android.system.ErrnoException: open failed: ENOENT (No such file or directory)
+12-23 02:04:53.060   832  2907 E BackupHelper: 	at libcore.io.Linux.open(Native Method)
+12-23 02:04:53.060   832  2907 E BackupHelper: 	at libcore.io.ForwardingOs.open(ForwardingOs.java:563)
+12-23 02:04:53.060   832  2907 E BackupHelper: 	at libcore.io.BlockGuardOs.open(BlockGuardOs.java:274)
+12-23 02:04:53.060   832  2907 E BackupHelper: 	at libcore.io.ForwardingOs.open(ForwardingOs.java:563)
+12-23 02:04:53.060   832  2907 E BackupHelper: 	at android.app.ActivityThread$AndroidOs.open(ActivityThread.java:8063)
+12-23 02:04:53.060   832  2907 E BackupHelper: 	at libcore.io.IoBridge.open(IoBridge.java:560)
+12-23 02:04:53.060   832  2907 E BackupHelper: 	... 11 more
+12-23 02:04:53.134   336   366 E netd    : Error adding route ::/0 -> fe80::2 wlan0 to table 1016: File exists
+12-23 02:04:53.299   336   366 E Netd    : no such netId 101
+12-23 02:04:53.300   336   366 E Netd    : no such netId 101
+12-23 02:04:53.301   519   761 E ConnectivityService: Exception in networkAddRouteParcel for non-gateway: android.os.ServiceSpecificException: Machine is not on the network (code 64)
+12-23 02:04:53.301   336   366 E Netd    : no such netId 101
+12-23 02:04:53.301   519   761 E ConnectivityService: Exception in networkAddRouteParcel for gateway: android.os.ServiceSpecificException: Machine is not on the network (code 64)
+12-23 02:04:53.538  1461  1536 E PhenotypeFlagCommitter: Retrieving snapshot for com.google.android.gms.playlog.uploader failed
+12-23 02:04:53.538  1461  1536 E PhenotypeFlagCommitter: java.util.concurrent.TimeoutException: Timed out waiting for Task
+12-23 02:04:53.538  1461  1536 E PhenotypeFlagCommitter: 	at cfsz.o(:com.google.android.gms@231818047@23.18.18 (190800-535401451):6)
+12-23 02:04:53.538  1461  1536 E PhenotypeFlagCommitter: 	at bwch.e(:com.google.android.gms@231818047@23.18.18 (190800-535401451):2)
+12-23 02:04:53.538  1461  1536 E PhenotypeFlagCommitter: 	at bwch.j(:com.google.android.gms@231818047@23.18.18 (190800-535401451):2)
+12-23 02:04:53.538  1461  1536 E PhenotypeFlagCommitter: 	at bwch.h(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-23 02:04:53.538  1461  1536 E PhenotypeFlagCommitter: 	at com.google.android.gms.clearcut.init.ClearcutInitChimeraIntentService.b(:com.google.android.gms@231818047@23.18.18 (190800-535401451):5)
+12-23 02:04:53.538  1461  1536 E PhenotypeFlagCommitter: 	at zdm.onHandleIntent(:com.google.android.gms@231818047@23.18.18 (190800-535401451):8)
+12-23 02:04:53.538  1461  1536 E PhenotypeFlagCommitter: 	at com.google.android.chimera.IntentOperation.onHandleIntent(:com.google.android.gms@231818047@23.18.18 (190800-535401451):2)
+12-23 02:04:53.538  1461  1536 E PhenotypeFlagCommitter: 	at zhv.onHandleIntent(:com.google.android.gms@231818047@23.18.18 (190800-535401451):4)
+12-23 02:04:53.538  1461  1536 E PhenotypeFlagCommitter: 	at hjm.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):3)
+12-23 02:04:53.538  1461  1536 E PhenotypeFlagCommitter: 	at hjl.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):11)
+12-23 02:04:53.538  1461  1536 E PhenotypeFlagCommitter: 	at dfhf.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):2)
+12-23 02:04:53.538  1461  1536 E PhenotypeFlagCommitter: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-23 02:04:53.538  1461  1536 E PhenotypeFlagCommitter: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-23 02:04:53.538  1461  1536 E PhenotypeFlagCommitter: 	at java.lang.Thread.run(Thread.java:1012)
+12-23 02:04:53.827   519  2984 E TaskPersister: File error accessing recents directory (directory doesn't exist?).
+12-23 02:04:54.285  3104  3104 E ackageinstaller: Not starting debugger since process cannot load the jdwp agent.
+12-23 02:04:54.402  3160  3160 E android.traceur: Not starting debugger since process cannot load the jdwp agent.
+12-23 02:04:54.616   519  3130 E GnssPsdsDownloader: No Long-Term PSDS servers were specified in the GnssConfiguration
+12-23 02:04:54.767   831   831 E DLObserver: No WirelessCharger HAL
+12-23 02:04:54.874   519   519 E NearbyManager: Cannot stop scan with this callback because it is never registered.
+12-23 02:04:54.892  3219  3219 E timeinitializer: Not starting debugger since process cannot load the jdwp agent.
+12-23 02:04:54.897   832  1005 E RoleControllerServiceImpl: Default/fallback role holder package doesn't qualify for the role, package: com.google.android.gms.supervision, role: android.app.role.SYSTEM_SUPERVISION
+12-23 02:04:54.963   832  1005 E RoleControllerServiceImpl: Default/fallback role holder package doesn't qualify for the role, package: com.google.android.gms, role: android.app.role.SYSTEM_CALL_STREAMING
+12-23 02:04:54.965  1082  1775 E OpenGLRenderer: Unable to match the desired swap behavior.
+12-23 02:04:54.966  1082  1775 E FrameEvents: updateAcquireFence: Did not find frame.
+12-23 02:04:55.210  1407  1505 E bwfc    : Phenotype API error. Event # edax@92743682, EventCode: 5 [CONTEXT service_id=51 ]
+12-23 02:04:55.210  1407  1505 E bwfc    : bwdx: 29503
+12-23 02:04:55.210  1407  1505 E bwfc    : 	at bwft.a(:com.google.android.gms@231818047@23.18.18 (190800-535401451):4)
+12-23 02:04:55.210  1407  1505 E bwfc    : 	at bwfg.b(:com.google.android.gms@231818047@23.18.18 (190800-535401451):7)
+12-23 02:04:55.210  1407  1505 E bwfc    : 	at bwff.g(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-23 02:04:55.210  1407  1505 E bwfc    : 	at bwfc.e(:com.google.android.gms@231818047@23.18.18 (190800-535401451):4)
+12-23 02:04:55.210  1407  1505 E bwfc    : 	at bwfc.f(:com.google.android.gms@231818047@23.18.18 (190800-535401451):2)
+12-23 02:04:55.210  1407  1505 E bwfc    : 	at avsy.eo(:com.google.android.gms@231818047@23.18.18 (190800-535401451):1)
+12-23 02:04:55.210  1407  1505 E bwfc    : 	at avtf.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):14)
+12-23 02:04:55.210  1407  1505 E bwfc    : 	at dfhf.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):2)
+12-23 02:04:55.210  1407  1505 E bwfc    : 	at aced.c(:com.google.android.gms@231818047@23.18.18 (190800-535401451):6)
+12-23 02:04:55.210  1407  1505 E bwfc    : 	at aced.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):8)
+12-23 02:04:55.210  1407  1505 E bwfc    : 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-23 02:04:55.210  1407  1505 E bwfc    : 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-23 02:04:55.210  1407  1505 E bwfc    : 	at acjn.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-23 02:04:55.210  1407  1505 E bwfc    : 	at java.lang.Thread.run(Thread.java:1012)
+12-23 02:04:55.713  1461  3022 E native  : E0000 00:00:1797991495.713067    3022 filesystem.cc:96] Opening file /data/user/0/com.google.android.gms/files/AppDataSearch/main/cur/compact_status for read failed: No such file or directory
+12-23 02:04:55.737  3279  3279 E id.gms.unstable: Not starting debugger since process cannot load the jdwp agent.
+12-23 02:04:55.827  1696  1696 E YouTubeMusic: Trying to detachMediaView when it wasn't the most recent MediaView Setter
+12-23 02:04:55.868  1696  2443 E Widget.RecentlyPlayed: Filling bundle but recently played items are EMPTY.
+12-23 02:04:56.208  1696  2509 E GoogleTagManager: Invalid macro: _gtm.loadEventEnabled
+12-23 02:04:56.244  1407  1505 E bwfc    : Phenotype API error. Event # edax@eb443cf4, EventCode: 5 [CONTEXT service_id=51 ]
+12-23 02:04:56.244  1407  1505 E bwfc    : bwdx: 29503
+12-23 02:04:56.244  1407  1505 E bwfc    : 	at bwft.a(:com.google.android.gms@231818047@23.18.18 (190800-535401451):4)
+12-23 02:04:56.244  1407  1505 E bwfc    : 	at bwfg.b(:com.google.android.gms@231818047@23.18.18 (190800-535401451):7)
+12-23 02:04:56.244  1407  1505 E bwfc    : 	at bwff.g(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-23 02:04:56.244  1407  1505 E bwfc    : 	at bwfc.e(:com.google.android.gms@231818047@23.18.18 (190800-535401451):4)
+12-23 02:04:56.244  1407  1505 E bwfc    : 	at bwfc.f(:com.google.android.gms@231818047@23.18.18 (190800-535401451):2)
+12-23 02:04:56.244  1407  1505 E bwfc    : 	at avsy.eo(:com.google.android.gms@231818047@23.18.18 (190800-535401451):1)
+12-23 02:04:56.244  1407  1505 E bwfc    : 	at avtf.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):14)
+12-23 02:04:56.244  1407  1505 E bwfc    : 	at dfhf.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):2)
+12-23 02:04:56.244  1407  1505 E bwfc    : 	at aced.c(:com.google.android.gms@231818047@23.18.18 (190800-535401451):6)
+12-23 02:04:56.244  1407  1505 E bwfc    : 	at aced.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):8)
+12-23 02:04:56.244  1407  1505 E bwfc    : 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-23 02:04:56.244  1407  1505 E bwfc    : 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-23 02:04:56.244  1407  1505 E bwfc    : 	at acjn.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-23 02:04:56.244  1407  1505 E bwfc    : 	at java.lang.Thread.run(Thread.java:1012)
+12-23 02:04:56.327  2379  3089 E PhenotypeFlagCommitter: Retrieving snapshot for com.google.android.gm#com.google.android.gm_Hub failed
+12-23 02:04:56.327  2379  3089 E PhenotypeFlagCommitter: java.util.concurrent.TimeoutException: Timed out waiting for Task
+12-23 02:04:56.327  2379  3089 E PhenotypeFlagCommitter: 	at sah.I(PG:7)
+12-23 02:04:56.327  2379  3089 E PhenotypeFlagCommitter: 	at rvc.j(PG:2)
+12-23 02:04:56.327  2379  3089 E PhenotypeFlagCommitter: 	at rvc.k(PG:2)
+12-23 02:04:56.327  2379  3089 E PhenotypeFlagCommitter: 	at rvc.h(Unknown Source:6)
+12-23 02:04:56.327  2379  3089 E PhenotypeFlagCommitter: 	at hxt.run(PG:8)
+12-23 02:04:56.327  2379  3089 E PhenotypeFlagCommitter: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-23 02:04:56.327  2379  3089 E PhenotypeFlagCommitter: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-23 02:04:56.327  2379  3089 E PhenotypeFlagCommitter: 	at java.lang.Thread.run(Thread.java:1012)
+12-23 02:04:56.450  1696  3319 E GoogleTagManager: Invalid macro: _gtm.loadEventEnabled
+12-23 02:04:56.478  1407  1505 E bwfc    : Phenotype API error. Event # edax@28cb6148, EventCode: 32 [CONTEXT service_id=51 ]
+12-23 02:04:56.478  1407  1505 E bwfc    : bwdx: 29503
+12-23 02:04:56.478  1407  1505 E bwfc    : 	at bwgv.g(:com.google.android.gms@231818047@23.18.18 (190800-535401451):6)
+12-23 02:04:56.478  1407  1505 E bwfc    : 	at bwfc.e(:com.google.android.gms@231818047@23.18.18 (190800-535401451):4)
+12-23 02:04:56.478  1407  1505 E bwfc    : 	at bwfc.f(:com.google.android.gms@231818047@23.18.18 (190800-535401451):2)
+12-23 02:04:56.478  1407  1505 E bwfc    : 	at avsy.eo(:com.google.android.gms@231818047@23.18.18 (190800-535401451):1)
+12-23 02:04:56.478  1407  1505 E bwfc    : 	at avtf.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):14)
+12-23 02:04:56.478  1407  1505 E bwfc    : 	at dfhf.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):2)
+12-23 02:04:56.478  1407  1505 E bwfc    : 	at aced.c(:com.google.android.gms@231818047@23.18.18 (190800-535401451):6)
+12-23 02:04:56.478  1407  1505 E bwfc    : 	at aced.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):8)
+12-23 02:04:56.478  1407  1505 E bwfc    : 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-23 02:04:56.478  1407  1505 E bwfc    : 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-23 02:04:56.478  1407  1505 E bwfc    : 	at acjn.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-23 02:04:56.478  1407  1505 E bwfc    : 	at java.lang.Thread.run(Thread.java:1012)
+12-23 02:04:56.491  2379  3033 E aauv    : Failed to setAppSpecificProperties.
+12-23 02:04:56.491  2379  3033 E aauv    : rdo: 29503: 
+12-23 02:04:56.491  2379  3033 E aauv    : 	at ptd.k(PG:1)
+12-23 02:04:56.491  2379  3033 E aauv    : 	at ptd.q(PG:2)
+12-23 02:04:56.491  2379  3033 E aauv    : 	at ptd.p(Unknown Source:1)
+12-23 02:04:56.491  2379  3033 E aauv    : 	at rux.l(Unknown Source:2)
+12-23 02:04:56.491  2379  3033 E aauv    : 	at rve.r(PG:9)
+12-23 02:04:56.491  2379  3033 E aauv    : 	at kck.onTransact(PG:4)
+12-23 02:04:56.491  2379  3033 E aauv    : 	at android.os.Binder.execTransactInternal(Binder.java:1344)
+12-23 02:04:56.491  2379  3033 E aauv    : 	at android.os.Binder.execTransact(Binder.java:1275)
+12-23 02:04:56.536  1705  2204 E ApplicationPropertiesBu: Date 2021-02-04T00:00:00Z is out of expected range.
+12-23 02:04:56.540  1705  2204 E ApplicationPropertiesBu: Date 2021-12-06T00:00:00Z is out of expected range.
+12-23 02:04:56.540  1705  2204 E ApplicationPropertiesBu: Date 2021-12-09T00:00:00Z is out of expected range.
+12-23 02:04:56.540  1705  2204 E ApplicationPropertiesBu: Date 2022-02-03T00:00:00Z is out of expected range.
+12-23 02:04:56.540  1705  2204 E ApplicationPropertiesBu: Date 2022-02-15T00:00:00Z is out of expected range.
+12-23 02:04:56.540  1705  2204 E ApplicationPropertiesBu: Date 2022-02-22T00:00:00Z is out of expected range.
+12-23 02:04:56.540  1705  2204 E ApplicationPropertiesBu: Date 2022-03-23T00:00:00Z is out of expected range.
+12-23 02:04:56.541  1705  2204 E ApplicationPropertiesBu: Date 2022-03-25T00:00:00Z is out of expected range.
+12-23 02:04:56.572  2835  3044 E tflite  : third_party/tensorflow/lite/core/subgraph.cc:903 tensor.data.raw != nullptr was not true.
+12-23 02:04:56.977  3353  3353 E android.camera2: Not starting debugger since process cannot load the jdwp agent.
+12-23 02:04:57.021   832  1005 E RoleControllerServiceImpl: Default/fallback role holder package doesn't qualify for the role, package: com.google.android.gms.supervision, role: android.app.role.SYSTEM_SUPERVISION
+12-23 02:04:57.029   832  1005 E RoleControllerServiceImpl: Default/fallback role holder package doesn't qualify for the role, package: com.google.android.gms, role: android.app.role.SYSTEM_CALL_STREAMING
+12-23 02:04:57.766  3430  3430 E droid.dynsystem: Not starting debugger since process cannot load the jdwp agent.
+12-23 02:04:57.795  1615  3351 E kuk     : Non-success http response code 404 for: https://gstatic.com/webref-ondevice/aiai/19071200_pir/2/en-us/superpacks_manifest.zip
+12-23 02:04:57.798  1615  2766 E AstreaHttpConnection: Service error while downloading from url='https://gstatic.com/webref-ondevice/aiai/19071200_pir/2/en-us/superpacks_manifest.zip'
+12-23 02:04:57.798  1615  2766 E AstreaHttpConnection: qhi: CANCELLED: Client cancelled.
+12-23 02:04:57.798  1615  2766 E AstreaHttpConnection: 	at qhg.i(Unknown Source:2)
+12-23 02:04:57.798  1615  2766 E AstreaHttpConnection: 	at qur.Q(PG:2)
+12-23 02:04:57.798  1615  2766 E AstreaHttpConnection: 	at qkv.a(PG:3)
+12-23 02:04:57.798  1615  2766 E AstreaHttpConnection: 	at qlo.run(PG:2)
+12-23 02:04:57.798  1615  2766 E AstreaHttpConnection: 	at qqt.run(PG:2)
+12-23 02:04:57.798  1615  2766 E AstreaHttpConnection: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-23 02:04:57.798  1615  2766 E AstreaHttpConnection: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-23 02:04:57.798  1615  2766 E AstreaHttpConnection: 	at java.lang.Thread.run(Thread.java:1012)
+12-23 02:04:58.153   519   767 E AppOps  : attributionTag VCN not declared in manifest of android
+12-23 02:04:58.158   519   767 E AppOps  : attributionTag VCN not declared in manifest of android
+12-23 02:04:58.190   993  1013 E SystemServiceRegistry: No service published for: ethernet
+12-23 02:04:58.190   993  1013 E SystemServiceRegistry: android.os.ServiceManager$ServiceNotFoundException: No service published for: ethernet
+12-23 02:04:58.190   993  1013 E SystemServiceRegistry: 	at android.os.ServiceManager.getServiceOrThrow(ServiceManager.java:166)
+12-23 02:04:58.190   993  1013 E SystemServiceRegistry: 	at android.app.SystemServiceRegistry$139.createService(SystemServiceRegistry.java:1872)
+12-23 02:04:58.190   993  1013 E SystemServiceRegistry: 	at android.app.SystemServiceRegistry$CachedServiceFetcher.getService(SystemServiceRegistry.java:1971)
+12-23 02:04:58.190   993  1013 E SystemServiceRegistry: 	at android.app.SystemServiceRegistry.getSystemService(SystemServiceRegistry.java:1645)
+12-23 02:04:58.190   993  1013 E SystemServiceRegistry: 	at android.app.ContextImpl.getSystemService(ContextImpl.java:2212)
+12-23 02:04:58.190   993  1013 E SystemServiceRegistry: 	at android.content.ContextWrapper.getSystemService(ContextWrapper.java:934)
+12-23 02:04:58.190   993  1013 E SystemServiceRegistry: 	at com.android.networkstack.tethering.Tethering.isEthernetSupported(Tethering.java:1582)
+12-23 02:04:58.190   993  1013 E SystemServiceRegistry: 	at com.android.networkstack.tethering.Tethering.makeSupportedDownstreams(Tethering.java:2550)
+12-23 02:04:58.190   993  1013 E SystemServiceRegistry: 	at com.android.networkstack.tethering.Tethering.updateSupportedDownstreams(Tethering.java:2524)
+12-23 02:04:58.190   993  1013 E SystemServiceRegistry: 	at com.android.networkstack.tethering.Tethering.updateConfiguration(Tethering.java:546)
+12-23 02:04:58.190   993  1013 E SystemServiceRegistry: 	at com.android.networkstack.tethering.Tethering.lambda$new$3(Tethering.java:345)
+12-23 02:04:58.190   993  1013 E SystemServiceRegistry: 	at com.android.networkstack.tethering.Tethering.$r8$lambda$bts3FsOwVdwDhrwMjvAr9kV3Jgs(Tethering.java:0)
+12-23 02:04:58.190   993  1013 E SystemServiceRegistry: 	at com.android.networkstack.tethering.Tethering$$ExternalSyntheticLambda7.accept(R8$$SyntheticClass:0)
+12-23 02:04:58.190   993  1013 E SystemServiceRegistry: 	at com.android.networkstack.tethering.util.VersionedBroadcastListener$Receiver.onReceive(VersionedBroadcastListener.java:103)
+12-23 02:04:58.190   993  1013 E SystemServiceRegistry: 	at android.app.LoadedApk$ReceiverDispatcher$Args.lambda$getRunnable$0(LoadedApk.java:1802)
+12-23 02:04:58.190   993  1013 E SystemServiceRegistry: 	at android.app.LoadedApk$ReceiverDispatcher$Args.$r8$lambda$gDuJqgxY6Zb-ifyeubKeivTLAwk(Unknown Source:0)
+12-23 02:04:58.190   993  1013 E SystemServiceRegistry: 	at android.app.LoadedApk$ReceiverDispatcher$Args$$ExternalSyntheticLambda0.run(Unknown Source:2)
+12-23 02:04:58.190   993  1013 E SystemServiceRegistry: 	at android.os.Handler.handleCallback(Handler.java:958)
+12-23 02:04:58.190   993  1013 E SystemServiceRegistry: 	at android.os.Handler.dispatchMessage(Handler.java:99)
+12-23 02:04:58.190   993  1013 E SystemServiceRegistry: 	at android.os.Looper.loopOnce(Looper.java:205)
+12-23 02:04:58.190   993  1013 E SystemServiceRegistry: 	at android.os.Looper.loop(Looper.java:294)
+12-23 02:04:58.190   993  1013 E SystemServiceRegistry: 	at android.os.HandlerThread.run(HandlerThread.java:67)
+12-23 02:04:58.288  1268  1290 E CellBroadcastConfigService: fails to setCellBroadcastRanges, result = 2
+12-23 02:04:58.363  3483  3483 E .intentresolver: Not starting debugger since process cannot load the jdwp agent.
+12-23 02:04:58.520  3479  3479 E ystem:dynsystem: Not starting debugger since process cannot load the jdwp agent.
+12-23 02:04:58.821  3538  3538 E com.android.nfc: Not starting debugger since process cannot load the jdwp agent.
+12-23 02:04:59.105  1407  1505 E bwfc    : Phenotype API error. Event # edax@d4e03dd5, EventCode: 32 [CONTEXT service_id=51 ]
+12-23 02:04:59.105  1407  1505 E bwfc    : bwdx: 29503
+12-23 02:04:59.105  1407  1505 E bwfc    : 	at bwgv.g(:com.google.android.gms@231818047@23.18.18 (190800-535401451):6)
+12-23 02:04:59.105  1407  1505 E bwfc    : 	at bwfc.e(:com.google.android.gms@231818047@23.18.18 (190800-535401451):4)
+12-23 02:04:59.105  1407  1505 E bwfc    : 	at bwfc.f(:com.google.android.gms@231818047@23.18.18 (190800-535401451):2)
+12-23 02:04:59.105  1407  1505 E bwfc    : 	at avsy.eo(:com.google.android.gms@231818047@23.18.18 (190800-535401451):1)
+12-23 02:04:59.105  1407  1505 E bwfc    : 	at avtf.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):14)
+12-23 02:04:59.105  1407  1505 E bwfc    : 	at dfhf.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):2)
+12-23 02:04:59.105  1407  1505 E bwfc    : 	at aced.c(:com.google.android.gms@231818047@23.18.18 (190800-535401451):6)
+12-23 02:04:59.105  1407  1505 E bwfc    : 	at aced.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):8)
+12-23 02:04:59.105  1407  1505 E bwfc    : 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-23 02:04:59.105  1407  1505 E bwfc    : 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-23 02:04:59.105  1407  1505 E bwfc    : 	at acjn.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-23 02:04:59.105  1407  1505 E bwfc    : 	at java.lang.Thread.run(Thread.java:1012)
+12-23 02:04:59.121  1407  1407 E GmsCoreLogger: Usage reporting check failed [CONTEXT service_id=299 ]
+12-23 02:04:59.121  1407  1407 E GmsCoreLogger: java.util.concurrent.ExecutionException: java.util.concurrent.TimeoutException
+12-23 02:04:59.121  1407  1407 E GmsCoreLogger: 	at dlnv.s(:com.google.android.gms@231818047@23.18.18 (190800-535401451):3)
+12-23 02:04:59.121  1407  1407 E GmsCoreLogger: 	at dlnv.get(:com.google.android.gms@231818047@23.18.18 (190800-535401451):2)
+12-23 02:04:59.121  1407  1407 E GmsCoreLogger: 	at dlrv.a(:com.google.android.gms@231818047@23.18.18 (190800-535401451):1)
+12-23 02:04:59.121  1407  1407 E GmsCoreLogger: 	at dlqm.r(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-23 02:04:59.121  1407  1407 E GmsCoreLogger: 	at aupz.h(:com.google.android.gms@231818047@23.18.18 (190800-535401451):1)
+12-23 02:04:59.121  1407  1407 E GmsCoreLogger: 	at aupw.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-23 02:04:59.121  1407  1407 E GmsCoreLogger: 	at dlqe.call(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-23 02:04:59.121  1407  1407 E GmsCoreLogger: 	at dlph.a(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-23 02:04:59.121  1407  1407 E GmsCoreLogger: 	at dlqs.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):3)
+12-23 02:04:59.121  1407  1407 E GmsCoreLogger: 	at dlpk.execute(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-23 02:04:59.121  1407  1407 E GmsCoreLogger: 	at dlpi.f(:com.google.android.gms@231818047@23.18.18 (190800-535401451):1)
+12-23 02:04:59.121  1407  1407 E GmsCoreLogger: 	at dlpj.h(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-23 02:04:59.121  1407  1407 E GmsCoreLogger: 	at dlod.g(:com.google.android.gms@231818047@23.18.18 (190800-535401451):5)
+12-23 02:04:59.121  1407  1407 E GmsCoreLogger: 	at dlob.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-23 02:04:59.121  1407  1407 E GmsCoreLogger: 	at dlpk.execute(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-23 02:04:59.121  1407  1407 E GmsCoreLogger: 	at dlnv.h(:com.google.android.gms@231818047@23.18.18 (190800-535401451):1)
+12-23 02:04:59.121  1407  1407 E GmsCoreLogger: 	at dlnv.l(:com.google.android.gms@231818047@23.18.18 (190800-535401451):10)
+12-23 02:04:59.121  1407  1407 E GmsCoreLogger: 	at dlnv.p(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-23 02:04:59.121  1407  1407 E GmsCoreLogger: 	at cocr.gr(:com.google.android.gms@231818047@23.18.18 (190800-535401451):4)
+12-23 02:04:59.121  1407  1407 E GmsCoreLogger: 	at cfrq.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):1)
+12-23 02:04:59.121  1407  1407 E GmsCoreLogger: 	at acdl.c(:com.google.android.gms@231818047@23.18.18 (190800-535401451):2)
+12-23 02:04:59.121  1407  1407 E GmsCoreLogger: 	at aofa.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-23 02:04:59.121  1407  1407 E GmsCoreLogger: 	at dlpk.execute(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-23 02:04:59.121  1407  1407 E GmsCoreLogger: 	at aofb.execute(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-23 02:04:59.121  1407  1407 E GmsCoreLogger: 	at cfrr.b(:com.google.android.gms@231818047@23.18.18 (190800-535401451):2)
+12-23 02:04:59.121  1407  1407 E GmsCoreLogger: 	at cfsg.b(:com.google.android.gms@231818047@23.18.18 (190800-535401451):5)
+12-23 02:04:59.121  1407  1407 E GmsCoreLogger: 	at cfsi.c(:com.google.android.gms@231818047@23.18.18 (190800-535401451):5)
+12-23 02:04:59.121  1407  1407 E GmsCoreLogger: 	at cfsr.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-23 02:04:59.121  1407  1407 E GmsCoreLogger: 	at android.os.Handler.handleCallback(Handler.java:958)
+12-23 02:04:59.121  1407  1407 E GmsCoreLogger: 	at android.os.Handler.dispatchMessage(Handler.java:99)
+12-23 02:04:59.121  1407  1407 E GmsCoreLogger: 	at avye.ll(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-23 02:04:59.121  1407  1407 E GmsCoreLogger: 	at avye.dispatchMessage(:com.google.android.gms@231818047@23.18.18 (190800-535401451):14)
+12-23 02:04:59.121  1407  1407 E GmsCoreLogger: 	at android.os.Looper.loopOnce(Looper.java:205)
+12-23 02:04:59.121  1407  1407 E GmsCoreLogger: 	at android.os.Looper.loop(Looper.java:294)
+12-23 02:04:59.121  1407  1407 E GmsCoreLogger: 	at android.app.ActivityThread.main(ActivityThread.java:8177)
+12-23 02:04:59.121  1407  1407 E GmsCoreLogger: 	at java.lang.reflect.Method.invoke(Native Method)
+12-23 02:04:59.121  1407  1407 E GmsCoreLogger: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:552)
+12-23 02:04:59.121  1407  1407 E GmsCoreLogger: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-23 02:04:59.121  1407  1407 E GmsCoreLogger: Caused by: java.util.concurrent.TimeoutException
+12-23 02:04:59.121  1407  1407 E GmsCoreLogger: 	... 11 more
+12-23 02:04:59.130  2379  3027 E kch     : [Gmail] MailApplicationDelegate: Gmail User package failed to setAppSpecificProperties. [CONTEXT android_log_tag="Gmail" ]
+12-23 02:04:59.130  2379  3027 E kch     : rdo: 29503: 
+12-23 02:04:59.130  2379  3027 E kch     : 	at ptd.k(PG:1)
+12-23 02:04:59.130  2379  3027 E kch     : 	at ptd.q(PG:2)
+12-23 02:04:59.130  2379  3027 E kch     : 	at ptd.p(Unknown Source:1)
+12-23 02:04:59.130  2379  3027 E kch     : 	at rux.l(Unknown Source:2)
+12-23 02:04:59.130  2379  3027 E kch     : 	at rve.r(PG:9)
+12-23 02:04:59.130  2379  3027 E kch     : 	at kck.onTransact(PG:4)
+12-23 02:04:59.130  2379  3027 E kch     : 	at android.os.Binder.execTransactInternal(Binder.java:1344)
+12-23 02:04:59.130  2379  3027 E kch     : 	at android.os.Binder.execTransact(Binder.java:1275)
+12-23 02:04:59.249  1407  1420 E AuthPII : [GoogleAccountDataServiceImpl] getToken() -> BAD_AUTHENTICATION. App: com.google.android.gms, Service: oauth2:https://www.googleapis.com/auth/userinfo.email https://www.googleapis.com/auth/account.capabilities https://www.googleapis.com/auth/account.service_flags
+12-23 02:04:59.249  1407  1420 E AuthPII : abcp: Long live credential not available.
+12-23 02:04:59.249  1407  1420 E AuthPII : 	at mbt.a(:com.google.android.gms@231818047@23.18.18 (190800-535401451):8)
+12-23 02:04:59.249  1407  1420 E AuthPII : 	at mca.b(:com.google.android.gms@231818047@23.18.18 (190800-535401451):3)
+12-23 02:04:59.249  1407  1420 E AuthPII : 	at lzx.m(:com.google.android.gms@231818047@23.18.18 (190800-535401451):48)
+12-23 02:04:59.249  1407  1420 E AuthPII : 	at lyz.a(:com.google.android.gms@231818047@23.18.18 (190800-535401451):22)
+12-23 02:04:59.249  1407  1420 E AuthPII : 	at lze.a(:com.google.android.gms@231818047@23.18.18 (190800-535401451):2)
+12-23 02:04:59.249  1407  1420 E AuthPII : 	at mcs.b(:com.google.android.gms@231818047@23.18.18 (190800-535401451):3)
+12-23 02:04:59.249  1407  1420 E AuthPII : 	at mcs.a(:com.google.android.gms@231818047@23.18.18 (190800-535401451):6)
+12-23 02:04:59.249  1407  1420 E AuthPII : 	at lye.hasFeatures(:com.google.android.gms@231818047@23.18.18 (190800-535401451):2)
+12-23 02:04:59.249  1407  1420 E AuthPII : 	at android.accounts.AbstractAccountAuthenticator$Transport.hasFeatures(AbstractAccountAuthenticator.java:324)
+12-23 02:04:59.249  1407  1420 E AuthPII : 	at android.accounts.IAccountAuthenticator$Stub.onTransact(IAccountAuthenticator.java:299)
+12-23 02:04:59.249  1407  1420 E AuthPII : 	at android.os.Binder.transact(Binder.java:1183)
+12-23 02:04:59.249  1407  1420 E AuthPII : 	at aumo.onTransact(:com.google.android.gms@231818047@23.18.18 (190800-535401451):1)
+12-23 02:04:59.249  1407  1420 E AuthPII : 	at android.os.Binder.transact(Binder.java:1183)
+12-23 02:04:59.249  1407  1420 E AuthPII : 	at aoey.onTransact(:com.google.android.gms@231818047@23.18.18 (190800-535401451):22)
+12-23 02:04:59.249  1407  1420 E AuthPII : 	at android.os.Binder.execTransactInternal(Binder.java:1344)
+12-23 02:04:59.249  1407  1420 E AuthPII : 	at android.os.Binder.execTransact(Binder.java:1275)
+12-23 02:04:59.251  1407  1420 E AuthPII : Message is Long live credential not available.
+12-23 02:04:59.251  1407  1420 E AuthPII : abcp: Long live credential not available.
+12-23 02:04:59.251  1407  1420 E AuthPII : 	at mbt.a(:com.google.android.gms@231818047@23.18.18 (190800-535401451):8)
+12-23 02:04:59.251  1407  1420 E AuthPII : 	at mca.b(:com.google.android.gms@231818047@23.18.18 (190800-535401451):3)
+12-23 02:04:59.251  1407  1420 E AuthPII : 	at lzx.m(:com.google.android.gms@231818047@23.18.18 (190800-535401451):48)
+12-23 02:04:59.251  1407  1420 E AuthPII : 	at lyz.a(:com.google.android.gms@231818047@23.18.18 (190800-535401451):22)
+12-23 02:04:59.251  1407  1420 E AuthPII : 	at lze.a(:com.google.android.gms@231818047@23.18.18 (190800-535401451):2)
+12-23 02:04:59.251  1407  1420 E AuthPII : 	at mcs.b(:com.google.android.gms@231818047@23.18.18 (190800-535401451):3)
+12-23 02:04:59.251  1407  1420 E AuthPII : 	at mcs.a(:com.google.android.gms@231818047@23.18.18 (190800-535401451):6)
+12-23 02:04:59.251  1407  1420 E AuthPII : 	at lye.hasFeatures(:com.google.android.gms@231818047@23.18.18 (190800-535401451):2)
+12-23 02:04:59.251  1407  1420 E AuthPII : 	at android.accounts.AbstractAccountAuthenticator$Transport.hasFeatures(AbstractAccountAuthenticator.java:324)
+12-23 02:04:59.251  1407  1420 E AuthPII : 	at android.accounts.IAccountAuthenticator$Stub.onTransact(IAccountAuthenticator.java:299)
+12-23 02:04:59.251  1407  1420 E AuthPII : 	at android.os.Binder.transact(Binder.java:1183)
+12-23 02:04:59.251  1407  1420 E AuthPII : 	at aumo.onTransact(:com.google.android.gms@231818047@23.18.18 (190800-535401451):1)
+12-23 02:04:59.251  1407  1420 E AuthPII : 	at android.os.Binder.transact(Binder.java:1183)
+12-23 02:04:59.251  1407  1420 E AuthPII : 	at aoey.onTransact(:com.google.android.gms@231818047@23.18.18 (190800-535401451):22)
+12-23 02:04:59.251  1407  1420 E AuthPII : 	at android.os.Binder.execTransactInternal(Binder.java:1344)
+12-23 02:04:59.251  1407  1420 E AuthPII : 	at android.os.Binder.execTransact(Binder.java:1275)
+12-23 02:04:59.581   832  1005 E RoleControllerServiceImpl: Default/fallback role holder package doesn't qualify for the role, package: com.google.android.gms.supervision, role: android.app.role.SYSTEM_SUPERVISION
+12-23 02:04:59.611   832  1005 E RoleControllerServiceImpl: Default/fallback role holder package doesn't qualify for the role, package: com.google.android.gms, role: android.app.role.SYSTEM_CALL_STREAMING
+12-23 02:04:59.704  1407  1481 E bwfc    : Phenotype API error. Event # edax@a37321a3, EventCode: 32 [CONTEXT service_id=51 ]
+12-23 02:04:59.704  1407  1481 E bwfc    : bwdx: 29503
+12-23 02:04:59.704  1407  1481 E bwfc    : 	at bwgv.g(:com.google.android.gms@231818047@23.18.18 (190800-535401451):6)
+12-23 02:04:59.704  1407  1481 E bwfc    : 	at bwfc.e(:com.google.android.gms@231818047@23.18.18 (190800-535401451):4)
+12-23 02:04:59.704  1407  1481 E bwfc    : 	at bwfc.f(:com.google.android.gms@231818047@23.18.18 (190800-535401451):2)
+12-23 02:04:59.704  1407  1481 E bwfc    : 	at avsy.eo(:com.google.android.gms@231818047@23.18.18 (190800-535401451):1)
+12-23 02:04:59.704  1407  1481 E bwfc    : 	at avtf.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):14)
+12-23 02:04:59.704  1407  1481 E bwfc    : 	at dfhf.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):2)
+12-23 02:04:59.704  1407  1481 E bwfc    : 	at aced.c(:com.google.android.gms@231818047@23.18.18 (190800-535401451):6)
+12-23 02:04:59.704  1407  1481 E bwfc    : 	at aced.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):8)
+12-23 02:04:59.704  1407  1481 E bwfc    : 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-23 02:04:59.704  1407  1481 E bwfc    : 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-23 02:04:59.704  1407  1481 E bwfc    : 	at acjn.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-23 02:04:59.704  1407  1481 E bwfc    : 	at java.lang.Thread.run(Thread.java:1012)
+12-23 02:04:59.911  3579  3579 E m.android.shell: Not starting debugger since process cannot load the jdwp agent.
+12-23 02:04:59.944  1902  3604 E TaskWorkerFactory: Cannot create worker: com.android.devicelockcontroller.provision.worker.DeviceCheckInWorker
+12-23 02:04:59.944  1902  3604 E TaskWorkerFactory: java.lang.NoSuchMethodException: com.android.devicelockcontroller.provision.worker.DeviceCheckInWorker.<init> [class android.content.Context, class androidx.work.WorkerParameters, interface com.google.common.util.concurrent.ListeningExecutorService]
+12-23 02:04:59.944  1902  3604 E TaskWorkerFactory: 	at java.lang.Class.getConstructor0(Class.java:3325)
+12-23 02:04:59.944  1902  3604 E TaskWorkerFactory: 	at java.lang.Class.getDeclaredConstructor(Class.java:3063)
+12-23 02:04:59.944  1902  3604 E TaskWorkerFactory: 	at com.android.devicelockcontroller.policy.TaskWorkerFactory.createWorker(TaskWorkerFactory.java:53)
+12-23 02:04:59.944  1902  3604 E TaskWorkerFactory: 	at androidx.work.DelegatingWorkerFactory.createWorker(DelegatingWorkerFactory.java:71)
+12-23 02:04:59.944  1902  3604 E TaskWorkerFactory: 	at androidx.work.WorkerFactory.createWorkerWithDefaultFallback(WorkerFactory.java:82)
+12-23 02:04:59.944  1902  3604 E TaskWorkerFactory: 	at androidx.work.impl.WorkerWrapper.runWorker(WorkerWrapper.java:240)
+12-23 02:04:59.944  1902  3604 E TaskWorkerFactory: 	at androidx.work.impl.WorkerWrapper.run(WorkerWrapper.java:142)
+12-23 02:04:59.944  1902  3604 E TaskWorkerFactory: 	at androidx.work.impl.utils.SerialExecutorImpl$Task.run(SerialExecutorImpl.java:96)
+12-23 02:04:59.944  1902  3604 E TaskWorkerFactory: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-23 02:04:59.944  1902  3604 E TaskWorkerFactory: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-23 02:04:59.944  1902  3604 E TaskWorkerFactory: 	at java.lang.Thread.run(Thread.java:1012)
+12-23 02:04:59.967  2379  3027 E kch     : [Gmail] MailApplicationDelegate: Gmail Device package failed to setAppSpecificProperties. [CONTEXT android_log_tag="Gmail" ]
+12-23 02:04:59.967  2379  3027 E kch     : rdo: 29503: 
+12-23 02:04:59.967  2379  3027 E kch     : 	at ptd.k(PG:1)
+12-23 02:04:59.967  2379  3027 E kch     : 	at ptd.q(PG:2)
+12-23 02:04:59.967  2379  3027 E kch     : 	at ptd.p(Unknown Source:1)
+12-23 02:04:59.967  2379  3027 E kch     : 	at rux.l(Unknown Source:2)
+12-23 02:04:59.967  2379  3027 E kch     : 	at rve.r(PG:9)
+12-23 02:04:59.967  2379  3027 E kch     : 	at kck.onTransact(PG:4)
+12-23 02:04:59.967  2379  3027 E kch     : 	at android.os.Binder.execTransactInternal(Binder.java:1344)
+12-23 02:04:59.967  2379  3027 E kch     : 	at android.os.Binder.execTransact(Binder.java:1275)
+12-23 02:05:00.056  1407  1493 E WakeLock: GCM_HB_ALARM release without a matched acquire!
+12-23 02:05:00.096  1407  2278 E CCTFlatFileLogStore: Failed to get boot count.
+12-23 02:05:00.096  1407  2278 E CCTFlatFileLogStore: java.util.concurrent.TimeoutException: Timed out waiting for Task
+12-23 02:05:00.096  1407  2278 E CCTFlatFileLogStore: 	at cfsz.o(:com.google.android.gms@231818047@23.18.18 (190800-535401451):6)
+12-23 02:05:00.096  1407  2278 E CCTFlatFileLogStore: 	at aakb.s(:com.google.android.gms@231818047@23.18.18 (190800-535401451):3)
+12-23 02:05:00.096  1407  2278 E CCTFlatFileLogStore: 	at aagr.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):3)
+12-23 02:05:00.096  1407  2278 E CCTFlatFileLogStore: 	at aced.c(:com.google.android.gms@231818047@23.18.18 (190800-535401451):6)
+12-23 02:05:00.096  1407  2278 E CCTFlatFileLogStore: 	at aced.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):8)
+12-23 02:05:00.096  1407  2278 E CCTFlatFileLogStore: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-23 02:05:00.096  1407  2278 E CCTFlatFileLogStore: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-23 02:05:00.096  1407  2278 E CCTFlatFileLogStore: 	at acjn.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-23 02:05:00.096  1407  2278 E CCTFlatFileLogStore: 	at java.lang.Thread.run(Thread.java:1012)
+12-23 02:05:00.338  3643  3643 E d.configupdater: Not starting debugger since process cannot load the jdwp agent.
+12-23 02:05:00.352   519   547 E system_server: No package ID 7f found for resource ID 0x7f0806ce.
+12-23 02:05:00.352   519   547 E system_server: No package ID 7f found for resource ID 0x7f140b31.
+12-23 02:05:00.352   519   547 E system_server: No package ID 7f found for resource ID 0x7f0806cc.
+12-23 02:05:00.352   519   547 E system_server: No package ID 7f found for resource ID 0x7f140af3.
+12-23 02:05:00.352   519   547 E system_server: No package ID 7f found for resource ID 0x7f0806d0.
+12-23 02:05:00.352   519   547 E system_server: No package ID 7f found for resource ID 0x7f140c3f.
+12-23 02:05:00.352   519   547 E system_server: No package ID 7f found for resource ID 0x7f0806ca.
+12-23 02:05:00.352   519   547 E system_server: No package ID 7f found for resource ID 0x7f140422.
+12-23 02:05:00.635  1407  3478 E AuthPII : [GoogleAccountDataServiceImpl] getToken() -> BAD_AUTHENTICATION. App: com.google.android.gms, Service: oauth2:https://www.googleapis.com/auth/userinfo.email https://www.googleapis.com/auth/account.capabilities https://www.googleapis.com/auth/account.service_flags
+12-23 02:05:00.635  1407  3478 E AuthPII : abcp: Long live credential not available.
+12-23 02:05:00.635  1407  3478 E AuthPII : 	at mbt.a(:com.google.android.gms@231818047@23.18.18 (190800-535401451):8)
+12-23 02:05:00.635  1407  3478 E AuthPII : 	at mca.b(:com.google.android.gms@231818047@23.18.18 (190800-535401451):3)
+12-23 02:05:00.635  1407  3478 E AuthPII : 	at lzx.m(:com.google.android.gms@231818047@23.18.18 (190800-535401451):48)
+12-23 02:05:00.635  1407  3478 E AuthPII : 	at lyz.a(:com.google.android.gms@231818047@23.18.18 (190800-535401451):22)
+12-23 02:05:00.635  1407  3478 E AuthPII : 	at lze.a(:com.google.android.gms@231818047@23.18.18 (190800-535401451):2)
+12-23 02:05:00.635  1407  3478 E AuthPII : 	at mcs.b(:com.google.android.gms@231818047@23.18.18 (190800-535401451):3)
+12-23 02:05:00.635  1407  3478 E AuthPII : 	at mcs.a(:com.google.android.gms@231818047@23.18.18 (190800-535401451):6)
+12-23 02:05:00.635  1407  3478 E AuthPII : 	at lye.hasFeatures(:com.google.android.gms@231818047@23.18.18 (190800-535401451):2)
+12-23 02:05:00.635  1407  3478 E AuthPII : 	at android.accounts.AbstractAccountAuthenticator$Transport.hasFeatures(AbstractAccountAuthenticator.java:324)
+12-23 02:05:00.635  1407  3478 E AuthPII : 	at android.accounts.IAccountAuthenticator$Stub.onTransact(IAccountAuthenticator.java:299)
+12-23 02:05:00.635  1407  3478 E AuthPII : 	at android.os.Binder.transact(Binder.java:1183)
+12-23 02:05:00.635  1407  3478 E AuthPII : 	at aumo.onTransact(:com.google.android.gms@231818047@23.18.18 (190800-535401451):1)
+12-23 02:05:00.635  1407  3478 E AuthPII : 	at android.os.Binder.transact(Binder.java:1183)
+12-23 02:05:00.635  1407  3478 E AuthPII : 	at aoey.onTransact(:com.google.android.gms@231818047@23.18.18 (190800-535401451):22)
+12-23 02:05:00.635  1407  3478 E AuthPII : 	at android.os.Binder.execTransactInternal(Binder.java:1344)
+12-23 02:05:00.635  1407  3478 E AuthPII : 	at android.os.Binder.execTransact(Binder.java:1275)
+12-23 02:05:00.635  1407  3478 E AuthPII : Message is Long live credential not available.
+12-23 02:05:00.635  1407  3478 E AuthPII : abcp: Long live credential not available.
+12-23 02:05:00.635  1407  3478 E AuthPII : 	at mbt.a(:com.google.android.gms@231818047@23.18.18 (190800-535401451):8)
+12-23 02:05:00.635  1407  3478 E AuthPII : 	at mca.b(:com.google.android.gms@231818047@23.18.18 (190800-535401451):3)
+12-23 02:05:00.635  1407  3478 E AuthPII : 	at lzx.m(:com.google.android.gms@231818047@23.18.18 (190800-535401451):48)
+12-23 02:05:00.635  1407  3478 E AuthPII : 	at lyz.a(:com.google.android.gms@231818047@23.18.18 (190800-535401451):22)
+12-23 02:05:00.635  1407  3478 E AuthPII : 	at lze.a(:com.google.android.gms@231818047@23.18.18 (190800-535401451):2)
+12-23 02:05:00.635  1407  3478 E AuthPII : 	at mcs.b(:com.google.android.gms@231818047@23.18.18 (190800-535401451):3)
+12-23 02:05:00.635  1407  3478 E AuthPII : 	at mcs.a(:com.google.android.gms@231818047@23.18.18 (190800-535401451):6)
+12-23 02:05:00.635  1407  3478 E AuthPII : 	at lye.hasFeatures(:com.google.android.gms@231818047@23.18.18 (190800-535401451):2)
+12-23 02:05:00.635  1407  3478 E AuthPII : 	at android.accounts.AbstractAccountAuthenticator$Transport.hasFeatures(AbstractAccountAuthenticator.java:324)
+12-23 02:05:00.635  1407  3478 E AuthPII : 	at android.accounts.IAccountAuthenticator$Stub.onTransact(IAccountAuthenticator.java:299)
+12-23 02:05:00.635  1407  3478 E AuthPII : 	at android.os.Binder.transact(Binder.java:1183)
+12-23 02:05:00.635  1407  3478 E AuthPII : 	at aumo.onTransact(:com.google.android.gms@231818047@23.18.18 (190800-535401451):1)
+12-23 02:05:00.635  1407  3478 E AuthPII : 	at android.os.Binder.transact(Binder.java:1183)
+12-23 02:05:00.635  1407  3478 E AuthPII : 	at aoey.onTransact(:com.google.android.gms@231818047@23.18.18 (190800-535401451):22)
+12-23 02:05:00.635  1407  3478 E AuthPII : 	at android.os.Binder.execTransactInternal(Binder.java:1344)
+12-23 02:05:00.635  1407  3478 E AuthPII : 	at android.os.Binder.execTransact(Binder.java:1275)
+12-23 02:05:00.651  1696  2351 E FirebaseInstanceId: Topic sync or token retrieval failed on hard failure exceptions: AUTHENTICATION_FAILED. Won't retry the operation.
+12-23 02:05:00.653  1407  1493 E WakeLock: GCM_HB_ALARM release without a matched acquire!
+12-23 02:05:00.747   519   547 E system_server: No package ID 7f found for resource ID 0x7f08060c.
+12-23 02:05:00.747   519   547 E system_server: No package ID 7f found for resource ID 0x7f15043b.
+12-23 02:05:00.753  1707  2613 E FirebaseInstanceId: Topic sync or token retrieval failed on hard failure exceptions: AUTHENTICATION_FAILED. Won't retry the operation.
+12-23 02:05:00.777  2379  3135 E FirebaseInstanceId: Topic sync or token retrieval failed on hard failure exceptions: AUTHENTICATION_FAILED. Won't retry the operation.
+12-23 02:05:01.011  1615  3351 E kuk     : Non-success http response code 404 for: https://gstatic.com/webref-ondevice/aiai/19071200_pir/2/en-us/superpacks_manifest.zip
+12-23 02:05:01.082  3696  3696 E android.rkpdapp: Not starting debugger since process cannot load the jdwp agent.
+12-23 02:05:01.150  3643  3643 E ConfigUpdater: ignoring update request
+12-23 02:05:01.157  1615  2766 E AstreaHttpConnection: Service error while downloading from url='https://www.gstatic.com/matchmaker/kg_collections_table/21051103/superpacks_manifest.zip'
+12-23 02:05:01.157  1615  2766 E AstreaHttpConnection: qhi: CANCELLED: Client cancelled.
+12-23 02:05:01.157  1615  2766 E AstreaHttpConnection: 	at qhg.i(Unknown Source:2)
+12-23 02:05:01.157  1615  2766 E AstreaHttpConnection: 	at qur.Q(PG:2)
+12-23 02:05:01.157  1615  2766 E AstreaHttpConnection: 	at qkv.a(PG:3)
+12-23 02:05:01.157  1615  2766 E AstreaHttpConnection: 	at qlo.run(PG:2)
+12-23 02:05:01.157  1615  2766 E AstreaHttpConnection: 	at qqt.run(PG:2)
+12-23 02:05:01.157  1615  2766 E AstreaHttpConnection: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-23 02:05:01.157  1615  2766 E AstreaHttpConnection: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-23 02:05:01.157  1615  2766 E AstreaHttpConnection: 	at java.lang.Thread.run(Thread.java:1012)
+12-23 02:05:01.169  3643  3643 E ConfigUpdater: ignoring update request
+12-23 02:05:01.177  3643  3643 E ConfigUpdater: ignoring update request
+12-23 02:05:01.188  3643  3643 E ConfigUpdater: ignoring update request
+12-23 02:05:01.192  3643  3643 E ConfigUpdater: ignoring update request
+12-23 02:05:01.193  3643  3643 E ConfigUpdater: ignoring update request
+12-23 02:05:01.193  3643  3643 E ConfigUpdater: ignoring update request
+12-23 02:05:01.194  3643  3643 E ConfigUpdater: ignoring update request
+12-23 02:05:01.195  3643  3643 E ConfigUpdater: ignoring update request
+12-23 02:05:01.195  3643  3643 E ConfigUpdater: ignoring update request
+12-23 02:05:01.233  3643  3643 E ConfigUpdater: ignoring update request
+12-23 02:05:01.235  3643  3643 E ConfigUpdater: ignoring update request
+12-23 02:05:01.369   519   547 E system_server: No package ID 7f found for resource ID 0x7f08016f.
+12-23 02:05:01.369   519   547 E system_server: No package ID 7f found for resource ID 0x7f150336.
+12-23 02:05:01.369   519   547 E system_server: No package ID 7f found for resource ID 0x7f150335.
+12-23 02:05:01.376   519   547 E system_server: No package ID 7f found for resource ID 0x7f080107.
+12-23 02:05:01.376   519   547 E system_server: No package ID 7f found for resource ID 0x7f150560.
+12-23 02:05:01.475  1461  3394 E PhenotypeRegOp: Attempting to overwrite config package for com.google.android.gms.games [CONTEXT service_id=231 ]
+12-23 02:05:01.505  1461  3394 E PhenotypeRegOp: Attempting to overwrite config package for com.google.android.gms.maps#com.google.android.gms [CONTEXT service_id=231 ]
+12-23 02:05:01.505  1461  3394 E PhenotypeRegOp: Attempting to overwrite config package for com.google.android.gms.cast [CONTEXT service_id=231 ]
+12-23 02:05:01.505  1461  3394 E PhenotypeRegOp: Attempting to overwrite config package for com.google.android.gms.mobile_data_plan [CONTEXT service_id=231 ]
+12-23 02:05:01.547  1461  3394 E PhenotypeRegOp: Attempting to overwrite config package for com.google.android.gms.udc [CONTEXT service_id=231 ]
+12-23 02:05:01.605   519   767 E AppOps  : attributionTag VCN not declared in manifest of android
+12-23 02:05:01.630   831   894 E OpenGLRenderer: Unable to match the desired swap behavior.
+12-23 02:05:01.673   993  1013 E SystemServiceRegistry: No service published for: ethernet
+12-23 02:05:01.673   993  1013 E SystemServiceRegistry: android.os.ServiceManager$ServiceNotFoundException: No service published for: ethernet
+12-23 02:05:01.673   993  1013 E SystemServiceRegistry: 	at android.os.ServiceManager.getServiceOrThrow(ServiceManager.java:166)
+12-23 02:05:01.673   993  1013 E SystemServiceRegistry: 	at android.app.SystemServiceRegistry$139.createService(SystemServiceRegistry.java:1872)
+12-23 02:05:01.673   993  1013 E SystemServiceRegistry: 	at android.app.SystemServiceRegistry$CachedServiceFetcher.getService(SystemServiceRegistry.java:1971)
+12-23 02:05:01.673   993  1013 E SystemServiceRegistry: 	at android.app.SystemServiceRegistry.getSystemService(SystemServiceRegistry.java:1645)
+12-23 02:05:01.673   993  1013 E SystemServiceRegistry: 	at android.app.ContextImpl.getSystemService(ContextImpl.java:2212)
+12-23 02:05:01.673   993  1013 E SystemServiceRegistry: 	at android.content.ContextWrapper.getSystemService(ContextWrapper.java:934)
+12-23 02:05:01.673   993  1013 E SystemServiceRegistry: 	at com.android.networkstack.tethering.Tethering.isEthernetSupported(Tethering.java:1582)
+12-23 02:05:01.673   993  1013 E SystemServiceRegistry: 	at com.android.networkstack.tethering.Tethering.makeSupportedDownstreams(Tethering.java:2550)
+12-23 02:05:01.673   993  1013 E SystemServiceRegistry: 	at com.android.networkstack.tethering.Tethering.updateSupportedDownstreams(Tethering.java:2524)
+12-23 02:05:01.673   993  1013 E SystemServiceRegistry: 	at com.android.networkstack.tethering.Tethering.updateConfiguration(Tethering.java:546)
+12-23 02:05:01.673   993  1013 E SystemServiceRegistry: 	at com.android.networkstack.tethering.Tethering.lambda$new$3(Tethering.java:345)
+12-23 02:05:01.673   993  1013 E SystemServiceRegistry: 	at com.android.networkstack.tethering.Tethering.$r8$lambda$bts3FsOwVdwDhrwMjvAr9kV3Jgs(Tethering.java:0)
+12-23 02:05:01.673   993  1013 E SystemServiceRegistry: 	at com.android.networkstack.tethering.Tethering$$ExternalSyntheticLambda7.accept(R8$$SyntheticClass:0)
+12-23 02:05:01.673   993  1013 E SystemServiceRegistry: 	at com.android.networkstack.tethering.util.VersionedBroadcastListener$Receiver.onReceive(VersionedBroadcastListener.java:103)
+12-23 02:05:01.673   993  1013 E SystemServiceRegistry: 	at android.app.LoadedApk$ReceiverDispatcher$Args.lambda$getRunnable$0(LoadedApk.java:1802)
+12-23 02:05:01.673   993  1013 E SystemServiceRegistry: 	at android.app.LoadedApk$ReceiverDispatcher$Args.$r8$lambda$gDuJqgxY6Zb-ifyeubKeivTLAwk(Unknown Source:0)
+12-23 02:05:01.673   993  1013 E SystemServiceRegistry: 	at android.app.LoadedApk$ReceiverDispatcher$Args$$ExternalSyntheticLambda0.run(Unknown Source:2)
+12-23 02:05:01.673   993  1013 E SystemServiceRegistry: 	at android.os.Handler.handleCallback(Handler.java:958)
+12-23 02:05:01.673   993  1013 E SystemServiceRegistry: 	at android.os.Handler.dispatchMessage(Handler.java:99)
+12-23 02:05:01.673   993  1013 E SystemServiceRegistry: 	at android.os.Looper.loopOnce(Looper.java:205)
+12-23 02:05:01.673   993  1013 E SystemServiceRegistry: 	at android.os.Looper.loop(Looper.java:294)
+12-23 02:05:01.673   993  1013 E SystemServiceRegistry: 	at android.os.HandlerThread.run(HandlerThread.java:67)
+12-23 02:05:01.847  3789  3789 E gs.intelligence: Not starting debugger since process cannot load the jdwp agent.
+12-23 02:05:01.885  3696  3809 E DrmHalHidl: Failed to find passthrough drm factories
+12-23 02:05:02.099   396   396 E WVCdm   : [oemcrypto_adapter_dynamic.cpp(1337):ValidateOrInstallL1KeyboxOrCert] L1 not initialized. Falling back to L3
