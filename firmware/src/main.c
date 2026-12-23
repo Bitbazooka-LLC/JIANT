@@ -391,6 +391,7 @@ static void fm1_main(void)
         cpu_off("2 CORES OFF AFTER A CRASH");
     if (pw_crumb == PW_CR_SKIP) ui_message("SAFE START: POWER SETUP SKIPPED");
     else pw_crumb = 0;                         /* (V10.46) the UI is up: the supply setup went well */
+    if (bootguard.failed >= 2u) ui_message("SAFE START: SAVED DATA SKIPPED");   /* (safe start) persist_boot */
     bt_boot(boot_clean);                       /* (V10.12) BLUETOOTH's boot guard (bt.c) */
 #if FELUCCA_BT
     ui.segbox = (uint8_t)!ly_en_ok;            /* (V10.7.22) the segment missing: said over the screen (ui_draw.c) */
@@ -542,7 +543,9 @@ void fm1_cstart(void)
     if (bootguard.pending)
         bootguard.failed++;
     bootguard.pending = 1;
-    if (bootguard.failed >= 2u) {
+    if (bootguard.failed >= 4u) {               /* (safe start) two failed SAFE STARTs too (2, 3: persist_boot reads and
+                                                 * writes no flash; what another firmware left there, or a record this
+                                                 * one cannot read, no longer ends in UBOOT) */
         bootguard.failed = 0;
         bootguard.pending = 0;
         fm1_enter_uboot();

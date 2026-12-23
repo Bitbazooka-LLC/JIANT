@@ -2055,7 +2055,9 @@ static void persist_boot(void)                    /* before settings_init / pane
                                                          * driver uses only generic SPI NOR commands (9F 05 35 06 20
                                                          * 02 0B), as the stock firmware on those units does */
         uint32_t id = FL_FAR(fl_jedec_ram)();
-        flash_ok = id == 0x856014u || id == 0xB36014u;
+        flash_ok = bootguard.failed < 2u && (id == 0x856014u || id == 0xB36014u);   /* (safe start) the third start
+                                                         * in a row that died in its first 30 s: RAM-only, as on an unknown
+                                                         * part (main.c fm1_cstart) */
         fl_jedec_id = id;                               /* (V10.8.63: MENU > DISPLAY > PANEL AUTO) */
     }
     irq_restore(f);
