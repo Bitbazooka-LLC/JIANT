@@ -198,8 +198,8 @@ static void pulse(void)
     spectrum(Y, FS * 5, PS);
     f = peak_hz(PS, 200, 15000);
     r = env_rate(Y, FS * 5, 0.5, 6);
-    snprintf(what, sizeof what, "CRICKET at C5: carrier %.0f Hz (4.3 .. 5.3 kHz), %.2f chirps a second (1 .. 3)", f, r);
-    check(what, f >= 4300 && f <= 5300 && r >= 1 && r <= 3);
+    snprintf(what, sizeof what, "CRICKET at C5: carrier %.0f Hz (4.1 .. 5.3 kHz; V10.9.61: SIZE in key, 3 octaves over), %.2f chirps a second (1 .. 3)", f, r);
+    check(what, f >= 4100 && f <= 5300 && r >= 1 && r <= 3);
     setup(preset_of("CICADA"), 0);
     voice_render(72, 0.3, Y, FS * 3);
     spectrum(Y, FS * 3, PS);

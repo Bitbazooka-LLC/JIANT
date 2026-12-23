@@ -125,15 +125,39 @@ static drw_vc_t drw_v[NPART][NVOICE];
  * (HARM ODD WIDE BELL, eng_add.c's ratios, Q10; their names after the registrations' in core.h's PNE), the bars a falling
  * slope (SUB BODY TOP tilt it), each partial at its ratio (none folded: one past ~12 kHz is silent) */
 #define DRW_ADD 16u
-static const uint16_t DRW_AR[4][DRW_NP] = {
+/* (V10.9.61, the owner: "agregar modo additive a wheel") ADD in full: ten spectra (16 .. 25, the names after FULL in
+ * core.h's PNE: HARM ODD WIDE BELL BAR DRUM PRIME FIFTH SUB PLATE), and in them SUB BODY TOP read TILT (the slope: dark
+ * .. bright), ODD (- the even partials out: hollow; + the odd ones but the first out: the octaves' sheen) and STRCH (the
+ * partials pulled apart, + up, - down, the more the higher: bells, metal; wheel_desc names them) */
+#define DRW_NSP 10u
+static const uint16_t DRW_AR[DRW_NSP][DRW_NP] = {
     {1024, 2048, 3072, 4096, 5120, 6144, 7168, 8192, 9216}, {1024, 3072, 5120, 7168, 9216, 11264, 13312, 15360, 17408},
-    {1024, 2048, 3072, 4096, 6144, 8192, 11264, 13312, 16384}, {512, 1024, 1211, 1542, 2048, 2574, 2726, 3083, 4266}};
+    {1024, 2048, 3072, 4096, 6144, 8192, 11264, 13312, 16384}, {512, 1024, 1211, 1542, 2048, 2574, 2726, 3083, 4266},
+    {1024, 2822, 5533, 9148, 13665, 19085, 25409, 32636, 40765},   /* BAR: a free bar's modes (1, 2.76, 5.40, 8.93 ..) */
+    {1024, 1628, 2186, 2357, 2714, 2990, 3236, 3584, 3687},         /* DRUM: a membrane's (1, 1.59, 2.14, 2.30 ..) */
+    {1024, 2048, 3072, 5120, 7168, 11264, 13312, 17408, 19456},     /* PRIME: the prime harmonics */
+    {1024, 1536, 2048, 3072, 4096, 6144, 8192, 12288, 16384},       /* FIFTH: octaves and fifths */
+    {512, 1024, 1536, 2048, 2560, 3072, 4096, 5120, 6144},          /* SUB: an octave under, then the series */
+    {1024, 2513, 3604, 4669, 6221, 7086, 8028, 9564, 10527}};       /* PLATE: a plate's (1, 2.45, 3.52, 4.56 ..) */
 static __attribute__((noinline)) int32_t drw_level(const int16_t *p, uint32_t k)   /* (0.8.5: noinline, as it was compiled while the
                                                          * UI drew WHEEL's bars with it too: the target budget's codegen kept) */
 {
-    int32_t d = ((uint32_t)p[P_E0] < DRW_ADD ? DRW_REG[(uint32_t)p[P_E0] & 15u][k] : "887654321"[k]) - '0';   /* (a spectrum's: the slope) */
-    d += k < 2u ? p[P_E1] : k < 4u ? p[P_E2] : p[P_E3];
+    int32_t d;
+    if ((uint32_t)p[P_E0] < DRW_ADD)
+        d = DRW_REG[(uint32_t)p[P_E0] & 15u][k] - '0' + (k < 2u ? p[P_E1] : k < 4u ? p[P_E2] : p[P_E3]);
+    else {                                              /* (V10.9.61) TILT, ODD */
+        int32_t oe = p[P_E2];
+        d = "887654321"[k] - '0' + (p[P_E1] * ((int32_t)k * 2 - 6)) / 8;
+        if (oe < 0 && (k & 1u)) d += oe;
+        if (oe > 0 && k && !(k & 1u)) d -= oe;
+    }
     return clamp(d, 0, 8);
+}
+static const param_desc_t DRW_ADD_DESC[3] = {
+    {"TILT", F_INT, -8, 8, 0, 0}, {"ODD", F_INT, -8, 8, 0, 0}, {"STRCH", F_INT, -8, 8, 0, 0}};
+static const param_desc_t *wheel_desc(const track_t *t, uint32_t k)
+{
+    return (uint32_t)t->p[P_E0] >= DRW_ADD && k - 1u < 3u ? &DRW_ADD_DESC[k - 1u] : 0;
 }
 
 /* (0.7.8) DUST: the voice that carries it this block (the part's first sounding one; NVOICE none) */
@@ -258,7 +282,9 @@ static void wheel_render(track_t *t, voice_t *v, int32_t *out, uint32_t n, const
         if ((int32_t)k == T->pk)
             g1 += mulq15(T->plev, perc1);
         if ((uint32_t)t->p[P_E0] >= DRW_ADD) {          /* (V10.9.31) a spectrum: the partial at its ratio, none folded */
-            inc = (x >> 10) * DRW_AR[((uint32_t)t->p[P_E0] - DRW_ADD) & 3u][k];
+            inc = (x >> 10) * DRW_AR[((uint32_t)t->p[P_E0] - DRW_ADD) % DRW_NSP][k];
+            if (t->p[P_E3])                             /* (V10.9.61) STRCH: k^2 of an 8th of the ratio a step */
+                inc += (uint32_t)((int32_t)(inc >> 10) * t->p[P_E3] * (int32_t)(k * k) >> 3);
             if ((inc >> vsh) > DRW_FOLD * 2u) g1 = 0;
         } else {
             while ((x >> vsh) > DRW_FOLD_LIM[k])    /* fold back above ~6 kHz (V10.7.56: the full rate's step) */
@@ -349,16 +375,21 @@ static const preset_t WHEEL_PRESETS[] = {
           MMOD(3, PS_MODW, PD_E(7), 63))},
     {"WAVE ORGAN", {8, 0, 0, 2, 3, 35, 15, 2}, {0, 64, 127, 35}, 0, TAG(KEYS), FX(0, 20, 25, 35), PAT(3), .mod = R_WDRIVE},
     {"INIT ORGAN", {4, 0, 0, 0, 0, 0, 0, 0}, {0, 64, 127, 20}, 0, TAG(KEYS), FX(0, 0, 0, 0)},   /* (V10.6i, was REED BASS) bare */
+    /* (V10.9.61) ADD: the harmonic series, its TILT breathing on a slow LFO (the additive sweep); a plate, stretched */
+    {"ADD SWEEP", {16, -4, 0, 0, 0, 0, 0, 0}, {20, 64, 110, 60}, 0, TAG(PAD), FX(0, 25, 20, 50), PAT(5),
+     MODS(MLFO(LW_TRI, -1, 0, 0), MMOD(1, PS_LFO, PD_E(1), 40))},
+    {"ADD BELLS", {25, 2, 0, 2, 0, 0, 0, 0}, {0, 60, 0, 70}, 0, TAG(KEYS), FX(0, 20, 30, 45), PAT(3)},
 };
 /* (V10.6i) browsing: to play, the experiment, bare */
-static const uint8_t WHEEL_ORDER[] = {0, 1, 2, 8, 4, 3, 6, 5, 7, 9};
+static const uint8_t WHEEL_ORDER[] = {0, 1, 2, 8, 4, 3, 6, 5, 10, 11, 7, 9};
 _Static_assert(sizeof WHEEL_ORDER == NELEM(WHEEL_PRESETS), "WHEEL's browsing order: every preset once");
 
 static const engine_t ENG_WHEEL = {
     .name = "WHEEL",
     .page_title = {"DRAWBARS", "COLOR"},                   /* (codex/coherence: COLOR, was TONE, the group after it) */
     .edit = {
-        {"BARS", F_ENUM, 0, 19, 4, N_DRW_REG},          /* (V10.9.31: 16 .. 19 the spectra HARM ODD WIDE BELL) */
+        {"BARS", F_ENUM, 0, 25, 4, N_DRW_REG},          /* (V10.9.31: 16 .. 19 the spectra HARM ODD WIDE BELL; V10.9.61
+                                                         * 20 .. 25 BAR DRUM PRIME FIFTH SUB PLATE) */
         {"SUB", F_INT, -8, 8, 0, 0},
         {"BODY", F_INT, -8, 8, 0, 0},
         {"TOP", F_INT, -8, 8, 0, 0},
@@ -374,4 +405,5 @@ static const engine_t ENG_WHEEL = {
     .half = 1,                   /* (V10.7.56) the generic half rate; its fold, click and dust follow VH_SH */
     .knob = {P_E0, P_E4, P_E6, P_E7},
     .block = wheel_block,
+    .desc = wheel_desc,
 };

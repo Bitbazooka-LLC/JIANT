@@ -660,10 +660,11 @@ static void param_format(const param_desc_t *d, int32_t v, char *val, const char
         fmt_named = 1;
         return;
     }
-    if (d->fmt == F_REG64) {                            /* (V10.6d) ANIMAL's SIZE: semitones from the key */
-        static const param_desc_t SEMI = {0, F_SEMI, 0, 0, 0, 0};
+    if (d->fmt == F_REG64) {                            /* (V10.6d) ANIMAL's SIZE: (V10.9.61) the scale's degrees from the
+                                                         * key, a degree 2 steps (eng_animal.c an_qreg) */
+        static const param_desc_t SEMI = {0, F_INT, 0, 0, 0, 0};
         d = &SEMI;
-        v = 64 - v;
+        v = (64 - v) / 2;
     }
     if (d >= GENV_DESC && d < GENV_DESC + 4) {          /* (V10.8.89) GLOBAL ENV: OFF, else its factor x0.25 .. x3.97 */
         int32_t f = GENV_F[v < 0 ? -v : v];

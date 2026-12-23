@@ -1629,7 +1629,7 @@ static uint32_t preset_orig(const engine_t *e, uint32_t k) { (void)e; return k; 
  * rest; every other engine in its own order. preset_nth: the preset shown n-th */
 /* (V10.6i) ANIMAL: the instruments first (in tune, to play a song with), then the experiments and the creatures' calls,
  * then the bare voices (INIT: one mode each, nothing moving); the stored numbers stay (projects, PROGRAM CHANGE) */
-static const uint8_t ANIMAL_ORDER[] = {24, 25, 5, 27, 13, 15, 26, 12, 28, 6, 9,   /* to play */
+static const uint8_t ANIMAL_ORDER[] = {24, 25, 5, 27, 13, 15, 26, 12, 28, 6, 9, 31, 32,   /* to play (V10.9.61: the two in time) */
                                        3, 17, 16, 2, 0, 1, 4, 7, 10, 11, 14, 20, 21, 22, 23,   /* experiments, calls */
                                        29, 30,                                              /* (V10.9.01) DOG HOWL */
                                        19, 8, 18};                                          /* INIT */

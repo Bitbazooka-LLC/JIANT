@@ -100,7 +100,36 @@ static int32_t an_rck(int32_t l)
 /* TEMP, degrees C: the rates as a Q8 of 22 C's (Dolbear: linear above ~3 C) */
 static int32_t an_temp(int32_t v) { int32_t s = (clamp(v, 0, 40) - 3) * 256 / 19; return s < 26 ? 26 : s; }
 /* the register: SIZE 64 as played, a semitone a step (smaller: higher) */
-static int32_t an_reg(const int16_t *p) { return (64 - p[P_E3]) * 16; }
+/* (V10.9.61, the owner: "lo cuantizaría, cuando cambias el size se va de tono") quantised: d steps of SIZE a degree
+ * of the part's SCALE from the key played (the key itself kept); on CHR the degrees onto the key's octaves and fifths,
+ * never out of key. A degree 2 SIZE (64 +-32 degrees, ~4 1/2 octaves; DOG's 4: +-16); the presets' SIZE moved to the
+ * degrees nearest their old semitones */
+static uint32_t scale_mask(const track_t *t);           /* seq.c */
+static int32_t scale_steps(const track_t *t, int32_t n, int32_t d);
+static int32_t scale_snap(const track_t *t, int32_t n);
+static __attribute__((noinline)) int32_t an_qreg(const track_t *t, const voice_t *v, int32_t div)
+{
+    int32_t d = (64 - t->p[P_E3]) / div, a = d < 0 ? -d : d, n = v->note, o;
+    if (!d) return 0;
+    if ((scale_mask(t) & 0xFFFu) == 0xFFFu) {           /* (CHR: 7 degrees an octave, as a scale's, onto the key's
+                                                         * octave and fifth only) */
+        o = a / 7 * 12 + "\0\0\0\7\7\7\7"[a % 7];
+        return (d < 0 ? -o : o) * 16;
+    }
+    return (scale_steps(t, n, d) - scale_snap(t, n)) * 16;
+}
+#define an_reg(p) an_qreg(t, v, 2)
+/* (V10.9.61, the owner: "más profundidad", musical) RATE below 0 in time (as the LFO's: 4BAR .. 1/32, N_LSYNC): the
+ * syllables on the tempo's grid from the note (a call a beat, a trill in sixteenths); the per-block step as LFO_INC's */
+static uint32_t beat_samples(void);                     /* (fx.c) */
+static __attribute__((noinline)) uint32_t an_rinc(int32_t r)
+{
+    static const uint16_t U[14] = {384, 192, 96, 48, 24, 18, 16, 12, 8, 6, 4, 3, 768, 1536};   /* (voice.c's) */
+    uint32_t len;
+    if (r >= 0) return LFO_INC[r & 127];
+    len = beat_samples() * U[(uint32_t)(-r - 1) % 14u] / 24u;
+    return (uint32_t)(((uint64_t)CTL << 32) / (len < 64u ? 64u : len));
+}
 
 #define AN_V1 (1 << 24)          /* VDD (CMOS), Q24 */
 #define AN_VTH 9730785           /* the 40106's thresholds at 5 V, typical: 2.9 V and 1.9 V of 5 (0.58, 0.38) */
@@ -175,7 +204,7 @@ static int32_t cmos_block(const track_t *t, voice_t *v)
     vtl = AN_V1 / 2 - (w << 9);
     lw = AN_LW[ah >> 3] + (((AN_LW[(ah >> 3) + (ah < 64)] - AN_LW[ah >> 3]) * (ah & 7)) >> 3);
     rf = (rf * (256 + ((touch * 5) >> 10))) >> 8;   /* (the touch: x1 .. x1.6) */
-    inc = (LFO_INC[p[P_E5] & 127] >> 8) * (uint32_t)rf;
+    inc = (an_rinc(p[P_E5]) >> 8) * (uint32_t)rf;
     d8 = 38 + p[P_E3] * 179 / 127;
     la = (int32_t)((((inc >> 12) * (uint32_t)lw) >> 8) * 256u / (uint32_t)d8);
     lb = (int32_t)((((inc >> 12) * (uint32_t)lw) >> 8) * 256u / (uint32_t)(256 - d8));
@@ -224,7 +253,7 @@ static __attribute__((noinline)) int32_t animal_amp(track_t *t, voice_t *v, int3
     n = AN_GROUP[g][0];
     cnt = (s3 >> 20) & 255u;
     spd = (s3 >> 16) & 15u;
-    inc = (LFO_INC[p[P_E5] & 127] >> 8) * (uint32_t)(mode == AN_GLOTT ? 256 : an_temp(p[P_E7]));
+    inc = (an_rinc(p[P_E5]) >> 8) * (uint32_t)(mode == AN_GLOTT ? 256 : an_temp(p[P_E7]));
     {   /* irregularity (PULSE: |DETUNE|, else CHAOS / DRIFT / ROUGH): each syllable its own speed, +-45 % */
         int32_t irr = mode == AN_PULSE ? (p[P_E4] < 0 ? -p[P_E4] : p[P_E4]) * 2 : p[P_E2];
         if (irr)
@@ -385,7 +414,7 @@ static __attribute__((noinline)) void animal_render(track_t *t, voice_t *v, int3
         break;
     }
     case AN_WHSTL: {
-        uint32_t ph = v->ph[0], inc, isyl = (LFO_INC[p[P_E5] & 127] >> 8) * (uint32_t)an_temp(p[P_E7]);
+        uint32_t ph = v->ph[0], inc, isyl = (an_rinc(p[P_E5]) >> 8) * (uint32_t)an_temp(p[P_E7]);
         int32_t r0 = clamp((int32_t)v->ph[1], 0, 24000), r = r0, rng = v->s[7], jw = (int32_t)v->ph[2], dep, mu, pr, hs, k, a2;
         /* the pressure: the syllable's arch x PRESS x the velocity; mu: past the threshold (0.2), with CHAOS's noise */
         pr = (env * ((p[P_E1] * 258 * (40 + (v->vel * 60 >> 7))) / 100)) >> 15;
@@ -578,7 +607,7 @@ static void dog_render(track_t *t, voice_t *v, int32_t *out, uint32_t n, const v
     o = ((ho * 6 + 112) * an_exp2n(-((int32_t)((uint32_t)v->s[2] >> 16) * 23637 >> 16))) >> 15;
     o += ho ? (ho * (ho < 0 ? -4 : 2) * w) >> 15 : 0;
     d.cutoff += o * 12 + (ho < 0 ? w >> 4 : 0);          /* (the formants with it; a whine's nasal: up ~6 st more) */
-    d.pitch16 += o + (64 - p[P_E3]) * 4;
+    d.pitch16 += o + an_qreg(t, v, 4);                  /* (V10.9.61: quantised, a degree 4 SIZE; was a quarter semitone) */
     animal_render(t, v, out, n, &d);
 }
 
@@ -593,16 +622,16 @@ static const preset_t ANIMAL_PRESETS[] = {
      MODS(MLFO(LW_SH, 76, 0, 0), MMOD(1, PS_LFO, PD_E(3), 35), MMOD(2, PS_RAND, PD_E(1), 25), MMOD(3, PS_RAND, PD_PAN, 30))},
     {"DAWN CHORUS", {AN_WHSTL, 100, 20, 64, -20, 100, 4, 22}, {0, 64, 127, 40}, 0, TAG(FX), FX(0, 0, 35, 55), PAT(3),
      MODS(MLFO(LW_SH, 70, 0, 0), MMOD(1, PS_RAND, PD_PITCH, 12), MMOD(2, PS_LFO, PD_E(4), 30), MMOD(3, PS_RAND, PD_PAN, 40))},
-    {"CRICKET", {AN_PULSE, 127, 100, 26, 0, 119, 7, 22}, {0, 64, 127, 30}, 0, TAG(FX), FX(0, 0, 0, 35), PAT(5), .mod = R_CALL},
+    {"CRICKET", {AN_PULSE, 127, 100, 20, 0, 119, 7, 22}, {0, 64, 127, 30}, 0, TAG(FX), FX(0, 0, 0, 35), PAT(5), .mod = R_CALL},
     {"OCARINA", {AN_WHSTL, 90, 14, 64, 0, 80, 0, 22}, {28, 70, 71, 45}, 0, 1 | TAG(LEAD), FX(0, 0, 25, 40), PAT(4),
      MODS(MLFO(LW_SIN, 84, 1, 0), P_LFADE, 90, MMOD(1, PS_MODW, PD_VIB, 2))},
     {"CRICKET PLK", {AN_PULSE, 127, 90, 64, 0, 80, 0, 22}, {0, 45, 0, 35}, 0, TAG(PLUCK), FX(0, 0, 40, 30), PAT(6), .mod = R_VELCUT},
-    {"CICADA", {AN_PULSE, 38, 85, 28, 14, 60, 0, 24}, {20, 64, 127, 60}, 0, TAG(FX), FX(0, 0, 0, 40), PAT(5), .mod = R_CALL},
+    {"CICADA", {AN_PULSE, 38, 85, 22, 14, 60, 0, 24}, {20, 64, 127, 60}, 0, TAG(FX), FX(0, 0, 0, 40), PAT(5), .mod = R_CALL},
     {"INIT PULSE", {AN_PULSE, 127, 90, 64, 0, 80, 0, 22}, {0, 64, 64, 20}, 0, TAG(KEYS), FX(0, 0, 0, 0)},
     {"GLASS FROG", {AN_PULSE, 100, 120, 64, 0, 80, 0, 22}, {0, 80, 0, 70}, 0, TAG(BELL), FX(0, 10, 25, 55), PAT(6),
      MODS(MMOD(1, PS_VEL, PD_CUT, 20), MLFO(LW_SIN, 70, 0, 0), MMOD(2, PS_LFO, PD_PAN, 15))},
-    {"BULLFROG", {AN_PULSE, 70, 30, 53, 10, 52, 7, 22}, {2, 64, 127, 50}, 0, TAG(FX), FX(0, 0, 0, 40), PAT(8), .mod = R_CALL},
-    {"CANARY", {AN_WHSTL, 100, 20, 38, -30, 112, 14, 22}, {0, 64, 127, 30}, 0, TAG(FX), FX(0, 0, 20, 40), PAT(3), .mod = R_CALL},
+    {"BULLFROG", {AN_PULSE, 70, 30, 52, 10, 52, 7, 22}, {2, 64, 127, 50}, 0, TAG(FX), FX(0, 0, 0, 40), PAT(8), .mod = R_CALL},
+    {"CANARY", {AN_WHSTL, 100, 20, 34, -30, 112, 14, 22}, {0, 64, 127, 30}, 0, TAG(FX), FX(0, 0, 20, 40), PAT(3), .mod = R_CALL},
     {"SWARM PAD", {AN_WING, 60, 40, 64, 8, 40, 0, 22}, {70, 90, 110, 100}, 0, TAG(PAD), FX(0, 40, 20, 60), PAT(5),
      MODS(MLFO(LW_DRIFT, 24, 1, 25), MMOD(1, PS_LFO, PD_PAN, 30), MMOD(2, PS_LFO, PD_E(2), 15))},
     {"HUM BASS", {AN_GLOTT, 45, 10, 64, 0, 60, 0, 4}, {2, 60, 100, 25}, 0, 1 | TAG(BASS), FX(0, 0, 0, 5), PAT(1),
@@ -614,7 +643,7 @@ static const preset_t ANIMAL_PRESETS[] = {
     {"HIVE MIND", {AN_WING, 90, 60, 64, 20, 40, 0, 22}, {40, 80, 110, 70}, 0, TAG(FX), FX(0, 50, 20, 50), PAT(5),
      MODS(MLFO(LW_SIN, 30, 0, 0), MMOD(1, PS_LFO, PD_E(2), 40), MENV2(60, 90, 40, 60), MMOD(2, PS_ENV2, PD_E(4), 30),
           MMOD(3, PS_LFO, PD_PAN, 30))},
-    {"SWAMP MACHN", {AN_PULSE, 110, 60, 52, 10, 90, 6, 26}, {0, 64, 127, 45}, 0, TAG(FX), FX(10, 20, 40, 45), PAT(5),
+    {"SWAMP MACHN", {AN_PULSE, 110, 60, 50, 10, 90, 6, 26}, {0, 64, 127, 45}, 0, TAG(FX), FX(10, 20, 40, 45), PAT(5),
      MODS(MLFO(LW_SH, 78, 0, 0), MMOD(1, PS_LFO, PD_E(5), 25), MMOD(2, PS_LFO, PD_CUT, 20), MMOD(3, PS_KEY, PD_E(5), 20))},
     {"INIT GLOTT", {AN_GLOTT, 60, 0, 64, 0, 60, 0, 5}, {0, 64, 127, 20}, 0, TAG(VOX), FX(0, 0, 0, 0)},
     {"INIT WHSTL", {AN_WHSTL, 100, 0, 64, 0, 80, 0, 22}, {0, 64, 67, 20}, 0, TAG(LEAD), FX(0, 0, 0, 0)},
@@ -638,8 +667,11 @@ static const preset_t ANIMAL_PRESETS[] = {
      * the tables after this one moved, the sound's code not: tools/audio_layout.txt): barks in groups, a howl whose
      * vibrato grows */
     {"DOG", {AN_DOG, 100, 40, 64, 0, 85, 3, 10}, {0, 64, 127, 30}, 0, TAG(FX), FX(0, 0, 10, 30), PAT(3), .mod = R_CALL},
-    {"HOWL", {AN_DOG, 90, 20, 80, 50, 40, 0, 8}, {6, 64, 127, 60}, 0, 1 | TAG(FX), FX(0, 0, 15, 60), PAT(5),
+    {"HOWL", {AN_DOG, 90, 20, 100, 50, 40, 0, 8}, {6, 64, 127, 60}, 0, 1 | TAG(FX), FX(0, 0, 15, 60), PAT(5),
      MODS(MLFO(LW_SIN, 84, 1, 0), P_LFADE, 80)},
+    /* (V10.9.61) in time and in key: a bird's trill in sixteenths, a cricket's chirps in eighths (RATE below 0) */
+    {"TRILL 16TH", {AN_WHSTL, 100, 10, 64, -18, -10, 2, 22}, {0, 64, 127, 35}, 0, TAG(LEAD), FX(0, 0, 30, 35), PAT(4)},
+    {"CHIRP 8TH", {AN_PULSE, 120, 100, 50, 0, -8, 2, 22}, {0, 64, 127, 30}, 0, TAG(FX), FX(0, 0, 20, 35), PAT(5)},
 };
 
 static const engine_t ENG_ANIMAL = {
@@ -652,7 +684,7 @@ static const engine_t ENG_ANIMAL = {
         {"CHAOS", F_PCT, 0, 127, 0, 0},
         {"SIZE", F_INT, 0, 127, 64, 0},
         {"SWEEP", F_BIPCT, -64, 63, 0, 0},
-        {"RATE", F_LFOHZ, 0, 127, 80, 0},
+        {"RATE", F_LFOHZ, -14, 127, 80, 0},             /* (V10.9.61: below 0 in time, as the LFO's) */
         {"GROUP", F_ENUM, 0, 15, 0, N_AN_GROUP},
         {"TEMP", F_INT_C, 0, 40, 22, 0},
     },

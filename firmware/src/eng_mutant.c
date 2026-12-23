@@ -194,7 +194,7 @@ static void mutant_render(track_t *t, voice_t *v, int32_t *out, uint32_t n, cons
     int32_t md0, wb, mb, dm, gt, dgt, cgn[3], gn[3], fr, hm;
     uint32_t pat, pi, sp, cq, ea[3], w0, w1, i, b = deq_beat, d, inc = m->inc, inc2, ds;
     int32_t dv = clamp(p[P_E2], 0, 127), drv = 4096 + dv * 240, sub = 60 * 258;
-    uint32_t vi = (uint32_t)clamp(p[P_E7], 0, 13), at = (uint32_t)clamp(p[P_E3], 0, 5);
+    uint32_t vi = (uint32_t)clamp(p[P_E7], 0, 15), at = (uint32_t)clamp(p[P_E3], 0, 5);
     uint32_t dclk = (uint32_t)v->s[7] & 0xFFFFu;
     int32_t sh = v->s[7] >> 16 << 1;                     /* (the held sample, 16 bits over the clock's: s[7]) */
     tsvf_t fx[3], fc = {0, 0, 0};
@@ -244,11 +244,21 @@ static void mutant_render(track_t *t, voice_t *v, int32_t *out, uint32_t n, cons
         x = softclip(x * drv >> 12) >> 1;
         /* TALK: the three formants, each its band x k (its peak 1) x its gain, over a little of the source (.4) */
         xi = x >> 2;
-        if (!(i & 15u))                                  /* (the pose every 16 samples, the gesture's ramp) */
-            mt_pose(vi, (mo >> 7) > 32767 ? 32767 : mo >> 7, at, X->age, fx, gn);
-        sm = ((mt_bp(&fx[0], xi, &X->f[0]) * MT_KQ >> 12) * gn[0] + (mt_bp(&fx[1], xi, &X->f[2]) * MT_KQ >> 12) * gn[1] +
-              (mt_bp(&fx[2], xi, &X->f[4]) * MT_KQ >> 12) * gn[2]) >> 8;
-        y = (x * 102 >> 8) + (sm * 14304 >> 8);
+        if (vi >= 14u) {                                 /* (V10.9.61, the owner: "más variedad tímbrica") LP: the classic
+                                                         * wobble, a resonant low pass the gesture opens (~150 Hz .. 4.5
+                                                         * kHz); NOTCH: a band cut sweeping 300 Hz .. 3 kHz (hollow, neuro) */
+            int32_t g = (mo >> 7) > 32767 ? 32767 : mo >> 7, bp;
+            if (!(i & 15u))
+                tsvf_coef_k(&fx[0], vi == 14u ? 8300 + (17700 * g >> 15) : 11900 + (12000 * g >> 15), vi == 14u ? 1300 : 2600);
+            bp = mt_bp(&fx[0], xi, &X->f[0]);
+            y = vi == 14u ? X->f[1] * 3 : x - ((bp * 2600 >> 12) << 2);
+        } else {
+            if (!(i & 15u))                              /* (the pose every 16 samples, the gesture's ramp) */
+                mt_pose(vi, (mo >> 7) > 32767 ? 32767 : mo >> 7, at, X->age, fx, gn);
+            sm = ((mt_bp(&fx[0], xi, &X->f[0]) * MT_KQ >> 12) * gn[0] + (mt_bp(&fx[1], xi, &X->f[2]) * MT_KQ >> 12) * gn[1] +
+                  (mt_bp(&fx[2], xi, &X->f[4]) * MT_KQ >> 12) * gn[2]) >> 8;
+            y = (x * 102 >> 8) + (sm * 14304 >> 8);
+        }
         if (X->be && at - 1u < 3u) {                     /* (ATTACK T K CH: band-limited noise, ~0.5 ms in, decaying) */
             int32_t nz = (int32_t)noise32((int32_t *)&X->ns) >> 18, bb = mt_bp(&fc, nz, X->c) * MT_CK[at - 1u] >> 12;
             int32_t ea0 = X->age < 22u ? (int32_t)X->be * (int32_t)X->age / 22 : X->be;
@@ -295,7 +305,8 @@ static void mutant_render(track_t *t, voice_t *v, int32_t *out, uint32_t n, cons
 static const char *const N_MTPAT[MT_NPAT] = {"STEADY", "E3", "E5", "OFFBEAT", "WOW", "YOYO", "STUTTER", "RISE"};
 static const char *const N_MTSPD[6] = {"1/2", "1/4", "1/8", "1/8T", "1/16", "1/32"};
 static const char *const N_MTAT[6] = {"OFF", "T", "K", "CH", "W", "Y"};
-static const char *const N_MTVW[14] = {"YOY", "YAH", "WOW", "OI", "YEA", "WAH", "YOU", "EOW", "AYE", "OUI", "YER", "WAE", "IHA", "UHI"};
+static const char *const N_MTVW[16] = {"YOY", "YAH", "WOW", "OI", "YEA", "WAH", "YOU", "EOW", "AYE", "OUI", "YER", "WAE", "IHA", "UHI",
+                                       "LP", "NOTCH"};   /* (V10.9.61: the classic wobble, a filter's, no mouth) */
 /* {WAVE, MORPH, DRIVE, SUB, PATTERN, SPEED, AMOUNT, VOWEL}, {A D S R}, fenv, mono */
 static const preset_t MUTANT_PRESETS[] = {
     {"YOY", {25, 70, 88, 5, 0, 2, 127, 0}, {0, 64, 127, 20}, 0, 1 | TAG(BASS), FX(0, 0, 0, 0), PAT(2)},   /* (ATTACK Y) */
@@ -318,6 +329,10 @@ static const preset_t MUTANT_PRESETS[] = {
     {"DROP", {127, 80, 80, 0, MT_PSTEADY, 2, 127, 2}, {0, 64, 127, 20}, 0, 1 | TAG(BASS), FX(0, 0, 0, 0), PAT(2)},
     {"BELL", {102, 60, 60, 2, MT_PSTEADY, 3, 110, 12}, {0, 64, 127, 20}, 0, 1 | TAG(BASS), FX(0, 0, 0, 0), PAT(2)},   /* (K) */
     {"RISE", {25, 90, 80, 5, MT_PRISE, 0, 127, 10}, {0, 64, 127, 20}, 0, 1 | TAG(BASS), FX(0, 0, 0, 0), PAT(2)},   /* (Y) */
+    /* (V10.9.61) the filter's wobbles: LP (the classic one, a WUB through a resonant low pass) and NOTCH (a band cut:
+     * hollow, neuro) */
+    {"LP WOB", {0, 70, 80, 0, MT_PSTEADY, 2, 127, 14}, {0, 64, 127, 20}, 0, 1 | TAG(BASS), FX(0, 0, 0, 0), PAT(2)},
+    {"NEURO", {40, 90, 100, 2, MT_PSTEADY, 4, 120, 15}, {0, 64, 127, 20}, 0, 1 | TAG(BASS), FX(0, 0, 0, 0), PAT(2)},
 };
 static const engine_t ENG_MUTANT = {
     .name = "MUTANT",
@@ -330,7 +345,7 @@ static const engine_t ENG_MUTANT = {
         {"PATTERN", F_ENUM, 0, MT_NPAT - 1, 0, N_MTPAT},
         {"SPEED", F_ENUM, 0, 5, 2, N_MTSPD},
         {"AMOUNT", F_PCT, 0, 127, 110, 0},
-        {"VOWEL", F_ENUM, 0, 13, 0, N_MTVW},
+        {"VOWEL", F_ENUM, 0, 15, 0, N_MTVW},
     },
     .presets = MUTANT_PRESETS,
     .npresets = NELEM(MUTANT_PRESETS),
