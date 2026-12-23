@@ -1,7 +1,7 @@
 # JIANT FM on the M-VAVE SMK-37 Pro / Elite
 
 **Status: experimental.** The previous SMK-37 build (main, v0.9.18 line) has run on one owner's unit. This one is
-the port of that support to the public firmware JIANT FM **V10.9.55** (first made on V10.8.48, then V10.8.92 and
+the port of that support to the public firmware JIANT FM **V10.9.56** (first made on V10.8.48, then V10.8.92 and
 V10.9.07; the numbers below that say V10.9.07 are that build's), with
 **Rhythmer's control layout** (below). Everything new here was built and checked on the host only: every item marked
 *untested on hardware* must be checked on a unit.
@@ -248,6 +248,14 @@ silent, deaf to MIDI, every control sending MIDI over **USB and out of the TRS j
 
 A CC the host sends back for a knob or a fader moves the value shown, so an absolute knob goes on from where the DAW has
 it; a note on the pads' channel lights its pad. *Untested on hardware*; the host test is `tests/smk_ctl_test.c`.
+
+## USB-MIDI alone (V10.9.56)
+
+MENU > SYSTEM > USB > **MIDI**, or **FADER BANK** held at power-on, makes the keyboard re-enumerate as USB-MIDI
+only, with no audio function. A host that picks its audio device by the order things are plugged in (an iPad) then
+keeps its own output. Interface 0 is the audio control (USB-MIDI 1.0 sits under it) and interface 1 the MIDI
+streaming one, on EP1 OUT / IN; bcdDevice + 0x30. It is RAM only, as every setting on the SMK: the next power-on
+has audio again. Host test: tests/smk_usb_midi_test.c.
 
 ## Hardware details from the references
 

@@ -222,6 +222,9 @@ EOF
         tests/usb_desc_test.c
     run "USB descriptors: CDC $t_cdc (presented $t_on), UAC $t_uac (48 kHz $t_48), layout $t_lay" "$OUT/usb_desc_test"
 done
+$CC -o "$OUT/smk_usb_midi_test" tests/smk_usb_midi_test.c
+run "SMK-37 USB > MIDI (V10.9.56): USB-MIDI alone, no audio streaming or EP4, its own bcdDevice; back with audio" \
+    "$OUT/smk_usb_midi_test"
 
 [ -f build/felucca.fwsc ] || { echo "run ./build.sh first"; exit 1; }
 
