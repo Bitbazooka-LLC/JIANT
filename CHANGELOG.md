@@ -6,8 +6,8 @@ Custom firmware for the M-VAVE FM-1 by Juan Jiant. Newest version first.
 
 | Version | Date | Status |
 | --- | --- | --- |
-| V10.9.61 | 2026-12-22 | Beta (the installer's beta) |
-| V10.9.60 | 2026-12-22 | Public release (the installer's first, the site's emulator) |
+| V10.9.61 | 2026-12-22 | Public release (the installer's first, the site's emulator) |
+| V10.9.60 | 2026-12-22 | Public release (before V10.9.61) |
 | V10.9.59 | 2026-12-22 | Beta (the installer's beta) |
 | V10.9.58 | 2026-12-22 | Beta (the installer's beta) |
 | V10.9.57 | 2026-12-22 | Public release (before V10.9.60) |
