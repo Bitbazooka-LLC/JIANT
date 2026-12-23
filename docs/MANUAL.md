@@ -171,7 +171,7 @@ The beta V10.9.61 (the installer's beta and the site's emulator) brings everythi
 
 ### New in V10.9.26 (since V10.9.25)
 
-V10.9.60 is the current public installer and emulator version (first in the installer's list; the earlier ones under it). This manual reflects it.
+V10.9.61 is the current public installer and emulator version (first in the installer's list; the earlier ones under it). This manual reflects it.
 
 ### New in V10.9.25 (since V10.9.20)
 
